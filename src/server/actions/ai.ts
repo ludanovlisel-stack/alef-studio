@@ -5,7 +5,72 @@ import { db } from "@/server/db"
 import { getAI } from "@/lib/ai"
 import { revalidatePath } from "next/cache"
 
-const MODEL = "claude-haiku-5-5"
+const MODEL = "claude-sonnet-5-5"
+
+// Convert AI custom blocks → TipTap ProseMirror JSON
+function blocksToTiptap(blocks: unknown[]): object {
+  const content: object[] = []
+
+  for (const block of blocks) {
+    const b = block as Record<string, unknown>
+
+    if (b.type === "heading") {
+      content.push({
+        type: "heading",
+        attrs: { level: 2 },
+        content: [{ type: "text", text: String(b.text ?? "") }],
+      })
+    } else if (b.type === "text") {
+      // Split by newlines into separate paragraphs
+      const lines = String(b.text ?? "").split(/\n+/).filter(Boolean)
+      for (const line of lines) {
+        content.push({ type: "paragraph", content: [{ type: "text", text: line }] })
+      }
+    } else if (b.type === "tip") {
+      content.push({
+        type: "blockquote",
+        content: [{ type: "paragraph", content: [{ type: "text", text: String(b.text ?? "") }] }],
+      })
+    } else if (b.type === "example") {
+      const parts: object[] = []
+      if (b.he) parts.push({ type: "text", text: String(b.he), marks: [{ type: "bold" }] })
+      if (b.transliteration) parts.push({ type: "text", text: ` [${b.transliteration}]` })
+      if (b.ru) parts.push({ type: "text", text: ` — ${b.ru}` })
+      if (parts.length) content.push({ type: "paragraph", content: parts })
+    } else if (b.type === "table") {
+      const headers = (b.headers as string[]) ?? []
+      const rows = (b.rows as string[][]) ?? []
+      if (headers.length) {
+        content.push({
+          type: "paragraph",
+          content: [{ type: "text", text: headers.join("   |   "), marks: [{ type: "bold" }] }],
+        })
+      }
+      const items = rows.map((row) => ({
+        type: "listItem",
+        content: [{ type: "paragraph", content: [{ type: "text", text: (row as string[]).join("   |   ") }] }],
+      }))
+      if (items.length) content.push({ type: "bulletList", content: items })
+    }
+  }
+
+  if (!content.length) content.push({ type: "paragraph" })
+  return { type: "doc", content }
+}
+
+function extractJsonArray(raw: string): unknown[] {
+  // Strip markdown code blocks
+  const mdMatch = raw.match(/```(?:json)?\s*(\[[\s\S]*?\])\s*```/)
+  if (mdMatch) {
+    try { return JSON.parse(mdMatch[1]) as unknown[] } catch {}
+  }
+  // Find first [ … ] spanning the whole array (greedy)
+  const arrMatch = raw.match(/\[[\s\S]*\]/)
+  if (arrMatch) {
+    return JSON.parse(arrMatch[0]) as unknown[]
+  }
+  throw new Error(`Не удалось разобрать ответ AI. Ответ: ${raw.slice(0, 300)}`)
+}
 
 // ─── Generate lesson content ─────────────────────────────────────────────────
 
@@ -41,7 +106,7 @@ export async function generateLessonContent(input: {
     const ai = getAI()
     const response = await ai.messages.create({
       model: MODEL,
-      max_tokens: 2000,
+      max_tokens: 8096,
       messages: [
         {
           role: "user",
@@ -59,23 +124,24 @@ export async function generateLessonContent(input: {
 
 Правила:
 - Иврит пиши без огласовок (или с ними если нужно для уровня)
-- 4-6 блоков минимум, охватывая теорию + примеры + таблицу слов
-- Только JSON-массив, без markdown, без пояснений`,
+- Ровно 5 блоков: 1 heading, 1 text, 1 tip, 1 example, 1 table (не больше 8 строк)
+- Ответ начинается с символа [ и заканчивается символом ]. Никакого текста до или после.`,
         },
       ],
     })
 
-    const raw = response.content[0]?.type === "text" ? response.content[0].text : ""
-    // Extract JSON array from response
-    const match = raw.match(/\[[\s\S]*\]/)
-    if (!match) return { success: false as const, error: "Не удалось разобрать ответ AI" }
+    const textBlock = response.content.find((c) => c.type === "text")
+    if (!textBlock || textBlock.type !== "text") {
+      return { success: false as const, error: `AI вернул неожиданный ответ: ${JSON.stringify(response.content).slice(0, 300)}` }
+    }
+    const raw = textBlock.text
+    const blocks = extractJsonArray(raw)
+    const tiptapContent = blocksToTiptap(blocks)
 
-    const blocks = JSON.parse(match[0])
-
-    // Save to lesson
+    // Save to lesson in TipTap ProseMirror format
     await db.lesson.update({
       where: { id: input.lessonId },
-      data: { content: blocks as never },
+      data: { content: tiptapContent as never },
     })
     revalidatePath(`/teacher/lessons/${input.lessonId}`)
 
@@ -111,7 +177,7 @@ export async function generateExercises(input: {
     const ai = getAI()
     const response = await ai.messages.create({
       model: MODEL,
-      max_tokens: 3000,
+      max_tokens: 4096,
       messages: [
         {
           role: "user",
@@ -130,16 +196,15 @@ export async function generateExercises(input: {
   "explanation": "Объяснение правильного ответа"
 }
 
-Используй только тип SINGLE_CHOICE. Вопросы — разнообразные: перевод с иврита на русский, с русского на иврит, грамматика, выбор правильной формы. Только JSON-массив без пояснений.`,
+Используй только тип SINGLE_CHOICE. Вопросы — разнообразные: перевод с иврита на русский, с русского на иврит, грамматика, выбор правильной формы. Ответ начинается с [ и заканчивается ]. Никакого текста до или после.`,
         },
       ],
     })
 
-    const raw = response.content[0]?.type === "text" ? response.content[0].text : ""
-    const match = raw.match(/\[[\s\S]*\]/)
-    if (!match) return { success: false as const, error: "Не удалось разобрать ответ AI" }
+    const tb2 = response.content.find((c) => c.type === "text")
+    const raw = tb2?.type === "text" ? tb2.text : ""
 
-    const exercises = JSON.parse(match[0]) as Array<{
+    const exercises = extractJsonArray(raw) as Array<{
       type: string
       titleRu: string
       instructions: string
@@ -208,7 +273,7 @@ export async function generateFlashcards(input: {
     const ai = getAI()
     const response = await ai.messages.create({
       model: MODEL,
-      max_tokens: 2500,
+      max_tokens: 4096,
       messages: [
         {
           role: "user",
@@ -224,16 +289,14 @@ export async function generateFlashcards(input: {
   "exampleRu": "перевод примера"
 }
 
-Только JSON-массив без пояснений.`,
+Ответ начинается с [ и заканчивается ]. Никакого текста до или после.`,
         },
       ],
     })
 
-    const raw = response.content[0]?.type === "text" ? response.content[0].text : ""
-    const match = raw.match(/\[[\s\S]*\]/)
-    if (!match) return { success: false as const, error: "Не удалось разобрать ответ AI" }
-
-    const cards = JSON.parse(match[0]) as Array<{
+    const tb3 = response.content.find((c) => c.type === "text")
+    const raw = tb3?.type === "text" ? tb3.text : ""
+    const cards = extractJsonArray(raw) as Array<{
       wordHe: string
       wordHeVowels?: string
       translationRu: string

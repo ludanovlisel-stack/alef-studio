@@ -6,7 +6,7 @@ import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 
 const ACCEPT = ".pdf,.docx,.txt,.jpg,.jpeg,.png,.gif,.webp,.mp3,.wav,.ogg,.mp4,.webm"
-const MAX_SIZE_MB = 50
+const MAX_SIZE_MB = 4
 
 function FileIcon({ mime }: { mime: string }) {
   if (mime.startsWith("image/")) return <Image className="h-5 w-5" />

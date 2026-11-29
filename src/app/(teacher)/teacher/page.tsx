@@ -2,81 +2,28 @@ export const dynamic = "force-dynamic"
 
 import { auth } from "@/auth";
 import { db } from "@/server/db";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import {
-  Users, BookOpen, ClipboardList, Calendar,
-  Sparkles, PlusCircle, ArrowRight, Clock,
-  CheckCircle, AlertCircle, TrendingUp,
-} from "lucide-react";
-import { formatDateTime, getLevelLabel } from "@/lib/utils";
+import { Users, PlusCircle, Pencil, Play, Calendar, ChevronRight, CheckCircle, Clock } from "lucide-react";
+import { getLevelLabel, formatDateTime } from "@/lib/utils";
 
-export const metadata = { title: "Панель управления" };
+export const metadata = { title: "Обзор" };
 
-async function getDashboardData(teacherId: string) {
-  const [
-    activeStudents,
-    draftLessons,
-    pendingHomework,
-    upcomingEvents,
-    recentActivity,
-    pendingInquiries,
-  ] = await Promise.all([
-    db.studentProfile.count({
-      where: { teacherId, isActive: true, archivedAt: null },
-    }),
-    db.lesson.count({
-      where: { status: "DRAFT", deletedAt: null },
-    }),
-    db.homeworkAssignment.count({
-      where: {
-        status: "SUBMITTED",
-        student: { teacherId },
-      },
-    }),
-    db.calendarEvent.findMany({
-      where: {
-        status: "SCHEDULED",
-        startAt: { gte: new Date() },
-        student: { teacherId },
-      },
-      include: {
-        student: { select: { firstName: true, lastName: true } },
-      },
-      orderBy: { startAt: "asc" },
-      take: 5,
-    }),
-    db.lessonAssignment.findMany({
-      where: {
-        completedAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
-        student: { teacherId },
-      },
-      include: {
-        student: { select: { firstName: true, lastName: true } },
-        lesson: { select: { titleRu: true } },
-      },
-      orderBy: { completedAt: "desc" },
-      take: 5,
-    }),
-    db.inquiry.count({ where: { status: "NEW" } }),
-  ]);
-
-  return {
-    activeStudents,
-    draftLessons,
-    pendingHomework,
-    upcomingEvents,
-    recentActivity,
-    pendingInquiries,
-  };
-}
+const MATERIAL_CATEGORIES = [
+  { label: "Карточки слов",    emoji: "🗂️", bg: "bg-emerald-50 border-emerald-100", text: "text-emerald-800", href: "/teacher/flashcards" },
+  { label: "Чтение",           emoji: "📖", bg: "bg-amber-50 border-amber-100",     text: "text-amber-800",   href: "/teacher/materials?type=reading" },
+  { label: "Разговор",         emoji: "💬", bg: "bg-rose-50 border-rose-100",       text: "text-rose-800",    href: "/teacher/materials?type=conversation" },
+  { label: "Грамматика",       emoji: "📝", bg: "bg-violet-50 border-violet-100",   text: "text-violet-800",  href: "/teacher/materials?type=grammar" },
+  { label: "Мини-тесты",       emoji: "✏️", bg: "bg-sky-50 border-sky-100",         text: "text-sky-800",     href: "/teacher/diagnostics" },
+  { label: "Домашние задания", emoji: "🏠", bg: "bg-orange-50 border-orange-100",   text: "text-orange-800",  href: "/teacher/homework" },
+];
 
 export default async function TeacherDashboard() {
   const session = await auth();
+
   const teacher = await db.teacherProfile.findUnique({
     where: { userId: session!.user.id },
+    select: { id: true },
   });
 
   if (!teacher) {
@@ -85,223 +32,332 @@ export default async function TeacherDashboard() {
         <div className="max-w-2xl mx-auto text-center space-y-4">
           <h1 className="text-2xl font-bold">Добро пожаловать в Алеф · Студию иврита</h1>
           <p className="text-muted-foreground">Профиль преподавателя ещё не настроен.</p>
-          <Button asChild>
-            <Link href="/teacher/settings">Настроить профиль</Link>
-          </Button>
+          <Button asChild><Link href="/teacher/settings">Настроить профиль</Link></Button>
         </div>
       </div>
     );
   }
 
-  const data = await getDashboardData(teacher.id);
+  const [students, upcomingEvents, recentAssignments] = await Promise.all([
+    db.studentProfile.findMany({
+      where: { teacherId: teacher.id, isActive: true, archivedAt: null },
+      select: { id: true, firstName: true, lastName: true, currentLevel: true },
+      orderBy: { firstName: "asc" },
+      take: 10,
+    }),
+    db.calendarEvent.findMany({
+      where: {
+        status: "SCHEDULED",
+        startAt: { gte: new Date() },
+        student: { teacherId: teacher.id },
+      },
+      include: { student: { select: { firstName: true, lastName: true } } },
+      orderBy: { startAt: "asc" },
+      take: 3,
+    }),
+    db.lessonAssignment.findMany({
+      where: { student: { teacherId: teacher.id } },
+      include: {
+        student: { select: { firstName: true, lastName: true } },
+        lesson: { select: { titleRu: true } },
+      },
+      orderBy: { assignedAt: "desc" },
+      take: 5,
+    }),
+  ]);
 
-  const stats = [
-    {
-      title: "Активных учеников",
-      value: data.activeStudents,
-      icon: Users,
-      href: "/teacher/students",
-      color: "text-blue-600",
-      bg: "bg-blue-50 dark:bg-blue-950/30",
+  // Current lesson = first in-progress assignment across all students
+  const currentAssignment = await db.lessonAssignment.findFirst({
+    where: { status: "IN_PROGRESS", student: { teacherId: teacher.id } },
+    include: {
+      lesson: { select: { titleRu: true, titleHe: true, durationMinutes: true, level: true, id: true } },
+      student: { select: { firstName: true } },
     },
-    {
-      title: "На проверку",
-      value: data.pendingHomework,
-      icon: ClipboardList,
-      href: "/teacher/homework",
-      color: "text-amber-600",
-      bg: "bg-amber-50 dark:bg-amber-950/30",
-      urgent: data.pendingHomework > 0,
+    orderBy: { assignedAt: "desc" },
+  });
+
+  const firstName = session?.user?.name?.split(" ")[0] ?? "Учитель";
+
+  // Weekly goal: completed lessons this week
+  const weekStart = new Date();
+  weekStart.setDate(weekStart.getDate() - weekStart.getDay() + 1);
+  weekStart.setHours(0, 0, 0, 0);
+
+  const completedThisWeek = await db.lessonAssignment.count({
+    where: {
+      completedAt: { gte: weekStart },
+      student: { teacherId: teacher.id },
     },
-    {
-      title: "Черновики уроков",
-      value: data.draftLessons,
-      icon: BookOpen,
-      href: "/teacher/lessons",
-      color: "text-violet-600",
-      bg: "bg-violet-50 dark:bg-violet-950/30",
-    },
-    {
-      title: "Новые заявки",
-      value: data.pendingInquiries,
-      icon: AlertCircle,
-      href: "/teacher/inquiries",
-      color: "text-green-600",
-      bg: "bg-green-50 dark:bg-green-950/30",
-      urgent: data.pendingInquiries > 0,
-    },
-  ];
+  });
+
+  const weekGoal = 3;
+  const weekProgress = Math.min(completedThisWeek, weekGoal);
+
+  const today = new Date();
+  const weekDays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Панель управления</h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            Добро пожаловать! Здесь всё необходимое для управления обучением.
-          </p>
-        </div>
+    <div className="p-5 max-w-2xl mx-auto space-y-6 pb-10">
+      {/* Greeting */}
+      <div className="pt-1">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">
+          Шалом, {firstName}! ☀️
+        </h1>
+      </div>
+
+      {/* Age filter + quick links */}
+      <div className="flex flex-wrap items-center gap-3">
+        {/* Pill filters */}
         <div className="flex gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href="/teacher/ai">
-              <Sparkles className="h-4 w-4" />
-              ИИ-помощник
-            </Link>
-          </Button>
-          <Button asChild size="sm">
-            <Link href="/teacher/lessons/new">
-              <PlusCircle className="h-4 w-4" />
-              Новый урок
+          <span className="bg-white border shadow-sm rounded-full px-4 py-1.5 text-sm font-medium cursor-default select-none">
+            Дети
+          </span>
+          <span className="rounded-full px-4 py-1.5 text-sm text-muted-foreground cursor-default select-none">
+            Взрослые 20+
+          </span>
+        </div>
+
+        <div className="flex items-center gap-4 ml-auto">
+          <Link
+            href="/teacher/students"
+            className="text-sm font-medium text-emerald-600 hover:text-emerald-700 flex items-center gap-1.5 transition-colors"
+          >
+            🔑 Доступ ученика
+          </Link>
+          <Button asChild variant="outline" size="sm" className="rounded-full">
+            <Link href="/teacher/materials/upload">
+              <PlusCircle className="h-3.5 w-3.5" />
+              Добавить материал
             </Link>
           </Button>
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat) => (
-          <Link key={stat.title} href={stat.href}>
-            <Card className="hover:shadow-md transition-shadow cursor-pointer">
-              <CardContent className="p-4">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">{stat.title}</p>
-                    <p className="text-3xl font-bold mt-1">{stat.value}</p>
-                  </div>
-                  <div className={`p-2 rounded-lg ${stat.bg}`}>
-                    <stat.icon className={`h-5 w-5 ${stat.color}`} />
-                  </div>
-                </div>
-                {stat.urgent && stat.value > 0 && (
-                  <Badge variant="warning" className="mt-2 text-xs">
-                    Требует внимания
-                  </Badge>
-                )}
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
+      {/* Fox illustration banner */}
+      <div className="relative rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 border border-amber-100 overflow-hidden h-48 flex items-center justify-center">
+        <span className="text-[9rem] leading-none select-none drop-shadow-sm">🦊</span>
+        <span className="absolute top-4 right-6 text-2xl opacity-50 select-none">✨</span>
+        <span className="absolute top-10 left-8 text-lg opacity-30 select-none">✨</span>
+        <span className="absolute bottom-6 right-12 text-sm opacity-25 select-none">✨</span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Upcoming lessons */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <CardTitle className="text-base font-semibold">
-              <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-violet-600" />
-                Ближайшие занятия
-              </div>
-            </CardTitle>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/teacher/calendar" className="text-xs text-muted-foreground">
-                Все <ArrowRight className="h-3 w-3 ml-1" />
+      {/* Current lesson card */}
+      <div className="bg-white border rounded-2xl p-5 shadow-sm">
+        <div className="flex items-center gap-2 mb-3">
+          <span className="text-xs bg-purple-50 text-purple-700 border border-purple-100 rounded-full px-3 py-1 font-medium">
+            Текущий урок
+          </span>
+          {currentAssignment && (
+            <span className="text-xs bg-gray-100 text-gray-600 rounded-full px-3 py-1 font-medium">
+              {currentAssignment.student.firstName}
+            </span>
+          )}
+        </div>
+
+        {currentAssignment ? (
+          <>
+            <h2 className="text-xl font-bold text-foreground leading-snug">
+              {currentAssignment.lesson.titleRu}
+            </h2>
+            {currentAssignment.lesson.titleHe && (
+              <p className="text-muted-foreground hebrew-text mt-0.5" dir="rtl">
+                {currentAssignment.lesson.titleHe}
+              </p>
+            )}
+            <div className="flex items-center gap-3 text-sm text-muted-foreground mt-2">
+              {currentAssignment.lesson.durationMinutes && (
+                <span className="flex items-center gap-1">
+                  <Clock className="h-3.5 w-3.5" />
+                  {currentAssignment.lesson.durationMinutes} мин
+                </span>
+              )}
+              {currentAssignment.lesson.level && (
+                <span>Уровень: {getLevelLabel(currentAssignment.lesson.level)}</span>
+              )}
+            </div>
+            <div className="flex items-center justify-between mt-4">
+              <Button
+                asChild
+                className="bg-gray-900 hover:bg-gray-800 text-white rounded-xl font-semibold"
+              >
+                <Link href={`/teacher/lessons/${currentAssignment.lesson.id}`}>
+                  <Play className="h-4 w-4" />
+                  Начать урок
+                </Link>
+              </Button>
+              <Button asChild variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
+                <Link href={`/teacher/lessons/${currentAssignment.lesson.id}/edit`}>
+                  <Pencil className="h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="text-muted-foreground text-sm mb-4">
+              {students.length > 0
+                ? "Нет активных уроков. Назначьте урок одному из учеников."
+                : "Добавьте учеников, чтобы начать."}
+            </p>
+            <Button asChild className="bg-gray-900 hover:bg-gray-800 text-white rounded-xl font-semibold" size="sm">
+              <Link href="/teacher/lessons/new">
+                <PlusCircle className="h-4 w-4" />
+                Создать урок
               </Link>
             </Button>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {data.upcomingEvents.length === 0 ? (
-              <div className="text-center py-6">
-                <p className="text-sm text-muted-foreground">Нет запланированных занятий</p>
-                <Button asChild variant="outline" size="sm" className="mt-3">
-                  <Link href="/teacher/calendar">
-                    <PlusCircle className="h-4 w-4 mr-1" />
-                    Запланировать
-                  </Link>
-                </Button>
-              </div>
-            ) : (
-              data.upcomingEvents.map((event) => (
-                <div key={event.id} className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors">
-                  <div className="p-2 rounded-lg bg-violet-100 dark:bg-violet-900/30">
-                    <Clock className="h-4 w-4 text-violet-600" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">
-                      {event.student.firstName} {event.student.lastName}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {formatDateTime(event.startAt)}
-                    </p>
-                  </div>
-                  <Badge variant="outline" className="text-xs shrink-0">
-                    {Math.round((event.endAt.getTime() - event.startAt.getTime()) / 60000)} мин
-                  </Badge>
-                </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Recent activity */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <CardTitle className="text-base font-semibold">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-green-600" />
-                Последние действия
-              </div>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {data.recentActivity.length === 0 ? (
-              <div className="text-center py-6">
-                <p className="text-sm text-muted-foreground">Нет последних действий</p>
-              </div>
-            ) : (
-              data.recentActivity.map((activity) => (
-                <div key={activity.id} className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
-                  <div className="p-2 rounded-lg bg-green-100 dark:bg-green-900/30">
-                    <CheckCircle className="h-4 w-4 text-green-600" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">
-                      {activity.student.firstName} {activity.student.lastName}
-                    </p>
-                    <p className="text-xs text-muted-foreground truncate">
-                      Завершил: {activity.lesson.titleRu}
-                    </p>
-                  </div>
-                  {activity.completedAt && (
-                    <span className="text-xs text-muted-foreground shrink-0">
-                      {new Date(activity.completedAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}
-                    </span>
-                  )}
-                </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
+          </>
+        )}
       </div>
 
-      {/* Quick actions */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold">Быстрые действия</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {[
-              { href: "/teacher/students/new", icon: Users, label: "Добавить ученика", color: "text-blue-600" },
-              { href: "/teacher/lessons/new", icon: BookOpen, label: "Создать урок", color: "text-violet-600" },
-              { href: "/teacher/materials/upload", icon: TrendingUp, label: "Загрузить материал", color: "text-amber-600" },
-              { href: "/teacher/ai", icon: Sparkles, label: "Создать с ИИ", color: "text-pink-600" },
-            ].map((action) => (
-              <Link
-                key={action.href}
-                href={action.href}
-                className="flex flex-col items-center gap-2 p-4 rounded-xl border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-              >
-                <action.icon className={`h-6 w-6 ${action.color} group-hover:scale-110 transition-transform`} />
-                <span className="text-xs text-center font-medium text-muted-foreground group-hover:text-foreground">
-                  {action.label}
+      {/* Materials for class */}
+      <section>
+        <h2 className="text-lg font-semibold mb-3">Материалы для занятий</h2>
+        <div className="grid grid-cols-2 gap-3">
+          {MATERIAL_CATEGORIES.map((cat) => (
+            <Link
+              key={cat.label}
+              href={cat.href}
+              className={`rounded-xl border p-4 ${cat.bg} hover:shadow-sm transition-all group`}
+            >
+              <span className="text-2xl block mb-2 group-hover:scale-110 transition-transform origin-left">
+                {cat.emoji}
+              </span>
+              <p className={`font-semibold text-sm ${cat.text}`}>{cat.label}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Schedule */}
+      <section>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-lg font-semibold">Расписание</h2>
+          <Link href="/teacher/calendar" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1">
+            Все <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <div className="bg-white border rounded-2xl divide-y overflow-hidden">
+          {upcomingEvents.length === 0 ? (
+            <div className="p-4 text-center text-sm text-muted-foreground">
+              Нет запланированных занятий
+            </div>
+          ) : (
+            upcomingEvents.map((event) => (
+              <div key={event.id} className="flex items-center gap-3 p-4">
+                <div className="p-2 rounded-xl bg-violet-50">
+                  <Calendar className="h-4 w-4 text-violet-600" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">
+                    {event.student.firstName} {event.student.lastName}
+                  </p>
+                  <p className="text-xs text-muted-foreground">{formatDateTime(event.startAt)}</p>
+                </div>
+                <span className="text-xs text-muted-foreground shrink-0">
+                  {Math.round((event.endAt.getTime() - event.startAt.getTime()) / 60000)} мин
                 </span>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+
+      {/* Weekly goal */}
+      <section>
+        <h2 className="text-lg font-semibold mb-3">Цель недели</h2>
+        <div className="bg-white border rounded-2xl p-4 space-y-3">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-medium">{weekProgress} из {weekGoal} уроков</span>
+            <span className="text-muted-foreground">{Math.round((weekProgress / weekGoal) * 100)}%</span>
+          </div>
+          <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+            <div
+              className="h-2 bg-gradient-to-r from-violet-400 to-purple-500 rounded-full transition-all"
+              style={{ width: `${(weekProgress / weekGoal) * 100}%` }}
+            />
+          </div>
+          {/* Week calendar */}
+          <div className="flex justify-between pt-1">
+            {weekDays.map((day, i) => {
+              const dayDate = new Date(weekStart);
+              dayDate.setDate(weekStart.getDate() + i);
+              const isToday = dayDate.toDateString() === today.toDateString();
+              const isPast = dayDate < today && !isToday;
+              return (
+                <div key={day} className="flex flex-col items-center gap-1">
+                  <span className="text-[10px] text-muted-foreground">{day}</span>
+                  <div
+                    className={`w-7 h-7 rounded-full border flex items-center justify-center text-xs font-medium transition-colors ${
+                      isToday
+                        ? "bg-violet-100 border-violet-300 text-violet-700"
+                        : isPast
+                        ? "border-gray-200 text-muted-foreground/50"
+                        : "border-gray-200 text-muted-foreground"
+                    }`}
+                  >
+                    {dayDate.getDate()}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Student lessons list */}
+      {recentAssignments.length > 0 && (
+        <section>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg font-semibold">Уроки ученика</h2>
+            <Link href="/teacher/lessons" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1">
+              Все <ChevronRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="bg-white border rounded-2xl divide-y overflow-hidden">
+            {recentAssignments.map((a) => (
+              <Link
+                key={a.id}
+                href={`/teacher/lessons/${a.lessonId}`}
+                className="flex items-center gap-3 p-4 hover:bg-gray-50 transition-colors group"
+              >
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate group-hover:text-violet-600 transition-colors">
+                    {a.lesson.titleRu}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {a.student.firstName} {a.student.lastName}
+                  </p>
+                </div>
+                {a.completedAt ? (
+                  <span className="text-xs bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-full px-2.5 py-0.5 font-medium flex items-center gap-1 shrink-0">
+                    <CheckCircle className="h-3 w-3" /> Пройден
+                  </span>
+                ) : (
+                  <span className="text-xs bg-blue-50 text-blue-700 border border-blue-100 rounded-full px-2.5 py-0.5 font-medium shrink-0">
+                    Новый
+                  </span>
+                )}
               </Link>
             ))}
           </div>
-        </CardContent>
-      </Card>
+        </section>
+      )}
+
+      {/* Quick links */}
+      <section className="flex gap-3">
+        <Link
+          href="/teacher/lessons"
+          className="flex-1 text-center text-sm text-violet-600 hover:text-violet-700 font-medium py-3 bg-violet-50 border border-violet-100 rounded-xl transition-colors hover:bg-violet-100"
+        >
+          Отчёт после урока
+        </Link>
+        <Link
+          href="/teacher/notes"
+          className="flex-1 text-center text-sm text-blue-600 hover:text-blue-700 font-medium py-3 bg-blue-50 border border-blue-100 rounded-xl transition-colors hover:bg-blue-100"
+        >
+          Заметки к уроку
+        </Link>
+      </section>
     </div>
   );
 }

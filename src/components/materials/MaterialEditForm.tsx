@@ -69,21 +69,43 @@ function FilePreview({ material }: { material: Material }) {
 
   if (type === "PDF") {
     return (
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center gap-3 p-4 bg-card border rounded-xl hover:border-primary/40 transition-colors group"
-      >
-        <div className="w-10 h-10 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-          <FileText className="w-5 h-5 text-red-600 dark:text-red-400" />
+      <div className="rounded-xl overflow-hidden border space-y-0">
+        <div style={{ height: "60vh" }}>
+          <iframe src={url} className="w-full h-full" title={material.title} />
         </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium truncate">{material.originalName ?? material.title}</p>
-          <p className="text-xs text-muted-foreground">PDF — открыть</p>
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-2 px-4 py-2.5 text-xs text-muted-foreground hover:text-foreground border-t transition-colors"
+        >
+          <ExternalLink className="w-3.5 h-3.5" />
+          Открыть в новой вкладке
+        </a>
+      </div>
+    )
+  }
+
+  if (
+    type === "DOCX" ||
+    material.mimeType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  ) {
+    const viewerUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`
+    return (
+      <div className="rounded-xl overflow-hidden border">
+        <div style={{ height: "60vh" }}>
+          <iframe src={viewerUrl} className="w-full h-full" title={material.title} />
         </div>
-        <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-      </a>
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-2 px-4 py-2.5 text-xs text-muted-foreground hover:text-foreground border-t transition-colors"
+        >
+          <ExternalLink className="w-3.5 h-3.5" />
+          Скачать оригинал
+        </a>
+      </div>
     )
   }
 
@@ -99,7 +121,7 @@ function FilePreview({ material }: { material: Material }) {
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium truncate">{material.originalName ?? material.title}</p>
-        <p className="text-xs text-muted-foreground">Скачать</p>
+        <p className="text-xs text-muted-foreground">Открыть</p>
       </div>
       <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
     </a>

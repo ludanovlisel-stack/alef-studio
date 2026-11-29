@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { downloadDriveFile } from "@/lib/drive"
-import { writeFile, mkdir } from "fs/promises"
-import path from "path"
+import { put } from "@vercel/blob"
 import { MaterialType, MaterialStatus } from "@prisma/client"
 
 const MIME_TO_TYPE: Record<string, MaterialType> = {
@@ -49,7 +48,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing fields" }, { status: 400 })
   }
 
-  // Check if already imported
   const existing = await db.driveSync.findUnique({ where: { driveFileId: fileId } })
   if (existing) {
     return NextResponse.json({ error: "Already imported", materialId: existing.materialId }, { status: 409 })
@@ -74,26 +72,33 @@ export async function POST(req: NextRequest) {
     },
   })
 
-  const uploadDir = path.join(process.cwd(), process.env.UPLOAD_DIR ?? "./uploads", "materials", material.id)
-  await mkdir(uploadDir, { recursive: true })
-  await writeFile(path.join(uploadDir, safeFileName), buffer)
+  try {
+    const blob = await put(`materials/${material.id}/${safeFileName}`, buffer, {
+      access: "public",
+      contentType: actualMime,
+    })
 
-  const storageUrl = `/api/files/materials/${material.id}/${encodeURIComponent(safeFileName)}`
+    await db.material.update({
+      where: { id: material.id },
+      data: { storageUrl: blob.url, status: "READY" as MaterialStatus },
+    })
 
-  await db.material.update({
-    where: { id: material.id },
-    data: { storageUrl, status: "READY" as MaterialStatus },
-  })
+    await db.driveSync.create({
+      data: {
+        materialId: material.id,
+        driveFileId: fileId,
+        driveFileVersion: driveFileVersion ?? null,
+        lastSyncAt: new Date(),
+        status: "synced",
+      },
+    })
 
-  await db.driveSync.create({
-    data: {
-      materialId: material.id,
-      driveFileId: fileId,
-      driveFileVersion: driveFileVersion ?? null,
-      lastSyncAt: new Date(),
-      status: "synced",
-    },
-  })
-
-  return NextResponse.json({ materialId: material.id, storageUrl })
+    return NextResponse.json({ materialId: material.id, storageUrl: blob.url })
+  } catch (err) {
+    await db.material.update({
+      where: { id: material.id },
+      data: { status: "ERROR" as MaterialStatus, errorMessage: String(err) },
+    })
+    return NextResponse.json({ error: "Import failed" }, { status: 500 })
+  }
 }
