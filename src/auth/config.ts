@@ -1,0 +1,90 @@
+import type { NextAuthConfig } from "next-auth";
+import Credentials from "next-auth/providers/credentials";
+import { db } from "@/server/db";
+import bcrypt from "bcryptjs";
+import { z } from "zod";
+
+const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6),
+});
+
+export const authConfig: NextAuthConfig = {
+  pages: {
+    signIn: "/login",
+    error: "/login",
+  },
+  callbacks: {
+    async jwt({ token, user }) {
+      if (user) {
+        token.id = user.id;
+        token.role = user.role;
+        token.locale = user.locale;
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      if (token) {
+        session.user.id = token.id as string;
+        session.user.role = token.role as string;
+        session.user.locale = token.locale as string;
+      }
+      return session;
+    },
+    authorized({ auth, request: { nextUrl } }) {
+      const isLoggedIn = !!auth?.user;
+      const isTeacherRoute = nextUrl.pathname.startsWith("/teacher");
+      const isStudentRoute = nextUrl.pathname.startsWith("/student");
+      const isAuthRoute = nextUrl.pathname.startsWith("/login") || nextUrl.pathname.startsWith("/register");
+
+      if (isAuthRoute) {
+        if (isLoggedIn) {
+          const role = auth.user.role;
+          return Response.redirect(new URL(role === "TEACHER" ? "/teacher" : "/student", nextUrl));
+        }
+        return true;
+      }
+
+      if (!isLoggedIn && (isTeacherRoute || isStudentRoute)) {
+        return Response.redirect(new URL("/login", nextUrl));
+      }
+
+      if (isTeacherRoute && auth?.user?.role !== "TEACHER") {
+        return Response.redirect(new URL("/student", nextUrl));
+      }
+
+      if (isStudentRoute && auth?.user?.role !== "STUDENT") {
+        return Response.redirect(new URL("/teacher", nextUrl));
+      }
+
+      return true;
+    },
+  },
+  providers: [
+    Credentials({
+      async authorize(credentials) {
+        const parsed = loginSchema.safeParse(credentials);
+        if (!parsed.success) return null;
+
+        const user = await db.user.findUnique({
+          where: { email: parsed.data.email, deletedAt: null },
+        });
+
+        if (!user || !user.hashedPassword) return null;
+
+        const isValid = await bcrypt.compare(parsed.data.password, user.hashedPassword);
+        if (!isValid) return null;
+
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          image: user.image,
+          role: user.role,
+          locale: user.locale,
+        };
+      },
+    }),
+  ],
+  session: { strategy: "jwt" },
+};

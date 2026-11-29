@@ -1,0 +1,93 @@
+import { auth } from "@/auth"
+import { redirect } from "next/navigation"
+import { db } from "@/server/db"
+import StudentLessonView from "@/components/student/StudentLessonView"
+
+interface Props {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ preview?: string }>
+}
+
+export default async function StudentLessonPage({ params, searchParams }: Props) {
+  const session = await auth()
+  if (!session?.user) redirect("/login")
+
+  const { id } = await params
+  const { preview } = await searchParams
+  const isPreview = preview === "1"
+
+  const lesson = await db.lesson.findUnique({
+    where: { id },
+    include: {
+      exercises: {
+        where: { isActive: true },
+        orderBy: { sortOrder: "asc" },
+      },
+    },
+  })
+
+  if (!lesson) redirect("/student/lessons")
+
+  const studentProfile = await db.studentProfile.findUnique({ where: { userId: session.user.id } })
+  if (!studentProfile) redirect("/student/setup")
+
+  // If not preview, verify the lesson is assigned to this student
+  const assignment = await db.lessonAssignment.findFirst({
+    where: {
+      lessonId: id,
+      studentId: studentProfile.id,
+      status: { not: "SKIPPED" },
+    },
+  })
+
+  if (!isPreview && !assignment) redirect("/student/lessons")
+
+  // Create or find lesson attempt (skip if preview)
+  let attemptId: string | undefined
+  if (!isPreview && assignment) {
+    const existing = await db.lessonAttempt.findFirst({
+      where: { assignmentId: assignment.id, completedAt: null },
+    })
+    if (existing) {
+      attemptId = existing.id
+    } else {
+      const created = await db.lessonAttempt.create({
+        data: {
+          assignmentId: assignment.id,
+          isPreview: false,
+        },
+      })
+      attemptId = created.id
+    }
+  }
+
+  return (
+    <StudentLessonView
+      lesson={{
+        id: lesson.id,
+        titleRu: lesson.titleRu,
+        titleHe: lesson.titleHe ?? undefined,
+        descriptionRu: lesson.descriptionRu ?? undefined,
+        content: lesson.content,
+        level: lesson.level,
+        durationMinutes: lesson.durationMinutes ?? undefined,
+        exercises: lesson.exercises.map((ex) => ({
+          id: ex.id,
+          type: ex.type,
+          level: ex.level,
+          titleRu: ex.titleRu ?? undefined,
+          instructions: ex.instructions ?? undefined,
+          content: ex.content as never,
+          correctAnswer: ex.correctAnswer as never,
+          explanation: ex.explanation ?? undefined,
+          durationSeconds: ex.durationSeconds ?? undefined,
+          sortOrder: ex.sortOrder,
+          lessonId: ex.lessonId ?? undefined,
+          hints: ex.hints as string[] | undefined,
+        })),
+      }}
+      isPreview={isPreview}
+      lessonAttemptId={attemptId}
+    />
+  )
+}
