@@ -14,12 +14,14 @@ const teacherCrumbs: Record<string, string> = {
   "/teacher/students": "Ученики",
   "/teacher/analytics": "Аналитика",
   "/teacher/courses": "Курсы",
-  "/teacher/materials": "Материалы",
-  "/teacher/flashcards": "Карточки",
-  "/teacher/ai": "ИИ-помощник",
+  "/teacher/materials": "Библиотека",
+  "/teacher/flashcards": "Мои материалы",
+  "/teacher/ai": "Подготовка уроков",
   "/teacher/calendar": "Календарь",
-  "/teacher/notes": "Заметки",
+  "/teacher/yael": "YAEL / YAELNET",
+  "/teacher/review": "Повторение",
   "/teacher/homework": "Домашние задания",
+  "/teacher/notes": "Заметки",
   "/teacher/settings": "Настройки",
   "/teacher/diagnostics": "Диагностика",
 };
@@ -55,9 +57,9 @@ export function Header({ role }: HeaderProps) {
   const isRoot = matchedKey === `/${role}`;
 
   return (
-    <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b bg-foreground px-4">
+    <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-white/30 bg-white/40 backdrop-blur-md px-4">
       <button
-        className="lg:hidden p-1.5 rounded-md text-background/70 hover:text-background hover:bg-white/10 transition-colors"
+        className="lg:hidden p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
         aria-label="Меню"
       >
         <Menu className="h-4 w-4" />
@@ -65,11 +67,11 @@ export function Header({ role }: HeaderProps) {
 
       {/* Breadcrumb */}
       <nav className="flex items-center gap-1 text-sm min-w-0">
-        <span className="text-background/60 font-medium shrink-0">{rootLabel[role]}</span>
+        <span className="text-muted-foreground font-medium shrink-0">{rootLabel[role]}</span>
         {!isRoot && pageName && (
           <>
-            <ChevronRight className="h-3.5 w-3.5 text-background/40 shrink-0" />
-            <span className="text-background font-semibold truncate">{pageName}</span>
+            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
+            <span className="text-foreground font-semibold truncate">{pageName}</span>
           </>
         )}
       </nav>

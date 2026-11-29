@@ -4,113 +4,175 @@ import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
 import Link from "next/link"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { getLevelLabel } from "@/lib/utils"
-import { Plus, BookOpen, Clock, Edit3, Eye, Archive } from "lucide-react"
+import { Plus, CheckCircle, FileEdit, Archive, Clock } from "lucide-react"
+import { LessonsSearch } from "@/components/teacher/LessonsSearch"
 
-const statusLabel: Record<string, { label: string; className: string }> = {
-  DRAFT: { label: "Черновик", className: "bg-yellow-100 text-yellow-800" },
-  PUBLISHED: { label: "Опубликован", className: "bg-green-100 text-green-800" },
-  ARCHIVED: { label: "Архив", className: "bg-gray-100 text-gray-600" },
+export const metadata = { title: "Мои уроки" }
+
+type Tab = "all" | "done" | "new" | "archive"
+
+const TAB_LABELS: Record<Tab, string> = {
+  all: "Все",
+  done: "Пройденные",
+  new: "Новые",
+  archive: "Архив",
 }
 
-export default async function LessonsPage() {
+export default async function LessonsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string; q?: string }>
+}) {
   const session = await auth()
   if (!session?.user) redirect("/login")
+
+  const sp = await searchParams
+  const tab = (sp.tab ?? "all") as Tab
+  const q = sp.q ?? ""
+
+  const statusFilter =
+    tab === "done"
+      ? { status: "PUBLISHED" as const }
+      : tab === "new"
+      ? { status: "DRAFT" as const }
+      : tab === "archive"
+      ? { status: "ARCHIVED" as const }
+      : { status: { not: "ARCHIVED" as const } }
 
   const lessons = await db.lesson.findMany({
     where: {
       authorId: session.user.id,
       deletedAt: null,
-      status: { not: "ARCHIVED" },
+      ...statusFilter,
+      ...(q
+        ? {
+            OR: [
+              { titleRu: { contains: q, mode: "insensitive" } },
+              { titleHe: { contains: q, mode: "insensitive" } },
+              { tags: { has: q } },
+            ],
+          }
+        : {}),
     },
-    orderBy: { updatedAt: "desc" },
+    include: {
+      _count: { select: { flashcards: true } },
+    },
+    orderBy: { createdAt: "asc" },
   })
 
-  const draftCount = lessons.filter((l) => l.status === "DRAFT").length
-  const publishedCount = lessons.filter((l) => l.status === "PUBLISHED").length
+  const allCount = await db.lesson.count({
+    where: { authorId: session.user.id, deletedAt: null, status: { not: "ARCHIVED" } },
+  })
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
+    <div className="p-5 max-w-2xl mx-auto space-y-5 pb-10">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Уроки</h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            {draftCount} черновик{draftCount !== 1 ? "а" : ""} · {publishedCount} опубликовано
-          </p>
-        </div>
-        <Link href="/teacher/lessons/new">
-          <Button>
-            <Plus className="w-4 h-4 mr-2" />
-            Создать урок
-          </Button>
-        </Link>
+      <div className="pt-1 flex items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">Мои уроки</h1>
+        <Button asChild className="bg-gray-900 hover:bg-gray-800 text-white rounded-xl font-semibold shrink-0" size="sm">
+          <Link href="/teacher/lessons/new">
+            <Plus className="h-4 w-4" />
+            Новый урок
+          </Link>
+        </Button>
       </div>
 
-      {lessons.length === 0 ? (
-        <div className="text-center py-20">
-          <BookOpen className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-40" />
-          <h2 className="text-lg font-medium text-foreground mb-2">Нет уроков</h2>
-          <p className="text-muted-foreground mb-6">Создайте первый урок, чтобы начать работу</p>
-          <Link href="/teacher/lessons/new">
-            <Button>
-              <Plus className="w-4 h-4 mr-2" />
-              Создать урок
-            </Button>
+      {/* Tabs */}
+      <div className="flex gap-1 p-1 bg-muted rounded-xl">
+        {(["all", "done", "new", "archive"] as Tab[]).map((t) => (
+          <Link
+            key={t}
+            href={`/teacher/lessons?tab=${t}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
+            className={`flex-1 text-center text-sm font-medium py-1.5 rounded-lg transition-all ${
+              tab === t
+                ? "bg-background shadow-sm text-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {TAB_LABELS[t]}
           </Link>
+        ))}
+      </div>
+
+      {/* Search */}
+      <LessonsSearch defaultValue={q} tab={tab} />
+
+      {/* Lesson list */}
+      {lessons.length === 0 ? (
+        <div className="text-center py-16 bg-white border rounded-2xl">
+          <p className="text-muted-foreground text-sm">
+            {q ? "Уроки не найдены" : tab === "archive" ? "Нет архивных уроков" : "Нет уроков"}
+          </p>
+          {tab === "all" && !q && (
+            <Button asChild className="mt-4 bg-gray-900 hover:bg-gray-800 text-white rounded-xl" size="sm">
+              <Link href="/teacher/lessons/new">
+                <Plus className="h-4 w-4" />
+                Создать первый урок
+              </Link>
+            </Button>
+          )}
         </div>
       ) : (
-        <div className="space-y-3">
-          {lessons.map((lesson) => {
-            const st = statusLabel[lesson.status] ?? statusLabel.DRAFT
+        <div className="space-y-2">
+          {lessons.map((lesson, idx) => {
+            const num = String(idx + 1).padStart(2, "0")
+            const isPublished = lesson.status === "PUBLISHED"
+            const isDraft = lesson.status === "DRAFT"
+            const isArchived = lesson.status === "ARCHIVED"
+
             return (
-              <div
+              <Link
                 key={lesson.id}
-                className="flex items-center gap-4 p-4 bg-card border border-border rounded-lg hover:border-primary/40 transition-colors group"
+                href={`/teacher/lessons/${lesson.id}`}
+                className="flex items-center gap-3 p-4 bg-white border rounded-2xl hover:shadow-sm transition-all group"
               >
+                {/* Number */}
+                <span className="text-sm font-bold text-muted-foreground/50 w-7 shrink-0 tabular-nums">
+                  {num}
+                </span>
+
+                {/* Status icon */}
+                <div className="shrink-0">
+                  {isPublished && <CheckCircle className="h-4 w-4 text-emerald-500" />}
+                  {isDraft && <FileEdit className="h-4 w-4 text-amber-400" />}
+                  {isArchived && <Archive className="h-4 w-4 text-muted-foreground/40" />}
+                </div>
+
+                {/* Title */}
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${st.className}`}>
-                      {st.label}
-                    </span>
-                    <Badge variant="outline" className="text-xs">
-                      {getLevelLabel(lesson.level, "ru")}
-                    </Badge>
-                    {lesson.tags.slice(0, 3).map((tag) => (
-                      <Badge key={tag} variant="secondary" className="text-xs">
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                  <h3 className="font-medium text-foreground truncate">{lesson.titleRu}</h3>
+                  <p className="text-sm font-medium truncate group-hover:text-violet-600 transition-colors">
+                    {lesson.titleRu}
+                  </p>
                   {lesson.titleHe && (
-                    <p className="text-sm text-muted-foreground hebrew-text" dir="rtl">
+                    <p className="text-xs text-muted-foreground hebrew-text truncate" dir="rtl">
                       {lesson.titleHe}
                     </p>
                   )}
-                  {lesson.descriptionRu && (
-                    <p className="text-sm text-muted-foreground mt-1 line-clamp-1">{lesson.descriptionRu}</p>
-                  )}
                 </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground shrink-0">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>{lesson.durationMinutes} мин</span>
-                </div>
-                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Link href={`/teacher/lessons/${lesson.id}/preview`}>
-                    <Button size="icon" variant="ghost" title="Предпросмотр">
-                      <Eye className="w-4 h-4" />
-                    </Button>
-                  </Link>
-                  <Link href={`/teacher/lessons/${lesson.id}`}>
-                    <Button size="icon" variant="ghost" title="Редактировать">
-                      <Edit3 className="w-4 h-4" />
-                    </Button>
-                  </Link>
-                </div>
-              </div>
+
+                {/* Duration */}
+                {lesson.durationMinutes && (
+                  <span className="text-xs text-muted-foreground shrink-0 flex items-center gap-1">
+                    <Clock className="h-3 w-3" />
+                    {lesson.durationMinutes} мин
+                  </span>
+                )}
+
+                {/* Badge */}
+                <span
+                  className={`text-xs font-semibold rounded-full px-2.5 py-0.5 shrink-0 ${
+                    isPublished
+                      ? "bg-emerald-50 text-emerald-700 border border-emerald-100"
+                      : isArchived
+                      ? "bg-gray-100 text-gray-500"
+                      : "bg-amber-50 text-amber-700 border border-amber-100"
+                  }`}
+                >
+                  {isPublished ? "✓ Пройден" : isArchived ? "Архив" : "Черновик"}
+                </span>
+              </Link>
             )
           })}
         </div>

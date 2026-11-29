@@ -4,21 +4,28 @@ import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
 import Link from "next/link"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Plus, ClipboardList, Clock, CheckCircle2, AlertCircle, ChevronRight, BookOpen } from "lucide-react"
+import { Plus, BookOpen, ChevronDown } from "lucide-react"
+import { StudentSelector } from "@/components/teacher/StudentSelector"
 
 export const metadata = { title: "Домашние задания" }
 
-const STATUS_CONFIG = {
-  NOT_STARTED: { label: "Не начато", color: "bg-gray-100 text-gray-700", icon: Clock },
-  IN_PROGRESS: { label: "Выполняется", color: "bg-blue-100 text-blue-700", icon: Clock },
-  SUBMITTED: { label: "На проверке", color: "bg-orange-100 text-orange-700", icon: AlertCircle },
-  REVIEWED: { label: "Проверено", color: "bg-green-100 text-green-700", icon: CheckCircle2 },
-  OVERDUE: { label: "Просрочено", color: "bg-red-100 text-red-700", icon: AlertCircle },
-} as const
+const TAB_LABELS = { assigned: "Задано ученику", all: "Все задания" } as const
+type Tab = keyof typeof TAB_LABELS
 
-export default async function TeacherHomeworkPage() {
+const STATUS_LABELS: Record<string, string> = {
+  NOT_STARTED: "Не начато",
+  IN_PROGRESS: "Выполняется",
+  SUBMITTED: "На проверке",
+  REVIEWED: "Проверено",
+  OVERDUE: "Просрочено",
+}
+
+export default async function TeacherHomeworkPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ student?: string; tab?: string }>
+}) {
   const session = await auth()
   if (session?.user?.role !== "TEACHER") redirect("/login")
 
@@ -26,159 +33,126 @@ export default async function TeacherHomeworkPage() {
   if (!teacher) redirect("/login")
 
   const students = await db.studentProfile.findMany({
-    where: { teacherId: teacher.id, archivedAt: null },
-    include: { user: { select: { name: true, email: true } } },
-    orderBy: { createdAt: "asc" },
+    where: { teacherId: teacher.id, archivedAt: null, isActive: true },
+    select: { id: true, firstName: true, lastName: true },
+    orderBy: { firstName: "asc" },
   })
 
-  const studentIds = students.map((s) => s.id)
+  const sp = await searchParams
+  const tab = (sp.tab ?? "assigned") as Tab
+  const selectedId = sp.student ?? students[0]?.id
+  const student = students.find((s) => s.id === selectedId) ?? students[0]
+
+  const statusFilter = tab === "assigned"
+    ? { status: { in: ["NOT_STARTED", "IN_PROGRESS", "SUBMITTED"] as ["NOT_STARTED", "IN_PROGRESS", "SUBMITTED"] } }
+    : {}
 
   const homeworks = await db.homeworkAssignment.findMany({
-    where: { studentId: { in: studentIds } },
+    where: {
+      student: { teacherId: teacher.id },
+      ...(student ? { studentId: student.id } : {}),
+      ...statusFilter,
+    },
     include: {
-      student: { include: { user: { select: { name: true, email: true } } } },
+      student: { select: { firstName: true, lastName: true } },
       lesson: { select: { titleRu: true } },
-      submission: { select: { submittedAt: true } },
     },
     orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }],
+    take: 30,
   })
 
-  const pending = homeworks.filter((h) => h.status === "SUBMITTED")
-  const active = homeworks.filter((h) => ["NOT_STARTED", "IN_PROGRESS"].includes(h.status))
-  const done = homeworks.filter((h) => ["REVIEWED", "OVERDUE"].includes(h.status))
-
   return (
-    <div className="p-6 max-w-4xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
+    <div className="p-5 max-w-2xl mx-auto space-y-5 pb-10">
+      {/* Header */}
+      <div className="pt-1 flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Домашние задания</h1>
-          <p className="text-sm text-muted-foreground mt-1">Задания для учеников и их выполнение</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Домашние задания</h1>
+          <p className="text-sm text-muted-foreground mt-1">Назначай задания и отмечай выполненные шаги.</p>
         </div>
-        {students.length > 0 && (
-          <Button asChild>
-            <Link href="/teacher/homework/new">
-              <Plus className="w-4 h-4 mr-2" />
-              Новое задание
-            </Link>
-          </Button>
-        )}
+        <StudentSelector students={students} selectedId={selectedId ?? ""} basePath="/teacher/homework" />
       </div>
 
-      {students.length === 0 ? (
-        <div className="text-center py-16 bg-card border rounded-xl">
-          <ClipboardList className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-30" />
-          <p className="text-muted-foreground mb-3">Сначала добавьте учеников</p>
-          <Button asChild variant="outline">
-            <Link href="/teacher/students/new">Добавить ученика</Link>
-          </Button>
-        </div>
-      ) : homeworks.length === 0 ? (
-        <div className="text-center py-16 bg-card border rounded-xl">
-          <ClipboardList className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-30" />
-          <p className="text-muted-foreground mb-4">Заданий пока нет</p>
-          <Button asChild>
-            <Link href="/teacher/homework/new">
-              <Plus className="w-4 h-4 mr-2" />
-              Создать первое задание
-            </Link>
+      {/* Tabs */}
+      <div className="flex gap-1 p-1 bg-muted rounded-xl">
+        {(Object.keys(TAB_LABELS) as Tab[]).map((t) => (
+          <Link
+            key={t}
+            href={`/teacher/homework?tab=${t}${student ? `&student=${student.id}` : ""}`}
+            className={`flex-1 text-center text-sm font-medium py-1.5 rounded-lg transition-all ${
+              tab === t
+                ? "bg-background shadow-sm text-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {TAB_LABELS[t]}
+          </Link>
+        ))}
+      </div>
+
+      {/* Topic filter */}
+      <div className="relative">
+        <select className="w-full appearance-none bg-white border rounded-xl pl-4 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-200">
+          <option>Все темы</option>
+        </select>
+        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+      </div>
+
+      {/* New homework button */}
+      <Button asChild className="w-full bg-gray-900 hover:bg-gray-800 text-white rounded-xl font-semibold" size="sm">
+        <Link href="/teacher/homework/new">
+          <Plus className="h-4 w-4" />
+          Новое задание
+        </Link>
+      </Button>
+
+      {/* Homework list / empty state */}
+      {homeworks.length === 0 ? (
+        <div className="bg-white border rounded-2xl p-10 text-center shadow-sm space-y-3">
+          <BookOpen className="h-10 w-10 text-muted-foreground/30 mx-auto" />
+          <p className="font-semibold text-foreground">Домашних заданий пока нет</p>
+          <Button asChild variant="outline" size="sm" className="rounded-xl">
+            <Link href="/teacher/homework/new">Выбрать задание</Link>
           </Button>
         </div>
       ) : (
-        <div className="space-y-8">
-          {/* На проверке */}
-          {pending.length > 0 && (
-            <section>
-              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-orange-500" />
-                На проверке ({pending.length})
-              </h2>
-              <div className="space-y-2">
-                {pending.map((hw) => <HomeworkRow key={hw.id} hw={hw} />)}
+        <div className="space-y-2">
+          {homeworks.map((hw) => (
+            <Link
+              key={hw.id}
+              href={`/teacher/homework/${hw.id}`}
+              className="flex items-center gap-3 p-4 bg-white border rounded-2xl hover:shadow-sm transition-all group"
+            >
+              <div className="w-9 h-9 rounded-full bg-violet-100 flex items-center justify-center shrink-0 font-semibold text-violet-700 text-sm">
+                {hw.student.firstName[0]}
               </div>
-            </section>
-          )}
-
-          {/* Активные */}
-          {active.length > 0 && (
-            <section>
-              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-                Активные ({active.length})
-              </h2>
-              <div className="space-y-2">
-                {active.map((hw) => <HomeworkRow key={hw.id} hw={hw} />)}
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold truncate group-hover:text-violet-600 transition-colors">
+                  {hw.title}
+                </p>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
+                  <span>{hw.student.firstName} {hw.student.lastName}</span>
+                  {hw.lesson && <><span>·</span><span>{hw.lesson.titleRu}</span></>}
+                </div>
               </div>
-            </section>
-          )}
-
-          {/* Завершённые */}
-          {done.length > 0 && (
-            <section>
-              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-                Завершённые ({done.length})
-              </h2>
-              <div className="space-y-2 opacity-70">
-                {done.map((hw) => <HomeworkRow key={hw.id} hw={hw} />)}
+              <div className="shrink-0 text-right">
+                <span className={`text-xs font-medium rounded-full px-2.5 py-0.5 ${
+                  hw.status === "SUBMITTED" ? "bg-orange-100 text-orange-700" :
+                  hw.status === "REVIEWED" ? "bg-emerald-100 text-emerald-700" :
+                  hw.status === "OVERDUE" ? "bg-red-100 text-red-700" :
+                  "bg-gray-100 text-gray-600"
+                }`}>
+                  {STATUS_LABELS[hw.status] ?? hw.status}
+                </span>
+                {hw.dueDate && (
+                  <p className="text-[10px] text-muted-foreground mt-1">
+                    до {new Date(hw.dueDate).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}
+                  </p>
+                )}
               </div>
-            </section>
-          )}
+            </Link>
+          ))}
         </div>
       )}
     </div>
-  )
-}
-
-function HomeworkRow({ hw }: {
-  hw: {
-    id: string
-    title: string
-    status: string
-    dueDate: Date | null
-    student: { user: { name: string | null; email: string } }
-    lesson: { titleRu: string } | null
-    submission: { submittedAt: Date } | null
-  }
-}) {
-  const cfg = STATUS_CONFIG[hw.status as keyof typeof STATUS_CONFIG] ?? STATUS_CONFIG.NOT_STARTED
-  const StatusIcon = cfg.icon
-  const isOverdue = hw.dueDate && hw.dueDate < new Date() && hw.status === "NOT_STARTED"
-  const displayName = hw.student.user.name ?? hw.student.user.email
-
-  return (
-    <Link
-      href={`/teacher/homework/${hw.id}`}
-      className="flex items-center gap-4 p-4 bg-card border rounded-xl hover:border-primary/40 hover:shadow-sm transition-all group"
-    >
-      {/* Avatar */}
-      <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0 font-semibold text-primary text-sm">
-        {displayName.charAt(0).toUpperCase()}
-      </div>
-
-      {/* Info */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-          <span className="font-medium text-sm text-foreground">{hw.title}</span>
-          <span className={`text-xs px-2 py-0.5 rounded-full font-medium flex items-center gap-1 ${isOverdue ? "bg-red-100 text-red-700" : cfg.color}`}>
-            <StatusIcon className="w-3 h-3" />
-            {isOverdue ? "Просрочено" : cfg.label}
-          </span>
-        </div>
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span>{displayName}</span>
-          {hw.lesson && (
-            <span className="flex items-center gap-1">
-              <BookOpen className="w-3 h-3" />
-              {hw.lesson.titleRu}
-            </span>
-          )}
-          {hw.dueDate && (
-            <span className={isOverdue ? "text-red-500" : ""}>
-              до {new Date(hw.dueDate).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}
-            </span>
-          )}
-        </div>
-      </div>
-
-      <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 group-hover:text-primary transition-colors" />
-    </Link>
   )
 }

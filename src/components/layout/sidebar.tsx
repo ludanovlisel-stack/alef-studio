@@ -9,9 +9,9 @@ import {
   LayoutDashboard, Users, BookOpen, Library,
   ClipboardList, CreditCard, FileText, BarChart2,
   Sparkles, Settings, LogOut, Globe, GraduationCap,
-  Home, Target, BookMarked, TrendingUp,
+  Home, Target, BookMarked, TrendingUp, CalendarDays, RefreshCw,
+  ChevronRight,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 type Locale = "ru" | "he";
 
@@ -20,7 +20,6 @@ interface NavItem {
   label: string;
   labelHe: string;
   icon: React.ElementType;
-  badge?: string;
 }
 
 interface NavGroup {
@@ -37,7 +36,7 @@ interface SidebarProps {
 
 const teacherGroups: NavGroup[] = [
   {
-    label: "МОЙ КАБИНЕТ",
+    label: "Кабинет",
     labelHe: "הלוח שלי",
     items: [
       { href: "/teacher",           label: "Обзор",          labelHe: "סקירה",           icon: LayoutDashboard },
@@ -48,35 +47,38 @@ const teacherGroups: NavGroup[] = [
     ],
   },
   {
-    label: "ПРАКТИКА",
+    label: "Практика",
     labelHe: "תרגול",
     items: [
-      { href: "/teacher/materials",  label: "Библиотека",          labelHe: "ספרייה",         icon: Library },
-      { href: "/teacher/flashcards", label: "Мои материалы",        labelHe: "החומרים שלי",   icon: FileText },
-      { href: "/teacher/ai",         label: "Подготовка уроков",    labelHe: "הכנת שיעורים",  icon: Sparkles },
+      { href: "/teacher/materials",  label: "Библиотека",       labelHe: "ספרייה",         icon: Library },
+      { href: "/teacher/flashcards", label: "Материалы",        labelHe: "החומרים שלי",    icon: FileText },
+      { href: "/teacher/ai",         label: "Подготовка",       labelHe: "הכנת שיעורים",   icon: Sparkles },
+      { href: "/teacher/calendar",   label: "Календарь",        labelHe: "לוח שנה",         icon: CalendarDays },
+      { href: "/teacher/review",     label: "Повторение",       labelHe: "חזרה",             icon: RefreshCw },
+      { href: "/teacher/homework",   label: "Д/З",              labelHe: "שיעורי בית",      icon: ClipboardList },
     ],
   },
 ];
 
 const studentGroups: NavGroup[] = [
   {
-    label: "МОЙ КАБИНЕТ",
+    label: "Кабинет",
     labelHe: "הלוח שלי",
     items: [
       { href: "/student",           label: "Обзор",              labelHe: "סקירה",            icon: Home },
       { href: "/student/lessons",   label: "Мои уроки",          labelHe: "השיעורים שלי",     icon: BookOpen },
       { href: "/student/progress",  label: "Прогресс",           labelHe: "ההתקדמות שלי",     icon: BarChart2 },
-      { href: "/student/program",   label: "Моя программа",      labelHe: "התוכנית שלי",      icon: Target },
+      { href: "/student/program",   label: "Программа",          labelHe: "התוכנית שלי",      icon: Target },
     ],
   },
   {
-    label: "ПРАКТИКА",
+    label: "Практика",
     labelHe: "תרגול",
     items: [
-      { href: "/student/materials",  label: "Материалы",          labelHe: "חומרי לימוד",    icon: BookMarked },
-      { href: "/student/flashcards", label: "Личный словарь",     labelHe: "אוצר מילים",     icon: CreditCard },
-      { href: "/student/homework",   label: "Домашние задания",   labelHe: "שיעורי בית",     icon: ClipboardList },
-      { href: "/student/notes",      label: "Мои заметки",        labelHe: "ההערות שלי",     icon: FileText },
+      { href: "/student/materials",  label: "Материалы",        labelHe: "חומרי לימוד",    icon: BookMarked },
+      { href: "/student/flashcards", label: "Словарь",          labelHe: "אוצר מילים",     icon: CreditCard },
+      { href: "/student/homework",   label: "Д/З",              labelHe: "שיעורי בית",     icon: ClipboardList },
+      { href: "/student/notes",      label: "Заметки",          labelHe: "ההערות שלי",     icon: FileText },
     ],
   },
 ];
@@ -87,15 +89,24 @@ export function Sidebar({ role, studentName, teacherName }: SidebarProps) {
   const displayName = role === "teacher" ? teacherName : studentName;
 
   const [locale, setLocale] = useState<Locale>("ru");
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("lang") as Locale | null;
-    if (saved === "ru" || saved === "he") setLocale(saved);
+    const savedLang = localStorage.getItem("lang") as Locale | null;
+    if (savedLang === "ru" || savedLang === "he") setLocale(savedLang);
+    const savedExpanded = localStorage.getItem("sidebar-expanded");
+    if (savedExpanded === "true") setExpanded(true);
   }, []);
 
   function switchLocale(next: Locale) {
     setLocale(next);
     localStorage.setItem("lang", next);
+  }
+
+  function toggleExpanded() {
+    const next = !expanded;
+    setExpanded(next);
+    localStorage.setItem("sidebar-expanded", String(next));
   }
 
   function isActive(href: string) {
@@ -104,37 +115,95 @@ export function Sidebar({ role, studentName, teacherName }: SidebarProps) {
   }
 
   const isHe = locale === "he";
+  const allItems = groups.flatMap((g) => g.items);
 
-  return (
-    <div
-      className={cn(
-        "flex flex-col h-full bg-card border-r w-[var(--sidebar-width)] shrink-0",
-        isHe && "font-hebrew"
-      )}
-    >
-      {/* Logo */}
-      <div className="flex items-center gap-3 px-4 py-5 border-b">
-        <div className="w-9 h-9 rounded-xl bg-foreground flex items-center justify-center shrink-0">
-          <span className="text-background font-bold text-lg">א</span>
+  if (!expanded) {
+    return (
+      <div className="flex flex-col h-full w-16 bg-zinc-900 shrink-0">
+        {/* Logo */}
+        <div className="flex items-center justify-center py-5 border-b border-zinc-800">
+          <button
+            onClick={toggleExpanded}
+            className="w-9 h-9 rounded-xl bg-violet-500 flex items-center justify-center hover:bg-violet-400 transition-colors"
+            title="Развернуть меню"
+          >
+            <span className="text-white font-bold text-lg">א</span>
+          </button>
         </div>
-        <div>
-          <div className="font-bold text-sm leading-tight">
-            {isHe ? "אלף." : "Алеф."}
-          </div>
-          <div className="text-xs text-muted-foreground leading-tight">
-            {isHe ? "סטודיו לעברית" : "студия иврита"}
+
+        {/* Icons */}
+        <nav className="flex-1 flex flex-col items-center gap-1 px-2 py-4 overflow-y-auto">
+          {allItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              title={isHe ? item.labelHe : item.label}
+              className={cn(
+                "flex items-center justify-center w-10 h-10 rounded-xl transition-all",
+                isActive(item.href)
+                  ? "bg-violet-500/20 text-violet-300"
+                  : "text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800"
+              )}
+            >
+              <item.icon className="h-[18px] w-[18px]" />
+            </Link>
+          ))}
+        </nav>
+
+        {/* Bottom */}
+        <div className="flex flex-col items-center gap-1 px-2 py-4 border-t border-zinc-800">
+          <Link
+            href={role === "teacher" ? "/teacher/settings" : "/student/settings"}
+            title="Настройки"
+            className="flex items-center justify-center w-10 h-10 rounded-xl text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-all"
+          >
+            <Settings className="h-[18px] w-[18px]" />
+          </Link>
+          <button
+            onClick={() => signOut({ callbackUrl: "/login" })}
+            title="Выйти"
+            className="flex items-center justify-center w-10 h-10 rounded-xl text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-all"
+          >
+            <LogOut className="h-[18px] w-[18px]" />
+          </button>
+          <div className="mt-1 w-8 h-8 rounded-full bg-amber-900/50 flex items-center justify-center text-sm select-none">
+            🦊
           </div>
         </div>
       </div>
+    );
+  }
 
-      {/* Nav groups */}
-      <nav
-        className={cn("flex-1 px-3 py-4 overflow-y-auto scrollbar-thin space-y-5", isHe && "direction-rtl")}
-        dir={isHe ? "rtl" : "ltr"}
-      >
+  // Expanded sidebar
+  return (
+    <div className={cn("flex flex-col h-full w-[260px] bg-zinc-900 shrink-0", isHe && "font-hebrew")}>
+      {/* Logo */}
+      <div className="flex items-center gap-3 px-4 py-5 border-b border-zinc-800">
+        <div className="w-9 h-9 rounded-xl bg-violet-500 flex items-center justify-center shrink-0">
+          <span className="text-white font-bold text-lg">א</span>
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="font-bold text-sm text-white leading-tight">
+            {isHe ? "אלף." : "Алеф."}
+          </div>
+          <div className="text-xs text-zinc-400 leading-tight">
+            {isHe ? "סטודיו לעברית" : "студия иврита"}
+          </div>
+        </div>
+        <button
+          onClick={toggleExpanded}
+          className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
+          title="Свернуть меню"
+        >
+          <ChevronRight className="h-4 w-4 rotate-180" />
+        </button>
+      </div>
+
+      {/* Nav */}
+      <nav className={cn("flex-1 px-3 py-4 overflow-y-auto space-y-5")} dir={isHe ? "rtl" : "ltr"}>
         {groups.map((group) => (
           <div key={group.label}>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70 px-3 mb-1.5">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-600 px-3 mb-1.5">
               {isHe ? group.labelHe : group.label}
             </p>
             <div className="space-y-0.5">
@@ -142,15 +211,15 @@ export function Sidebar({ role, studentName, teacherName }: SidebarProps) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={cn("sidebar-link", isActive(item.href) && "active")}
+                  className={cn(
+                    "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all",
+                    isActive(item.href)
+                      ? "bg-violet-500/15 text-violet-300"
+                      : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800"
+                  )}
                 >
                   <item.icon className="h-4 w-4 shrink-0" />
                   <span className="truncate">{isHe ? item.labelHe : item.label}</span>
-                  {item.badge && (
-                    <span className="ml-auto text-xs bg-primary/10 text-primary rounded-full px-2 py-0.5">
-                      {item.badge}
-                    </span>
-                  )}
                 </Link>
               ))}
             </div>
@@ -159,16 +228,16 @@ export function Sidebar({ role, studentName, teacherName }: SidebarProps) {
       </nav>
 
       {/* Bottom */}
-      <div className="px-3 py-4 border-t space-y-2">
+      <div className="px-3 py-4 border-t border-zinc-800 space-y-1">
         {/* Language toggle */}
-        <div className="flex items-center gap-1 p-1 bg-muted rounded-lg">
+        <div className="flex items-center gap-1 p-1 bg-zinc-800 rounded-lg mb-2">
           <button
             onClick={() => switchLocale("ru")}
             className={cn(
               "flex-1 text-xs font-semibold py-1.5 rounded-md transition-all",
               locale === "ru"
-                ? "bg-background shadow-sm text-foreground"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-zinc-700 text-white"
+                : "text-zinc-500 hover:text-zinc-300"
             )}
           >
             RU
@@ -179,8 +248,8 @@ export function Sidebar({ role, studentName, teacherName }: SidebarProps) {
             className={cn(
               "flex-1 text-xs font-semibold py-1.5 rounded-md transition-all",
               locale === "he"
-                ? "bg-background shadow-sm text-foreground"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-zinc-700 text-white"
+                : "text-zinc-500 hover:text-zinc-300"
             )}
           >
             עב
@@ -188,38 +257,36 @@ export function Sidebar({ role, studentName, teacherName }: SidebarProps) {
         </div>
 
         {role === "teacher" && (
-          <Link href="/" className="sidebar-link">
+          <Link href="/" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-all">
             <Globe className="h-4 w-4 shrink-0" />
             <span className="truncate">{isHe ? "אתר הסטודיו" : "Сайт студии"}</span>
           </Link>
         )}
         <Link
           href={role === "teacher" ? "/teacher/settings" : "/student/settings"}
-          className="sidebar-link"
+          className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-all"
         >
           <Settings className="h-4 w-4 shrink-0" />
           <span className="truncate">{isHe ? "הגדרות" : "Настройки"}</span>
         </Link>
 
-        {/* User */}
-        <div className="flex items-center gap-3 px-3 py-2 mt-1 rounded-lg bg-muted/50">
-          <div className="h-8 w-8 rounded-full bg-amber-100 flex items-center justify-center shrink-0 text-lg select-none">
+        <div className="flex items-center gap-3 px-3 py-2 mt-1 rounded-xl bg-zinc-800">
+          <div className="h-8 w-8 rounded-full bg-amber-900/60 flex items-center justify-center shrink-0 text-base select-none">
             🦊
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate">{displayName ?? (isHe ? "משתמש" : "Пользователь")}</p>
-            <p className="text-xs text-muted-foreground">
-              {role === "teacher" ? (isHe ? "מורה" : "Преподаватель") : (isHe ? "תלמיד" : "Ученик")}
+            <p className="text-sm font-medium text-zinc-200 truncate">{displayName ?? "Пользователь"}</p>
+            <p className="text-xs text-zinc-500">
+              {role === "teacher" ? "Преподаватель" : "Ученик"}
             </p>
           </div>
-          <Button
-            variant="ghost"
-            size="icon-sm"
+          <button
             onClick={() => signOut({ callbackUrl: "/login" })}
-            title={isHe ? "התנתק" : "Выйти"}
+            title="Выйти"
+            className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-zinc-700 transition-colors"
           >
             <LogOut className="h-4 w-4" />
-          </Button>
+          </button>
         </div>
       </div>
     </div>

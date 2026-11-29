@@ -10,12 +10,12 @@ import { getLevelLabel, formatDateTime } from "@/lib/utils";
 export const metadata = { title: "Обзор" };
 
 const MATERIAL_CATEGORIES = [
-  { label: "Карточки слов",    emoji: "🗂️", bg: "bg-emerald-50 border-emerald-100", text: "text-emerald-800", href: "/teacher/flashcards" },
-  { label: "Чтение",           emoji: "📖", bg: "bg-amber-50 border-amber-100",     text: "text-amber-800",   href: "/teacher/materials?type=reading" },
-  { label: "Разговор",         emoji: "💬", bg: "bg-rose-50 border-rose-100",       text: "text-rose-800",    href: "/teacher/materials?type=conversation" },
-  { label: "Грамматика",       emoji: "📝", bg: "bg-violet-50 border-violet-100",   text: "text-violet-800",  href: "/teacher/materials?type=grammar" },
-  { label: "Мини-тесты",       emoji: "✏️", bg: "bg-sky-50 border-sky-100",         text: "text-sky-800",     href: "/teacher/diagnostics" },
-  { label: "Домашние задания", emoji: "🏠", bg: "bg-orange-50 border-orange-100",   text: "text-orange-800",  href: "/teacher/homework" },
+  { label: "Карточки слов",    labelHe: "כרטיסיות מילים", emoji: "🃏", bg: "bg-emerald-50 border-emerald-100", text: "text-emerald-800", href: "/teacher/flashcards" },
+  { label: "Чтение",           labelHe: "קריאה",           emoji: "📖", bg: "bg-amber-50 border-amber-100",   text: "text-amber-800",   href: "/teacher/materials/list?type=reading" },
+  { label: "Разговор",         labelHe: "שיחה",             emoji: "💬", bg: "bg-rose-50 border-rose-100",     text: "text-rose-800",    href: "/teacher/materials/list?type=conversation" },
+  { label: "Грамматика",       labelHe: "דקדוק",            emoji: "📝", bg: "bg-violet-50 border-violet-100", text: "text-violet-800",  href: "/teacher/materials/list?type=grammar" },
+  { label: "Мини-тесты",       labelHe: "בחנים",            emoji: "⭐", bg: "bg-sky-50 border-sky-100",       text: "text-sky-800",     href: "/teacher/diagnostics" },
+  { label: "Домашние задания", labelHe: "שיעורי בית",       emoji: "🏠", bg: "bg-orange-50 border-orange-100", text: "text-orange-800",  href: "/teacher/homework" },
 ];
 
 export default async function TeacherDashboard() {
@@ -101,8 +101,10 @@ export default async function TeacherDashboard() {
       {/* Greeting */}
       <div className="pt-1">
         <h1 className="text-3xl font-bold tracking-tight text-foreground">
-          Шалом, {firstName}! ☀️
+          Шалом, {firstName}!{" "}
+          <span className="inline-block animate-spin-slow">☀️</span>
         </h1>
+        <p className="text-sm text-muted-foreground mt-1">Твой кабинет преподавателя иврита.</p>
       </div>
 
       {/* Age filter + quick links */}
@@ -125,7 +127,7 @@ export default async function TeacherDashboard() {
             🔑 Доступ ученика
           </Link>
           <Button asChild variant="outline" size="sm" className="rounded-full">
-            <Link href="/teacher/materials/upload">
+            <Link href="/teacher/materials">
               <PlusCircle className="h-3.5 w-3.5" />
               Добавить материал
             </Link>
@@ -186,7 +188,7 @@ export default async function TeacherDashboard() {
                 </Link>
               </Button>
               <Button asChild variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
-                <Link href={`/teacher/lessons/${currentAssignment.lesson.id}/edit`}>
+                <Link href={`/teacher/lessons/${currentAssignment.lesson.id}`}>
                   <Pencil className="h-4 w-4" />
                 </Link>
               </Button>
@@ -211,18 +213,26 @@ export default async function TeacherDashboard() {
 
       {/* Materials for class */}
       <section>
-        <h2 className="text-lg font-semibold mb-3">Материалы для занятий</h2>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-lg font-semibold">Материалы для занятий</h2>
+          <Link href="/teacher/materials" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1">
+            В библиотеку <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
         <div className="grid grid-cols-2 gap-3">
           {MATERIAL_CATEGORIES.map((cat) => (
             <Link
               key={cat.label}
               href={cat.href}
-              className={`rounded-xl border p-4 ${cat.bg} hover:shadow-sm transition-all group`}
+              className={`rounded-xl border p-4 ${cat.bg} hover:shadow-sm transition-all group flex items-start justify-between`}
             >
-              <span className="text-2xl block mb-2 group-hover:scale-110 transition-transform origin-left">
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-muted-foreground mb-0.5 hebrew-text" dir="rtl">{cat.labelHe}</p>
+                <p className={`font-bold text-sm ${cat.text} leading-snug`}>{cat.label}</p>
+              </div>
+              <span className="text-2xl ml-2 shrink-0 group-hover:scale-110 transition-transform origin-right">
                 {cat.emoji}
               </span>
-              <p className={`font-semibold text-sm ${cat.text}`}>{cat.label}</p>
             </Link>
           ))}
         </div>

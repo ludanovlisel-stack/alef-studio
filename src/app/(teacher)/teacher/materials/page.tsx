@@ -4,176 +4,155 @@ import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { redirect } from "next/navigation"
 import Link from "next/link"
-import { MaterialType, HebrewLevel } from "@prisma/client"
-import { getLevelLabel } from "@/lib/utils"
-import { MaterialUpload } from "@/components/materials/MaterialUpload"
-import { FileText, Image as ImageIcon, Music, Video, File, Search } from "lucide-react"
+import { ChevronRight, Folder } from "lucide-react"
+import { MaterialType } from "@prisma/client"
 
-const TYPE_ICONS: Record<string, React.ReactNode> = {
-  PDF: <FileText className="h-4 w-4 text-red-500" />,
-  DOCX: <FileText className="h-4 w-4 text-blue-500" />,
-  TXT: <FileText className="h-4 w-4" />,
-  IMAGE: <ImageIcon className="h-4 w-4 text-green-500" />,
-  AUDIO: <Music className="h-4 w-4 text-purple-500" />,
-  VIDEO: <Video className="h-4 w-4 text-orange-500" />,
-}
+export const metadata = { title: "Библиотека" }
 
-const TYPE_LABELS: Record<string, string> = {
-  PDF: "PDF",
-  DOCX: "Word",
-  TXT: "Текст",
-  IMAGE: "Изображение",
-  AUDIO: "Аудио",
-  VIDEO: "Видео",
-  GOOGLE_DOC: "Google Doc",
-  GOOGLE_SHEET: "Google Таблица",
-  GOOGLE_SLIDES: "Google Слайды",
-  OTHER: "Другое",
-}
+const CATEGORIES = [
+  {
+    label: "Карточки слов",
+    labelHe: "כרטיסיות מילים",
+    emoji: "🃏",
+    bg: "bg-emerald-50 border-emerald-100",
+    text: "text-emerald-800",
+    textHe: "text-emerald-600",
+    href: "/teacher/flashcards",
+    countKey: "flashcards" as const,
+    unit: "слов",
+  },
+  {
+    label: "Чтение",
+    labelHe: "קריאה",
+    emoji: "📖",
+    bg: "bg-amber-50 border-amber-100",
+    text: "text-amber-800",
+    textHe: "text-amber-600",
+    href: "/teacher/materials/list?type=reading",
+    countKey: "reading" as const,
+    unit: "фраз",
+  },
+  {
+    label: "Разговор",
+    labelHe: "שיחה",
+    emoji: "💬",
+    bg: "bg-rose-50 border-rose-100",
+    text: "text-rose-800",
+    textHe: "text-rose-600",
+    href: "/teacher/materials/list?type=conversation",
+    countKey: "conversation" as const,
+    unit: "заданий",
+  },
+  {
+    label: "Грамматика",
+    labelHe: "דקדוק",
+    emoji: "📝",
+    bg: "bg-violet-50 border-violet-100",
+    text: "text-violet-800",
+    textHe: "text-violet-600",
+    href: "/teacher/materials/list?type=grammar",
+    countKey: "grammar" as const,
+    unit: "разборов",
+  },
+  {
+    label: "Мини-тесты",
+    labelHe: "בחנים",
+    emoji: "⭐",
+    bg: "bg-sky-50 border-sky-100",
+    text: "text-sky-800",
+    textHe: "text-sky-600",
+    href: "/teacher/diagnostics",
+    countKey: "tests" as const,
+    unit: "тестов",
+  },
+  {
+    label: "Домашние задания",
+    labelHe: "שיעורי בית",
+    emoji: "🏠",
+    bg: "bg-orange-50 border-orange-100",
+    text: "text-orange-800",
+    textHe: "text-orange-600",
+    href: "/teacher/homework",
+    countKey: "homework" as const,
+    unit: "заданий",
+  },
+]
 
-function formatSize(bytes: number | null) {
-  if (!bytes) return ""
-  if (bytes < 1024) return `${bytes} Б`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} КБ`
-  return `${(bytes / 1024 / 1024).toFixed(1)} МБ`
-}
-
-export default async function MaterialsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ search?: string; level?: string; type?: string }>
-}) {
+export default async function MaterialsPage() {
   const session = await auth()
   if (session?.user?.role !== "TEACHER") redirect("/login")
 
-  const sp = await searchParams
-  const search = sp.search ?? ""
-  const level = sp.level as HebrewLevel | undefined
-  const type = sp.type as MaterialType | undefined
+  const teacher = await db.teacherProfile.findUnique({
+    where: { userId: session.user.id },
+    select: { id: true },
+  })
+  if (!teacher) redirect("/teacher")
 
-  const where = {
-    deletedAt: null,
-    ...(level ? { level } : {}),
-    ...(type ? { type } : {}),
-    ...(search
-      ? {
-          OR: [
-            { title: { contains: search, mode: "insensitive" as const } },
-            { tags: { has: search } },
-          ],
-        }
-      : {}),
+  // Count materials for each category
+  const [flashcardCount, materialCount, homeworkCount] = await Promise.all([
+    db.flashcard.count({ where: { lesson: { authorId: session.user.id }, isActive: true } }),
+    db.material.count({ where: { deletedAt: null } }),
+    db.homeworkAssignment.count({ where: { student: { teacherId: teacher.id } } }),
+  ])
+
+  const counts: Record<string, number> = {
+    flashcards: flashcardCount,
+    reading: 0,
+    conversation: 0,
+    grammar: 0,
+    tests: 0,
+    homework: homeworkCount,
   }
 
-  const materials = await db.material.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    take: 50,
-  })
-
-  const levels = Object.values(HebrewLevel)
-  const types = Object.values(MaterialType)
-
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Материалы</h1>
-          <p className="text-muted-foreground">Библиотека учебных материалов</p>
-        </div>
+    <div className="p-5 max-w-2xl mx-auto space-y-6 pb-10">
+      <div className="pt-1">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">Библиотека</h1>
+        <p className="text-sm text-muted-foreground mt-1">Выбери, что потренировать на уроке.</p>
       </div>
 
-      {/* Upload zone */}
-      <div className="rounded-xl border bg-card p-4">
-        <h2 className="text-sm font-semibold mb-3">Загрузить файлы</h2>
-        <MaterialUpload />
-      </div>
-
-      {/* Filters */}
-      <form className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-48">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
-            name="search"
-            defaultValue={search}
-            placeholder="Поиск по названию, тегам..."
-            className="w-full pl-9 pr-4 py-2 rounded-lg border bg-background text-sm"
-          />
+      {/* Мои материалы — teacher's uploaded files */}
+      <Link
+        href="/teacher/materials/list"
+        className="flex items-center gap-4 p-4 bg-white border rounded-2xl shadow-sm hover:shadow-md transition-all group"
+      >
+        <div className="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
+          <Folder className="h-5 w-5 text-emerald-600" />
         </div>
-        <select
-          name="level"
-          defaultValue={level ?? ""}
-          className="rounded-lg border bg-background px-3 py-2 text-sm"
-        >
-          <option value="">Все уровни</option>
-          {levels.map((l) => (
-            <option key={l} value={l}>{getLevelLabel(l)}</option>
-          ))}
-        </select>
-        <select
-          name="type"
-          defaultValue={type ?? ""}
-          className="rounded-lg border bg-background px-3 py-2 text-sm"
-        >
-          <option value="">Все типы</option>
-          {types.map((t) => (
-            <option key={t} value={t}>{TYPE_LABELS[t] ?? t}</option>
-          ))}
-        </select>
-        <button
-          type="submit"
-          className="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium"
-        >
-          Найти
-        </button>
-      </form>
-
-      {/* Grid */}
-      {materials.length === 0 ? (
-        <div className="text-center py-16 text-muted-foreground">
-          <File className="mx-auto h-12 w-12 mb-3 opacity-30" />
-          <p>Материалы не найдены</p>
-          <p className="text-sm">Загрузите первый файл выше</p>
+        <div className="flex-1 min-w-0">
+          <p className="font-semibold text-foreground">Мои материалы</p>
+          <p className="text-sm text-muted-foreground">Файлы, ссылки и тексты преподавателя</p>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {materials.map((m) => (
-            <Link
-              key={m.id}
-              href={`/teacher/materials/${m.id}`}
-              className="rounded-xl border bg-card p-4 hover:bg-muted/30 transition-colors group"
-            >
-              <div className="flex items-start justify-between gap-2 mb-3">
-                <div className="flex items-center gap-2">
-                  {TYPE_ICONS[m.type] ?? <File className="h-4 w-4" />}
-                  <span className="text-xs text-muted-foreground">{TYPE_LABELS[m.type] ?? m.type}</span>
-                </div>
-                {m.level && (
-                  <span className="text-xs bg-primary/10 text-primary rounded-full px-2 py-0.5">
-                    {getLevelLabel(m.level)}
-                  </span>
+        <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
+      </Link>
+
+      {/* 6 category tiles */}
+      <div className="grid grid-cols-2 gap-3">
+        {CATEGORIES.map((cat) => (
+          <Link
+            key={cat.label}
+            href={cat.href}
+            className={`rounded-2xl border p-4 ${cat.bg} hover:shadow-sm transition-all group`}
+          >
+            <p className={`text-[11px] font-medium mb-1 ${cat.textHe}`} dir="rtl">
+              {cat.labelHe}
+            </p>
+            <div className="flex items-end justify-between gap-2">
+              <div>
+                <p className={`font-bold text-base leading-tight ${cat.text}`}>{cat.label}</p>
+                {counts[cat.countKey] > 0 && (
+                  <p className={`text-xs mt-0.5 ${cat.text} opacity-80`}>
+                    {counts[cat.countKey]} {cat.unit}
+                  </p>
                 )}
               </div>
-              <h3 className="font-medium leading-tight line-clamp-2 group-hover:text-primary transition-colors">
-                {m.title}
-              </h3>
-              <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-                <span>{formatSize(m.fileSize)}</span>
-                <span>
-                  {m.status === "READY" ? "✓ Готов" : m.status === "ERROR" ? "⚠ Ошибка" : "⏳"}
-                </span>
-              </div>
-              {m.tags.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {m.tags.slice(0, 3).map((tag) => (
-                    <span key={tag} className="text-xs bg-muted rounded px-1.5 py-0.5">{tag}</span>
-                  ))}
-                </div>
-              )}
-            </Link>
-          ))}
-        </div>
-      )}
+              <span className="text-2xl select-none group-hover:scale-110 transition-transform origin-bottom-right">
+                {cat.emoji}
+              </span>
+            </div>
+          </Link>
+        ))}
+      </div>
     </div>
   )
 }

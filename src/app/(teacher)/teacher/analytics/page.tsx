@@ -3,205 +3,198 @@ export const dynamic = "force-dynamic"
 import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
-import { getLevelLabel, HEBREW_LEVELS } from "@/lib/utils"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
-import {
-  Users, TrendingUp, CheckCircle, ClipboardList, BarChart2,
-} from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { getLevelLabel } from "@/lib/utils"
+import { ChevronDown, BookOpen, Star, PlusCircle } from "lucide-react"
+import { StudentSelector } from "@/components/teacher/StudentSelector"
 
-export const metadata = { title: "Аналитика" }
+export const metadata = { title: "Прогресс" }
 
-async function getAnalyticsData(teacherId: string) {
-  const now = new Date()
-  const monthAgo = new Date(now.getFullYear(), now.getMonth(), 1)
+const SKILLS = [
+  { key: "reading", label: "Чтение" },
+  { key: "writing", label: "Письмо" },
+  { key: "listening", label: "Аудирование" },
+  { key: "speaking", label: "Устная речь" },
+  { key: "grammar", label: "Грамматика" },
+  { key: "vocabulary", label: "Словарный запас" },
+]
 
-  const [students, levelCounts, completedThisMonth, pendingHomework] = await Promise.all([
-    db.studentProfile.findMany({
-      where: { teacherId, archivedAt: null },
-      include: {
-        user: { select: { email: true } },
-        lessonAssignments: {
-          where: { status: "COMPLETED" },
-          select: { completedAt: true },
-          orderBy: { completedAt: "desc" },
-        },
-        homeworks: {
-          where: { status: "SUBMITTED" },
-          select: { id: true },
-        },
-        diagnostics: {
-          where: { status: "COMPLETED" },
-          orderBy: { completedAt: "desc" },
-          take: 1,
-          select: { finalLevel: true, completedAt: true },
-        },
-      },
-      orderBy: { firstName: "asc" },
-    }),
-    db.studentProfile.groupBy({
-      by: ["currentLevel"],
-      where: { teacherId, isActive: true, archivedAt: null },
-      _count: { id: true },
-    }),
-    db.lessonAssignment.count({
-      where: {
-        status: "COMPLETED",
-        completedAt: { gte: monthAgo },
-        student: { teacherId },
-      },
-    }),
-    db.homeworkAssignment.count({
-      where: { status: "SUBMITTED", student: { teacherId } },
-    }),
-  ])
-
-  const levelMap: Record<string, number> = {}
-  for (const lc of levelCounts) {
-    levelMap[lc.currentLevel] = lc._count.id
-  }
-
-  return { students, levelMap, completedThisMonth, pendingHomework }
-}
-
-export default async function AnalyticsPage() {
+export default async function ProgressPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ student?: string }>
+}) {
   const session = await auth()
   if (session?.user?.role !== "TEACHER") redirect("/login")
 
   const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } })
   if (!teacher) redirect("/teacher")
 
-  const { students, levelMap, completedThisMonth, pendingHomework } = await getAnalyticsData(teacher.id)
+  const students = await db.studentProfile.findMany({
+    where: { teacherId: teacher.id, archivedAt: null, isActive: true },
+    select: { id: true, firstName: true, lastName: true, currentLevel: true },
+    orderBy: { firstName: "asc" },
+  })
 
-  const activeStudents = students.filter((s) => s.isActive)
-  const totalCompleted = students.reduce((sum, s) => sum + s.lessonAssignments.length, 0)
+  const sp = await searchParams
+  const selectedId = sp.student ?? students[0]?.id
+  const selectedStudent = students.find((s) => s.id === selectedId) ?? students[0]
 
-  const stats = [
-    { label: "Активных учеников", value: activeStudents.length, icon: Users, color: "text-blue-600", bg: "bg-blue-50 dark:bg-blue-950/30" },
-    { label: "Уроков завершено (всего)", value: totalCompleted, icon: CheckCircle, color: "text-green-600", bg: "bg-green-50 dark:bg-green-950/30" },
-    { label: "Уроков в этом месяце", value: completedThisMonth, icon: TrendingUp, color: "text-violet-600", bg: "bg-violet-50 dark:bg-violet-950/30" },
-    { label: "Д/з на проверке", value: pendingHomework, icon: ClipboardList, color: "text-amber-600", bg: "bg-amber-50 dark:bg-amber-950/30" },
-  ]
+  if (!selectedStudent) {
+    return (
+      <div className="p-5 max-w-2xl mx-auto space-y-5 pb-10">
+        <div className="pt-1">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Прогресс</h1>
+        </div>
+        <div className="text-center py-16 bg-white border rounded-2xl">
+          <p className="text-muted-foreground text-sm">Нет активных учеников</p>
+          <Button asChild className="mt-4 bg-gray-900 hover:bg-gray-800 text-white rounded-xl" size="sm">
+            <Link href="/teacher/students/new">
+              <PlusCircle className="h-4 w-4" />
+              Добавить ученика
+            </Link>
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
+  const [completedLessons, flashcardKnown, sessionHistory] = await Promise.all([
+    db.lessonAssignment.findMany({
+      where: { studentId: selectedStudent.id, status: "COMPLETED" },
+      include: { lesson: { select: { titleRu: true } } },
+      orderBy: { completedAt: "desc" },
+      take: 20,
+    }),
+    db.flashcardProgress.count({
+      where: { studentId: selectedStudent.id, repetitions: { gte: 3 } },
+    }),
+    db.calendarEvent.findMany({
+      where: {
+        studentId: selectedStudent.id,
+        status: "COMPLETED",
+      },
+      orderBy: { startAt: "desc" },
+      take: 10,
+    }),
+  ])
+
+  // Group sessions by date
+  const sessionsByDate: Record<string, typeof sessionHistory> = {}
+  for (const event of sessionHistory) {
+    const dateKey = new Date(event.startAt).toLocaleDateString("ru-RU", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    })
+    if (!sessionsByDate[dateKey]) sessionsByDate[dateKey] = []
+    sessionsByDate[dateKey].push(event)
+  }
+
+  const stars = completedLessons.length * 5 // rough estimate
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Аналитика</h1>
-          <p className="text-muted-foreground text-sm mt-1">Прогресс учеников и статистика занятий</p>
+    <div className="p-5 max-w-2xl mx-auto space-y-5 pb-10">
+      <div className="pt-1 flex items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">Прогресс</h1>
+
+        <StudentSelector students={students} selectedId={selectedStudent.id} basePath="/teacher/analytics" />
+      </div>
+
+      {/* Stats row */}
+      <div className="grid grid-cols-3 gap-3">
+        <div className="bg-white border rounded-2xl p-4 text-center shadow-sm">
+          <p className="text-2xl font-bold text-foreground">{completedLessons.length}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Пройдено уроков</p>
+        </div>
+        <div className="bg-white border rounded-2xl p-4 text-center shadow-sm">
+          <p className="text-2xl font-bold text-foreground">{flashcardKnown}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Знакомых слов</p>
+        </div>
+        <div className="bg-white border rounded-2xl p-4 text-center shadow-sm">
+          <div className="flex items-center justify-center gap-1">
+            <Star className="h-4 w-4 text-amber-400 fill-amber-400" />
+            <p className="text-2xl font-bold text-foreground">{stars}</p>
+          </div>
+          <p className="text-xs text-muted-foreground mt-0.5">Звёзд за шаги</p>
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat) => (
-          <Card key={stat.label}>
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground">{stat.label}</p>
-                  <p className="text-3xl font-bold mt-1">{stat.value}</p>
+      {/* Session history */}
+      <section>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-lg font-semibold">История занятий</h2>
+          <Button variant="outline" size="sm" className="rounded-xl text-xs">
+            Отметить активность
+          </Button>
+        </div>
+
+        {Object.keys(sessionsByDate).length === 0 ? (
+          <div className="bg-white border rounded-2xl p-6 text-center">
+            <p className="text-sm text-muted-foreground">Занятий пока нет</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {Object.entries(sessionsByDate).map(([date, events]) => (
+              <div key={date} className="bg-white border rounded-2xl overflow-hidden shadow-sm">
+                <div className="px-4 py-2.5 border-b bg-muted/30">
+                  <p className="text-xs font-semibold text-muted-foreground">{date}</p>
                 </div>
-                <div className={`p-2 rounded-lg ${stat.bg}`}>
-                  <stat.icon className={`h-5 w-5 ${stat.color}`} />
-                </div>
+                {events.map((event) => (
+                  <div key={event.id} className="px-4 py-3 flex items-center gap-3">
+                    <div className="w-7 h-7 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
+                      <BookOpen className="h-3.5 w-3.5 text-emerald-600" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{event.title || "Занятие"}</p>
+                    </div>
+                    <span className="text-xs text-muted-foreground shrink-0">
+                      {Math.round((event.endAt.getTime() - event.startAt.getTime()) / 60000)} мин
+                    </span>
+                  </div>
+                ))}
               </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+            ))}
+          </div>
+        )}
+      </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Level distribution */}
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold flex items-center gap-2">
-              <BarChart2 className="h-4 w-4 text-violet-600" />
-              Распределение по уровням
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {HEBREW_LEVELS.map((level) => {
-              const count = levelMap[level] ?? 0
-              const total = activeStudents.length || 1
-              const pct = Math.round((count / total) * 100)
-              return (
-                <div key={level} className="space-y-1">
-                  <div className="flex justify-between text-sm">
-                    <span>{getLevelLabel(level)}</span>
-                    <span className="text-muted-foreground font-medium">{count}</span>
-                  </div>
-                  <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-violet-500"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
-              )
-            })}
-          </CardContent>
-        </Card>
-
-        {/* Student progress table */}
-        <div className="lg:col-span-2">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold flex items-center gap-2">
-                <Users className="h-4 w-4 text-blue-600" />
-                Прогресс учеников
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {students.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-8">Нет учеников</p>
-              ) : (
-                <div className="space-y-1">
-                  {/* Header */}
-                  <div className="grid grid-cols-[1fr_auto_auto_auto] gap-3 px-3 py-1 text-xs text-muted-foreground font-medium">
-                    <span>Ученик</span>
-                    <span className="text-right">Уровень</span>
-                    <span className="text-right">Уроков</span>
-                    <span className="text-right">Д/з</span>
-                  </div>
-                  {students.map((student) => {
-                    const lastActivity = student.lessonAssignments[0]?.completedAt
-                    const lessonsCompleted = student.lessonAssignments.length
-                    const homeworkPending = student.homeworks.length
-
-                    return (
-                      <Link
-                        key={student.id}
-                        href={`/teacher/students/${student.id}`}
-                        className="grid grid-cols-[1fr_auto_auto_auto] gap-3 px-3 py-2 rounded-lg hover:bg-muted/30 items-center"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium truncate">
-                            {student.firstName} {student.lastName}
-                          </p>
-                          {lastActivity && (
-                            <p className="text-xs text-muted-foreground">
-                              Активен: {new Date(lastActivity).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}
-                            </p>
-                          )}
-                        </div>
-                        <Badge variant="outline" className="text-xs whitespace-nowrap">
-                          {getLevelLabel(student.currentLevel)}
-                        </Badge>
-                        <span className="text-sm font-medium text-right">{lessonsCompleted}</span>
-                        <span className={`text-sm font-medium text-right ${homeworkPending > 0 ? "text-amber-600" : "text-muted-foreground"}`}>
-                          {homeworkPending}
-                        </span>
-                      </Link>
-                    )
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+      {/* Skills */}
+      <section>
+        <h2 className="text-lg font-semibold mb-3">Навыки и результаты</h2>
+        <div className="bg-white border rounded-2xl divide-y shadow-sm overflow-hidden">
+          {SKILLS.map((skill) => (
+            <div key={skill.key} className="flex items-center justify-between px-4 py-3">
+              <span className="text-sm font-medium">{skill.label}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">Нет оценки</span>
+                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+              </div>
+            </div>
+          ))}
         </div>
-      </div>
+      </section>
+
+      {/* Completed lessons list */}
+      {completedLessons.length > 0 && (
+        <section>
+          <h2 className="text-lg font-semibold mb-3">Освоение тем</h2>
+          <div className="bg-white border rounded-2xl divide-y shadow-sm overflow-hidden">
+            {completedLessons.map((a) => (
+              <div key={a.id} className="flex items-center gap-3 px-4 py-3">
+                <span className="text-emerald-500 text-sm shrink-0">✓</span>
+                <span className="text-sm font-medium flex-1 truncate">{a.lesson.titleRu}</span>
+                {a.completedAt && (
+                  <span className="text-xs text-muted-foreground shrink-0">
+                    {new Date(a.completedAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }

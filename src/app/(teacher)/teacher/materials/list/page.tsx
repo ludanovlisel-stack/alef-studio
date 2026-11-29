@@ -1,0 +1,163 @@
+export const dynamic = "force-dynamic"
+
+import { auth } from "@/auth"
+import { db } from "@/server/db"
+import { redirect } from "next/navigation"
+import Link from "next/link"
+import { MaterialType, HebrewLevel } from "@prisma/client"
+import { getLevelLabel } from "@/lib/utils"
+import { MaterialUpload } from "@/components/materials/MaterialUpload"
+import { FileText, Image as ImageIcon, Music, Video, File, ArrowLeft } from "lucide-react"
+
+export const metadata = { title: "Мои материалы" }
+
+const TYPE_ICONS: Record<string, React.ReactNode> = {
+  PDF: <FileText className="h-4 w-4 text-red-500" />,
+  DOCX: <FileText className="h-4 w-4 text-blue-500" />,
+  TXT: <FileText className="h-4 w-4" />,
+  IMAGE: <ImageIcon className="h-4 w-4 text-green-500" />,
+  AUDIO: <Music className="h-4 w-4 text-purple-500" />,
+  VIDEO: <Video className="h-4 w-4 text-orange-500" />,
+}
+
+const TYPE_LABELS: Record<string, string> = {
+  PDF: "PDF",
+  DOCX: "Word",
+  TXT: "Текст",
+  IMAGE: "Изображение",
+  AUDIO: "Аудио",
+  VIDEO: "Видео",
+  GOOGLE_DOC: "Google Doc",
+  GOOGLE_SHEET: "Google Таблица",
+  GOOGLE_SLIDES: "Google Слайды",
+  OTHER: "Другое",
+}
+
+function formatSize(bytes: number | null) {
+  if (!bytes) return ""
+  if (bytes < 1024) return `${bytes} Б`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} КБ`
+  return `${(bytes / 1024 / 1024).toFixed(1)} МБ`
+}
+
+export default async function MaterialsListPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ search?: string; level?: string; type?: string }>
+}) {
+  const session = await auth()
+  if (session?.user?.role !== "TEACHER") redirect("/login")
+
+  const sp = await searchParams
+  const search = sp.search ?? ""
+  const level = sp.level as HebrewLevel | undefined
+  const type = sp.type as MaterialType | undefined
+
+  const where = {
+    deletedAt: null,
+    ...(level ? { level } : {}),
+    ...(type ? { type } : {}),
+    ...(search
+      ? {
+          OR: [
+            { title: { contains: search, mode: "insensitive" as const } },
+            { tags: { has: search } },
+          ],
+        }
+      : {}),
+  }
+
+  const materials = await db.material.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    take: 50,
+  })
+
+  const levels = Object.values(HebrewLevel)
+  const types = Object.values(MaterialType)
+
+  return (
+    <div className="p-5 max-w-2xl mx-auto space-y-5 pb-10">
+      <div className="pt-1 flex items-center gap-3">
+        <Link href="/teacher/materials" className="text-muted-foreground hover:text-foreground transition-colors">
+          <ArrowLeft className="h-5 w-5" />
+        </Link>
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Мои материалы</h1>
+          <p className="text-sm text-muted-foreground">Файлы, ссылки и тексты для занятий</p>
+        </div>
+      </div>
+
+      {/* Upload zone */}
+      <div className="rounded-2xl border bg-white p-4 shadow-sm">
+        <h2 className="text-sm font-semibold mb-3">Загрузить файлы</h2>
+        <MaterialUpload />
+      </div>
+
+      {/* Filters */}
+      <form className="flex flex-wrap gap-3">
+        <div className="relative flex-1 min-w-48">
+          <input
+            name="search"
+            defaultValue={search}
+            placeholder="Название, имя файла или папка"
+            className="w-full pl-9 pr-4 py-2 rounded-xl border bg-white text-sm"
+          />
+        </div>
+        <select
+          name="level"
+          defaultValue={level ?? ""}
+          className="rounded-xl border bg-white px-3 py-2 text-sm"
+        >
+          <option value="">Все уровни</option>
+          {levels.map((l) => (
+            <option key={l} value={l}>{getLevelLabel(l)}</option>
+          ))}
+        </select>
+        <button type="submit" className="bg-foreground text-background px-4 py-2 rounded-xl text-sm font-medium">
+          Найти
+        </button>
+      </form>
+
+      {/* Grid */}
+      {materials.length === 0 ? (
+        <div className="text-center py-16 text-muted-foreground">
+          <File className="mx-auto h-12 w-12 mb-3 opacity-30" />
+          <p>Материалы не найдены</p>
+          <p className="text-sm">Загрузите первый файл выше</p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {materials.map((m) => (
+            <Link
+              key={m.id}
+              href={`/teacher/materials/${m.id}`}
+              className="flex items-center gap-3 p-4 bg-white border rounded-2xl hover:shadow-sm transition-all group"
+            >
+              <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center shrink-0">
+                {TYPE_ICONS[m.type] ?? <File className="h-4 w-4" />}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-sm truncate group-hover:text-violet-600 transition-colors">
+                  {m.title}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {TYPE_LABELS[m.type] ?? m.type}
+                  {m.level ? ` · ${getLevelLabel(m.level)}` : ""}
+                  {formatSize(m.fileSize) ? ` · ${formatSize(m.fileSize)}` : ""}
+                </p>
+              </div>
+              {m.tags.length > 0 && (
+                <div className="flex gap-1 shrink-0">
+                  {m.tags.slice(0, 2).map((tag) => (
+                    <span key={tag} className="text-xs bg-muted rounded px-1.5 py-0.5">{tag}</span>
+                  ))}
+                </div>
+              )}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
