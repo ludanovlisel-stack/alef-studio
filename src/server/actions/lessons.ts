@@ -160,3 +160,117 @@ export async function getLessons() {
     },
   })
 }
+
+export async function mergeLessons(input: {
+  lessonIds: string[]
+  newTitle: string
+  copyExercises: boolean
+  copyFlashcards: boolean
+}) {
+  const session = await auth()
+  if (!session?.user || session.user.role !== "TEACHER") {
+    return { success: false as const, error: "Нет доступа" }
+  }
+
+  const { lessonIds, newTitle, copyExercises, copyFlashcards } = input
+
+  if (lessonIds.length < 2) {
+    return { success: false as const, error: "Выберите минимум 2 урока" }
+  }
+
+  if (!newTitle.trim()) {
+    return { success: false as const, error: "Введите название нового урока" }
+  }
+
+  const sourceLessons = await db.lesson.findMany({
+    where: { id: { in: lessonIds }, authorId: session.user.id, deletedAt: null },
+    include: {
+      exercises: copyExercises ? { where: { isActive: true }, orderBy: { sortOrder: "asc" } } : false,
+      flashcards: copyFlashcards ? { where: { isActive: true } } : false,
+    },
+    orderBy: { createdAt: "asc" },
+  })
+
+  if (sourceLessons.length < 2) {
+    return { success: false as const, error: "Не удалось найти выбранные уроки" }
+  }
+
+  // Build combined TipTap content
+  const combinedBlocks: unknown[] = []
+  for (let i = 0; i < sourceLessons.length; i++) {
+    const lesson = sourceLessons[i]
+    combinedBlocks.push({
+      type: "heading",
+      attrs: { level: 2 },
+      content: [{ type: "text", text: lesson.titleRu }],
+    })
+    const lessonContent = lesson.content as { type: string; content?: unknown[] } | null
+    if (lessonContent?.content && Array.isArray(lessonContent.content)) {
+      combinedBlocks.push(...lessonContent.content)
+    }
+    if (i < sourceLessons.length - 1) {
+      combinedBlocks.push({ type: "horizontalRule" })
+    }
+  }
+
+  const totalMinutes = sourceLessons.reduce((sum, l) => sum + (l.durationMinutes ?? 0), 0)
+
+  const newLesson = await db.lesson.create({
+    data: {
+      titleRu: newTitle.trim(),
+      titleHe: "",
+      level: sourceLessons[0].level,
+      status: "DRAFT",
+      authorId: session.user.id,
+      content: { type: "doc", content: combinedBlocks },
+      durationMinutes: totalMinutes || 60,
+    },
+  })
+
+  if (copyExercises) {
+    const exercises = sourceLessons.flatMap((l) => l.exercises ?? [])
+    if (exercises.length > 0) {
+      await db.exercise.createMany({
+        data: exercises.map((ex, i) => ({
+          lessonId: newLesson.id,
+          type: ex.type,
+          level: ex.level,
+          titleRu: ex.titleRu,
+          instructions: ex.instructions,
+          content: ex.content,
+          correctAnswer: ex.correctAnswer,
+          hints: ex.hints ?? undefined,
+          explanation: ex.explanation,
+          durationSeconds: ex.durationSeconds,
+          sortOrder: i,
+          isActive: true,
+        })),
+      })
+    }
+  }
+
+  if (copyFlashcards) {
+    const flashcards = sourceLessons.flatMap((l) => l.flashcards ?? [])
+    if (flashcards.length > 0) {
+      await db.flashcard.createMany({
+        data: flashcards.map((fc) => ({
+          lessonId: newLesson.id,
+          wordHe: fc.wordHe,
+          wordHeVowels: fc.wordHeVowels,
+          translationRu: fc.translationRu,
+          partOfSpeech: fc.partOfSpeech,
+          exampleHe: fc.exampleHe,
+          exampleRu: fc.exampleRu,
+          additionalForms: fc.additionalForms ?? undefined,
+          audioUrl: fc.audioUrl,
+          level: fc.level,
+          tags: fc.tags,
+          isActive: true,
+        })),
+      })
+    }
+  }
+
+  revalidatePath("/teacher/lessons")
+  return { success: true as const, data: { lessonId: newLesson.id } }
+}

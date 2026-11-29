@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { getLevelLabel } from "@/lib/utils"
 import { Plus, CheckCircle, FileEdit, Archive, Clock } from "lucide-react"
 import { LessonsSearch } from "@/components/teacher/LessonsSearch"
+import { LessonMerger } from "@/components/teacher/LessonMerger"
 
 export const metadata = { title: "Мои уроки" }
 
@@ -66,17 +67,26 @@ export default async function LessonsPage({
     where: { authorId: session.user.id, deletedAt: null, status: { not: "ARCHIVED" } },
   })
 
+  const allLessonsForMerger = await db.lesson.findMany({
+    where: { authorId: session.user.id, deletedAt: null, status: { not: "ARCHIVED" } },
+    select: { id: true, titleRu: true, level: true, status: true },
+    orderBy: { createdAt: "asc" },
+  })
+
   return (
     <div className="p-5 max-w-2xl mx-auto space-y-5 pb-10">
       {/* Header */}
       <div className="pt-1 flex items-center justify-between gap-3">
         <h1 className="text-3xl font-bold tracking-tight text-foreground">Мои уроки</h1>
-        <Button asChild className="bg-gray-900 hover:bg-gray-800 text-white rounded-xl font-semibold shrink-0" size="sm">
-          <Link href="/teacher/lessons/new">
-            <Plus className="h-4 w-4" />
-            Новый урок
-          </Link>
-        </Button>
+        <div className="flex items-center gap-2 shrink-0">
+          <LessonMerger lessons={allLessonsForMerger} />
+          <Button asChild className="bg-gray-900 hover:bg-gray-800 text-white rounded-xl font-semibold" size="sm">
+            <Link href="/teacher/lessons/new">
+              <Plus className="h-4 w-4" />
+              Новый урок
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {/* Tabs */}
