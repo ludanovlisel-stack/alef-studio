@@ -5,6 +5,24 @@ import { db } from "@/server/db";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
+import { signImpersonationToken } from "@/lib/impersonation";
+
+export async function generateStudentAccessToken(studentId: string) {
+  const session = await auth();
+  if (!session?.user || session.user.role !== "TEACHER") return null;
+
+  const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } });
+  if (!teacher) return null;
+
+  const student = await db.studentProfile.findUnique({
+    where: { id: studentId, teacherId: teacher.id },
+    select: { user: { select: { id: true } } },
+  });
+  if (!student) return null;
+
+  const token = await signImpersonationToken(student.user.id);
+  return { token };
+}
 
 const createStudentSchema = z.object({
   firstName: z.string().min(1, "Введите имя"),

@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import { db } from "@/server/db";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
+import { verifyImpersonationToken } from "@/lib/impersonation";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -61,6 +62,19 @@ export const authConfig: NextAuthConfig = {
     },
   },
   providers: [
+    // Impersonation provider — teacher uses a signed token to log in as a student
+    Credentials({
+      id: "impersonate",
+      credentials: { token: {} },
+      async authorize(credentials) {
+        if (!credentials?.token || typeof credentials.token !== "string") return null;
+        const userId = await verifyImpersonationToken(credentials.token);
+        if (!userId) return null;
+        const user = await db.user.findUnique({ where: { id: userId, role: "STUDENT" } });
+        if (!user) return null;
+        return { id: user.id, email: user.email!, name: user.name, role: user.role, locale: user.locale ?? "ru" };
+      },
+    }),
     Credentials({
       async authorize(credentials) {
         const parsed = loginSchema.safeParse(credentials);

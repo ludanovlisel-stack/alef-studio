@@ -10,6 +10,7 @@ import { getLevelLabel, formatDate } from "@/lib/utils"
 import { StudentLevelForm } from "@/components/teacher/StudentLevelForm"
 import { ArchiveStudentButton } from "@/components/teacher/ArchiveStudentButton"
 import EnrollmentPanel from "@/components/teacher/EnrollmentPanel"
+import { StudentAccessButton } from "@/components/teacher/StudentAccessButton"
 import {
   ChevronLeft, Mail, Phone, MessageCircle, BookOpen,
   ClipboardList, Calendar, User, Target, Globe, CheckCircle2,
@@ -191,6 +192,15 @@ export default async function StudentProfilePage({ params }: Props) {
             <InfoRow icon={<User className="w-4 h-4" />} label="Родитель" value={`${student.guardianName}${student.guardianContact ? ` · ${student.guardianContact}` : ""}`} />
           )}
         </div>
+      </div>
+
+      {/* Student access */}
+      <div className="bg-card border rounded-xl p-5">
+        <h2 className="text-sm font-semibold text-foreground mb-1">🔑 Доступ ученика</h2>
+        <p className="text-xs text-muted-foreground mb-3">
+          Создайте временную ссылку, чтобы зайти в кабинет этого ученика
+        </p>
+        <StudentAccessButton studentId={student.id} studentEmail={student.user.email} />
       </div>
 
       {/* Change level */}
