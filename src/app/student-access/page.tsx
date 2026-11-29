@@ -1,13 +1,13 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, Suspense } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { signIn } from "next-auth/react"
 import { Loader2, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 
-export default function StudentAccessPage() {
+function StudentAccessContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const [error, setError] = useState("")
@@ -53,5 +53,20 @@ export default function StudentAccessPage() {
         </Button>
       </div>
     </div>
+  )
+}
+
+export default function StudentAccessPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-background">
+          <Loader2 className="h-8 w-8 animate-spin text-violet-500" />
+          <p className="text-sm text-muted-foreground">Загрузка…</p>
+        </div>
+      }
+    >
+      <StudentAccessContent />
+    </Suspense>
   )
 }
