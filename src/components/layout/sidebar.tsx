@@ -166,9 +166,6 @@ export function Sidebar({ role, studentName, teacherName }: SidebarProps) {
           >
             <LogOut className="h-[18px] w-[18px]" />
           </button>
-          <div className="mt-1 w-8 h-8 rounded-full bg-amber-900/50 flex items-center justify-center text-sm select-none">
-            🦊
-          </div>
         </div>
       </div>
     );
@@ -271,8 +268,8 @@ export function Sidebar({ role, studentName, teacherName }: SidebarProps) {
         </Link>
 
         <div className="flex items-center gap-3 px-3 py-2 mt-1 rounded-xl bg-zinc-800">
-          <div className="h-8 w-8 rounded-full bg-amber-900/60 flex items-center justify-center shrink-0 text-base select-none">
-            🦊
+          <div className="h-8 w-8 rounded-full bg-violet-500/30 flex items-center justify-center shrink-0 text-sm font-bold text-violet-200 select-none">
+            {(displayName ?? "П")[0].toUpperCase()}
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-zinc-200 truncate">{displayName ?? "Пользователь"}</p>
