@@ -110,22 +110,33 @@ export async function generateLessonContent(input: {
       messages: [
         {
           role: "user",
-          content: `Ты методист по ивриту. Напиши содержание урока иврита для студентов уровня ${levelDesc}.
+          content: `Ты опытный методист по ивриту. Напиши подробное содержание урока для студентов уровня ${levelDesc}.
 
 Тема урока: "${input.topic}"
 Название урока: "${lesson.titleRu}"
 
-Верни JSON-массив блоков содержимого урока. Каждый блок — один из типов:
+Верни JSON-массив из 15–20 блоков содержимого. Каждый блок — один из типов:
 - {"type": "heading", "text": "..."}
 - {"type": "text", "text": "..."}
-- {"type": "tip", "text": "..."}  (совет, правило)
+- {"type": "tip", "text": "..."}  (совет, правило, важное замечание)
 - {"type": "example", "he": "...", "transliteration": "...", "ru": "..."}
 - {"type": "table", "headers": ["Иврит","Произношение","Перевод"], "rows": [["слово","транслит","перевод"], ...]}
 
+Структура урока (строго выдержи):
+1. Заголовок урока (heading)
+2. Вводный абзац — о чём урок, зачем нужна тема (text)
+3. Раздел «Словарь» (heading) + таблица 10–15 ключевых слов по теме
+4. Раздел «Произношение и написание» (heading) + правило (tip) + 3–4 примера (example)
+5. Раздел «Грамматика» (heading) + объяснение (text) + правило (tip) + таблица форм/спряжений если уместно
+6. Раздел «Диалог / Ситуация» (heading) + мини-диалог из 4–6 реплик (несколько example)
+7. Раздел «Полезные фразы» (heading) + 4–6 примеров (example)
+8. Раздел «Запомни!» (heading) + 2–3 подсказки (tip)
+9. Итоговый абзац — краткое резюме урока (text)
+
 Правила:
-- Иврит пиши без огласовок (или с ними если нужно для уровня)
-- Ровно 5 блоков: 1 heading, 1 text, 1 tip, 1 example, 1 table (не больше 8 строк)
-- Ответ начинается с символа [ и заканчивается символом ]. Никакого текста до или после.`,
+- Иврит с огласовками для уровней ZERO/ALEF, без для BET и выше
+- Таблицы делай информативными (не менее 8 строк)
+- Ответ начинается с [ и заканчивается ]. Никакого текста до или после.`,
         },
       ],
     })
@@ -342,4 +353,191 @@ export async function getTeacherLessons() {
     select: { id: true, titleRu: true, level: true, status: true },
     orderBy: { createdAt: "desc" },
   })
+}
+
+// ─── Get teacher's materials for AI context ───────────────────────────────────
+
+export async function getMaterialsForAI() {
+  const session = await auth()
+  if (!session?.user || session.user.role !== "TEACHER") return []
+
+  return db.material.findMany({
+    where: { uploadedBy: session.user.id, deletedAt: null, status: "READY" },
+    select: { id: true, title: true, type: true, extractedText: true },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+  })
+}
+
+// ─── Generate full lesson (content + exercises + flashcards) ──────────────────
+
+export async function generateFullLesson(input: {
+  lessonId: string
+  topic: string
+  level: string
+  exCount?: number
+  fcCount?: number
+  materialContext?: string
+}) {
+  const session = await auth()
+  if (!session?.user || session.user.role !== "TEACHER") {
+    return { success: false as const, error: "Нет доступа" }
+  }
+
+  const lesson = await db.lesson.findUnique({
+    where: { id: input.lessonId },
+    select: { id: true, titleRu: true, level: true, authorId: true },
+  })
+  if (!lesson || lesson.authorId !== session.user.id) {
+    return { success: false as const, error: "Урок не найден" }
+  }
+
+  const levelLabels: Record<string, string> = {
+    ZERO: "нулевой (алфавит, базовые слова)",
+    ALEF: "начальный (Алеф)",
+    ALEF_PLUS: "начальный+ (Алеф+)",
+    BET: "средний (Бет)",
+    GIMEL: "средний+ (Гимель)",
+    DALET: "продвинутый (Далет)",
+  }
+  const levelDesc = levelLabels[input.level] ?? input.level
+  const exCount = input.exCount ?? 8
+  const fcCount = input.fcCount ?? 15
+
+  const contextBlock = input.materialContext
+    ? `\n\nДополнительный материал от преподавателя (используй как контекст):\n${input.materialContext.slice(0, 2000)}`
+    : ""
+
+  try {
+    const ai = getAI()
+
+    // 1. Generate rich lesson content
+    const contentRes = await ai.messages.create({
+      model: MODEL,
+      max_tokens: 8096,
+      messages: [{
+        role: "user",
+        content: `Ты опытный методист по ивриту. Напиши подробное содержание урока для уровня ${levelDesc}.
+Тема: "${input.topic}"
+Название урока: "${lesson.titleRu}"${contextBlock}
+
+Верни JSON-массив из 15–20 блоков. Типы:
+- {"type":"heading","text":"..."}
+- {"type":"text","text":"..."}
+- {"type":"tip","text":"..."}
+- {"type":"example","he":"...","transliteration":"...","ru":"..."}
+- {"type":"table","headers":["Иврит","Произношение","Перевод"],"rows":[...]}
+
+Структура: 1) Заголовок+вводный текст, 2) Словарь (таблица 10+ слов), 3) Произношение+примеры, 4) Грамматика+таблица форм, 5) Мини-диалог, 6) Полезные фразы, 7) Итог+советы.
+Иврит с огласовками для ZERO/ALEF. Ответ: только JSON от [ до ].`,
+      }],
+    })
+
+    const contentText = contentRes.content.find(c => c.type === "text")
+    const blocks = contentText?.type === "text" ? extractJsonArray(contentText.text) : []
+    const tiptapContent = blocksToTiptap(blocks)
+
+    await db.lesson.update({
+      where: { id: input.lessonId },
+      data: { content: tiptapContent as never },
+    })
+
+    // 2. Generate exercises
+    const exRes = await ai.messages.create({
+      model: MODEL,
+      max_tokens: 6000,
+      messages: [{
+        role: "user",
+        content: `Методист по ивриту. Создай ${exCount} разнообразных упражнений для урока "${lesson.titleRu}" (уровень ${input.level}) по теме "${input.topic}".${contextBlock}
+
+Верни JSON-массив. Каждое упражнение:
+{"type":"SINGLE_CHOICE","titleRu":"...","instructions":"Инструкция на русском","content":{"question":"Вопрос","options":["вар1","вар2","вар3","вар4"]},"correctAnswer":{"answer":"правильный вар"},"explanation":"Объяснение"}
+
+Разнообразие: перевод иврит→русский, русский→иврит, грамматика, выбор формы, дополни фразу, диалог. Ответ: только JSON от [ до ].`,
+      }],
+    })
+
+    const exText = exRes.content.find(c => c.type === "text")
+    const exercises = exText?.type === "text"
+      ? extractJsonArray(exText.text) as Array<{
+          type: string; titleRu: string; instructions: string
+          content: { question: string; options: string[] }
+          correctAnswer: { answer: string }; explanation?: string
+        }>
+      : []
+
+    const maxOrder = await db.exercise.findFirst({
+      where: { lessonId: input.lessonId },
+      orderBy: { sortOrder: "desc" },
+      select: { sortOrder: true },
+    })
+    let sortOrder = (maxOrder?.sortOrder ?? -1) + 1
+
+    const createdExercises = await db.$transaction(
+      exercises.map(ex => db.exercise.create({
+        data: {
+          lessonId: input.lessonId,
+          type: "SINGLE_CHOICE",
+          level: input.level as never,
+          titleRu: ex.titleRu,
+          instructions: ex.instructions,
+          content: ex.content as never,
+          correctAnswer: ex.correctAnswer as never,
+          explanation: ex.explanation,
+          sortOrder: sortOrder++,
+          isActive: true,
+        },
+      }))
+    )
+
+    // 3. Generate flashcards
+    const fcRes = await ai.messages.create({
+      model: MODEL,
+      max_tokens: 4096,
+      messages: [{
+        role: "user",
+        content: `Методист по ивриту. Создай ${fcCount} словарных карточек для урока "${lesson.titleRu}" (уровень ${input.level}) по теме "${input.topic}".${contextBlock}
+
+Верни JSON-массив: {"wordHe":"...","wordHeVowels":"...","translationRu":"...","partOfSpeech":"сущ./глаг./прил./нар.","exampleHe":"...","exampleRu":"..."}
+
+Слова: существительные, глаголы, прилагательные, устойчивые выражения. Ответ: только JSON от [ до ].`,
+      }],
+    })
+
+    const fcText = fcRes.content.find(c => c.type === "text")
+    const cards = fcText?.type === "text"
+      ? extractJsonArray(fcText.text) as Array<{
+          wordHe: string; wordHeVowels?: string; translationRu: string
+          partOfSpeech?: string; exampleHe?: string; exampleRu?: string
+        }>
+      : []
+
+    await db.$transaction(
+      cards.map(card => db.flashcard.create({
+        data: {
+          lessonId: input.lessonId,
+          wordHe: card.wordHe,
+          wordHeVowels: card.wordHeVowels ?? null,
+          translationRu: card.translationRu,
+          partOfSpeech: card.partOfSpeech ?? null,
+          exampleHe: card.exampleHe ?? null,
+          exampleRu: card.exampleRu ?? null,
+          level: input.level as never,
+          isActive: true,
+        },
+      }))
+    )
+
+    revalidatePath(`/teacher/lessons/${input.lessonId}`)
+
+    return {
+      success: true as const,
+      blocksCount: blocks.length,
+      exercisesCount: createdExercises.length,
+      flashcardsCount: cards.length,
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Ошибка AI"
+    return { success: false as const, error: msg }
+  }
 }

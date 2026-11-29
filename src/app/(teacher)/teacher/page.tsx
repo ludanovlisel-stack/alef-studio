@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 import { db } from "@/server/db";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Users, PlusCircle, Pencil, Play, Calendar, ChevronRight, CheckCircle, Clock } from "lucide-react";
+import { PlusCircle, Pencil, Play, Calendar, ChevronRight, CheckCircle, Clock } from "lucide-react";
 import { getLevelLabel, formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Обзор" };
@@ -18,8 +18,14 @@ const MATERIAL_CATEGORIES = [
   { label: "Домашние задания", labelHe: "שיעורי בית",       emoji: "🏠", bg: "bg-orange-50 border-orange-100", text: "text-orange-800",  href: "/teacher/homework" },
 ];
 
-export default async function TeacherDashboard() {
+export default async function TeacherDashboard({
+  searchParams,
+}: {
+  searchParams: Promise<{ group?: string }>
+}) {
   const session = await auth();
+  const { group } = await searchParams;
+  const ageFilter = group === "adults" ? false : group === "children" ? true : null;
 
   const teacher = await db.teacherProfile.findUnique({
     where: { userId: session!.user.id },
@@ -40,7 +46,12 @@ export default async function TeacherDashboard() {
 
   const [students, upcomingEvents, recentAssignments] = await Promise.all([
     db.studentProfile.findMany({
-      where: { teacherId: teacher.id, isActive: true, archivedAt: null },
+      where: {
+        teacherId: teacher.id,
+        isActive: true,
+        archivedAt: null,
+        ...(ageFilter !== null ? { isMinor: ageFilter } : {}),
+      },
       select: { id: true, firstName: true, lastName: true, currentLevel: true },
       orderBy: { firstName: "asc" },
       take: 10,
@@ -110,19 +121,37 @@ export default async function TeacherDashboard() {
       {/* Age filter + quick links */}
       <div className="flex flex-wrap items-center gap-3">
         {/* Pill filters */}
-        <div className="flex gap-2">
-          <span className="bg-white border shadow-sm rounded-full px-4 py-1.5 text-sm font-medium cursor-default select-none">
+        <div className="flex gap-1 p-1 bg-white border shadow-sm rounded-full">
+          <Link
+            href="/teacher"
+            className={`rounded-full px-4 py-1 text-sm font-medium transition-colors ${
+              !group ? "bg-violet-100 text-violet-800" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Все
+          </Link>
+          <Link
+            href="/teacher?group=children"
+            className={`rounded-full px-4 py-1 text-sm font-medium transition-colors ${
+              group === "children" ? "bg-violet-100 text-violet-800" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
             Дети
-          </span>
-          <span className="rounded-full px-4 py-1.5 text-sm text-muted-foreground cursor-default select-none">
+          </Link>
+          <Link
+            href="/teacher?group=adults"
+            className={`rounded-full px-4 py-1 text-sm font-medium transition-colors ${
+              group === "adults" ? "bg-violet-100 text-violet-800" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
             Взрослые 20+
-          </span>
+          </Link>
         </div>
 
-        <div className="flex items-center gap-4 ml-auto">
+        <div className="flex items-center gap-3 ml-auto">
           <Link
             href="/teacher/students"
-            className="text-sm font-medium text-emerald-600 hover:text-emerald-700 flex items-center gap-1.5 transition-colors"
+            className="text-sm font-medium text-emerald-600 hover:text-emerald-700 flex items-center gap-1.5 transition-colors border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 rounded-full px-3 py-1"
           >
             🔑 Доступ ученика
           </Link>

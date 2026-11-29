@@ -6,18 +6,21 @@ import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import {
   Sparkles, BookOpen, Zap, CreditCard, MessageSquare,
-  Loader2, ChevronDown, AlertCircle, Send, Trash2,
+  Loader2, ChevronDown, AlertCircle, Send, Trash2, Library,
+  CheckCircle2,
 } from "lucide-react"
 import {
   generateLessonContent,
   generateExercises,
   generateFlashcards,
+  generateFullLesson,
   getTeacherLessons,
+  getMaterialsForAI,
 } from "@/server/actions/ai"
 
 type Lesson = { id: string; titleRu: string; level: string; status: string }
-type GenerateTab = "content" | "exercises" | "flashcards"
-type Tab = GenerateTab | "chat"
+type Material = { id: string; title: string; type: string; extractedText: string | null }
+type Tab = "full" | "content" | "exercises" | "flashcards" | "chat"
 type ChatMessage = { role: "user" | "assistant"; content: string }
 
 const LEVEL_OPTIONS = [
@@ -37,17 +40,19 @@ const CHAT_SUGGESTIONS = [
 ]
 
 export function AIPanel() {
-  const [tab, setTab] = useState<Tab>("content")
+  const [tab, setTab] = useState<Tab>("full")
   const [lessons, setLessons] = useState<Lesson[]>([])
+  const [materials, setMaterials] = useState<Material[]>([])
   const [loadingLessons, setLoadingLessons] = useState(true)
   const [isPending, startTransition] = useTransition()
 
-  // Generation form state
+  // Form state
   const [lessonId, setLessonId] = useState("")
   const [topic, setTopic] = useState("")
   const [level, setLevel] = useState("ZERO")
-  const [exCount, setExCount] = useState(5)
-  const [fcCount, setFcCount] = useState(10)
+  const [exCount, setExCount] = useState(8)
+  const [fcCount, setFcCount] = useState(15)
+  const [selectedMaterialId, setSelectedMaterialId] = useState("")
   const [result, setResult] = useState<{ ok: boolean; msg: string } | null>(null)
 
   // Chat state
@@ -64,6 +69,7 @@ export function AIPanel() {
       if (ls[0]) { setLessonId(ls[0].id); setLevel(ls[0].level) }
       setLoadingLessons(false)
     })
+    getMaterialsForAI().then(setMaterials)
   }, [])
 
   useEffect(() => {
@@ -77,27 +83,44 @@ export function AIPanel() {
     setResult(null)
   }
 
+  const selectedMaterial = materials.find(m => m.id === selectedMaterialId)
+  const materialContext = selectedMaterial?.extractedText ?? undefined
+
   function handleGenerate() {
     if (!lessonId) { toast.error("Выберите урок"); return }
     if (!topic.trim()) { toast.error("Введите тему"); return }
     setResult(null)
 
     startTransition(async () => {
-      let res: { success: boolean; error?: string; count?: number; blocks?: unknown[] }
-      if (tab === "content") {
-        res = await generateLessonContent({ lessonId, topic, level })
+      if (tab === "full") {
+        const res = await generateFullLesson({
+          lessonId, topic, level,
+          exCount, fcCount,
+          materialContext,
+        })
         if (res.success) {
-          setResult({ ok: true, msg: `Контент сохранён (${(res as { blocks?: unknown[] }).blocks?.length ?? 0} блоков)` })
+          setResult({
+            ok: true,
+            msg: `Урок готов: ${res.blocksCount} блоков контента · ${res.exercisesCount} упражнений · ${res.flashcardsCount} карточек`,
+          })
+        } else {
+          setResult({ ok: false, msg: res.error ?? "Ошибка" })
+        }
+      } else if (tab === "content") {
+        const res = await generateLessonContent({ lessonId, topic, level })
+        if (res.success) {
+          setResult({ ok: true, msg: `Контент сохранён (${(res.blocks?.length ?? 0)} блоков)` })
+        } else {
+          setResult({ ok: false, msg: res.error ?? "Ошибка" })
         }
       } else if (tab === "exercises") {
-        res = await generateExercises({ lessonId, count: exCount, topic, level })
+        const res = await generateExercises({ lessonId, count: exCount, topic, level })
         if (res.success) setResult({ ok: true, msg: `Создано ${res.count} упражнений` })
+        else setResult({ ok: false, msg: res.error ?? "Ошибка" })
       } else {
-        res = await generateFlashcards({ lessonId, count: fcCount, topic, level })
+        const res = await generateFlashcards({ lessonId, count: fcCount, topic, level })
         if (res.success) setResult({ ok: true, msg: `Создано ${res.count} карточек` })
-      }
-      if (!res.success) {
-        setResult({ ok: false, msg: res.error ?? "Ошибка" })
+        else setResult({ ok: false, msg: res.error ?? "Ошибка" })
       }
     })
   }
@@ -124,22 +147,16 @@ export function AIPanel() {
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({ error: "Ошибка соединения" }))
-        if (res.status === 503) {
-          setChatMessages((prev) => [
-            ...prev,
-            { role: "assistant", content: "⚠️ ANTHROPIC_API_KEY не настроен. Добавьте ключ в .env.local" },
-          ])
-        } else {
-          setChatMessages((prev) => [
-            ...prev,
-            { role: "assistant", content: `Ошибка: ${err.error ?? "неизвестная ошибка"}` },
-          ])
-        }
+        setChatMessages((prev) => [
+          ...prev,
+          { role: "assistant", content: res.status === 503
+            ? "⚠️ ANTHROPIC_API_KEY не настроен."
+            : `Ошибка: ${err.error ?? "неизвестная ошибка"}` },
+        ])
         return
       }
 
       if (!res.body) throw new Error("No response body")
-
       const reader = res.body.getReader()
       const decoder = new TextDecoder()
       let full = ""
@@ -154,13 +171,8 @@ export function AIPanel() {
             if (data === "[DONE]") break
             try {
               const parsed = JSON.parse(data) as { text?: string }
-              if (parsed.text) {
-                full += parsed.text
-                setStreamingText(full)
-              }
-            } catch {
-              // skip malformed lines
-            }
+              if (parsed.text) { full += parsed.text; setStreamingText(full) }
+            } catch { /* skip */ }
           }
         }
       }
@@ -179,6 +191,7 @@ export function AIPanel() {
   }
 
   const tabs: Array<{ id: Tab; label: string; icon: React.ElementType }> = [
+    { id: "full", label: "Полный урок", icon: Sparkles },
     { id: "content", label: "Контент", icon: BookOpen },
     { id: "exercises", label: "Упражнения", icon: Zap },
     { id: "flashcards", label: "Карточки", icon: CreditCard },
@@ -189,8 +202,8 @@ export function AIPanel() {
     <div className="p-6 max-w-2xl mx-auto">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-900 flex items-center justify-center">
-          <Sparkles className="w-5 h-5 text-violet-600 dark:text-violet-300" />
+        <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center">
+          <Sparkles className="w-5 h-5 text-violet-600" />
         </div>
         <div>
           <h1 className="text-xl font-bold text-foreground">ИИ-помощник</h1>
@@ -199,20 +212,21 @@ export function AIPanel() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 mb-6 bg-muted/50 rounded-xl p-1">
+      <div className="flex gap-1 mb-6 bg-muted/50 rounded-xl p-1 overflow-x-auto">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             onClick={() => { setTab(id); setResult(null) }}
             className={cn(
-              "flex-1 flex items-center justify-center gap-2 py-2 px-3 text-sm rounded-lg transition-all",
+              "flex-shrink-0 flex items-center justify-center gap-2 py-2 px-3 text-sm rounded-lg transition-all",
               tab === id
                 ? "bg-background text-foreground shadow-sm font-medium"
-                : "text-muted-foreground hover:text-foreground"
+                : "text-muted-foreground hover:text-foreground",
+              id === "full" && tab !== id && "text-violet-500 hover:text-violet-700"
             )}
           >
             <Icon className="w-4 h-4 shrink-0" />
-            <span className="hidden sm:inline">{label}</span>
+            <span className="whitespace-nowrap">{label}</span>
           </button>
         ))}
       </div>
@@ -220,15 +234,14 @@ export function AIPanel() {
       {/* Chat tab */}
       {tab === "chat" && (
         <div className="flex flex-col gap-3">
-          {/* Messages area */}
           <div
             className="flex flex-col gap-3 overflow-y-auto rounded-xl border bg-muted/20 p-4"
             style={{ minHeight: "360px", maxHeight: "480px" }}
           >
             {chatMessages.length === 0 && !streamingText && (
               <div className="flex flex-col items-center justify-center flex-1 py-8 gap-4">
-                <div className="w-12 h-12 rounded-full bg-violet-100 dark:bg-violet-900 flex items-center justify-center">
-                  <MessageSquare className="w-6 h-6 text-violet-600 dark:text-violet-300" />
+                <div className="w-12 h-12 rounded-full bg-violet-100 flex items-center justify-center">
+                  <MessageSquare className="w-6 h-6 text-violet-600" />
                 </div>
                 <div className="text-center">
                   <p className="text-sm font-medium text-foreground">Задайте вопрос по ивриту</p>
@@ -247,23 +260,18 @@ export function AIPanel() {
                 </div>
               </div>
             )}
-
             {chatMessages.map((msg, i) => (
               <div key={i} className={cn("flex", msg.role === "user" ? "justify-end" : "justify-start")}>
-                <div
-                  className={cn(
-                    "max-w-[82%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap",
-                    msg.role === "user"
-                      ? "bg-primary text-primary-foreground rounded-br-sm"
-                      : "bg-background border text-foreground rounded-bl-sm shadow-sm"
-                  )}
-                >
+                <div className={cn(
+                  "max-w-[82%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap",
+                  msg.role === "user"
+                    ? "bg-primary text-primary-foreground rounded-br-sm"
+                    : "bg-background border text-foreground rounded-bl-sm shadow-sm"
+                )}>
                   {msg.content}
                 </div>
               </div>
             ))}
-
-            {/* Streaming response */}
             {streamingText && (
               <div className="flex justify-start">
                 <div className="max-w-[82%] rounded-2xl rounded-bl-sm px-4 py-2.5 text-sm bg-background border text-foreground shadow-sm whitespace-pre-wrap">
@@ -272,8 +280,6 @@ export function AIPanel() {
                 </div>
               </div>
             )}
-
-            {/* Typing indicator */}
             {isSending && !streamingText && (
               <div className="flex justify-start">
                 <div className="bg-background border rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
@@ -285,34 +291,21 @@ export function AIPanel() {
                 </div>
               </div>
             )}
-
             <div ref={chatEndRef} />
           </div>
-
-          {/* Input area */}
           <div className="flex gap-2 items-end">
             <textarea
               ref={chatInputRef}
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault()
-                  sendChat()
-                }
-              }}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat() } }}
               placeholder="Задайте вопрос... (Enter — отправить, Shift+Enter — новая строка)"
               rows={2}
               disabled={isSending}
               className="flex-1 px-3 py-2.5 bg-background border border-input rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
             />
             <div className="flex flex-col gap-1">
-              <Button
-                onClick={() => sendChat()}
-                disabled={isSending || !chatInput.trim()}
-                size="sm"
-                className="px-3 py-2 h-auto"
-              >
+              <Button onClick={() => sendChat()} disabled={isSending || !chatInput.trim()} size="sm" className="px-3 py-2 h-auto">
                 {isSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               </Button>
               {chatMessages.length > 0 && (
@@ -326,17 +319,21 @@ export function AIPanel() {
               )}
             </div>
           </div>
-
-          {/* API key notice */}
-          <div className="px-4 py-3 bg-muted/50 rounded-lg text-xs text-muted-foreground">
-            Для работы чата добавьте <code className="font-mono bg-background px-1 py-0.5 rounded">ANTHROPIC_API_KEY</code> в <code className="font-mono bg-background px-1 py-0.5 rounded">.env.local</code>
-          </div>
         </div>
       )}
 
       {/* Generation tabs */}
       {tab !== "chat" && (
         <div className="space-y-4">
+
+          {/* Full lesson banner */}
+          {tab === "full" && (
+            <div className="rounded-xl bg-violet-50 border border-violet-100 px-4 py-3 text-sm text-violet-800 space-y-1">
+              <p className="font-semibold">Генерация полного урока</p>
+              <p className="text-xs text-violet-600">ИИ создаст подробный контент урока (15–20 блоков), упражнения и словарные карточки за один раз. Вам останется только отредактировать.</p>
+            </div>
+          )}
+
           {/* Lesson selector */}
           <div>
             <label className="block text-sm font-medium text-foreground mb-1.5">Урок</label>
@@ -380,15 +377,16 @@ export function AIPanel() {
           {/* Topic */}
           <div>
             <label className="block text-sm font-medium text-foreground mb-1.5">
-              {tab === "content" ? "Тема / запрос для генерации" :
+              {tab === "full" ? "Тема урока" :
+               tab === "content" ? "Тема / запрос для генерации" :
                tab === "exercises" ? "Тема упражнений" : "Тема словаря"}
             </label>
             <textarea
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               placeholder={
-                tab === "content"
-                  ? "Например: алфавит иврита, буквы алеф-бет, произношение"
+                tab === "full" || tab === "content"
+                  ? "Например: числа на иврите 1-20, семья, дни недели, цвета"
                   : tab === "exercises"
                   ? "Например: числа от 1 до 10, приветствия, дни недели"
                   : "Например: семья, дом, еда, природа"
@@ -398,34 +396,62 @@ export function AIPanel() {
             />
           </div>
 
-          {/* Count selector for exercises / flashcards */}
-          {tab === "exercises" && (
+          {/* Materials from library */}
+          {(tab === "full" || tab === "content") && materials.length > 0 && (
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-1.5 flex items-center gap-1.5">
+                <Library className="w-3.5 h-3.5" />
+                Материал из библиотеки (необязательно)
+              </label>
+              <div className="relative">
+                <select
+                  value={selectedMaterialId}
+                  onChange={(e) => setSelectedMaterialId(e.target.value)}
+                  className="w-full h-10 pl-3 pr-9 bg-background border border-input rounded-lg text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
+                >
+                  <option value="">— Без материала —</option>
+                  {materials.map((m) => (
+                    <option key={m.id} value={m.id}>{m.title} ({m.type})</option>
+                  ))}
+                </select>
+                <ChevronDown className="absolute right-3 top-3 w-4 h-4 text-muted-foreground pointer-events-none" />
+              </div>
+              {selectedMaterial && (
+                <p className="text-xs text-muted-foreground mt-1.5">
+                  ИИ использует содержимое этого материала как контекст для генерации.
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Count selectors */}
+          {(tab === "full" || tab === "exercises") && (
             <div>
               <label className="block text-sm font-medium text-foreground mb-1.5">
-                Количество упражнений: {exCount}
+                Упражнений: {exCount}
               </label>
               <input
-                type="range" min={1} max={15} value={exCount}
+                type="range" min={3} max={15} value={exCount}
                 onChange={(e) => setExCount(Number(e.target.value))}
                 className="w-full accent-primary"
               />
               <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                <span>1</span><span>15</span>
+                <span>3</span><span>15</span>
               </div>
             </div>
           )}
-          {tab === "flashcards" && (
+          {(tab === "full" || tab === "flashcards") && (
             <div>
               <label className="block text-sm font-medium text-foreground mb-1.5">
-                Количество карточек: {fcCount}
+                Карточек: {fcCount}
               </label>
               <input
-                type="range" min={3} max={20} value={fcCount}
+                type="range" min={5} max={25} value={fcCount}
                 onChange={(e) => setFcCount(Number(e.target.value))}
                 className="w-full accent-primary"
               />
               <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                <span>3</span><span>20</span>
+                <span>5</span><span>25</span>
               </div>
             </div>
           )}
@@ -435,11 +461,13 @@ export function AIPanel() {
             <div className={cn(
               "flex items-start gap-2.5 px-4 py-3 rounded-lg text-sm",
               result.ok
-                ? "bg-green-50 dark:bg-green-950/30 text-green-800 dark:text-green-200 border border-green-200 dark:border-green-800"
-                : "bg-red-50 dark:bg-red-950/30 text-red-800 dark:text-red-200 border border-red-200 dark:border-red-800"
+                ? "bg-green-50 text-green-800 border border-green-200"
+                : "bg-red-50 text-red-800 border border-red-200"
             )}>
-              {!result.ok && <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />}
-              <span>{result.ok ? "✓ " : ""}{result.msg}</span>
+              {result.ok
+                ? <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-green-600" />
+                : <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />}
+              <span>{result.msg}</span>
             </div>
           )}
 
@@ -447,33 +475,37 @@ export function AIPanel() {
           <Button
             onClick={handleGenerate}
             disabled={isPending || loadingLessons || !lessonId}
-            className="w-full gap-2"
+            className={cn(
+              "w-full gap-2",
+              tab === "full" && "bg-violet-600 hover:bg-violet-700 text-white"
+            )}
             size="lg"
           >
             {isPending ? (
-              <><Loader2 className="w-4 h-4 animate-spin" /> Генерирую...</>
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                {tab === "full" ? "Генерирую полный урок... (~1 мин)" : "Генерирую..."}
+              </>
             ) : (
-              <><Sparkles className="w-4 h-4" />
-                {tab === "content" ? "Сгенерировать контент урока" :
+              <>
+                <Sparkles className="w-4 h-4" />
+                {tab === "full" ? "Создать полный урок" :
+                 tab === "content" ? "Сгенерировать контент" :
                  tab === "exercises" ? `Создать ${exCount} упражнений` :
                  `Создать ${fcCount} карточек`}
               </>
             )}
           </Button>
 
-          {/* Hint */}
           <p className="text-xs text-muted-foreground text-center">
-            {tab === "content"
+            {tab === "full"
+              ? "Контент, упражнения и карточки заменят существующие в этом уроке"
+              : tab === "content"
               ? "Контент будет сохранён в урок и заменит существующий"
               : tab === "exercises"
               ? "Упражнения добавятся в конец существующего списка"
               : "Карточки добавятся к словарю урока"}
           </p>
-
-          {/* API key notice */}
-          <div className="mt-4 px-4 py-3 bg-muted/50 rounded-lg text-xs text-muted-foreground">
-            Для работы ИИ-генерации добавьте <code className="font-mono bg-background px-1 py-0.5 rounded">ANTHROPIC_API_KEY</code> в <code className="font-mono bg-background px-1 py-0.5 rounded">.env.local</code>
-          </div>
         </div>
       )}
     </div>
