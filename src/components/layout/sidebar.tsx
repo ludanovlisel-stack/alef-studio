@@ -10,7 +10,7 @@ import {
   ClipboardList, CreditCard, FileText, BarChart2,
   Sparkles, Settings, LogOut, Globe, GraduationCap,
   Home, Target, BookMarked, TrendingUp, CalendarDays, RefreshCw,
-  ChevronRight,
+  ChevronRight, FlaskConical,
 } from "lucide-react";
 
 type Locale = "ru" | "he";
@@ -41,8 +41,9 @@ const teacherGroups: NavGroup[] = [
     items: [
       { href: "/teacher",           label: "Обзор",          labelHe: "סקירה",           icon: LayoutDashboard },
       { href: "/teacher/lessons",   label: "Мои уроки",      labelHe: "השיעורים שלי",    icon: BookOpen },
-      { href: "/teacher/students",  label: "Ученики",         labelHe: "תלמידים",         icon: Users },
-      { href: "/teacher/analytics", label: "Прогресс",        labelHe: "התקדמות",         icon: TrendingUp },
+      { href: "/teacher/students",    label: "Ученики",         labelHe: "תלמידים",         icon: Users },
+      { href: "/teacher/diagnostics",label: "Диагностика",    labelHe: "אבחון",            icon: FlaskConical },
+      { href: "/teacher/analytics",  label: "Прогресс",       labelHe: "התקדמות",         icon: TrendingUp },
       { href: "/teacher/courses",   label: "План ученика",    labelHe: "תוכנית תלמיד",    icon: GraduationCap },
     ],
   },
