@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic"
+
 import { auth } from "@/auth"
 import { redirect, notFound } from "next/navigation"
 import { db } from "@/server/db"
@@ -9,6 +11,7 @@ import { publishLesson, archiveLesson } from "@/server/actions/lessons"
 import Link from "next/link"
 import { ArrowLeft, Eye, Globe, Archive } from "lucide-react"
 import LessonActions from "@/components/lesson/LessonActions"
+import LessonExercisesList from "@/components/lesson/LessonExercisesList"
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -19,9 +22,14 @@ export default async function LessonEditorPage({ params }: PageProps) {
   const session = await auth()
   if (!session?.user) redirect("/login")
 
-  const lesson = await db.lesson.findFirst({
-    where: { id, authorId: session.user.id, deletedAt: null },
-  })
+  const [lesson, exercises] = await Promise.all([
+    db.lesson.findFirst({ where: { id, authorId: session.user.id, deletedAt: null } }),
+    db.exercise.findMany({
+      where: { lessonId: id, isActive: true },
+      orderBy: { sortOrder: "asc" },
+      select: { id: true, type: true, level: true, titleRu: true, instructions: true, sortOrder: true },
+    }),
+  ])
 
   if (!lesson) notFound()
 
@@ -84,6 +92,12 @@ export default async function LessonEditorPage({ params }: PageProps) {
         tags={lesson.tags}
         titleHe={lesson.titleHe}
         descriptionRu={lesson.descriptionRu}
+      />
+
+      {/* Exercises */}
+      <LessonExercisesList
+        lessonId={lesson.id}
+        initialExercises={exercises.map((e) => ({ ...e, type: e.type as import("@/types/exercise").ExerciseType }))}
       />
     </div>
   )

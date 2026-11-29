@@ -1,0 +1,207 @@
+export const dynamic = "force-dynamic"
+
+import { auth } from "@/auth"
+import { redirect } from "next/navigation"
+import { db } from "@/server/db"
+import { Calendar, Clock, BookOpen, ChevronLeft, ChevronRight } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+
+export const metadata = { title: "Мой календарь" }
+
+const EVENT_LABELS: Record<string, { label: string; color: string }> = {
+  LESSON: { label: "Урок", color: "bg-violet-100 text-violet-700" },
+  HOMEWORK_DUE: { label: "Дедлайн ДЗ", color: "bg-orange-100 text-orange-700" },
+  TEST: { label: "Тест", color: "bg-blue-100 text-blue-700" },
+  OTHER: { label: "Другое", color: "bg-gray-100 text-gray-700" },
+}
+
+const MONTH_NAMES = [
+  "Январь","Февраль","Март","Апрель","Май","Июнь",
+  "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь",
+]
+const DAY_NAMES = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"]
+
+interface Props {
+  searchParams: Promise<{ y?: string; m?: string }>
+}
+
+export default async function StudentCalendarPage({ searchParams }: Props) {
+  const session = await auth()
+  if (!session?.user) redirect("/login")
+
+  const student = await db.studentProfile.findUnique({ where: { userId: session.user.id } })
+  if (!student) redirect("/student/setup")
+
+  const sp = await searchParams
+  const now = new Date()
+  const year = Number(sp.y) || now.getFullYear()
+  const month = Number(sp.m) ?? now.getMonth()   // 0-based
+
+  const startOfMonth = new Date(year, month, 1)
+  const endOfMonth = new Date(year, month + 1, 0, 23, 59, 59)
+
+  const events = await db.calendarEvent.findMany({
+    where: {
+      studentId: student.id,
+      startAt: { gte: startOfMonth, lte: endOfMonth },
+    },
+    orderBy: { startAt: "asc" },
+  })
+
+  // Build grid
+  const firstDay = startOfMonth.getDay() // 0=Sun
+  // Adjust for Mon-start: Sun=6, Mon=0
+  const startOffset = (firstDay === 0 ? 6 : firstDay - 1)
+  const daysInMonth = endOfMonth.getDate()
+
+  // Events by day
+  const eventsByDay = new Map<number, typeof events>()
+  for (const ev of events) {
+    const d = new Date(ev.startAt).getDate()
+    if (!eventsByDay.has(d)) eventsByDay.set(d, [])
+    eventsByDay.get(d)!.push(ev)
+  }
+
+  const prevMonth = month === 0 ? 11 : month - 1
+  const prevYear  = month === 0 ? year - 1 : year
+  const nextMonth = month === 11 ? 0 : month + 1
+  const nextYear  = month === 11 ? year + 1 : year
+
+  return (
+    <div className="p-6 max-w-3xl mx-auto">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-foreground">Мой календарь</h1>
+        <p className="text-sm text-muted-foreground mt-1">Расписание уроков и дедлайны</p>
+      </div>
+
+      {/* Month nav */}
+      <div className="flex items-center justify-between mb-5">
+        <a
+          href={`?y=${prevYear}&m=${prevMonth}`}
+          className="p-2 rounded-lg hover:bg-muted transition-colors"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </a>
+        <h2 className="text-lg font-semibold">
+          {MONTH_NAMES[month]} {year}
+        </h2>
+        <a
+          href={`?y=${nextYear}&m=${nextMonth}`}
+          className="p-2 rounded-lg hover:bg-muted transition-colors"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </a>
+      </div>
+
+      {/* Grid header */}
+      <div className="grid grid-cols-7 mb-1">
+        {DAY_NAMES.map((d) => (
+          <div key={d} className="text-center text-xs font-medium text-muted-foreground py-2">
+            {d}
+          </div>
+        ))}
+      </div>
+
+      {/* Grid days */}
+      <div className="grid grid-cols-7 gap-1">
+        {/* Empty cells */}
+        {Array.from({ length: startOffset }).map((_, i) => (
+          <div key={`e-${i}`} className="min-h-[60px]" />
+        ))}
+
+        {/* Day cells */}
+        {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
+          const dayEvents = eventsByDay.get(day) ?? []
+          const isToday =
+            day === now.getDate() && month === now.getMonth() && year === now.getFullYear()
+
+          return (
+            <div
+              key={day}
+              className={`min-h-[60px] p-1.5 rounded-lg border transition-colors ${
+                isToday
+                  ? "border-primary bg-primary/5"
+                  : dayEvents.length > 0
+                  ? "border-border bg-card"
+                  : "border-transparent"
+              }`}
+            >
+              <div
+                className={`text-xs font-medium mb-1 w-6 h-6 flex items-center justify-center rounded-full ${
+                  isToday ? "bg-primary text-primary-foreground" : "text-foreground"
+                }`}
+              >
+                {day}
+              </div>
+              {dayEvents.slice(0, 2).map((ev) => {
+                const cfg = EVENT_LABELS[ev.type] ?? EVENT_LABELS.OTHER
+                return (
+                  <div
+                    key={ev.id}
+                    className={`text-[10px] leading-tight px-1.5 py-0.5 rounded mb-0.5 truncate font-medium ${cfg.color}`}
+                    title={ev.title}
+                  >
+                    {ev.title}
+                  </div>
+                )
+              })}
+              {dayEvents.length > 2 && (
+                <div className="text-[10px] text-muted-foreground px-1">+{dayEvents.length - 2}</div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Upcoming events list */}
+      {events.length > 0 && (
+        <div className="mt-8">
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
+            События месяца
+          </h3>
+          <div className="space-y-2">
+            {events.map((ev) => {
+              const cfg = EVENT_LABELS[ev.type] ?? EVENT_LABELS.OTHER
+              const date = new Date(ev.startAt)
+              return (
+                <div key={ev.id} className="flex items-start gap-3 p-3 bg-card border rounded-xl">
+                  <div className="w-9 h-9 rounded-full bg-primary/10 flex flex-col items-center justify-center shrink-0">
+                    <span className="text-xs font-bold text-primary leading-none">
+                      {date.getDate()}
+                    </span>
+                    <span className="text-[9px] text-muted-foreground leading-none">
+                      {MONTH_NAMES[date.getMonth()].slice(0, 3)}
+                    </span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="font-medium text-sm text-foreground">{ev.title}</span>
+                      <span className={`text-xs px-1.5 py-0.5 rounded-full ${cfg.color}`}>{cfg.label}</span>
+                    </div>
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Clock className="w-3 h-3" />
+                      {date.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}
+                      {ev.endAt && (
+                        <> — {new Date(ev.endAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}</>
+                      )}
+                    </div>
+                    {ev.teacherNote && (
+                      <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{ev.teacherNote}</p>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {events.length === 0 && (
+        <div className="mt-8 text-center py-12 bg-card border rounded-xl">
+          <Calendar className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-40" />
+          <p className="text-sm text-muted-foreground">В этом месяце событий нет</p>
+        </div>
+      )}
+    </div>
+  )
+}

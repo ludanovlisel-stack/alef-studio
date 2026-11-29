@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Users, BookOpen, Library, Calendar,
   ClipboardList, CreditCard, FileText, BarChart2,
   Sparkles, Settings, LogOut, Globe, ChevronLeft,
-  Home, GraduationCap, Target, BookMarked,
+  Home, GraduationCap, Target, BookMarked, Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -36,11 +36,13 @@ const teacherNav: NavItem[] = [
   { href: "/teacher/calendar", label: "Календарь", icon: Calendar },
   { href: "/teacher/notes", label: "Заметки", icon: FileText },
   { href: "/teacher/analytics", label: "Аналитика", icon: BarChart2 },
+  { href: "/teacher/diagnostics", label: "Диагностика", icon: Activity },
   { href: "/teacher/ai", label: "ИИ-помощник", icon: Sparkles },
 ];
 
 const studentNav: NavItem[] = [
   { href: "/student", label: "Мой кабинет", icon: Home },
+  { href: "/student/courses", label: "Курсы", icon: GraduationCap },
   { href: "/student/lessons", label: "Мои уроки", icon: BookOpen },
   { href: "/student/program", label: "Моя программа", icon: Target },
   { href: "/student/homework", label: "Домашние задания", icon: ClipboardList },

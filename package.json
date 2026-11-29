@@ -13,11 +13,14 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:push": "prisma db push",
-    "db:seed": "dotenv -e .env.local -- tsx prisma/seed.ts",
+    "db:seed": "dotenv run -f .env.local -- tsx prisma/seed.ts",
+    "db:seed:courses": "dotenv run -f .env.local -- tsx prisma/seed-courses.ts",
+    "db:fix:exercises": "dotenv run -f .env.local -- tsx prisma/fix-exercise-formats.ts",
     "db:studio": "prisma studio",
     "setup": "npm run db:push && npm run db:seed"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@auth/prisma-adapter": "^2.11.3",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",

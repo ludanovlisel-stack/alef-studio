@@ -1,0 +1,290 @@
+export const dynamic = "force-dynamic"
+
+import { auth } from "@/auth"
+import { redirect } from "next/navigation"
+import { db } from "@/server/db"
+import Link from "next/link"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { getLevelLabel, formatDate } from "@/lib/utils"
+import { StudentLevelForm } from "@/components/teacher/StudentLevelForm"
+import { ArchiveStudentButton } from "@/components/teacher/ArchiveStudentButton"
+import EnrollmentPanel from "@/components/teacher/EnrollmentPanel"
+import {
+  ChevronLeft, Mail, Phone, MessageCircle, BookOpen,
+  ClipboardList, Calendar, User, Target, Globe, CheckCircle2,
+  AlertCircle, Clock, Plus,
+} from "lucide-react"
+
+interface Props { params: Promise<{ id: string }> }
+
+const LEVEL_COLORS: Record<string, string> = {
+  ZERO: "bg-gray-100 text-gray-700",
+  ALEF: "bg-blue-100 text-blue-700",
+  ALEF_PLUS: "bg-indigo-100 text-indigo-700",
+  BET: "bg-violet-100 text-violet-700",
+  GIMEL: "bg-purple-100 text-purple-700",
+  DALET: "bg-fuchsia-100 text-fuchsia-700",
+  HE: "bg-pink-100 text-pink-700",
+  YAEL: "bg-rose-100 text-rose-700",
+}
+
+const HW_STATUS: Record<string, { label: string; color: string; icon: typeof Clock }> = {
+  NOT_STARTED: { label: "Не начато", color: "bg-gray-100 text-gray-600", icon: Clock },
+  IN_PROGRESS: { label: "Выполняется", color: "bg-blue-100 text-blue-700", icon: Clock },
+  SUBMITTED: { label: "На проверке", color: "bg-orange-100 text-orange-700", icon: AlertCircle },
+  REVIEWED: { label: "Проверено", color: "bg-green-100 text-green-700", icon: CheckCircle2 },
+  OVERDUE: { label: "Просрочено", color: "bg-red-100 text-red-700", icon: AlertCircle },
+}
+
+export default async function StudentProfilePage({ params }: Props) {
+  const session = await auth()
+  if (session?.user?.role !== "TEACHER") redirect("/login")
+
+  const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } })
+  if (!teacher) redirect("/login")
+
+  const { id } = await params
+
+  const [student, allCourses] = await Promise.all([
+    db.studentProfile.findFirst({
+      where: { id, teacherId: teacher.id, archivedAt: null },
+      include: {
+        user: { select: { email: true, createdAt: true } },
+        homeworks: {
+          orderBy: { createdAt: "desc" },
+          take: 5,
+          include: { lesson: { select: { titleRu: true } } },
+        },
+        enrollments: {
+          include: {
+            course: { select: { id: true, titleRu: true, level: true, _count: { select: { lessons: true } } } },
+          },
+          orderBy: { enrolledAt: "desc" },
+        },
+        _count: {
+          select: {
+            homeworks: true,
+            lessonAssignments: true,
+            diagnostics: true,
+          },
+        },
+      },
+    }),
+    db.course.findMany({
+      where: { deletedAt: null, isPublished: true },
+      select: { id: true, titleRu: true, level: true, isPublished: true, _count: { select: { lessons: true } } },
+      orderBy: { titleRu: "asc" },
+    }),
+  ])
+
+  if (!student) redirect("/teacher/students")
+
+  const doneHomeworks = student._count.homeworks
+  const pendingHomeworks = student.homeworks.filter((h) => h.status === "SUBMITTED").length
+
+  const initials = `${student.firstName.charAt(0)}${student.lastName.charAt(0)}`.toUpperCase()
+  const fullName = `${student.firstName} ${student.lastName}`
+
+  return (
+    <div className="p-6 max-w-4xl mx-auto space-y-6">
+      {/* Back */}
+      <Link
+        href="/teacher/students"
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+      >
+        <ChevronLeft className="w-4 h-4" /> Все ученики
+      </Link>
+
+      {/* Header */}
+      <div className="bg-card border rounded-xl p-6">
+        <div className="flex items-start gap-5">
+          <div className="h-16 w-16 rounded-full bg-gradient-to-br from-violet-400 to-indigo-500 flex items-center justify-center shrink-0 shadow-sm">
+            <span className="text-white text-2xl font-bold">{initials}</span>
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              <h1 className="text-2xl font-bold text-foreground">{fullName}</h1>
+              <Badge className={LEVEL_COLORS[student.currentLevel] ?? ""}>
+                {getLevelLabel(student.currentLevel)}
+              </Badge>
+              {student.isActive ? (
+                <span className="inline-flex items-center gap-1 text-xs text-green-600 font-medium">
+                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block" />
+                  Активен
+                </span>
+              ) : (
+                <span className="text-xs text-muted-foreground">Неактивен</span>
+              )}
+            </div>
+            <p className="text-sm text-muted-foreground">{student.user.email}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Ученик с {formatDate(student.enrolledAt)}
+            </p>
+          </div>
+          <div className="flex gap-2 shrink-0">
+            <Button asChild size="sm">
+              <Link href={`/teacher/homework/new?studentId=${student.id}`}>
+                <Plus className="w-3.5 h-3.5 mr-1.5" />
+                Задать ДЗ
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-3 gap-4">
+        <div className="bg-card border rounded-xl p-4 text-center">
+          <BookOpen className="w-5 h-5 mx-auto mb-2 text-violet-500" />
+          <p className="text-2xl font-bold">{student._count.lessonAssignments}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">уроков назначено</p>
+        </div>
+        <div className="bg-card border rounded-xl p-4 text-center">
+          <ClipboardList className="w-5 h-5 mx-auto mb-2 text-blue-500" />
+          <p className="text-2xl font-bold">{doneHomeworks}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">заданий всего</p>
+          {pendingHomeworks > 0 && (
+            <p className="text-xs text-orange-600 font-medium mt-1">{pendingHomeworks} на проверке</p>
+          )}
+        </div>
+        <div className="bg-card border rounded-xl p-4 text-center">
+          <Target className="w-5 h-5 mx-auto mb-2 text-green-500" />
+          <p className="text-2xl font-bold">{student._count.diagnostics}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">диагностик</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Contacts */}
+        <div className="bg-card border rounded-xl p-5 space-y-3">
+          <h2 className="text-sm font-semibold text-foreground">Контакты</h2>
+          <InfoRow icon={<Mail className="w-4 h-4" />} label="Email" value={student.user.email} />
+          {student.phone && (
+            <InfoRow icon={<Phone className="w-4 h-4" />} label="Телефон" value={student.phone} />
+          )}
+          {student.telegram && (
+            <InfoRow icon={<MessageCircle className="w-4 h-4" />} label="Telegram" value={student.telegram} />
+          )}
+          {student.whatsapp && (
+            <InfoRow icon={<MessageCircle className="w-4 h-4" />} label="WhatsApp" value={student.whatsapp} />
+          )}
+          {!student.phone && !student.telegram && !student.whatsapp && (
+            <p className="text-sm text-muted-foreground">Только email</p>
+          )}
+        </div>
+
+        {/* Details */}
+        <div className="bg-card border rounded-xl p-5 space-y-3">
+          <h2 className="text-sm font-semibold text-foreground">О ученике</h2>
+          {student.dateOfBirth && (
+            <InfoRow icon={<Calendar className="w-4 h-4" />} label="Дата рождения" value={formatDate(student.dateOfBirth)} />
+          )}
+          {student.age && (
+            <InfoRow icon={<User className="w-4 h-4" />} label="Возраст" value={`${student.age} лет`} />
+          )}
+          <InfoRow icon={<Globe className="w-4 h-4" />} label="Родной язык" value={student.nativeLanguage === "ru" ? "Русский" : student.nativeLanguage} />
+          {student.goals && (
+            <InfoRow icon={<Target className="w-4 h-4" />} label="Цели" value={student.goals} />
+          )}
+          {student.isMinor && student.guardianName && (
+            <InfoRow icon={<User className="w-4 h-4" />} label="Родитель" value={`${student.guardianName}${student.guardianContact ? ` · ${student.guardianContact}` : ""}`} />
+          )}
+        </div>
+      </div>
+
+      {/* Change level */}
+      <div className="bg-card border rounded-xl p-5">
+        <h2 className="text-sm font-semibold text-foreground mb-3">Уровень иврита</h2>
+        <StudentLevelForm studentId={student.id} currentLevel={student.currentLevel} />
+      </div>
+
+      {/* Course enrollments */}
+      <EnrollmentPanel
+        studentId={student.id}
+        enrollments={student.enrollments}
+        availableCourses={allCourses}
+      />
+
+      {/* Recent homeworks */}
+      <div className="bg-card border rounded-xl p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-sm font-semibold text-foreground">Последние задания</h2>
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/teacher/homework?studentId=${student.id}`}>
+              Все задания
+            </Link>
+          </Button>
+        </div>
+
+        {student.homeworks.length === 0 ? (
+          <div className="text-center py-6 text-sm text-muted-foreground">
+            Заданий пока нет.{" "}
+            <Link href={`/teacher/homework/new?studentId=${student.id}`} className="text-primary hover:underline">
+              Создать первое
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {student.homeworks.map((hw) => {
+              const cfg = HW_STATUS[hw.status] ?? HW_STATUS.NOT_STARTED
+              const Icon = cfg.icon
+              return (
+                <Link
+                  key={hw.id}
+                  href={`/teacher/homework/${hw.id}`}
+                  className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors group"
+                >
+                  <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium shrink-0 ${cfg.color}`}>
+                    <Icon className="w-3 h-3" />
+                    {cfg.label}
+                  </span>
+                  <span className="flex-1 text-sm font-medium truncate group-hover:text-primary transition-colors">
+                    {hw.title}
+                  </span>
+                  {hw.lesson && (
+                    <span className="text-xs text-muted-foreground shrink-0 hidden sm:block">{hw.lesson.titleRu}</span>
+                  )}
+                  {hw.dueDate && (
+                    <span className="text-xs text-muted-foreground shrink-0">
+                      до {new Date(hw.dueDate).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}
+                    </span>
+                  )}
+                </Link>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Danger zone */}
+      <div className="border border-destructive/20 rounded-xl p-5">
+        <h2 className="text-sm font-semibold text-destructive mb-1">Архивирование</h2>
+        <p className="text-xs text-muted-foreground mb-3">
+          Ученик пропадёт из списка. Все данные сохранятся.
+        </p>
+        <ArchiveStudentButton studentId={student.id} />
+      </div>
+    </div>
+  )
+}
+
+function InfoRow({
+  icon,
+  label,
+  value,
+}: {
+  icon: React.ReactNode
+  label: string
+  value: string
+}) {
+  return (
+    <div className="flex items-start gap-2.5">
+      <span className="text-muted-foreground mt-0.5 shrink-0">{icon}</span>
+      <div className="min-w-0">
+        <p className="text-xs text-muted-foreground leading-none mb-0.5">{label}</p>
+        <p className="text-sm text-foreground break-words">{value}</p>
+      </div>
+    </div>
+  )
+}

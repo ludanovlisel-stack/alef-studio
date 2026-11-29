@@ -1,0 +1,102 @@
+export const dynamic = "force-dynamic"
+
+import { auth } from "@/auth"
+import { redirect, notFound } from "next/navigation"
+import { db } from "@/server/db"
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { getLevelLabel } from "@/lib/utils"
+import { ArrowLeft, BookOpen, Plus, Users } from "lucide-react"
+import CourseEditor from "@/components/course/CourseEditor"
+
+interface PageProps {
+  params: Promise<{ id: string }>
+}
+
+export default async function CourseEditorPage({ params }: PageProps) {
+  const { id } = await params
+  const session = await auth()
+  if (!session?.user) redirect("/login")
+
+  const [course, allLessons] = await Promise.all([
+    db.course.findUnique({
+      where: { id, deletedAt: null },
+      include: {
+        lessons: {
+          include: {
+            lesson: {
+              select: { id: true, titleRu: true, titleHe: true, level: true, status: true, durationMinutes: true },
+            },
+          },
+          orderBy: { position: "asc" },
+        },
+        _count: { select: { enrollments: true } },
+      },
+    }),
+    db.lesson.findMany({
+      where: { authorId: session.user.id, deletedAt: null, status: "PUBLISHED" },
+      select: { id: true, titleRu: true, level: true, status: true },
+      orderBy: { updatedAt: "desc" },
+    }),
+  ])
+
+  if (!course) notFound()
+
+  const courseLessonIds = new Set(course.lessons.map((lp) => lp.lessonId))
+  const availableLessons = allLessons.filter((l) => !courseLessonIds.has(l.id))
+
+  return (
+    <div className="p-6 max-w-4xl mx-auto">
+      {/* Header */}
+      <div className="flex items-start justify-between mb-6 gap-4">
+        <div className="flex-1 min-w-0">
+          <Link href="/teacher/courses">
+            <Button variant="ghost" size="sm" className="-ml-2 mb-2">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              К курсам
+            </Button>
+          </Link>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-xl font-bold text-foreground">{course.titleRu}</h1>
+            <span
+              className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+                course.isPublished ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"
+              }`}
+            >
+              {course.isPublished ? "Опубликован" : "Черновик"}
+            </span>
+            <Badge variant="outline" className="text-xs">
+              {getLevelLabel(course.level, "ru")}
+            </Badge>
+          </div>
+          {course.titleHe && (
+            <p className="text-sm text-muted-foreground hebrew-text mt-1" dir="rtl">{course.titleHe}</p>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 text-sm text-muted-foreground shrink-0 mt-8">
+          <Users className="w-4 h-4" />
+          <span>{course._count.enrollments} учеников</span>
+        </div>
+      </div>
+
+      <CourseEditor
+        course={{
+          id: course.id,
+          titleRu: course.titleRu,
+          titleHe: course.titleHe ?? "",
+          descriptionRu: course.descriptionRu ?? "",
+          level: course.level,
+          isPublished: course.isPublished,
+        }}
+        courseLessons={course.lessons.map((lp) => ({
+          id: lp.id,
+          position: lp.position,
+          lesson: lp.lesson,
+        }))}
+        availableLessons={availableLessons}
+      />
+    </div>
+  )
+}

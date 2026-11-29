@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic"
+
 import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
@@ -31,7 +33,7 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
   const studentProfile = await db.studentProfile.findUnique({ where: { userId: session.user.id } })
   if (!studentProfile) redirect("/student/setup")
 
-  // If not preview, verify the lesson is assigned to this student
+  // Check access: either assigned lesson OR lesson belongs to a published course (course-based access)
   const assignment = await db.lessonAssignment.findFirst({
     where: {
       lessonId: id,
@@ -40,9 +42,14 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
     },
   })
 
-  if (!isPreview && !assignment) redirect("/student/lessons")
+  // For course-based access: check lesson is in a published course
+  const coursePosition = !assignment ? await db.lessonCoursePosition.findFirst({
+    where: { lessonId: id, course: { isPublished: true } },
+  }) : null
 
-  // Create or find lesson attempt (skip if preview)
+  if (!isPreview && !assignment && !coursePosition) redirect("/student/lessons")
+
+  // Create or find lesson attempt
   let attemptId: string | undefined
   if (!isPreview && assignment) {
     const existing = await db.lessonAttempt.findFirst({
@@ -52,10 +59,7 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
       attemptId = existing.id
     } else {
       const created = await db.lessonAttempt.create({
-        data: {
-          assignmentId: assignment.id,
-          isPreview: false,
-        },
+        data: { assignmentId: assignment.id, isPreview: false },
       })
       attemptId = created.id
     }

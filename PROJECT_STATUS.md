@@ -66,39 +66,57 @@
 - [ ] Объединение / разделение уроков
 - [ ] Ручная сортировка (drag-and-drop)
 
-### Этап 4 — Упражнения
-- [ ] Движок упражнений (ExerciseEngine)
-- [ ] 18 типов упражнений
-- [ ] Автопроверка ответов
-- [ ] Сохранение результатов
+### Этап 4 — Упражнения (ГОТОВО)
+- [x] Движок упражнений (ExerciseEngine)
+- [x] 14 типов упражнений (SingleChoice, MultipleChoice, FillBlank, Matching, DragOrder, Translate, ErrorCorrection, VerbForm, LetterExercise, VowelExercise, Dialogue, Written, SentenceBuild, Listening)
+- [x] Автопроверка ответов (checkAnswer для всех типов)
+- [x] Сохранение результатов (ExerciseAttempt в БД)
+- [x] Редактор упражнений для преподавателя (ExerciseContentEditor)
+- [x] Секция упражнений на странице урока преподавателя
+- [x] StudentLessonView с прогресс-баром упражнений
 
-### Этап 5 — Диагностика (ЧАСТИЧНО)
+### Этап 5 — Диагностика (ГОТОВО)
 - [x] Страница диагностики для ученика `/student/diagnostic`
 - [x] Алгоритм 10 вопросов / порог 5/10 — переход между уровнями
 - [x] Server Actions: startDiagnostic, getDiagnosticQuestion, submitDiagnosticAnswer
-- [ ] Отчёт для преподавателя
+- [x] Отчёт для преподавателя `/teacher/diagnostics`
+- [x] Страница ученика с детальными результатами `/teacher/diagnostics/[studentId]`
+- [x] Корректировка уровня преподавателем (AdjustLevelForm)
 
-### Этап 6 — Материалы
-- [ ] Загрузка файлов
-- [ ] Библиотека материалов
-- [ ] Просмотр и поиск
+### Этап 6 — Материалы (ГОТОВО)
+- [x] Загрузка файлов (локальный upload через /api/upload/material)
+- [x] Библиотека материалов `/teacher/materials`
+- [x] Страница материала с редактированием `/teacher/materials/[id]`
+- [x] Назначение материалов ученикам (AssignMaterialForm)
+- [x] Просмотр материалов учеником `/student/materials`
+- [x] Server Actions: createMaterial, updateMaterial, deleteMaterial, assignMaterial, unassignMaterial
 
-### Этап 7 — ИИ
-- [ ] Генерация уроков
-- [ ] Создание упражнений
-- [ ] ИИ-помощник (чат-панель)
+### Этап 7 — ИИ (ГОТОВО)
+- [x] Генерация контента урока (Claude claude-haiku-5-5)
+- [x] Создание упражнений с помощью ИИ
+- [x] Создание словарных карточек с помощью ИИ
+- [x] ИИ-помощник (чат с потоковой передачей / streaming SSE)
+- [x] AIPanel с вкладками: Контент / Упражнения / Карточки / Чат
+- [x] Страница `/teacher/ai`
 
-### Этап 8 — Интеграции
-- [ ] Google Drive OAuth
-- [ ] Синхронизация файлов
+### Этап 8 — Интеграции (ГОТОВО)
+- [x] Google Drive OAuth (`/api/drive/auth`, `/api/drive/callback`, `/api/drive/disconnect`)
+- [x] Страница настройки Drive `/teacher/settings/drive`
+- [x] DriveFileBrowser — просмотр файлов Drive
+- [x] Компонент DrivePage с управлением подключением
 
-### Этап 9 — Аналитика, заметки, календарь
-- [ ] Полные страницы кабинетов
-- [ ] Графики прогресса
+### Этап 9 — Аналитика, заметки, календарь (ГОТОВО)
+- [x] Аналитика `/teacher/analytics` — статистика, распределение уровней, таблица учеников
+- [x] Заметки `/teacher/notes` — NotesList, создание и редактирование
+- [x] Календарь `/teacher/calendar` — CalendarView с событиями
 
-### Этап 10 — Готовые курсы
-- [ ] 24 урока с нуля
-- [ ] Диагностические тесты для всех уровней
+### Этап 10 — Курсы для преподавателя (ГОТОВО)
+- [x] Список курсов `/teacher/courses`
+- [x] Создание курса `/teacher/courses/new`
+- [x] Редактор курса `/teacher/courses/[id]` — настройки, публикация, управление уроками
+- [x] Server Actions: createCourse, updateCourse, publishCourse, unpublishCourse, deleteCourse
+- [x] Server Actions: addLessonToCourse, removeLessonFromCourse
+- [x] Курсы для ученика `/student/courses` и `/student/courses/[slug]`
 
 ---
 
@@ -106,7 +124,7 @@
 
 1. **PostgreSQL** — нужна локальная или облачная БД. Прописать `DATABASE_URL` в `.env.local`
 2. **Запуск setup**: `npm run setup` — создаст таблицы и первого преподавателя
-3. **OpenAI API** — для ИИ-функций нужен ключ в `.env.local`
+3. **Anthropic API** — для ИИ-функций нужен ключ `ANTHROPIC_API_KEY` в `.env.local`
 4. **Google OAuth** — для Drive нужны credentials в `.env.local`
 
 ---

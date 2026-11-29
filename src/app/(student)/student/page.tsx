@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic"
+
 import { auth } from "@/auth";
 import { db } from "@/server/db";
 import { redirect } from "next/navigation";

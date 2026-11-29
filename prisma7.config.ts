@@ -1,4 +1,8 @@
-import "dotenv/config"
+import { config } from "dotenv"
+// Load .env.local first (Next.js convention), then fall back to .env
+config({ path: ".env.local" })
+config()
+
 import { defineConfig } from "prisma/config"
 import { PrismaPg } from "@prisma/adapter-pg"
 
@@ -8,6 +12,9 @@ const migrationUrl = process.env.DIRECT_URL ?? process.env.DATABASE_URL!
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
+  datasource: {
+    url: migrationUrl,
+  },
   migrate: {
     adapter: () => new PrismaPg({ connectionString: migrationUrl }),
   },

@@ -233,17 +233,96 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
   )
 }
 
-// Render TipTap JSON content as HTML
+// Render lesson content — supports both TipTap JSON and custom seed block format
 function LessonContent({ content }: { content: unknown }) {
-  if (!content || typeof content !== "object") return null
-  const doc = content as { type?: string; content?: unknown[] }
-  if (!doc.content) return null
+  if (!content) return null
 
-  return (
-    <div className="prose prose-slate max-w-none dark:prose-invert prose-headings:font-bold prose-p:leading-relaxed">
-      {doc.content.map((node, i) => <TipTapNode key={i} node={node as TipTapNodeType} />)}
-    </div>
-  )
+  // Custom seed format: array of blocks [{type, text, ...}]
+  if (Array.isArray(content)) {
+    return (
+      <div className="space-y-5">
+        {(content as SeedBlock[]).map((block, i) => <SeedBlockNode key={i} block={block} />)}
+      </div>
+    )
+  }
+
+  // TipTap format: {type: "doc", content: [...]}
+  if (typeof content === "object") {
+    const doc = content as { type?: string; content?: unknown[] }
+    if (!doc.content) return null
+    return (
+      <div className="prose prose-slate max-w-none dark:prose-invert prose-headings:font-bold prose-p:leading-relaxed">
+        {doc.content.map((node, i) => <TipTapNode key={i} node={node as TipTapNodeType} />)}
+      </div>
+    )
+  }
+
+  return null
+}
+
+type SeedBlock =
+  | { type: "heading"; text: string }
+  | { type: "text"; text: string }
+  | { type: "tip"; text: string }
+  | { type: "example"; he: string; transliteration?: string; ru: string }
+  | { type: "table"; headers: string[]; rows: string[][] }
+
+function SeedBlockNode({ block }: { block: SeedBlock }) {
+  switch (block.type) {
+    case "heading":
+      return <h2 className="text-lg font-bold text-foreground mt-6 mb-2 first:mt-0">{block.text}</h2>
+
+    case "text":
+      return <p className="text-sm text-foreground leading-relaxed">{block.text}</p>
+
+    case "tip":
+      return (
+        <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
+          💡 {block.text}
+        </div>
+      )
+
+    case "example":
+      return (
+        <div className="bg-muted/50 rounded-lg px-4 py-3 space-y-1">
+          <p className="text-xl font-medium hebrew-text leading-loose" dir="rtl">{block.he}</p>
+          {block.transliteration && (
+            <p className="text-xs text-muted-foreground italic">{block.transliteration}</p>
+          )}
+          <p className="text-sm text-foreground">{block.ru}</p>
+        </div>
+      )
+
+    case "table":
+      return (
+        <div className="overflow-x-auto rounded-lg border border-border">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-muted/50">
+                {block.headers.map((h, i) => (
+                  <th key={i} className="px-3 py-2 text-left font-medium text-foreground text-xs uppercase tracking-wide">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, ri) => (
+                <tr key={ri} className="border-t border-border hover:bg-muted/30 transition-colors">
+                  {row.map((cell, ci) => (
+                    <td key={ci} className={`px-3 py-2 text-foreground ${ci === 0 ? "font-semibold text-base hebrew-text" : ""}`}
+                      dir={ci === 0 ? "rtl" : "ltr"}>
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+
+    default:
+      return null
+  }
 }
 
 type TipTapNodeType = {
