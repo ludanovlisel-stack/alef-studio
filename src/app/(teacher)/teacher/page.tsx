@@ -135,14 +135,6 @@ export default async function TeacherDashboard() {
         </div>
       </div>
 
-      {/* Fox illustration banner */}
-      <div className="relative rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 border border-amber-100 overflow-hidden h-48 flex items-center justify-center">
-        <span className="text-[9rem] leading-none select-none drop-shadow-sm">🦊</span>
-        <span className="absolute top-4 right-6 text-2xl opacity-50 select-none">✨</span>
-        <span className="absolute top-10 left-8 text-lg opacity-30 select-none">✨</span>
-        <span className="absolute bottom-6 right-12 text-sm opacity-25 select-none">✨</span>
-      </div>
-
       {/* Current lesson card */}
       <div className="bg-white border rounded-2xl p-5 shadow-sm">
         <div className="flex items-center gap-2 mb-3">
