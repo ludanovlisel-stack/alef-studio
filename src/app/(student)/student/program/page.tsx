@@ -23,7 +23,7 @@ export default async function StudentProgramPage() {
         take: 1,
       },
       lessonAssignments: {
-        include: { lesson: { select: { id: true, titleRu: true, level: true, durationMinutes: true, descriptionRu: true } } },
+        include: { lesson: { select: { id: true, titleRu: true, level: true, durationMinutes: true, descriptionRu: true, status: true } } },
         orderBy: { position: "asc" },
       },
     },
