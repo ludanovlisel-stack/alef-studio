@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 interface HeaderProps {
   role: "teacher" | "student";
+  onMenuClick?: () => void;
 }
 
 const teacherCrumbs: Record<string, string> = {
@@ -44,7 +45,7 @@ const rootLabel: Record<"teacher" | "student", string> = {
   student: "Мой кабинет",
 };
 
-export function Header({ role }: HeaderProps) {
+export function Header({ role, onMenuClick }: HeaderProps) {
   const pathname = usePathname();
   const crumbMap = role === "teacher" ? teacherCrumbs : studentCrumbs;
 
@@ -59,8 +60,9 @@ export function Header({ role }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-white/30 bg-white/40 backdrop-blur-md px-4">
       <button
+        onClick={onMenuClick}
         className="lg:hidden p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-        aria-label="Меню"
+        aria-label="Открыть меню"
       >
         <Menu className="h-4 w-4" />
       </button>

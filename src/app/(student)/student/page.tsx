@@ -82,42 +82,42 @@ export default async function StudentDashboard() {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
       {/* Welcome */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold">
             Шалом, {student.firstName}! 👋
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
             Продолжим изучение иврита
           </p>
         </div>
-        <div className={`px-4 py-2 rounded-xl border font-medium text-sm ${levelColors[student.currentLevel]}`}>
-          Уровень: {getLevelLabel(student.currentLevel)}
+        <div className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl border font-medium text-xs sm:text-sm shrink-0 ${levelColors[student.currentLevel]}`}>
+          {getLevelLabel(student.currentLevel)}
         </div>
       </div>
 
       {/* Continue button */}
       {student.lessonAssignments.length > 0 && (
         <Card className="bg-gradient-to-r from-violet-500 to-indigo-500 text-white border-0 shadow-lg">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
+          <CardContent className="p-4 sm:p-6">
+            <div className="flex items-center justify-between gap-3">
+              <div className="space-y-1 min-w-0">
                 <p className="text-violet-100 text-sm font-medium">Продолжить обучение</p>
-                <h2 className="text-xl font-bold">{student.lessonAssignments[0].lesson.titleRu}</h2>
+                <h2 className="text-base sm:text-xl font-bold leading-tight">{student.lessonAssignments[0].lesson.titleRu}</h2>
                 <div className="flex items-center gap-2 text-violet-200 text-sm">
-                  <Clock className="h-3 w-3" />
+                  <Clock className="h-3 w-3 shrink-0" />
                   <span>{student.lessonAssignments[0].lesson.durationMinutes} мин</span>
                 </div>
               </div>
               <Button
                 asChild
-                size="lg"
-                className="bg-white text-violet-700 hover:bg-violet-50 shadow-md"
+                size="sm"
+                className="bg-white text-violet-700 hover:bg-violet-50 shadow-md shrink-0"
               >
                 <Link href={`/student/lessons/${student.lessonAssignments[0].id}`}>
-                  <Play className="h-5 w-5 mr-2" />
+                  <Play className="h-4 w-4 mr-1.5" />
                   Начать
                 </Link>
               </Button>

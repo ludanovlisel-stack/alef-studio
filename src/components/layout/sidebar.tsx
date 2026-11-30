@@ -32,6 +32,8 @@ interface SidebarProps {
   role: "teacher" | "student";
   studentName?: string;
   teacherName?: string;
+  onNavClick?: () => void;
+  forceExpanded?: boolean;
 }
 
 const teacherGroups: NavGroup[] = [
@@ -84,7 +86,7 @@ const studentGroups: NavGroup[] = [
   },
 ];
 
-export function Sidebar({ role, studentName, teacherName }: SidebarProps) {
+export function Sidebar({ role, studentName, teacherName, onNavClick, forceExpanded }: SidebarProps) {
   const pathname = usePathname();
   const groups = role === "teacher" ? teacherGroups : studentGroups;
   const displayName = role === "teacher" ? teacherName : studentName;
@@ -118,7 +120,7 @@ export function Sidebar({ role, studentName, teacherName }: SidebarProps) {
   const isHe = locale === "he";
   const allItems = groups.flatMap((g) => g.items);
 
-  if (!expanded) {
+  if (!expanded && !forceExpanded) {
     return (
       <div className="flex flex-col h-full w-16 bg-zinc-900 shrink-0">
         {/* Logo */}
@@ -139,6 +141,7 @@ export function Sidebar({ role, studentName, teacherName }: SidebarProps) {
               key={item.href}
               href={item.href}
               title={isHe ? item.labelHe : item.label}
+              onClick={onNavClick}
               className={cn(
                 "flex items-center justify-center w-10 h-10 rounded-xl transition-all",
                 isActive(item.href)
@@ -209,6 +212,7 @@ export function Sidebar({ role, studentName, teacherName }: SidebarProps) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={onNavClick}
                   className={cn(
                     "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all",
                     isActive(item.href)
@@ -255,13 +259,14 @@ export function Sidebar({ role, studentName, teacherName }: SidebarProps) {
         </div>
 
         {role === "teacher" && (
-          <Link href="/" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-all">
+          <Link href="/" onClick={onNavClick} className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-all">
             <Globe className="h-4 w-4 shrink-0" />
             <span className="truncate">{isHe ? "אתר הסטודיו" : "Сайт студии"}</span>
           </Link>
         )}
         <Link
           href={role === "teacher" ? "/teacher/settings" : "/student/settings"}
+          onClick={onNavClick}
           className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-all"
         >
           <Settings className="h-4 w-4 shrink-0" />

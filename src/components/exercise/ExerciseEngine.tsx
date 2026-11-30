@@ -130,7 +130,7 @@ export default function ExerciseEngine({
       </div>
 
       {/* Body */}
-      <div className="p-5">
+      <div className="p-4 sm:p-5">
         {exercise.instructions && (
           <p className="text-sm text-muted-foreground mb-4 italic">{exercise.instructions}</p>
         )}
@@ -141,7 +141,7 @@ export default function ExerciseEngine({
       </div>
 
       {/* Footer — result & actions */}
-      <div className="px-5 py-4 border-t border-border">
+      <div className="px-4 sm:px-5 py-4 border-t border-border">
         {result ? (
           <div className="space-y-3">
             <div className={cn(
@@ -170,6 +170,7 @@ export default function ExerciseEngine({
             onClick={handleSubmit}
             disabled={submitting || userAnswer === null}
             size="sm"
+            className="w-full sm:w-auto"
           >
             {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
             Проверить

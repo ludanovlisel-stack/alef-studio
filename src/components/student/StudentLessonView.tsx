@@ -94,7 +94,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="border-b border-border bg-card px-6 py-4">
+      <div className="border-b border-border bg-card px-4 sm:px-6 py-4">
         <div className="max-w-3xl mx-auto">
           {isPreview && (
             <div className="flex items-center gap-2 mb-3 text-sm bg-blue-50 text-blue-700 border border-blue-200 rounded-lg px-3 py-2">
@@ -103,25 +103,25 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
             </div>
           )}
           <div className="flex items-start justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 mb-1 flex-wrap">
                 <Badge variant="secondary" className="text-xs">{getLevelLabel(lesson.level, "ru")}</Badge>
                 {lesson.durationMinutes && (
                   <span className="text-xs text-muted-foreground">{lesson.durationMinutes} минут</span>
                 )}
               </div>
-              <h1 className="text-xl font-bold text-foreground">{lesson.titleRu}</h1>
+              <h1 className="text-lg sm:text-xl font-bold text-foreground">{lesson.titleRu}</h1>
               {lesson.titleHe && <p className="text-muted-foreground hebrew-text" dir="rtl">{lesson.titleHe}</p>}
               {lesson.descriptionRu && <p className="text-sm text-muted-foreground mt-1">{lesson.descriptionRu}</p>}
             </div>
           </div>
 
           {(exercises.length > 0 || lesson.flashcards.length > 0) && (
-            <div className="flex gap-1 mt-4">
+            <div className="flex gap-1 mt-4 overflow-x-auto pb-0.5">
               <button
                 onClick={() => setTab("lesson")}
                 className={cn(
-                  "px-4 py-2 text-sm rounded-lg transition-colors",
+                  "px-3 sm:px-4 py-2 text-sm rounded-lg transition-colors whitespace-nowrap shrink-0",
                   tab === "lesson" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted"
                 )}
               >
@@ -132,7 +132,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
                 <button
                   onClick={() => setTab("exercises")}
                   className={cn(
-                    "px-4 py-2 text-sm rounded-lg transition-colors",
+                    "px-3 sm:px-4 py-2 text-sm rounded-lg transition-colors whitespace-nowrap shrink-0",
                     tab === "exercises" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   )}
                 >
@@ -146,7 +146,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
                 <button
                   onClick={() => setTab("flashcards")}
                   className={cn(
-                    "px-4 py-2 text-sm rounded-lg transition-colors",
+                    "px-3 sm:px-4 py-2 text-sm rounded-lg transition-colors whitespace-nowrap shrink-0",
                     tab === "flashcards" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   )}
                 >
@@ -163,7 +163,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
       </div>
 
       {/* Body */}
-      <div className="max-w-3xl mx-auto px-6 py-8">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {tab === "lesson" && (
           <div>
             {/* TipTap content rendered as HTML */}
