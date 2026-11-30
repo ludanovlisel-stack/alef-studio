@@ -64,11 +64,24 @@ function extractJsonArray(raw: string): unknown[] {
   if (mdMatch) {
     try { return JSON.parse(mdMatch[1]) as unknown[] } catch {}
   }
-  // Find first [ … ] spanning the whole array (greedy)
-  const arrMatch = raw.match(/\[[\s\S]*\]/)
-  if (arrMatch) {
-    return JSON.parse(arrMatch[0]) as unknown[]
+
+  // Grab everything from first [ to end of string
+  const start = raw.indexOf("[")
+  if (start === -1) throw new Error(`Не удалось разобрать ответ AI. Ответ: ${raw.slice(0, 300)}`)
+  const candidate = raw.slice(start)
+
+  // Try complete array first
+  const endIdx = candidate.lastIndexOf("]")
+  if (endIdx !== -1) {
+    try { return JSON.parse(candidate.slice(0, endIdx + 1)) as unknown[] } catch {}
   }
+
+  // Truncated — repair by keeping only complete objects
+  const lastBrace = candidate.lastIndexOf("}")
+  if (lastBrace !== -1) {
+    try { return JSON.parse(candidate.slice(0, lastBrace + 1) + "]") as unknown[] } catch {}
+  }
+
   throw new Error(`Не удалось разобрать ответ AI. Ответ: ${raw.slice(0, 300)}`)
 }
 
@@ -106,7 +119,7 @@ export async function generateLessonContent(input: {
     const ai = getAI()
     const response = await ai.messages.create({
       model: MODEL,
-      max_tokens: 8096,
+      max_tokens: 16000,
       messages: [
         {
           role: "user",
@@ -414,7 +427,7 @@ export async function generateFullLesson(input: {
     // 1. Generate rich lesson content
     const contentRes = await ai.messages.create({
       model: MODEL,
-      max_tokens: 8096,
+      max_tokens: 16000,
       messages: [{
         role: "user",
         content: `Ты опытный методист по ивриту. Напиши подробное содержание урока для уровня ${levelDesc}.
@@ -445,7 +458,7 @@ export async function generateFullLesson(input: {
     // 2. Generate exercises
     const exRes = await ai.messages.create({
       model: MODEL,
-      max_tokens: 6000,
+      max_tokens: 8000,
       messages: [{
         role: "user",
         content: `Методист по ивриту. Создай ${exCount} разнообразных упражнений для урока "${lesson.titleRu}" (уровень ${input.level}) по теме "${input.topic}".${contextBlock}
