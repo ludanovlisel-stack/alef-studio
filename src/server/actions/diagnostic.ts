@@ -311,7 +311,7 @@ export async function getDiagnosticQuestion(sessionId: string) {
       type: question.type,
       textRu: question.textRu,
       textHe: question.textHe,
-      options: question.options as string[] | null,
+      options: Array.isArray(question.options) ? question.options as string[] : null,
     },
   }
 }

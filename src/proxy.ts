@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 // Role-based access control is handled by the route layouts, which use auth()
 // with full cryptographic JWT verification.
 // Avoids using NextAuth's authorized callback, which caused redirect loops in v5 beta.
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const isProtectedRoute =
