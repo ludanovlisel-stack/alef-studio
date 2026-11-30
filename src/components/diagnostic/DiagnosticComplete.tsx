@@ -1,9 +1,13 @@
 "use client"
 
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { CheckCircle2, Trophy, RotateCcw } from "lucide-react"
+import { CheckCircle2, Trophy, RotateCcw, Loader2 } from "lucide-react"
 import { getLevelLabel } from "@/lib/utils"
+import { startDiagnostic } from "@/server/actions/diagnostic"
+import { toast } from "sonner"
+import DiagnosticSession from "./DiagnosticSession"
 
 interface AttemptSummary {
   level: string
@@ -24,6 +28,23 @@ export default function DiagnosticComplete({
   attempts,
 }: DiagnosticCompleteProps) {
   const router = useRouter()
+  const [retaking, setRetaking] = useState(false)
+  const [newSessionId, setNewSessionId] = useState<string | null>(null)
+
+  async function handleRetake() {
+    setRetaking(true)
+    const result = await startDiagnostic()
+    if (result.success && result.data) {
+      setNewSessionId(result.data.sessionId)
+    } else {
+      toast.error(result.error ?? "Не удалось начать диагностику")
+      setRetaking(false)
+    }
+  }
+
+  if (newSessionId) {
+    return <DiagnosticSession sessionId={newSessionId} />
+  }
 
   return (
     <div className="space-y-6">
@@ -72,10 +93,15 @@ export default function DiagnosticComplete({
         </Button>
         <Button
           variant="outline"
-          onClick={() => router.refresh()}
+          onClick={handleRetake}
+          disabled={retaking}
           className="flex items-center gap-2"
         >
-          <RotateCcw className="w-4 h-4" />
+          {retaking ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <RotateCcw className="w-4 h-4" />
+          )}
           Пройти снова
         </Button>
       </div>
