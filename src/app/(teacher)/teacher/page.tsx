@@ -111,7 +111,7 @@ export default async function TeacherDashboard({
     <div className="p-5 max-w-2xl mx-auto space-y-6 pb-10">
       {/* Greeting */}
       <div className="pt-1">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
           Шалом, {firstName}!{" "}
           <span className="inline-block animate-spin-slow">☀️</span>
         </h1>

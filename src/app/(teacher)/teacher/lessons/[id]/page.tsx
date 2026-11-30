@@ -52,9 +52,9 @@ export default async function LessonEditorPage({ params }: PageProps) {
   }
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
+    <div className="p-4 sm:p-6 max-w-5xl mx-auto">
       {/* Header */}
-      <div className="flex items-start justify-between mb-5 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-5 gap-3">
         <div className="flex-1 min-w-0">
           <Link href="/teacher/lessons">
             <Button variant="ghost" size="sm" className="mb-2 -ml-2">

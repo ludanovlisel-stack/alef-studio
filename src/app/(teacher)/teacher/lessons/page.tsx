@@ -77,7 +77,7 @@ export default async function LessonsPage({
     <div className="p-5 max-w-2xl mx-auto space-y-5 pb-10">
       {/* Header */}
       <div className="pt-1 flex items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Мои уроки</h1>
+        <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-foreground">Мои уроки</h1>
         <div className="flex items-center gap-2 shrink-0">
           <LessonMerger lessons={allLessonsForMerger} />
           <Button asChild className="bg-gray-900 hover:bg-gray-800 text-white rounded-xl font-semibold" size="sm">
@@ -164,7 +164,7 @@ export default async function LessonsPage({
 
                 {/* Duration */}
                 {lesson.durationMinutes && (
-                  <span className="text-xs text-muted-foreground shrink-0 flex items-center gap-1">
+                  <span className="text-xs text-muted-foreground shrink-0 items-center gap-1 hidden sm:flex">
                     <Clock className="h-3 w-3" />
                     {lesson.durationMinutes} мин
                   </span>

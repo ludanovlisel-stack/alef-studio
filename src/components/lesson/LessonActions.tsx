@@ -42,22 +42,22 @@ export default function LessonActions({ lessonId, status }: LessonActionsProps) 
   }
 
   return (
-    <div className="flex items-center gap-2 shrink-0">
+    <div className="flex items-center gap-2 shrink-0 self-start">
       <Link href={`/teacher/lessons/${lessonId}/preview`}>
         <Button variant="outline" size="sm">
-          <Eye className="w-4 h-4 mr-1.5" />
-          Предпросмотр
+          <Eye className="w-4 h-4 sm:mr-1.5" />
+          <span className="hidden sm:inline">Предпросмотр</span>
         </Button>
       </Link>
 
       {status === "DRAFT" && (
         <Button size="sm" onClick={handlePublish} disabled={loading === "publish"}>
           {loading === "publish" ? (
-            <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+            <Loader2 className="w-4 h-4 sm:mr-1.5 animate-spin" />
           ) : (
-            <Globe className="w-4 h-4 mr-1.5" />
+            <Globe className="w-4 h-4 sm:mr-1.5" />
           )}
-          Опубликовать
+          <span className="hidden sm:inline">Опубликовать</span>
         </Button>
       )}
 
@@ -70,11 +70,11 @@ export default function LessonActions({ lessonId, status }: LessonActionsProps) 
           className="text-muted-foreground"
         >
           {loading === "archive" ? (
-            <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+            <Loader2 className="w-4 h-4 sm:mr-1.5 animate-spin" />
           ) : (
-            <Archive className="w-4 h-4 mr-1.5" />
+            <Archive className="w-4 h-4 sm:mr-1.5" />
           )}
-          Архив
+          <span className="hidden sm:inline">Архив</span>
         </Button>
       )}
     </div>

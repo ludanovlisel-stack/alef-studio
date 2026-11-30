@@ -43,7 +43,7 @@ export default async function StudentsPage() {
     <div className="p-5 max-w-2xl mx-auto space-y-5 pb-10">
       {/* Header */}
       <div className="pt-1">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Ученики</h1>
+        <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-foreground">Ученики</h1>
         <p className="text-sm text-muted-foreground mt-1">Профили, учебные цели и материалы учеников.</p>
       </div>
 
