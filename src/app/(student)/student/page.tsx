@@ -52,6 +52,15 @@ export default async function StudentDashboard() {
     redirect("/login");
   }
 
+  // Redirect to diagnostic if student has never completed one
+  const completedDiag = await db.diagnosticSession.findFirst({
+    where: { studentId: student.id, status: "COMPLETED" },
+    select: { id: true },
+  });
+  if (!completedDiag) {
+    redirect("/student/diagnostic");
+  }
+
   const nextEvent = student.calendarEvents[0];
   const dueHomework = student.homeworks.filter(
     (h) => h.dueDate && h.dueDate < new Date()

@@ -3,7 +3,6 @@ export const dynamic = "force-dynamic"
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { db } from "@/server/db";
-import { headers } from "next/headers";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 
@@ -22,21 +21,6 @@ export default async function StudentLayout({
     where: { userId: session.user.id },
     select: { id: true, firstName: true, lastName: true },
   });
-
-  // Redirect to placement test if student has never completed a diagnostic
-  const headersList = await headers();
-  const pathname = headersList.get("x-pathname") ?? "";
-  const isOnDiagnostic = pathname.startsWith("/student/diagnostic");
-
-  if (profile && !isOnDiagnostic) {
-    const completedDiag = await db.diagnosticSession.findFirst({
-      where: { studentId: profile.id, status: "COMPLETED" },
-      select: { id: true },
-    });
-    if (!completedDiag) {
-      redirect("/student/diagnostic");
-    }
-  }
 
   const displayName = profile
     ? `${profile.firstName} ${profile.lastName}`
