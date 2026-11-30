@@ -19,7 +19,7 @@ export default async function MaterialDetailPage({ params }: Props) {
 
   const { id } = await params
 
-  const [material, students, assignments] = await Promise.all([
+  const [material, students, assignments, allFolderRecords] = await Promise.all([
     db.material.findFirst({ where: { id, deletedAt: null } }),
     db.studentProfile.findMany({
       where: { teacherId: teacher.id, archivedAt: null },
@@ -27,7 +27,12 @@ export default async function MaterialDetailPage({ params }: Props) {
       orderBy: { firstName: "asc" },
     }),
     db.materialAssignment.findMany({ where: { materialId: id }, select: { studentId: true } }),
+    db.material.findMany({
+      where: { deletedAt: null, folder: { not: null } },
+      select: { folder: true },
+    }),
   ])
+  const allFolders = [...new Set(allFolderRecords.map((r) => r.folder!).filter(Boolean))].sort()
 
   if (!material) redirect("/teacher/materials")
 
@@ -49,7 +54,7 @@ export default async function MaterialDetailPage({ params }: Props) {
       </Link>
 
       {/* Edit form (client component) */}
-      <MaterialEditForm material={material} />
+      <MaterialEditForm material={material} allFolders={allFolders} />
 
       {/* Assign to students */}
       <div className="bg-card border rounded-xl p-5">

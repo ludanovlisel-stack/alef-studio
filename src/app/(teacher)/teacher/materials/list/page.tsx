@@ -8,7 +8,7 @@ import { MaterialType, HebrewLevel } from "@prisma/client"
 import { getLevelLabel } from "@/lib/utils"
 import { MaterialUpload } from "@/components/materials/MaterialUpload"
 import { MaterialDeleteButton } from "@/components/materials/MaterialDeleteButton"
-import { FileText, Image as ImageIcon, Music, Video, File, ArrowLeft } from "lucide-react"
+import { FileText, Image as ImageIcon, Music, Video, File, ArrowLeft, Folder, FolderOpen } from "lucide-react"
 
 export const metadata = { title: "Мои материалы" }
 
@@ -44,7 +44,7 @@ function formatSize(bytes: number | null) {
 export default async function MaterialsListPage({
   searchParams,
 }: {
-  searchParams: Promise<{ search?: string; level?: string; type?: string }>
+  searchParams: Promise<{ search?: string; level?: string; type?: string; folder?: string }>
 }) {
   const session = await auth()
   if (session?.user?.role !== "TEACHER") redirect("/login")
@@ -56,11 +56,13 @@ export default async function MaterialsListPage({
   const type = sp.type && validTypes.includes(sp.type as MaterialType)
     ? (sp.type as MaterialType)
     : undefined
+  const folderFilter = sp.folder ?? null
 
   const where = {
     deletedAt: null,
     ...(level ? { level } : {}),
     ...(type ? { type } : {}),
+    ...(folderFilter !== null ? { folder: folderFilter === "__none__" ? null : folderFilter } : {}),
     ...(search
       ? {
           OR: [
@@ -71,14 +73,39 @@ export default async function MaterialsListPage({
       : {}),
   }
 
-  const materials = await db.material.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    take: 50,
-  })
+  const [materials, folderRecords] = await Promise.all([
+    db.material.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    }),
+    db.material.findMany({
+      where: { deletedAt: null, folder: { not: null } },
+      select: { folder: true },
+    }),
+  ])
+
+  const allFolders = [...new Set(folderRecords.map((r) => r.folder!).filter(Boolean))].sort()
+
+  // Group materials by folder when no folder filter active
+  const grouped: { folder: string | null; items: typeof materials }[] = []
+  if (!folderFilter && !search) {
+    const byFolder = new Map<string, typeof materials>()
+    const noFolder: typeof materials = []
+    for (const m of materials) {
+      if (m.folder) {
+        if (!byFolder.has(m.folder)) byFolder.set(m.folder, [])
+        byFolder.get(m.folder)!.push(m)
+      } else {
+        noFolder.push(m)
+      }
+    }
+    for (const [f, items] of byFolder) grouped.push({ folder: f, items })
+    if (noFolder.length > 0) grouped.push({ folder: null, items: noFolder })
+  }
 
   const levels = Object.values(HebrewLevel)
-  const types = Object.values(MaterialType)
+  const showGrouped = !folderFilter && !search && grouped.length > 0
 
   return (
     <div className="p-5 max-w-2xl mx-auto space-y-5 pb-10">
@@ -98,8 +125,58 @@ export default async function MaterialsListPage({
         <MaterialUpload />
       </div>
 
-      {/* Filters */}
+      {/* Folder chips */}
+      {allFolders.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Папки</p>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/teacher/materials/list"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+                !folderFilter
+                  ? "bg-violet-100 border-violet-300 text-violet-800"
+                  : "bg-white border-border text-muted-foreground hover:text-foreground hover:border-primary/40"
+              }`}
+            >
+              Все материалы
+            </Link>
+            {allFolders.map((f) => (
+              <Link
+                key={f}
+                href={`/teacher/materials/list?folder=${encodeURIComponent(f)}`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+                  folderFilter === f
+                    ? "bg-violet-100 border-violet-300 text-violet-800"
+                    : "bg-white border-border text-muted-foreground hover:text-foreground hover:border-primary/40"
+                }`}
+              >
+                {folderFilter === f ? (
+                  <FolderOpen className="h-3.5 w-3.5" />
+                ) : (
+                  <Folder className="h-3.5 w-3.5" />
+                )}
+                {f}
+              </Link>
+            ))}
+            <Link
+              href="/teacher/materials/list?folder=__none__"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+                folderFilter === "__none__"
+                  ? "bg-violet-100 border-violet-300 text-violet-800"
+                  : "bg-white border-border text-muted-foreground hover:text-foreground hover:border-primary/40"
+              }`}
+            >
+              Без папки
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* Search + level filter */}
       <form className="flex flex-wrap gap-3">
+        {folderFilter && (
+          <input type="hidden" name="folder" value={folderFilter} />
+        )}
         <div className="relative flex-1 min-w-48">
           <input
             name="search"
@@ -123,47 +200,82 @@ export default async function MaterialsListPage({
         </button>
       </form>
 
-      {/* Grid */}
+      {/* Materials list */}
       {materials.length === 0 ? (
         <div className="text-center py-16 text-muted-foreground">
           <File className="mx-auto h-12 w-12 mb-3 opacity-30" />
           <p>Материалы не найдены</p>
           <p className="text-sm">Загрузите первый файл выше</p>
         </div>
-      ) : (
-        <div className="space-y-2">
-          {materials.map((m) => (
-            <div key={m.id} className="flex items-center gap-3 p-4 bg-white border rounded-2xl hover:shadow-sm transition-all group">
-              <Link
-                href={`/teacher/materials/${m.id}`}
-                className="flex items-center gap-3 flex-1 min-w-0"
-              >
-                <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center shrink-0">
-                  {TYPE_ICONS[m.type] ?? <File className="h-4 w-4" />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm truncate group-hover:text-violet-600 transition-colors">
-                    {m.title}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {TYPE_LABELS[m.type] ?? m.type}
-                    {m.level ? ` · ${getLevelLabel(m.level)}` : ""}
-                    {formatSize(m.fileSize) ? ` · ${formatSize(m.fileSize)}` : ""}
-                  </p>
-                </div>
-                {m.tags.length > 0 && (
-                  <div className="flex gap-1 shrink-0">
-                    {m.tags.slice(0, 2).map((tag) => (
-                      <span key={tag} className="text-xs bg-muted rounded px-1.5 py-0.5">{tag}</span>
-                    ))}
-                  </div>
+      ) : showGrouped ? (
+        /* Grouped by folder */
+        <div className="space-y-5">
+          {grouped.map(({ folder, items }) => (
+            <section key={folder ?? "__none__"}>
+              <div className="flex items-center gap-2 mb-2">
+                {folder ? (
+                  <>
+                    <Folder className="h-4 w-4 text-violet-500 shrink-0" />
+                    <Link
+                      href={`/teacher/materials/list?folder=${encodeURIComponent(folder)}`}
+                      className="text-sm font-semibold text-foreground hover:text-violet-600 transition-colors"
+                    >
+                      {folder}
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <File className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span className="text-sm font-semibold text-muted-foreground">Без папки</span>
+                  </>
                 )}
-              </Link>
-              <MaterialDeleteButton materialId={m.id} materialTitle={m.title} />
-            </div>
+                <span className="text-xs text-muted-foreground">({items.length})</span>
+              </div>
+              <div className="space-y-2">
+                {items.map((m) => <MaterialRow key={m.id} m={m} />)}
+              </div>
+            </section>
           ))}
         </div>
+      ) : (
+        /* Flat list (filtered) */
+        <div className="space-y-2">
+          {materials.map((m) => <MaterialRow key={m.id} m={m} />)}
+        </div>
       )}
+    </div>
+  )
+}
+
+function MaterialRow({ m }: { m: { id: string; title: string; type: string; level: string | null; fileSize: number | null; tags: string[]; folder: string | null } }) {
+  return (
+    <div className="flex items-center gap-3 p-4 bg-white border rounded-2xl hover:shadow-sm transition-all group">
+      <Link
+        href={`/teacher/materials/${m.id}`}
+        className="flex items-center gap-3 flex-1 min-w-0"
+      >
+        <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center shrink-0">
+          {TYPE_ICONS[m.type] ?? <File className="h-4 w-4" />}
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="font-medium text-sm truncate group-hover:text-violet-600 transition-colors">
+            {m.title}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {TYPE_LABELS[m.type] ?? m.type}
+            {m.level ? ` · ${getLevelLabel(m.level)}` : ""}
+            {formatSize(m.fileSize) ? ` · ${formatSize(m.fileSize)}` : ""}
+          </p>
+        </div>
+        {m.tags.length > 0 && (
+          <div className="flex gap-1 shrink-0">
+            {m.tags.slice(0, 2).map((tag) => (
+              <span key={tag} className="text-xs bg-muted rounded px-1.5 py-0.5">{tag}</span>
+            ))}
+          </div>
+        )}
+      </Link>
+      <MaterialDeleteButton materialId={m.id} materialTitle={m.title} />
     </div>
   )
 }

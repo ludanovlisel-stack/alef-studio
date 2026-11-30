@@ -9,6 +9,7 @@ import { MaterialType, MaterialStatus, HebrewLevel } from "@prisma/client"
 const updateSchema = z.object({
   id: z.string(),
   title: z.string().min(1),
+  folder: z.string().nullable().optional(),
   level: z.nativeEnum(HebrewLevel).nullable().optional(),
   levels: z.array(z.nativeEnum(HebrewLevel)).optional(),
   topics: z.array(z.string()).optional(),

@@ -7,7 +7,7 @@ import { toast } from "sonner"
 import { getLevelLabel } from "@/lib/utils"
 import {
   FileText, Music, Video, Image, ExternalLink,
-  X, Plus, Trash2, Save, Globe, Lock
+  X, Plus, Trash2, Save, Globe, Lock, Folder
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { HebrewLevel } from "@prisma/client"
@@ -18,6 +18,7 @@ interface Material {
   type: string
   mimeType: string | null
   storageUrl: string | null
+  folder: string | null
   level: HebrewLevel | null
   levels: HebrewLevel[]
   topics: string[]
@@ -128,10 +129,11 @@ function FilePreview({ material }: { material: Material }) {
   )
 }
 
-export function MaterialEditForm({ material }: { material: Material }) {
+export function MaterialEditForm({ material, allFolders = [] }: { material: Material; allFolders?: string[] }) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [title, setTitle] = useState(material.title)
+  const [folder, setFolder] = useState(material.folder ?? "")
   const [level, setLevel] = useState<HebrewLevel | "">(material.level ?? "")
   const [isPublic, setIsPublic] = useState(material.isPublic)
   const [topics, setTopics] = useState<string[]>(material.topics)
@@ -166,6 +168,7 @@ export function MaterialEditForm({ material }: { material: Material }) {
         await updateMaterial({
           id: material.id,
           title,
+          folder: folder.trim() || null,
           level: level as HebrewLevel | null,
           topics,
           tags,
@@ -207,6 +210,27 @@ export function MaterialEditForm({ material }: { material: Material }) {
             onChange={(e) => setTitle(e.target.value)}
             className="w-full px-3 py-2 rounded-lg border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
+        </div>
+
+        {/* Folder */}
+        <div>
+          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1 block">
+            Папка
+          </label>
+          <div className="relative">
+            <Folder className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <input
+              list="folders-list"
+              value={folder}
+              onChange={(e) => setFolder(e.target.value)}
+              placeholder="Название папки…"
+              className="w-full pl-9 pr-3 py-2 rounded-lg border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+            />
+            <datalist id="folders-list">
+              {allFolders.map((f) => <option key={f} value={f} />)}
+            </datalist>
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">Введите название или выберите существующую</p>
         </div>
 
         {/* Level */}

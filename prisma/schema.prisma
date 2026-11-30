@@ -551,6 +551,7 @@ model Material {
   storageUrl      String?
   googleDriveId   String?
   googleDrivePath String?
+  folder          String?
   level           HebrewLevel?
   levels          HebrewLevel[]
   topics          String[]
