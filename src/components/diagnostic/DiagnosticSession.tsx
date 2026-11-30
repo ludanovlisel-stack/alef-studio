@@ -41,16 +41,23 @@ export default function DiagnosticSession({ sessionId }: DiagnosticSessionProps)
   const [finalLevel, setFinalLevel] = useState<string | null>(null)
   const [levelMessage, setLevelMessage] = useState<string | null>(null)
   const [inputAnswer, setInputAnswer] = useState("")
+  const [loadError, setLoadError] = useState(false)
 
   const loadQuestion = useCallback(async () => {
     setLoading(true)
     setSelectedAnswer(null)
     setInputAnswer("")
     setShowResult(null)
+    setLoadError(false)
 
-    const data = await getDiagnosticQuestion(sessionId)
-    setQuestionData(data as QuestionData | null)
-    setLoading(false)
+    try {
+      const data = await getDiagnosticQuestion(sessionId)
+      setQuestionData(data as QuestionData | null)
+    } catch {
+      setLoadError(true)
+    } finally {
+      setLoading(false)
+    }
   }, [sessionId])
 
   useEffect(() => {
@@ -138,6 +145,15 @@ export default function DiagnosticSession({ sessionId }: DiagnosticSessionProps)
           Продолжить
           <ChevronRight className="w-4 h-4 ml-1" />
         </Button>
+      </div>
+    )
+  }
+
+  if (loadError) {
+    return (
+      <div className="text-center py-10 space-y-3">
+        <p className="text-muted-foreground">Не удалось загрузить вопрос. Попробуйте ещё раз.</p>
+        <Button onClick={loadQuestion}>Повторить</Button>
       </div>
     )
   }
