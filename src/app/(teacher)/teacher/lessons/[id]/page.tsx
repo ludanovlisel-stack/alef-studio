@@ -12,6 +12,7 @@ import Link from "next/link"
 import { ArrowLeft, Eye, Globe, Archive } from "lucide-react"
 import LessonActions from "@/components/lesson/LessonActions"
 import LessonExercisesList from "@/components/lesson/LessonExercisesList"
+import LessonFlashcardsList from "@/components/lesson/LessonFlashcardsList"
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -22,12 +23,17 @@ export default async function LessonEditorPage({ params }: PageProps) {
   const session = await auth()
   if (!session?.user) redirect("/login")
 
-  const [lesson, exercises] = await Promise.all([
+  const [lesson, exercises, flashcards] = await Promise.all([
     db.lesson.findFirst({ where: { id, authorId: session.user.id, deletedAt: null } }),
     db.exercise.findMany({
       where: { lessonId: id, isActive: true },
       orderBy: { sortOrder: "asc" },
       select: { id: true, type: true, level: true, titleRu: true, instructions: true, sortOrder: true },
+    }),
+    db.flashcard.findMany({
+      where: { lessonId: id, isActive: true },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, wordHe: true, wordHeVowels: true, translationRu: true, partOfSpeech: true, exampleHe: true, exampleRu: true },
     }),
   ])
 
@@ -98,6 +104,12 @@ export default async function LessonEditorPage({ params }: PageProps) {
       <LessonExercisesList
         lessonId={lesson.id}
         initialExercises={exercises.map((e) => ({ ...e, type: e.type as import("@/types/exercise").ExerciseType }))}
+      />
+
+      {/* Flashcards */}
+      <LessonFlashcardsList
+        lessonId={lesson.id}
+        initialFlashcards={flashcards}
       />
     </div>
   )

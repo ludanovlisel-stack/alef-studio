@@ -4,6 +4,56 @@ import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { revalidatePath } from "next/cache"
 
+export async function updateFlashcard(
+  id: string,
+  data: {
+    wordHe: string
+    wordHeVowels?: string
+    translationRu: string
+    partOfSpeech?: string
+    exampleHe?: string
+    exampleRu?: string
+  }
+) {
+  const session = await auth()
+  if (!session?.user || session.user.role !== "TEACHER") return { success: false, error: "Unauthorized" }
+
+  const card = await db.flashcard.findFirst({
+    where: { id, lesson: { authorId: session.user.id } },
+  })
+  if (!card) return { success: false, error: "Not found" }
+
+  await db.flashcard.update({
+    where: { id },
+    data: {
+      wordHe: data.wordHe.trim(),
+      wordHeVowels: data.wordHeVowels?.trim() || null,
+      translationRu: data.translationRu.trim(),
+      partOfSpeech: data.partOfSpeech?.trim() || null,
+      exampleHe: data.exampleHe?.trim() || null,
+      exampleRu: data.exampleRu?.trim() || null,
+    },
+  })
+
+  revalidatePath(`/teacher/lessons/${card.lessonId}`)
+  return { success: true }
+}
+
+export async function deleteFlashcard(id: string) {
+  const session = await auth()
+  if (!session?.user || session.user.role !== "TEACHER") return { success: false, error: "Unauthorized" }
+
+  const card = await db.flashcard.findFirst({
+    where: { id, lesson: { authorId: session.user.id } },
+  })
+  if (!card) return { success: false, error: "Not found" }
+
+  await db.flashcard.update({ where: { id }, data: { isActive: false } })
+
+  revalidatePath(`/teacher/lessons/${card.lessonId}`)
+  return { success: true }
+}
+
 // SM-2 spaced repetition algorithm
 function sm2(easeFactor: number, interval: number, repetitions: number, quality: number) {
   // quality: 0=wrong, 1=hard, 2=good, 3=easy
