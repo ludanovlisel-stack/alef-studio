@@ -8,8 +8,17 @@ export const edgeAuthConfig: NextAuthConfig = {
     error: "/login",
   },
   callbacks: {
+    // Propagate custom JWT fields (role) into session.user
+    // so the authorized callback can read auth.user.role.
+    async session({ session, token }) {
+      if (token && session.user) {
+        (session.user as { role?: string }).role = token.role as string | undefined;
+      }
+      return session;
+    },
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
+      const role = (auth?.user as { role?: string } | undefined)?.role;
       const isTeacherRoute = nextUrl.pathname.startsWith("/teacher");
       const isStudentRoute = nextUrl.pathname.startsWith("/student");
       const isAuthRoute =
@@ -18,7 +27,6 @@ export const edgeAuthConfig: NextAuthConfig = {
 
       if (isAuthRoute) {
         if (isLoggedIn) {
-          const role = (auth.user as { role?: string }).role;
           return Response.redirect(
             new URL(role === "TEACHER" ? "/teacher" : "/student", nextUrl)
           );
@@ -30,11 +38,11 @@ export const edgeAuthConfig: NextAuthConfig = {
         return Response.redirect(new URL("/login", nextUrl));
       }
 
-      if (isTeacherRoute && (auth?.user as { role?: string })?.role !== "TEACHER") {
+      if (isTeacherRoute && role !== "TEACHER") {
         return Response.redirect(new URL("/student", nextUrl));
       }
 
-      if (isStudentRoute && (auth?.user as { role?: string })?.role !== "STUDENT") {
+      if (isStudentRoute && role !== "STUDENT") {
         return Response.redirect(new URL("/teacher", nextUrl));
       }
 
