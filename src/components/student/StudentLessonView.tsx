@@ -6,10 +6,22 @@ import ExerciseEngine from "@/components/exercise/ExerciseEngine"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { getLevelLabel, cn } from "@/lib/utils"
-import { ChevronRight, BookOpen, CheckCircle2, Eye } from "lucide-react"
+import { ChevronRight, BookOpen, CheckCircle2, Eye, CreditCard } from "lucide-react"
 import { completeLessonAttempt } from "@/server/actions/lessons"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
+import { FlashcardStudyClient } from "./FlashcardStudyClient"
+
+interface FlashcardData {
+  id: string
+  wordHe: string
+  wordHeVowels: string | null
+  translationRu: string
+  partOfSpeech: string | null
+  exampleHe: string | null
+  exampleRu: string | null
+  progress: { easeFactor: number; interval: number; repetitions: number; dueDate: Date } | null
+}
 
 interface LessonData {
   id: string
@@ -20,6 +32,7 @@ interface LessonData {
   level: string
   durationMinutes?: number
   exercises: ExerciseData[]
+  flashcards: FlashcardData[]
 }
 
 interface Props {
@@ -30,7 +43,7 @@ interface Props {
 
 export default function StudentLessonView({ lesson, isPreview = false, lessonAttemptId }: Props) {
   const router = useRouter()
-  const [tab, setTab] = useState<"lesson" | "exercises">("lesson")
+  const [tab, setTab] = useState<"lesson" | "exercises" | "flashcards">("lesson")
   const [currentExIdx, setCurrentExIdx] = useState(0)
   const [completedExercises, setCompletedExercises] = useState<Set<number>>(new Set())
   const [scores, setScores] = useState<{ correct: number; total: number }>({ correct: 0, total: 0 })
@@ -103,7 +116,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
             </div>
           </div>
 
-          {exercises.length > 0 && (
+          {(exercises.length > 0 || lesson.flashcards.length > 0) && (
             <div className="flex gap-1 mt-4">
               <button
                 onClick={() => setTab("lesson")}
@@ -115,20 +128,35 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
                 <BookOpen className="w-4 h-4 inline mr-1.5" />
                 Материал
               </button>
-              <button
-                onClick={() => setTab("exercises")}
-                className={cn(
-                  "px-4 py-2 text-sm rounded-lg transition-colors",
-                  tab === "exercises" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                )}
-              >
-                Упражнения
-                {exercises.length > 0 && (
+              {exercises.length > 0 && (
+                <button
+                  onClick={() => setTab("exercises")}
+                  className={cn(
+                    "px-4 py-2 text-sm rounded-lg transition-colors",
+                    tab === "exercises" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  )}
+                >
+                  Упражнения
                   <span className="ml-1.5 text-xs bg-background/20 rounded-full px-1.5 py-0.5">
                     {completedExercises.size}/{exercises.length}
                   </span>
-                )}
-              </button>
+                </button>
+              )}
+              {lesson.flashcards.length > 0 && (
+                <button
+                  onClick={() => setTab("flashcards")}
+                  className={cn(
+                    "px-4 py-2 text-sm rounded-lg transition-colors",
+                    tab === "flashcards" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  )}
+                >
+                  <CreditCard className="w-4 h-4 inline mr-1.5" />
+                  Карточки
+                  <span className="ml-1.5 text-xs bg-background/20 rounded-full px-1.5 py-0.5">
+                    {lesson.flashcards.length}
+                  </span>
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -165,6 +193,18 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
           </div>
         )}
 
+        {tab === "flashcards" && (
+          <div className="space-y-4">
+            <div>
+              <h2 className="font-semibold text-foreground">Карточки для запоминания</h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                Нажмите на карточку, чтобы увидеть перевод
+              </p>
+            </div>
+            <FlashcardStudyClient cards={lesson.flashcards} />
+          </div>
+        )}
+
         {tab === "exercises" && (
           <div className="space-y-6">
             {/* Progress indicator */}
@@ -182,9 +222,10 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
               </div>
             )}
 
-            {/* Current exercise */}
+            {/* Current exercise — key forces remount on exercise change, resetting state */}
             {exercises[currentExIdx] && (
               <ExerciseEngine
+                key={exercises[currentExIdx].id}
                 exercise={exercises[currentExIdx]}
                 isPreview={isPreview}
                 lessonAttemptId={lessonAttemptId}

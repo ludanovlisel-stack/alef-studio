@@ -25,6 +25,10 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
         where: { isActive: true },
         orderBy: { sortOrder: "asc" },
       },
+      flashcards: {
+        where: { isActive: true },
+        orderBy: { createdAt: "asc" },
+      },
     },
   })
 
@@ -65,6 +69,18 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
     }
   }
 
+  // Load flashcard progress for this student
+  const flashcardProgress = lesson.flashcards.length > 0
+    ? await db.flashcardProgress.findMany({
+        where: {
+          studentId: studentProfile.id,
+          flashcardId: { in: lesson.flashcards.map((f) => f.id) },
+        },
+      })
+    : []
+
+  const progressByCard = new Map(flashcardProgress.map((p) => [p.flashcardId, p]))
+
   return (
     <StudentLessonView
       lesson={{
@@ -89,6 +105,19 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
           lessonId: ex.lessonId ?? undefined,
           hints: ex.hints as string[] | undefined,
         })),
+        flashcards: lesson.flashcards.map((f) => {
+          const p = progressByCard.get(f.id) ?? null
+          return {
+            id: f.id,
+            wordHe: f.wordHe,
+            wordHeVowels: f.wordHeVowels,
+            translationRu: f.translationRu,
+            partOfSpeech: f.partOfSpeech,
+            exampleHe: f.exampleHe,
+            exampleRu: f.exampleRu,
+            progress: p ? { easeFactor: p.easeFactor, interval: p.interval, repetitions: p.repetitions, dueDate: p.dueDate } : null,
+          }
+        }),
       }}
       isPreview={isPreview}
       lessonAttemptId={attemptId}
