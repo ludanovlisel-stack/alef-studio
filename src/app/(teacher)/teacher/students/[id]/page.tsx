@@ -11,6 +11,7 @@ import { StudentLevelForm } from "@/components/teacher/StudentLevelForm"
 import { ArchiveStudentButton } from "@/components/teacher/ArchiveStudentButton"
 import EnrollmentPanel from "@/components/teacher/EnrollmentPanel"
 import { StudentAccessButton } from "@/components/teacher/StudentAccessButton"
+import { LessonAssignPanel } from "@/components/teacher/LessonAssignPanel"
 import {
   ChevronLeft, Mail, Phone, MessageCircle, BookOpen,
   ClipboardList, Calendar, User, Target, Globe, CheckCircle2,
@@ -47,7 +48,7 @@ export default async function StudentProfilePage({ params }: Props) {
 
   const { id } = await params
 
-  const [student, allCourses] = await Promise.all([
+  const [student, allCourses, allLessons, lessonAssignments] = await Promise.all([
     db.studentProfile.findFirst({
       where: { id, teacherId: teacher.id, archivedAt: null },
       include: {
@@ -76,6 +77,16 @@ export default async function StudentProfilePage({ params }: Props) {
       where: { deletedAt: null, isPublished: true },
       select: { id: true, titleRu: true, level: true, isPublished: true, _count: { select: { lessons: true } } },
       orderBy: { titleRu: "asc" },
+    }),
+    db.lesson.findMany({
+      where: { authorId: session.user.id, deletedAt: null },
+      select: { id: true, titleRu: true, level: true, status: true },
+      orderBy: { titleRu: "asc" },
+    }),
+    db.lessonAssignment.findMany({
+      where: { studentId: id },
+      include: { lesson: { select: { id: true, titleRu: true, level: true, status: true } } },
+      orderBy: { position: "asc" },
     }),
   ])
 
@@ -208,6 +219,13 @@ export default async function StudentProfilePage({ params }: Props) {
         <h2 className="text-sm font-semibold text-foreground mb-3">Уровень иврита</h2>
         <StudentLevelForm studentId={student.id} currentLevel={student.currentLevel} />
       </div>
+
+      {/* Lesson assignments */}
+      <LessonAssignPanel
+        studentId={student.id}
+        allLessons={allLessons as never}
+        assignments={lessonAssignments as never}
+      />
 
       {/* Course enrollments */}
       <EnrollmentPanel

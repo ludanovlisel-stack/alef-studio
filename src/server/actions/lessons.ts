@@ -274,3 +274,56 @@ export async function mergeLessons(input: {
   revalidatePath("/teacher/lessons")
   return { success: true as const, data: { lessonId: newLesson.id } }
 }
+
+export async function assignLessonToStudent(studentId: string, lessonId: string) {
+  const session = await auth()
+  if (!session?.user || session.user.role !== "TEACHER") return { success: false, error: "Нет доступа" }
+
+  const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } })
+  if (!teacher) return { success: false, error: "Профиль не найден" }
+
+  const student = await db.studentProfile.findFirst({ where: { id: studentId, teacherId: teacher.id } })
+  if (!student) return { success: false, error: "Ученик не найден" }
+
+  const lesson = await db.lesson.findFirst({ where: { id: lessonId, authorId: session.user.id } })
+  if (!lesson) return { success: false, error: "Урок не найден" }
+
+  const existing = await db.lessonAssignment.findFirst({ where: { lessonId, studentId } })
+  if (existing) return { success: false, error: "Урок уже назначен" }
+
+  const lastPos = await db.lessonAssignment.findFirst({
+    where: { studentId },
+    orderBy: { position: "desc" },
+    select: { position: true },
+  })
+
+  await db.lessonAssignment.create({
+    data: { lessonId, studentId, position: (lastPos?.position ?? 0) + 1 },
+  })
+
+  revalidatePath(`/teacher/students/${studentId}`)
+  return { success: true as const }
+}
+
+export async function unassignLessonFromStudent(studentId: string, lessonId: string) {
+  const session = await auth()
+  if (!session?.user || session.user.role !== "TEACHER") return { success: false, error: "Нет доступа" }
+
+  await db.lessonAssignment.deleteMany({ where: { lessonId, studentId } })
+  revalidatePath(`/teacher/students/${studentId}`)
+  return { success: true as const }
+}
+
+export async function getStudentLessonAssignments(studentId: string) {
+  const session = await auth()
+  if (!session?.user || session.user.role !== "TEACHER") return []
+
+  const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } })
+  if (!teacher) return []
+
+  return db.lessonAssignment.findMany({
+    where: { studentId, student: { teacherId: teacher.id } },
+    include: { lesson: { select: { id: true, titleRu: true, level: true, status: true } } },
+    orderBy: { position: "asc" },
+  })
+}
