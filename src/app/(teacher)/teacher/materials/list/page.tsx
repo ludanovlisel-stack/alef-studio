@@ -51,7 +51,10 @@ export default async function MaterialsListPage({
   const sp = await searchParams
   const search = sp.search ?? ""
   const level = sp.level as HebrewLevel | undefined
-  const type = sp.type as MaterialType | undefined
+  const validTypes = Object.values(MaterialType)
+  const type = sp.type && validTypes.includes(sp.type as MaterialType)
+    ? (sp.type as MaterialType)
+    : undefined
 
   const where = {
     deletedAt: null,
