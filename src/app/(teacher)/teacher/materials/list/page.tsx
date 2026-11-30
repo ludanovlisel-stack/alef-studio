@@ -7,6 +7,7 @@ import Link from "next/link"
 import { MaterialType, HebrewLevel } from "@prisma/client"
 import { getLevelLabel } from "@/lib/utils"
 import { MaterialUpload } from "@/components/materials/MaterialUpload"
+import { MaterialDeleteButton } from "@/components/materials/MaterialDeleteButton"
 import { FileText, Image as ImageIcon, Music, Video, File, ArrowLeft } from "lucide-react"
 
 export const metadata = { title: "Мои материалы" }
@@ -132,32 +133,34 @@ export default async function MaterialsListPage({
       ) : (
         <div className="space-y-2">
           {materials.map((m) => (
-            <Link
-              key={m.id}
-              href={`/teacher/materials/${m.id}`}
-              className="flex items-center gap-3 p-4 bg-white border rounded-2xl hover:shadow-sm transition-all group"
-            >
-              <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center shrink-0">
-                {TYPE_ICONS[m.type] ?? <File className="h-4 w-4" />}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm truncate group-hover:text-violet-600 transition-colors">
-                  {m.title}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {TYPE_LABELS[m.type] ?? m.type}
-                  {m.level ? ` · ${getLevelLabel(m.level)}` : ""}
-                  {formatSize(m.fileSize) ? ` · ${formatSize(m.fileSize)}` : ""}
-                </p>
-              </div>
-              {m.tags.length > 0 && (
-                <div className="flex gap-1 shrink-0">
-                  {m.tags.slice(0, 2).map((tag) => (
-                    <span key={tag} className="text-xs bg-muted rounded px-1.5 py-0.5">{tag}</span>
-                  ))}
+            <div key={m.id} className="flex items-center gap-3 p-4 bg-white border rounded-2xl hover:shadow-sm transition-all group">
+              <Link
+                href={`/teacher/materials/${m.id}`}
+                className="flex items-center gap-3 flex-1 min-w-0"
+              >
+                <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center shrink-0">
+                  {TYPE_ICONS[m.type] ?? <File className="h-4 w-4" />}
                 </div>
-              )}
-            </Link>
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-sm truncate group-hover:text-violet-600 transition-colors">
+                    {m.title}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {TYPE_LABELS[m.type] ?? m.type}
+                    {m.level ? ` · ${getLevelLabel(m.level)}` : ""}
+                    {formatSize(m.fileSize) ? ` · ${formatSize(m.fileSize)}` : ""}
+                  </p>
+                </div>
+                {m.tags.length > 0 && (
+                  <div className="flex gap-1 shrink-0">
+                    {m.tags.slice(0, 2).map((tag) => (
+                      <span key={tag} className="text-xs bg-muted rounded px-1.5 py-0.5">{tag}</span>
+                    ))}
+                  </div>
+                )}
+              </Link>
+              <MaterialDeleteButton materialId={m.id} materialTitle={m.title} />
+            </div>
           ))}
         </div>
       )}
