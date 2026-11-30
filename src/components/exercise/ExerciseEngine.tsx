@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useCallback } from "react"
-import type { ExerciseData, ExerciseType } from "@/types/exercise"
+import type { ExerciseData } from "@/types/exercise"
 import { submitExerciseAttempt } from "@/server/actions/exercises"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -84,21 +84,25 @@ export default function ExerciseEngine({
     disabled: submitting,
   }
 
-  const typeMap: Record<ExerciseType, React.ReactNode> = {
-    SINGLE_CHOICE: <SingleChoice {...sharedProps} />,
-    MULTIPLE_CHOICE: <MultipleChoice {...sharedProps} />,
-    FILL_BLANK: <FillBlank {...sharedProps} />,
-    MATCHING: <Matching {...sharedProps} />,
-    DRAG_ORDER: <DragOrder {...sharedProps} />,
-    TRANSLATE: <Translate {...sharedProps} />,
-    ERROR_CORRECTION: <ErrorCorrection {...sharedProps} />,
-    VERB_FORM: <VerbForm {...sharedProps} />,
-    LETTER_EXERCISE: <LetterExercise {...sharedProps} />,
-    VOWEL_EXERCISE: <VowelExercise {...sharedProps} />,
-    DIALOGUE: <Dialogue {...sharedProps} />,
-    WRITTEN: <Written {...sharedProps} />,
-    SENTENCE_BUILD: <SentenceBuild {...sharedProps} />,
-    LISTENING: <Listening {...sharedProps} />,
+  function renderExercise() {
+    const key = exercise.id
+    switch (exercise.type) {
+      case "SINGLE_CHOICE":    return <SingleChoice    key={key} {...sharedProps} />
+      case "MULTIPLE_CHOICE":  return <MultipleChoice  key={key} {...sharedProps} />
+      case "FILL_BLANK":       return <FillBlank        key={key} {...sharedProps} />
+      case "MATCHING":         return <Matching         key={key} {...sharedProps} />
+      case "DRAG_ORDER":       return <DragOrder        key={key} {...sharedProps} />
+      case "TRANSLATE":        return <Translate        key={key} {...sharedProps} />
+      case "ERROR_CORRECTION": return <ErrorCorrection  key={key} {...sharedProps} />
+      case "VERB_FORM":        return <VerbForm         key={key} {...sharedProps} />
+      case "LETTER_EXERCISE":  return <LetterExercise   key={key} {...sharedProps} />
+      case "VOWEL_EXERCISE":   return <VowelExercise    key={key} {...sharedProps} />
+      case "DIALOGUE":         return <Dialogue         key={key} {...sharedProps} />
+      case "WRITTEN":          return <Written          key={key} {...sharedProps} />
+      case "SENTENCE_BUILD":   return <SentenceBuild    key={key} {...sharedProps} />
+      case "LISTENING":        return <Listening        key={key} {...sharedProps} />
+      default:                 return null
+    }
   }
 
   return (
@@ -131,7 +135,7 @@ export default function ExerciseEngine({
           <p className="text-sm text-muted-foreground mb-4 italic">{exercise.instructions}</p>
         )}
 
-        {typeMap[exercise.type] ?? (
+        {renderExercise() ?? (
           <p className="text-muted-foreground text-sm">Тип упражнения не поддерживается</p>
         )}
       </div>
@@ -162,6 +166,7 @@ export default function ExerciseEngine({
           </div>
         ) : (
           <Button
+            type="button"
             onClick={handleSubmit}
             disabled={submitting || userAnswer === null}
             size="sm"
