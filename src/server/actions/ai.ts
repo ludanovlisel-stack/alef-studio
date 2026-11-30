@@ -58,17 +58,42 @@ function blocksToTiptap(blocks: unknown[]): object {
   return { type: "doc", content }
 }
 
+// Fix unescaped control chars inside JSON string values (char-by-char)
+function sanitizeJsonString(s: string): string {
+  let out = ""
+  let inStr = false
+  let esc = false
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i]
+    if (esc) { out += ch; esc = false; continue }
+    if (ch === "\\") { out += ch; esc = true; continue }
+    if (ch === '"') { inStr = !inStr; out += ch; continue }
+    if (inStr) {
+      if (ch === "\n") { out += "\\n"; continue }
+      if (ch === "\r") { out += "\\r"; continue }
+      if (ch === "\t") { out += "\\t"; continue }
+    }
+    out += ch
+  }
+  return out
+}
+
 function extractJsonArray(raw: string): unknown[] {
+  // Replace smart/curly quotes with straight quotes
+  const cleaned = raw
+    .replace(/[“”]/g, '"')
+    .replace(/[‘’]/g, "'")
+
   // Strip markdown code blocks
-  const mdMatch = raw.match(/```(?:json)?\s*(\[[\s\S]*?\])\s*```/)
+  const mdMatch = cleaned.match(/```(?:json)?\s*(\[[\s\S]*?\])\s*```/)
   if (mdMatch) {
-    try { return JSON.parse(mdMatch[1]) as unknown[] } catch {}
+    try { return JSON.parse(sanitizeJsonString(mdMatch[1])) as unknown[] } catch {}
   }
 
   // Grab everything from first [ to end of string
-  const start = raw.indexOf("[")
+  const start = cleaned.indexOf("[")
   if (start === -1) throw new Error(`Не удалось разобрать ответ AI. Ответ: ${raw.slice(0, 300)}`)
-  const candidate = raw.slice(start)
+  const candidate = sanitizeJsonString(cleaned.slice(start))
 
   // Try complete array first
   const endIdx = candidate.lastIndexOf("]")
