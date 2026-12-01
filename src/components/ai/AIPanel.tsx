@@ -252,11 +252,13 @@ export function AIPanel() {
     setStreamingText("")
 
     // Build API messages — convert image attachments to Anthropic content blocks
+    // Skip images with empty base64 (stripped when loaded from localStorage)
     type ApiContent = string | Array<{ type: "text"; text: string } | { type: "image"; source: { type: "base64"; media_type: string; data: string } }>
     const apiMessages: { role: string; content: ApiContent }[] = newMsgs.map((m) => {
-      if (m.images?.length) {
+      const validImages = m.images?.filter((img) => img.base64)
+      if (validImages?.length) {
         const blocks: Array<{ type: "text"; text: string } | { type: "image"; source: { type: "base64"; media_type: string; data: string } }> = [
-          ...m.images.map((img) => ({
+          ...validImages.map((img) => ({
             type: "image" as const,
             source: { type: "base64" as const, media_type: img.mediaType, data: img.base64 },
           })),
