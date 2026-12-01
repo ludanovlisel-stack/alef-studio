@@ -13,7 +13,6 @@ import {
   generateLessonContent,
   generateExercises,
   generateFlashcards,
-  generateFullLesson,
   getTeacherLessons,
   getMaterialsForAI,
   getStudentsForAI,
@@ -63,6 +62,10 @@ export function AIPanel() {
   const [fcCount, setFcCount] = useState(15)
   const [selectedMaterialIds, setSelectedMaterialIds] = useState<string[]>([])
   const [result, setResult] = useState<{ ok: boolean; msg: string } | null>(null)
+
+  // Full-lesson streaming state
+  const [isGenerating, setIsGenerating] = useState(false)
+  const [generateStatus, setGenerateStatus] = useState("")
 
   // Chat state
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
@@ -193,22 +196,66 @@ export function AIPanel() {
     if (!topic.trim()) { toast.error("Введите тему"); return }
     setResult(null)
 
-    startTransition(async () => {
-      if (tab === "full") {
-        const res = await generateFullLesson({
-          lessonId, topic, level,
-          exCount, fcCount,
-          materialContext,
-        })
-        if (res.success) {
-          setResult({
-            ok: true,
-            msg: `Урок готов: ${res.blocksCount} блоков контента · ${res.exercisesCount} упражнений · ${res.flashcardsCount} карточек`,
-          })
-        } else {
-          setResult({ ok: false, msg: res.error ?? "Ошибка" })
+    if (tab === "full") {
+      setIsGenerating(true)
+      setGenerateStatus("Подготовка...")
+
+      fetch("/api/ai/generate-full", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lessonId, topic, level, exCount, fcCount, materialContext }),
+      }).then(async (response) => {
+        if (!response.ok || !response.body) {
+          const errText = await response.text().catch(() => "Ошибка сервера")
+          setResult({ ok: false, msg: errText })
+          setIsGenerating(false)
+          return
         }
-      } else if (tab === "content") {
+
+        const reader = response.body.getReader()
+        const decoder = new TextDecoder()
+        let buffer = ""
+
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+          buffer += decoder.decode(value, { stream: true })
+          const lines = buffer.split("\n")
+          buffer = lines.pop() ?? ""
+
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue
+            const payload = line.slice(6).trim()
+            if (!payload) continue
+            try {
+              const data = JSON.parse(payload) as {
+                type: string; text?: string; step?: number
+                blocksCount?: number; count?: number
+                exercisesCount?: number; flashcardsCount?: number
+                error?: string
+              }
+              if (data.type === "status" && data.text) {
+                setGenerateStatus(data.text)
+              } else if (data.type === "done") {
+                setResult({ ok: true, msg: `Урок готов: ${data.blocksCount} блоков · ${data.exercisesCount} упражнений · ${data.flashcardsCount} карточек` })
+                setIsGenerating(false)
+              } else if (data.type === "error") {
+                setResult({ ok: false, msg: data.error ?? "Ошибка генерации" })
+                setIsGenerating(false)
+              }
+            } catch { /* skip malformed event */ }
+          }
+        }
+        setIsGenerating(false)
+      }).catch((err: unknown) => {
+        setResult({ ok: false, msg: err instanceof Error ? err.message : "Ошибка сети" })
+        setIsGenerating(false)
+      })
+      return
+    }
+
+    startTransition(async () => {
+      if (tab === "content") {
         const res = await generateLessonContent({ lessonId, topic, level })
         if (res.success) {
           setResult({ ok: true, msg: `Контент сохранён (${(res.blocks?.length ?? 0)} блоков)` })
@@ -885,20 +932,28 @@ export function AIPanel() {
             </div>
           )}
 
+          {/* Full-lesson progress */}
+          {isGenerating && generateStatus && (
+            <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-50 border border-violet-100 text-sm text-violet-700">
+              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+              <span>{generateStatus}</span>
+            </div>
+          )}
+
           {/* Generate button */}
           <Button
             onClick={handleGenerate}
-            disabled={isPending || loadingLessons || !lessonId}
+            disabled={isPending || isGenerating || loadingLessons || !lessonId}
             className={cn(
               "w-full gap-2",
               tab === "full" && "bg-violet-600 hover:bg-violet-700 text-white"
             )}
             size="lg"
           >
-            {isPending ? (
+            {(isPending || isGenerating) ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                {tab === "full" ? "Генерирую полный урок... (~1 мин)" : "Генерирую..."}
+                {isGenerating ? generateStatus || "Генерирую..." : "Генерирую..."}
               </>
             ) : (
               <>
