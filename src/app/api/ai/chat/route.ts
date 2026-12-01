@@ -65,11 +65,27 @@ export async function POST(req: NextRequest) {
     })
     .filter((m): m is ApiMessage => m !== null)
 
+  // Anthropic requires strict user/assistant alternation — deduplicate consecutive same-role msgs
+  const dedupedMessages: ApiMessage[] = []
+  for (const msg of normalizedMessages) {
+    const last = dedupedMessages[dedupedMessages.length - 1]
+    if (last && last.role === msg.role) {
+      // Merge: append text content to the previous message
+      const prevText = typeof last.content === "string" ? last.content : last.content.map((b) => (b as { type: "text"; text?: string }).text ?? "").join(" ")
+      const curText = typeof msg.content === "string" ? msg.content : msg.content.map((b) => (b as { type: "text"; text?: string }).text ?? "").join(" ")
+      dedupedMessages[dedupedMessages.length - 1] = { role: last.role, content: `${prevText}\n${curText}`.trim() }
+    } else {
+      dedupedMessages.push(msg)
+    }
+  }
+  // Must start with user message
+  if (dedupedMessages[0]?.role !== "user") dedupedMessages.shift()
+
   const stream = await client.messages.create({
     model: MODEL,
     max_tokens: 2000,
     system,
-    messages: normalizedMessages,
+    messages: dedupedMessages,
     stream: true,
   })
 

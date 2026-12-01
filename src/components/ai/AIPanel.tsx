@@ -314,7 +314,10 @@ export function AIPanel() {
         }
       }
 
-      setChatMessages((prev) => [...prev, { role: "assistant", content: full }])
+      setChatMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: full.trim() || "⚠️ Не удалось получить ответ. Попробуйте снова." },
+      ])
     } catch {
       setChatMessages((prev) => [
         ...prev,
