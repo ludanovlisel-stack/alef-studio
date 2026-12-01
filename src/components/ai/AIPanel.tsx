@@ -83,6 +83,41 @@ export function AIPanel() {
   const [selectedStudentId, setSelectedStudentId] = useState<string>("")
   const [isCreatingLesson, setIsCreatingLesson] = useState(false)
   const [createdLessonId, setCreatedLessonId] = useState<string | null>(null)
+  const [historyLoaded, setHistoryLoaded] = useState(false)
+
+  function chatStorageKey(studentId: string) {
+    return `ai-chat-history:${studentId || "general"}`
+  }
+
+  function loadHistory(studentId: string) {
+    try {
+      const raw = localStorage.getItem(chatStorageKey(studentId))
+      if (raw) {
+        const parsed = JSON.parse(raw) as ChatMessage[]
+        // Strip base64 image data from loaded history to save memory (keep previews as placeholder)
+        return parsed.map((m) => ({
+          ...m,
+          images: m.images?.map((img) => ({ ...img, base64: "", preview: img.preview })),
+        }))
+      }
+    } catch { /* ignore */ }
+    return []
+  }
+
+  function saveHistory(msgs: ChatMessage[], studentId: string) {
+    try {
+      // Save without base64 to avoid hitting localStorage limits
+      const toSave = msgs.slice(-80).map((m) => ({
+        ...m,
+        images: m.images?.map((img) => ({ ...img, base64: "", preview: "" })),
+      }))
+      localStorage.setItem(chatStorageKey(studentId), JSON.stringify(toSave))
+    } catch { /* storage full — ignore */ }
+  }
+
+  function clearHistory(studentId: string) {
+    try { localStorage.removeItem(chatStorageKey(studentId)) } catch { /* ignore */ }
+  }
 
   useEffect(() => {
     getTeacherLessons().then((ls) => {
@@ -92,7 +127,29 @@ export function AIPanel() {
     })
     getMaterialsForAI().then(setMaterials)
     getStudentsForAI().then(setStudents)
+    // Load general chat history on first mount
+    const history = loadHistory("")
+    if (history.length) setChatMessages(history)
+    setHistoryLoaded(true)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Load history when student changes
+  useEffect(() => {
+    if (!historyLoaded) return
+    const history = loadHistory(selectedStudentId)
+    setChatMessages(history)
+    setCreatedLessonId(null)
+    setPendingImages([])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedStudentId])
+
+  // Save history whenever messages change
+  useEffect(() => {
+    if (!historyLoaded || chatMessages.length === 0) return
+    saveHistory(chatMessages, selectedStudentId)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatMessages])
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" })
@@ -391,8 +448,6 @@ export function AIPanel() {
                   value={selectedStudentId}
                   onChange={(e) => {
                     setSelectedStudentId(e.target.value)
-                    setChatMessages([])
-                    setCreatedLessonId(null)
                   }}
                   className="w-full h-9 pl-3 pr-9 bg-background border border-input rounded-lg text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
                 >
@@ -556,15 +611,28 @@ export function AIPanel() {
               </Button>
               {chatMessages.length > 0 && (
                 <button
-                  onClick={() => { setChatMessages([]); setStreamingText(""); setCreatedLessonId(null); setPendingImages([]) }}
+                  onClick={() => {
+                    setChatMessages([])
+                    setStreamingText("")
+                    setCreatedLessonId(null)
+                    setPendingImages([])
+                    clearHistory(selectedStudentId)
+                  }}
                   className="p-2 text-muted-foreground hover:text-destructive transition-colors rounded"
-                  title="Очистить чат"
+                  title="Очистить историю чата"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
           </div>
+
+          {/* History indicator */}
+          {chatMessages.length > 0 && (
+            <p className="text-xs text-muted-foreground text-center -mt-1">
+              История сохраняется · корзина очищает полностью
+            </p>
+          )}
 
           {/* Create lesson from chat */}
           {chatMessages.length >= 4 && !createdLessonId && (
