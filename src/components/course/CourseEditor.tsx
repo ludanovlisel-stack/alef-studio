@@ -30,7 +30,7 @@ import Link from "next/link"
 import { toast } from "sonner"
 
 const LEVELS = [
-  { value: "ZERO", label: "Нулевой (ноль)" },
+  { value: "ZERO", label: "А0" },
   { value: "ALEF", label: "Алеф" },
   { value: "ALEF_PLUS", label: "Алеф+" },
   { value: "BET", label: "Бет" },

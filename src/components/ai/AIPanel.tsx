@@ -33,7 +33,7 @@ type ChatMessage = {
 }
 
 const LEVEL_OPTIONS = [
-  { value: "ZERO", label: "Нулевой (0)" },
+  { value: "ZERO", label: "А0" },
   { value: "ALEF", label: "Алеф (א)" },
   { value: "ALEF_PLUS", label: "Алеф+ (א+)" },
   { value: "BET", label: "Бет (ב)" },

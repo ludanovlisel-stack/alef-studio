@@ -38,7 +38,7 @@ export default async function HomePage() {
   const courses = [
     {
       title: "Иврит с нуля",
-      level: "Полный ноль",
+      level: "А0",
       description: "Начнём с алфавита и основных фраз. Уже через несколько занятий вы сможете читать и понимать простые слова.",
       icon: "א",
       color: "from-blue-500 to-indigo-500",

@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Loader2 } from "lucide-react"
 
 const LEVELS = [
-  { value: "ZERO", label: "Нулевой (ноль)" },
+  { value: "ZERO", label: "А0" },
   { value: "ALEF", label: "Алеф" },
   { value: "ALEF_PLUS", label: "Алеф+" },
   { value: "BET", label: "Бет" },
