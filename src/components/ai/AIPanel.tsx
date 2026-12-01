@@ -316,9 +316,20 @@ export function AIPanel() {
       return { role: m.role, content: m.content }
     })
 
+    const abortCtrl = new AbortController()
+    // Reset silence timer each time data arrives — abort if silent for 45s
+    let silenceTimer: ReturnType<typeof setTimeout> | null = null
+    const resetSilence = () => {
+      if (silenceTimer) clearTimeout(silenceTimer)
+      silenceTimer = setTimeout(() => abortCtrl.abort(), 45000)
+    }
+    resetSilence()
+
+    let full = ""
     try {
       const res = await fetch("/api/ai/chat", {
         method: "POST",
+        signal: abortCtrl.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: apiMessages,
@@ -342,35 +353,42 @@ export function AIPanel() {
       if (!res.body) throw new Error("No response body")
       const reader = res.body.getReader()
       const decoder = new TextDecoder()
-      let full = ""
+      let buffer = ""
+      let done2 = false
 
-      while (true) {
+      while (!done2) {
         const { done, value } = await reader.read()
         if (done) break
-        const chunk = decoder.decode(value, { stream: true })
-        for (const line of chunk.split("\n")) {
-          if (line.startsWith("data: ")) {
-            const data = line.slice(6).trim()
-            if (data === "[DONE]") break
-            try {
-              const parsed = JSON.parse(data) as { text?: string; error?: string }
-              if (parsed.error) { full = `⚠️ ${parsed.error}`; break }
-              if (parsed.text) { full += parsed.text; setStreamingText(full) }
-            } catch { /* skip */ }
-          }
+        resetSilence()
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split("\n")
+        buffer = lines.pop() ?? ""
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue
+          const data = line.slice(6).trim()
+          if (data === "[DONE]") { done2 = true; break }
+          try {
+            const parsed = JSON.parse(data) as { text?: string; error?: string }
+            if (parsed.error) { full = `⚠️ ${parsed.error}`; done2 = true; break }
+            if (parsed.text) { full += parsed.text; setStreamingText(full) }
+          } catch { /* skip malformed event */ }
         }
       }
 
       setChatMessages((prev) => [
         ...prev,
-        { role: "assistant", content: full.trim() || "⚠️ Не удалось получить ответ. Попробуйте снова." },
+        { role: "assistant", content: full.trim() || "⚠️ Не удалось получить ответ. Попробуйте снова.", timestamp: new Date().toISOString() },
       ])
-    } catch {
+    } catch (err) {
+      const isAbort = err instanceof DOMException && err.name === "AbortError"
       setChatMessages((prev) => [
         ...prev,
-        { role: "assistant", content: "Ошибка соединения с ИИ" },
+        { role: "assistant", content: full.trim()
+          ? `${full.trim()}\n\n_(ответ прерван)_`
+          : isAbort ? "⚠️ Нет ответа — попробуйте ещё раз." : "Ошибка соединения с ИИ", timestamp: new Date().toISOString() },
       ])
     } finally {
+      if (silenceTimer) clearTimeout(silenceTimer)
       setIsSending(false)
       setStreamingText("")
       chatInputRef.current?.focus()

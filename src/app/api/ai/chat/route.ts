@@ -84,7 +84,7 @@ export async function POST(req: NextRequest) {
 
   const stream = await client.messages.create({
     model: MODEL,
-    max_tokens: 2000,
+    max_tokens: 1200,
     system,
     messages: dedupedMessages,
     stream: true,
