@@ -29,6 +29,7 @@ type ChatMessage = {
   role: "user" | "assistant"
   content: string
   images?: ImageAttachment[]
+  timestamp?: string
 }
 
 const LEVEL_OPTIONS = [
@@ -242,7 +243,7 @@ export function AIPanel() {
     if (!message || isSending) return
 
     const capturedImages = [...pendingImages]
-    const userMsg: ChatMessage = { role: "user", content: message, images: capturedImages.length ? capturedImages : undefined }
+    const userMsg: ChatMessage = { role: "user", content: message, images: capturedImages.length ? capturedImages : undefined, timestamp: new Date().toISOString() }
     const newMsgs = [...chatMessages, userMsg]
     setChatMessages(newMsgs)
     setChatInput("")
@@ -502,26 +503,42 @@ export function AIPanel() {
                 </div>
               </div>
             )}
-            {chatMessages.map((msg, i) => (
-              <div key={i} className={cn("flex", msg.role === "user" ? "justify-end" : "justify-start")}>
-                <div className={cn(
-                  "max-w-[82%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap",
-                  msg.role === "user"
-                    ? "bg-primary text-primary-foreground rounded-br-sm"
-                    : "bg-background border text-foreground rounded-bl-sm shadow-sm"
-                )}>
-                  {msg.images && msg.images.length > 0 && (
-                    <div className="flex gap-1.5 flex-wrap mb-2">
-                      {msg.images.map((img, j) => (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img key={j} src={img.preview} alt="" className="w-24 h-24 object-cover rounded-lg" />
-                      ))}
+            {chatMessages.map((msg, i) => {
+              const msgDate = msg.timestamp ? new Date(msg.timestamp).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }) : null
+              const prevDate = i > 0 && chatMessages[i - 1].timestamp
+                ? new Date(chatMessages[i - 1].timestamp!).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })
+                : null
+              const showDateSep = msgDate && msgDate !== prevDate
+              return (
+                <div key={i}>
+                  {showDateSep && (
+                    <div className="flex items-center gap-2 my-2">
+                      <div className="flex-1 h-px bg-border" />
+                      <span className="text-xs text-muted-foreground px-2 shrink-0">{msgDate}</span>
+                      <div className="flex-1 h-px bg-border" />
                     </div>
                   )}
-                  {msg.content}
+                  <div className={cn("flex", msg.role === "user" ? "justify-end" : "justify-start")}>
+                    <div className={cn(
+                      "max-w-[82%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap",
+                      msg.role === "user"
+                        ? "bg-primary text-primary-foreground rounded-br-sm"
+                        : "bg-background border text-foreground rounded-bl-sm shadow-sm"
+                    )}>
+                      {msg.images && msg.images.length > 0 && (
+                        <div className="flex gap-1.5 flex-wrap mb-2">
+                          {msg.images.map((img, j) => (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img key={j} src={img.preview} alt="" className="w-24 h-24 object-cover rounded-lg" />
+                          ))}
+                        </div>
+                      )}
+                      {msg.content}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
             {streamingText && (
               <div className="flex justify-start">
                 <div className="max-w-[82%] rounded-2xl rounded-bl-sm px-4 py-2.5 text-sm bg-background border text-foreground shadow-sm whitespace-pre-wrap">
@@ -609,29 +626,25 @@ export function AIPanel() {
               <Button onClick={() => sendChat()} disabled={isSending || (!chatInput.trim() && !pendingImages.length)} size="sm" className="px-3 py-2 h-auto">
                 {isSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               </Button>
-              {chatMessages.length > 0 && (
-                <button
-                  onClick={() => {
-                    setChatMessages([])
-                    setStreamingText("")
-                    setCreatedLessonId(null)
-                    setPendingImages([])
-                    clearHistory(selectedStudentId)
-                  }}
-                  className="p-2 text-muted-foreground hover:text-destructive transition-colors rounded"
-                  title="Очистить историю чата"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              )}
             </div>
           </div>
 
-          {/* History indicator */}
+          {/* New chat / clear history */}
           {chatMessages.length > 0 && (
-            <p className="text-xs text-muted-foreground text-center -mt-1">
-              История сохраняется · корзина очищает полностью
-            </p>
+            <button
+              onClick={() => {
+                setChatMessages([])
+                setStreamingText("")
+                setCreatedLessonId(null)
+                setPendingImages([])
+                clearHistory(selectedStudentId)
+              }}
+              disabled={isSending}
+              className="flex items-center justify-center gap-1.5 w-full py-1.5 text-xs text-muted-foreground hover:text-destructive border border-dashed border-border hover:border-destructive/50 rounded-lg transition-colors disabled:opacity-50"
+            >
+              <Trash2 className="w-3 h-3" />
+              Новый чат (очистить историю)
+            </button>
           )}
 
           {/* Create lesson from chat */}
