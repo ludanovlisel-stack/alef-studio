@@ -306,7 +306,8 @@ export function AIPanel() {
             const data = line.slice(6).trim()
             if (data === "[DONE]") break
             try {
-              const parsed = JSON.parse(data) as { text?: string }
+              const parsed = JSON.parse(data) as { text?: string; error?: string }
+              if (parsed.error) { full = `⚠️ ${parsed.error}`; break }
               if (parsed.text) { full += parsed.text; setStreamingText(full) }
             } catch { /* skip */ }
           }

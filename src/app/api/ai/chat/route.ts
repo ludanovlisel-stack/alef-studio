@@ -42,20 +42,28 @@ export async function POST(req: NextRequest) {
     return "image/jpeg"
   }
 
-  const normalizedMessages: ApiMessage[] = (messages as Array<{ role: string; content: unknown }>).map((m) => {
-    if (Array.isArray(m.content)) {
-      return {
-        role: m.role as "user" | "assistant",
-        content: (m.content as Array<{ type: string; text?: string; source?: { type: string; media_type: string; data: string } }>).map((block): ContentBlock => {
-          if (block.type === "image" && block.source) {
-            return { type: "image", source: { type: "base64", media_type: normalizeMediaType(block.source.media_type), data: block.source.data } }
-          }
-          return { type: "text", text: block.text ?? "" }
-        }),
+  const normalizedMessages: ApiMessage[] = (messages as Array<{ role: string; content: unknown }>)
+    .map((m) => {
+      if (Array.isArray(m.content)) {
+        const blocks = (m.content as Array<{ type: string; text?: string; source?: { type: string; media_type: string; data: string } }>)
+          .filter((block) => block.type !== "image" || (block.source?.data ?? "").length > 0)
+          .map((block): ContentBlock => {
+            if (block.type === "image" && block.source) {
+              return { type: "image", source: { type: "base64", media_type: normalizeMediaType(block.source.media_type), data: block.source.data } }
+            }
+            return { type: "text", text: block.text ?? "" }
+          })
+        const textOnly = blocks.filter((b) => b.type === "text").map((b) => (b as { type: "text"; text: string }).text).join("").trim()
+        if (blocks.length === 0) return null
+        // If only empty text blocks remain after filtering images, send as plain text
+        if (blocks.every((b) => b.type === "text") && !textOnly) return null
+        return { role: m.role as "user" | "assistant", content: blocks }
       }
-    }
-    return { role: m.role as "user" | "assistant", content: m.content as string }
-  })
+      const text = (m.content as string) ?? ""
+      if (!text.trim()) return null
+      return { role: m.role as "user" | "assistant", content: text }
+    })
+    .filter((m): m is ApiMessage => m !== null)
 
   const stream = await client.messages.create({
     model: MODEL,
@@ -76,8 +84,9 @@ export async function POST(req: NextRequest) {
           }
         }
         controller.enqueue(encoder.encode("data: [DONE]\n\n"))
-      } catch {
-        // stream ended or errored
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Ошибка ИИ"
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ error: msg })}\n\n`))
       } finally {
         controller.close()
       }
