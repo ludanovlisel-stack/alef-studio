@@ -80,8 +80,12 @@ export const authConfig: NextAuthConfig = {
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
 
-        const user = await db.user.findUnique({
-          where: { email: parsed.data.email.toLowerCase(), deletedAt: null },
+        // Case-insensitive: older accounts may have been saved with capital letters
+        const user = await db.user.findFirst({
+          where: {
+            email: { equals: parsed.data.email.trim(), mode: "insensitive" },
+            deletedAt: null,
+          },
         });
 
         if (!user || !user.hashedPassword) return null;

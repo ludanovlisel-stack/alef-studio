@@ -27,7 +27,7 @@ export async function generateStudentAccessToken(studentId: string) {
 const createStudentSchema = z.object({
   firstName: z.string().min(1, "Введите имя"),
   lastName: z.string().min(1, "Введите фамилию"),
-  email: z.string().email("Неверный формат email"),
+  email: z.string().trim().toLowerCase().email("Неверный формат email"),
   password: z.string().min(6, "Минимум 6 символов"),
   phone: z.string().optional(),
   age: z.coerce.number().int().min(1).max(120).optional().nullable(),
@@ -63,7 +63,7 @@ export async function createStudent(input: CreateStudentInput) {
 
   const { firstName, lastName, email, password, phone, age, country, currentLevel, goals, isMinor, guardianName, guardianContact } = parsed.data;
 
-  const existing = await db.user.findUnique({ where: { email } });
+  const existing = await db.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } } });
   if (existing) {
     return { success: false, error: "Пользователь с таким email уже существует" };
   }
