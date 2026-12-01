@@ -280,11 +280,13 @@ export function AIPanel() {
       })
 
       if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: "Ошибка соединения" }))
+        const err = await res.json().catch(() => ({ error: `HTTP ${res.status}` }))
         setChatMessages((prev) => [
           ...prev,
           { role: "assistant", content: res.status === 503
             ? "⚠️ ANTHROPIC_API_KEY не настроен."
+            : res.status === 413
+            ? "⚠️ Файл слишком большой. Попробуйте меньшее изображение."
             : `Ошибка: ${err.error ?? "неизвестная ошибка"}` },
         ])
         return
@@ -324,19 +326,37 @@ export function AIPanel() {
     }
   }
 
+  async function compressImage(file: File): Promise<{ base64: string; mediaType: string }> {
+    return new Promise((resolve) => {
+      const img = new window.Image()
+      const url = URL.createObjectURL(file)
+      img.onload = () => {
+        URL.revokeObjectURL(url)
+        const MAX = 1024
+        let { width, height } = img
+        if (width > MAX || height > MAX) {
+          if (width > height) { height = Math.round(height * MAX / width); width = MAX }
+          else { width = Math.round(width * MAX / height); height = MAX }
+        }
+        const canvas = document.createElement("canvas")
+        canvas.width = width; canvas.height = height
+        canvas.getContext("2d")!.drawImage(img, 0, 0, width, height)
+        const base64 = canvas.toDataURL("image/jpeg", 0.8).split(",")[1]
+        resolve({ base64, mediaType: "image/jpeg" })
+      }
+      img.src = url
+    })
+  }
+
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? [])
     if (!files.length) return
     const newImages: ImageAttachment[] = []
     for (const file of files) {
       if (!file.type.startsWith("image/")) continue
-      const data = await new Promise<string>((res) => {
-        const reader = new FileReader()
-        reader.onload = () => res((reader.result as string).split(",")[1])
-        reader.readAsDataURL(file)
-      })
       const preview = URL.createObjectURL(file)
-      newImages.push({ base64: data, mediaType: file.type, preview })
+      const { base64, mediaType } = await compressImage(file)
+      newImages.push({ base64, mediaType, preview })
     }
     setPendingImages((prev) => [...prev, ...newImages])
     if (fileInputRef.current) fileInputRef.current.value = ""
