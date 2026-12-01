@@ -7,7 +7,7 @@ import { toast } from "sonner"
 import {
   Sparkles, BookOpen, Zap, CreditCard, MessageSquare,
   Loader2, ChevronDown, AlertCircle, Send, Trash2, Library,
-  CheckCircle2, Folder, User, PlusCircle,
+  CheckCircle2, Folder, User, PlusCircle, Paperclip, Mic, MicOff, X, Image,
 } from "lucide-react"
 import {
   generateLessonContent,
@@ -24,7 +24,12 @@ type Lesson = { id: string; titleRu: string; level: string; status: string }
 type Material = { id: string; title: string; type: string; extractedText: string | null; folder: string | null }
 type Student = { id: string; firstName: string; lastName: string; currentLevel: string; goals: string | null }
 type Tab = "full" | "content" | "exercises" | "flashcards" | "chat"
-type ChatMessage = { role: "user" | "assistant"; content: string }
+type ImageAttachment = { base64: string; mediaType: string; preview: string }
+type ChatMessage = {
+  role: "user" | "assistant"
+  content: string
+  images?: ImageAttachment[]
+}
 
 const LEVEL_OPTIONS = [
   { value: "ZERO", label: "Нулевой (0)" },
@@ -65,6 +70,13 @@ export function AIPanel() {
   const [isSending, setIsSending] = useState(false)
   const chatEndRef = useRef<HTMLDivElement>(null)
   const chatInputRef = useRef<HTMLTextAreaElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  // Attachments & voice
+  const [pendingImages, setPendingImages] = useState<ImageAttachment[]>([])
+  const [isRecording, setIsRecording] = useState(false)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const recognitionRef = useRef<any>(null)
 
   // Student context for chat
   const [students, setStudents] = useState<Student[]>([])
@@ -172,19 +184,37 @@ export function AIPanel() {
     const message = (text ?? chatInput).trim()
     if (!message || isSending) return
 
-    const userMsg: ChatMessage = { role: "user", content: message }
+    const capturedImages = [...pendingImages]
+    const userMsg: ChatMessage = { role: "user", content: message, images: capturedImages.length ? capturedImages : undefined }
     const newMsgs = [...chatMessages, userMsg]
     setChatMessages(newMsgs)
     setChatInput("")
+    setPendingImages([])
     setIsSending(true)
     setStreamingText("")
+
+    // Build API messages — convert image attachments to Anthropic content blocks
+    type ApiContent = string | Array<{ type: "text"; text: string } | { type: "image"; source: { type: "base64"; media_type: string; data: string } }>
+    const apiMessages: { role: string; content: ApiContent }[] = newMsgs.map((m) => {
+      if (m.images?.length) {
+        const blocks: Array<{ type: "text"; text: string } | { type: "image"; source: { type: "base64"; media_type: string; data: string } }> = [
+          ...m.images.map((img) => ({
+            type: "image" as const,
+            source: { type: "base64" as const, media_type: img.mediaType, data: img.base64 },
+          })),
+          { type: "text" as const, text: m.content || "Что на этом изображении?" },
+        ]
+        return { role: m.role, content: blocks }
+      }
+      return { role: m.role, content: m.content }
+    })
 
     try {
       const res = await fetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: newMsgs.map((m) => ({ role: m.role, content: m.content })),
+          messages: apiMessages,
           studentContext: buildStudentContext(),
         }),
       })
@@ -232,6 +262,53 @@ export function AIPanel() {
       setStreamingText("")
       chatInputRef.current?.focus()
     }
+  }
+
+  async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? [])
+    if (!files.length) return
+    const newImages: ImageAttachment[] = []
+    for (const file of files) {
+      if (!file.type.startsWith("image/")) continue
+      const data = await new Promise<string>((res) => {
+        const reader = new FileReader()
+        reader.onload = () => res((reader.result as string).split(",")[1])
+        reader.readAsDataURL(file)
+      })
+      const preview = URL.createObjectURL(file)
+      newImages.push({ base64: data, mediaType: file.type, preview })
+    }
+    setPendingImages((prev) => [...prev, ...newImages])
+    if (fileInputRef.current) fileInputRef.current.value = ""
+  }
+
+  function toggleVoice() {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const w = window as any
+    const SpeechRec = w.SpeechRecognition ?? w.webkitSpeechRecognition
+    if (!SpeechRec) {
+      toast.error("Ваш браузер не поддерживает распознавание речи (попробуйте Chrome)")
+      return
+    }
+    if (isRecording) {
+      recognitionRef.current?.stop()
+      setIsRecording(false)
+      return
+    }
+    const rec = new SpeechRec()
+    rec.lang = "ru-RU"
+    rec.continuous = false
+    rec.interimResults = false
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    rec.onresult = (event: any) => {
+      const transcript = event.results[0]?.[0]?.transcript ?? ""
+      if (transcript) setChatInput((prev: string) => prev ? `${prev} ${transcript}` : transcript)
+    }
+    rec.onerror = () => setIsRecording(false)
+    rec.onend = () => setIsRecording(false)
+    rec.start()
+    recognitionRef.current = rec
+    setIsRecording(true)
   }
 
   async function handleCreateLesson() {
@@ -378,6 +455,14 @@ export function AIPanel() {
                     ? "bg-primary text-primary-foreground rounded-br-sm"
                     : "bg-background border text-foreground rounded-bl-sm shadow-sm"
                 )}>
+                  {msg.images && msg.images.length > 0 && (
+                    <div className="flex gap-1.5 flex-wrap mb-2">
+                      {msg.images.map((img, j) => (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img key={j} src={img.preview} alt="" className="w-24 h-24 object-cover rounded-lg" />
+                      ))}
+                    </div>
+                  )}
                   {msg.content}
                 </div>
               </div>
@@ -403,7 +488,58 @@ export function AIPanel() {
             )}
             <div ref={chatEndRef} />
           </div>
+          {/* Hidden file input */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={handleFileSelect}
+          />
+
+          {/* Pending image previews */}
+          {pendingImages.length > 0 && (
+            <div className="flex gap-2 flex-wrap">
+              {pendingImages.map((img, i) => (
+                <div key={i} className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={img.preview} alt="" className="w-16 h-16 object-cover rounded-lg border" />
+                  <button
+                    onClick={() => setPendingImages((prev) => prev.filter((_, idx) => idx !== i))}
+                    className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-background border border-border flex items-center justify-center hover:bg-destructive hover:text-white transition-colors"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="flex gap-2 items-end">
+            <div className="flex flex-col gap-1 shrink-0">
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isSending}
+                className="p-2 text-muted-foreground hover:text-foreground disabled:opacity-50 transition-colors rounded-lg hover:bg-muted"
+                title="Прикрепить фото"
+              >
+                <Paperclip className="w-4 h-4" />
+              </button>
+              <button
+                onClick={toggleVoice}
+                disabled={isSending}
+                className={cn(
+                  "p-2 transition-colors rounded-lg",
+                  isRecording
+                    ? "text-red-500 bg-red-50 hover:bg-red-100 animate-pulse"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-50"
+                )}
+                title={isRecording ? "Остановить запись" : "Надиктовать текст"}
+              >
+                {isRecording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </button>
+            </div>
             <textarea
               ref={chatInputRef}
               value={chatInput}
@@ -415,12 +551,12 @@ export function AIPanel() {
               className="flex-1 px-3 py-2.5 bg-background border border-input rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
             />
             <div className="flex flex-col gap-1">
-              <Button onClick={() => sendChat()} disabled={isSending || !chatInput.trim()} size="sm" className="px-3 py-2 h-auto">
+              <Button onClick={() => sendChat()} disabled={isSending || (!chatInput.trim() && !pendingImages.length)} size="sm" className="px-3 py-2 h-auto">
                 {isSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               </Button>
               {chatMessages.length > 0 && (
                 <button
-                  onClick={() => { setChatMessages([]); setStreamingText(""); setCreatedLessonId(null) }}
+                  onClick={() => { setChatMessages([]); setStreamingText(""); setCreatedLessonId(null); setPendingImages([]) }}
                   className="p-2 text-muted-foreground hover:text-destructive transition-colors rounded"
                   title="Очистить чат"
                 >

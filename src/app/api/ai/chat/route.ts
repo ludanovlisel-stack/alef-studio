@@ -30,11 +30,38 @@ export async function POST(req: NextRequest) {
   const system = systemPrompt
     ?? (studentContext ? `${HEBREW_TUTOR_SYSTEM}\n\n${studentContext}` : HEBREW_TUTOR_SYSTEM)
 
+  // Normalize messages: string content stays as-is, array content (with images) passes through
+  type ImageMediaType = "image/jpeg" | "image/png" | "image/gif" | "image/webp"
+  type ContentBlock = { type: "text"; text: string } | { type: "image"; source: { type: "base64"; media_type: ImageMediaType; data: string } }
+  type ApiMessage = { role: "user" | "assistant"; content: string | ContentBlock[] }
+
+  function normalizeMediaType(mt: string): ImageMediaType {
+    if (mt === "image/png") return "image/png"
+    if (mt === "image/gif") return "image/gif"
+    if (mt === "image/webp") return "image/webp"
+    return "image/jpeg"
+  }
+
+  const normalizedMessages: ApiMessage[] = (messages as Array<{ role: string; content: unknown }>).map((m) => {
+    if (Array.isArray(m.content)) {
+      return {
+        role: m.role as "user" | "assistant",
+        content: (m.content as Array<{ type: string; text?: string; source?: { type: string; media_type: string; data: string } }>).map((block): ContentBlock => {
+          if (block.type === "image" && block.source) {
+            return { type: "image", source: { type: "base64", media_type: normalizeMediaType(block.source.media_type), data: block.source.data } }
+          }
+          return { type: "text", text: block.text ?? "" }
+        }),
+      }
+    }
+    return { role: m.role as "user" | "assistant", content: m.content as string }
+  })
+
   const stream = await client.messages.create({
     model: MODEL,
     max_tokens: 2000,
     system,
-    messages,
+    messages: normalizedMessages,
     stream: true,
   })
 
