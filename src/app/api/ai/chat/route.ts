@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
   }
 
   const normalizedMessages: ApiMessage[] = (messages as Array<{ role: string; content: unknown }>)
-    .map((m) => {
+    .map((m): ApiMessage | null => {
       if (Array.isArray(m.content)) {
         const blocks = (m.content as Array<{ type: string; text?: string; source?: { type: string; media_type: string; data: string } }>)
           .filter((block) => block.type !== "image" || (block.source?.data ?? "").length > 0)
@@ -55,7 +55,6 @@ export async function POST(req: NextRequest) {
           })
         const textOnly = blocks.filter((b) => b.type === "text").map((b) => (b as { type: "text"; text: string }).text).join("").trim()
         if (blocks.length === 0) return null
-        // If only empty text blocks remain after filtering images, send as plain text
         if (blocks.every((b) => b.type === "text") && !textOnly) return null
         return { role: m.role as "user" | "assistant", content: blocks }
       }
