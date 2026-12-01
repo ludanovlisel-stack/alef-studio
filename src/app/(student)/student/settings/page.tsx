@@ -3,8 +3,9 @@ export const dynamic = "force-dynamic"
 import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
-import { User, GraduationCap, Shield } from "lucide-react"
+import { User, GraduationCap, Shield, Phone, MessageCircle, Globe, Mail } from "lucide-react"
 import { getLevelLabel } from "@/lib/utils"
+import { ChangePasswordForm } from "@/components/student/ChangePasswordForm"
 
 export const metadata = { title: "Настройки" }
 
@@ -14,9 +15,16 @@ export default async function StudentSettingsPage() {
 
   const student = await db.studentProfile.findUnique({
     where: { userId: session.user.id },
-    include: { user: { select: { email: true, name: true } } },
+    include: {
+      user: { select: { email: true, name: true } },
+    },
   })
   if (!student) redirect("/student/setup")
+
+  const teacher = await db.teacherProfile.findUnique({
+    where: { id: student.teacherId },
+    include: { user: { select: { name: true, email: true } } },
+  })
 
   return (
     <div className="p-6 max-w-2xl mx-auto">
@@ -87,6 +95,77 @@ export default async function StudentSettingsPage() {
         )}
       </div>
 
+      {/* Teacher contact card */}
+      {teacher && (
+        <div className="bg-card border border-border rounded-xl p-5 mb-4">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
+              <MessageCircle className="w-5 h-5 text-violet-600 dark:text-violet-400" />
+            </div>
+            <div>
+              <h2 className="font-semibold">Связь с преподавателем</h2>
+              <p className="text-xs text-muted-foreground">{teacher.user.name ?? teacher.user.email}</p>
+            </div>
+          </div>
+          <div className="space-y-2">
+            {teacher.phone && (
+              <a
+                href={`tel:${teacher.phone}`}
+                className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors group"
+              >
+                <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
+                <span className="text-sm font-medium group-hover:text-primary transition-colors">{teacher.phone}</span>
+              </a>
+            )}
+            {teacher.telegram && (
+              <a
+                href={`https://t.me/${teacher.telegram.replace(/^@/, "")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors group"
+              >
+                <MessageCircle className="w-4 h-4 text-muted-foreground shrink-0" />
+                <span className="text-sm font-medium group-hover:text-primary transition-colors">
+                  Telegram: {teacher.telegram.startsWith("@") ? teacher.telegram : `@${teacher.telegram}`}
+                </span>
+              </a>
+            )}
+            {teacher.whatsapp && (
+              <a
+                href={`https://wa.me/${teacher.whatsapp.replace(/\D/g, "")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors group"
+              >
+                <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
+                <span className="text-sm font-medium group-hover:text-primary transition-colors">
+                  WhatsApp: {teacher.whatsapp}
+                </span>
+              </a>
+            )}
+            {teacher.website && (
+              <a
+                href={teacher.website.startsWith("http") ? teacher.website : `https://${teacher.website}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors group"
+              >
+                <Globe className="w-4 h-4 text-muted-foreground shrink-0" />
+                <span className="text-sm font-medium group-hover:text-primary transition-colors">{teacher.website}</span>
+              </a>
+            )}
+            {!teacher.phone && !teacher.telegram && !teacher.whatsapp && !teacher.website && (
+              <div className="flex items-center gap-3 p-3">
+                <Mail className="w-4 h-4 text-muted-foreground shrink-0" />
+                <span className="text-sm text-muted-foreground">
+                  Преподаватель ещё не указал контакты. Напишите на: {teacher.user.email}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Account security card */}
       <div className="bg-card border border-border rounded-xl p-5">
         <div className="flex items-center gap-3 mb-4">
@@ -95,9 +174,7 @@ export default async function StudentSettingsPage() {
           </div>
           <h2 className="font-semibold">Безопасность</h2>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Для изменения пароля или email обратитесь к преподавателю.
-        </p>
+        <ChangePasswordForm />
       </div>
     </div>
   )

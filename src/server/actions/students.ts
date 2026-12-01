@@ -30,6 +30,8 @@ const createStudentSchema = z.object({
   email: z.string().email("Неверный формат email"),
   password: z.string().min(6, "Минимум 6 символов"),
   phone: z.string().optional(),
+  age: z.coerce.number().int().min(1).max(120).optional().nullable(),
+  country: z.string().optional().nullable(),
   currentLevel: z.enum(["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE", "YAEL"]).default("ZERO"),
   goals: z.string().optional(),
   dateOfBirth: z.string().optional(),
@@ -59,7 +61,7 @@ export async function createStudent(input: CreateStudentInput) {
     return { success: false, error: parsed.error.issues[0]?.message ?? "Ошибка валидации" };
   }
 
-  const { firstName, lastName, email, password, phone, currentLevel, goals, isMinor, guardianName, guardianContact } = parsed.data;
+  const { firstName, lastName, email, password, phone, age, country, currentLevel, goals, isMinor, guardianName, guardianContact } = parsed.data;
 
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) {
@@ -79,6 +81,8 @@ export async function createStudent(input: CreateStudentInput) {
           firstName,
           lastName,
           phone,
+          age: age ?? null,
+          country: country ?? null,
           currentLevel: currentLevel as never,
           goals,
           isMinor,
@@ -97,6 +101,39 @@ export async function createStudent(input: CreateStudentInput) {
     success: true,
     data: { userId: user.id, studentId: user.studentProfile?.id },
   };
+}
+
+export async function updateStudentInfo(studentId: string, data: {
+  age?: number | null
+  country?: string | null
+  phone?: string | null
+  goals?: string | null
+  guardianName?: string | null
+  guardianContact?: string | null
+}) {
+  const session = await auth();
+  if (!session?.user || session.user.role !== "TEACHER") {
+    return { success: false, error: "Нет доступа" };
+  }
+  const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } });
+  if (!teacher) return { success: false, error: "Профиль преподавателя не найден" };
+  const student = await db.studentProfile.findFirst({ where: { id: studentId, teacherId: teacher.id } });
+  if (!student) return { success: false, error: "Ученик не найден" };
+
+  await db.studentProfile.update({
+    where: { id: studentId },
+    data: {
+      age: data.age ?? null,
+      country: data.country ?? null,
+      phone: data.phone ?? null,
+      goals: data.goals ?? null,
+      guardianName: data.guardianName ?? null,
+      guardianContact: data.guardianContact ?? null,
+    },
+  });
+
+  revalidatePath(`/teacher/students/${studentId}`);
+  return { success: true };
 }
 
 export async function updateStudentLevel(studentId: string, level: string) {
@@ -126,5 +163,136 @@ export async function archiveStudent(studentId: string) {
   });
 
   revalidatePath("/teacher/students");
+  return { success: true };
+}
+
+export async function unarchiveStudent(studentId: string) {
+  const session = await auth();
+  if (!session?.user || session.user.role !== "TEACHER") {
+    return { success: false, error: "Нет доступа" };
+  }
+
+  const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } });
+  if (!teacher) return { success: false, error: "Профиль преподавателя не найден" };
+
+  await db.studentProfile.update({
+    where: { id: studentId, teacherId: teacher.id },
+    data: { archivedAt: null, isActive: true },
+  });
+
+  revalidatePath("/teacher/students");
+  return { success: true };
+}
+
+export async function deleteStudent(studentId: string) {
+  const session = await auth();
+  if (!session?.user || session.user.role !== "TEACHER") {
+    return { success: false, error: "Нет доступа" };
+  }
+
+  const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } });
+  if (!teacher) return { success: false, error: "Профиль преподавателя не найден" };
+
+  const student = await db.studentProfile.findFirst({
+    where: { id: studentId, teacherId: teacher.id },
+    select: { userId: true },
+  });
+  if (!student) return { success: false, error: "Ученик не найден" };
+
+  // Delete nested records first, then parent records, then profile and user
+  await db.$transaction(async (tx) => {
+    // Delete DiagnosticAttempts (child of DiagnosticSession)
+    const diagSessions = await tx.diagnosticSession.findMany({
+      where: { studentId },
+      select: { id: true },
+    });
+    if (diagSessions.length > 0) {
+      await tx.diagnosticAttempt.deleteMany({
+        where: { sessionId: { in: diagSessions.map((s) => s.id) } },
+      });
+    }
+
+    // Delete HomeworkSubmissions (child of HomeworkAssignment)
+    const homeworks = await tx.homeworkAssignment.findMany({
+      where: { studentId },
+      select: { id: true },
+    });
+    if (homeworks.length > 0) {
+      await tx.homeworkSubmission.deleteMany({
+        where: { homeworkId: { in: homeworks.map((h) => h.id) } },
+      });
+    }
+
+    // Delete all direct relations
+    await tx.aiRecommendation.deleteMany({ where: { studentId } });
+    await tx.progressRecord.deleteMany({ where: { studentId } });
+    await tx.flashcardProgress.deleteMany({ where: { studentId } });
+    await tx.diagnosticSession.deleteMany({ where: { studentId } });
+    await tx.studyProgram.deleteMany({ where: { studentId } });
+    await tx.enrollment.deleteMany({ where: { studentId } });
+    await tx.homeworkAssignment.deleteMany({ where: { studentId } });
+    await tx.lessonAssignment.deleteMany({ where: { studentId } });
+    await tx.calendarEvent.deleteMany({ where: { studentId } });
+    await tx.note.deleteMany({ where: { studentId } });
+    await tx.studentProfile.delete({ where: { id: studentId } });
+    await tx.user.delete({ where: { id: student.userId } });
+  });
+
+  revalidatePath("/teacher/students");
+  return { success: true };
+}
+
+export async function resetStudentPassword(studentId: string, newPassword: string) {
+  const session = await auth();
+  if (!session?.user || session.user.role !== "TEACHER") {
+    return { success: false, error: "Нет доступа" };
+  }
+  if (newPassword.length < 6) {
+    return { success: false, error: "Минимум 6 символов" };
+  }
+
+  const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } });
+  if (!teacher) return { success: false, error: "Профиль преподавателя не найден" };
+
+  const student = await db.studentProfile.findFirst({
+    where: { id: studentId, teacherId: teacher.id },
+    select: { userId: true },
+  });
+  if (!student) return { success: false, error: "Ученик не найден" };
+
+  const hashedPassword = await bcrypt.hash(newPassword, 12);
+  await db.user.update({
+    where: { id: student.userId },
+    data: { hashedPassword },
+  });
+
+  revalidatePath(`/teacher/students/${studentId}`);
+  return { success: true };
+}
+
+export async function changeOwnPassword(currentPassword: string, newPassword: string) {
+  const session = await auth();
+  if (!session?.user || session.user.role !== "STUDENT") {
+    return { success: false, error: "Нет доступа" };
+  }
+  if (newPassword.length < 6) {
+    return { success: false, error: "Новый пароль — минимум 6 символов" };
+  }
+
+  const user = await db.user.findUnique({
+    where: { id: session.user.id },
+    select: { hashedPassword: true },
+  });
+  if (!user?.hashedPassword) {
+    return { success: false, error: "Аккаунт не поддерживает смену пароля (вход через Google)" };
+  }
+
+  const isValid = await bcrypt.compare(currentPassword, user.hashedPassword);
+  if (!isValid) {
+    return { success: false, error: "Текущий пароль введён неверно" };
+  }
+
+  const hashed = await bcrypt.hash(newPassword, 12);
+  await db.user.update({ where: { id: session.user.id }, data: { hashedPassword: hashed } });
   return { success: true };
 }
