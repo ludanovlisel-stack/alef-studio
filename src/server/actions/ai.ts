@@ -6,6 +6,7 @@ import { getAI } from "@/lib/ai"
 import { revalidatePath } from "next/cache"
 
 const MODEL = "claude-sonnet-5-5"
+const MODEL_FAST = "claude-haiku-5-5"
 
 // Convert AI custom blocks → TipTap ProseMirror JSON
 function blocksToTiptap(blocks: unknown[]): object {
@@ -192,7 +193,7 @@ export async function generateLessonContent(input: {
     const ai = getAI()
     const response = await ai.messages.create({
       model: MODEL,
-      max_tokens: 16000,
+      max_tokens: 6000,
       messages: [
         {
           role: "user",
@@ -273,8 +274,8 @@ export async function generateExercises(input: {
   try {
     const ai = getAI()
     const response = await ai.messages.create({
-      model: MODEL,
-      max_tokens: 8192,
+      model: MODEL_FAST,
+      max_tokens: 4096,
       messages: [
         {
           role: "user",
@@ -365,8 +366,8 @@ export async function generateFlashcards(input: {
   try {
     const ai = getAI()
     const response = await ai.messages.create({
-      model: MODEL,
-      max_tokens: 4096,
+      model: MODEL_FAST,
+      max_tokens: 3000,
       messages: [
         {
           role: "user",
@@ -632,7 +633,7 @@ export async function generateFullLesson(input: {
     // 1. Generate rich lesson content
     const contentRes = await ai.messages.create({
       model: MODEL,
-      max_tokens: 16000,
+      max_tokens: 6000,
       messages: [{
         role: "user",
         content: `Ты опытный методист по ивриту. Напиши подробное содержание урока для уровня ${levelDesc}.
@@ -662,8 +663,8 @@ export async function generateFullLesson(input: {
 
     // 2. Generate exercises
     const exRes = await ai.messages.create({
-      model: MODEL,
-      max_tokens: 8000,
+      model: MODEL_FAST,
+      max_tokens: 4096,
       messages: [{
         role: "user",
         content: `Методист по ивриту. Создай ${exCount} разнообразных упражнений для урока "${lesson.titleRu}" (уровень ${input.level}) по теме "${input.topic}".${contextBlock}
@@ -708,8 +709,8 @@ export async function generateFullLesson(input: {
 
     // 3. Generate flashcards
     const fcRes = await ai.messages.create({
-      model: MODEL,
-      max_tokens: 4096,
+      model: MODEL_FAST,
+      max_tokens: 3000,
       messages: [{
         role: "user",
         content: `Методист по ивриту. Создай ${fcCount} словарных карточек для урока "${lesson.titleRu}" (уровень ${input.level}) по теме "${input.topic}".${contextBlock}
