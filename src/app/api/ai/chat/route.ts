@@ -24,13 +24,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "ANTHROPIC_API_KEY not configured" }, { status: 503 })
   }
 
-  const { messages, systemPrompt } = await req.json()
+  const { messages, systemPrompt, studentContext } = await req.json()
   const client = new Anthropic({ apiKey })
+
+  const system = systemPrompt
+    ?? (studentContext ? `${HEBREW_TUTOR_SYSTEM}\n\n${studentContext}` : HEBREW_TUTOR_SYSTEM)
 
   const stream = await client.messages.create({
     model: MODEL,
     max_tokens: 2000,
-    system: systemPrompt ?? HEBREW_TUTOR_SYSTEM,
+    system,
     messages,
     stream: true,
   })

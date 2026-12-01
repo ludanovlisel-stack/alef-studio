@@ -1,13 +1,13 @@
 "use client"
 
-import { useState, useEffect, useTransition, useRef } from "react"
+import { useState, useEffect, useTransition, useRef, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import {
   Sparkles, BookOpen, Zap, CreditCard, MessageSquare,
   Loader2, ChevronDown, AlertCircle, Send, Trash2, Library,
-  CheckCircle2,
+  CheckCircle2, Folder, User, PlusCircle,
 } from "lucide-react"
 import {
   generateLessonContent,
@@ -16,10 +16,13 @@ import {
   generateFullLesson,
   getTeacherLessons,
   getMaterialsForAI,
+  getStudentsForAI,
+  createLessonFromChat,
 } from "@/server/actions/ai"
 
 type Lesson = { id: string; titleRu: string; level: string; status: string }
-type Material = { id: string; title: string; type: string; extractedText: string | null }
+type Material = { id: string; title: string; type: string; extractedText: string | null; folder: string | null }
+type Student = { id: string; firstName: string; lastName: string; currentLevel: string; goals: string | null }
 type Tab = "full" | "content" | "exercises" | "flashcards" | "chat"
 type ChatMessage = { role: "user" | "assistant"; content: string }
 
@@ -52,7 +55,7 @@ export function AIPanel() {
   const [level, setLevel] = useState("ZERO")
   const [exCount, setExCount] = useState(8)
   const [fcCount, setFcCount] = useState(15)
-  const [selectedMaterialId, setSelectedMaterialId] = useState("")
+  const [selectedMaterialIds, setSelectedMaterialIds] = useState<string[]>([])
   const [result, setResult] = useState<{ ok: boolean; msg: string } | null>(null)
 
   // Chat state
@@ -63,6 +66,12 @@ export function AIPanel() {
   const chatEndRef = useRef<HTMLDivElement>(null)
   const chatInputRef = useRef<HTMLTextAreaElement>(null)
 
+  // Student context for chat
+  const [students, setStudents] = useState<Student[]>([])
+  const [selectedStudentId, setSelectedStudentId] = useState<string>("")
+  const [isCreatingLesson, setIsCreatingLesson] = useState(false)
+  const [createdLessonId, setCreatedLessonId] = useState<string | null>(null)
+
   useEffect(() => {
     getTeacherLessons().then((ls) => {
       setLessons(ls)
@@ -70,6 +79,7 @@ export function AIPanel() {
       setLoadingLessons(false)
     })
     getMaterialsForAI().then(setMaterials)
+    getStudentsForAI().then(setStudents)
   }, [])
 
   useEffect(() => {
@@ -83,8 +93,30 @@ export function AIPanel() {
     setResult(null)
   }
 
-  const selectedMaterial = materials.find(m => m.id === selectedMaterialId)
-  const materialContext = selectedMaterial?.extractedText ?? undefined
+  const materialContext = selectedMaterialIds.length > 0
+    ? materials
+        .filter(m => selectedMaterialIds.includes(m.id))
+        .map(m => m.extractedText)
+        .filter(Boolean)
+        .join("\n\n---\n\n") || undefined
+    : undefined
+
+  // Group materials by folder for display
+  const materialGroups: { folder: string | null; items: Material[] }[] = []
+  {
+    const byFolder = new Map<string, Material[]>()
+    const noFolder: Material[] = []
+    for (const m of materials) {
+      if (m.folder) {
+        if (!byFolder.has(m.folder)) byFolder.set(m.folder, [])
+        byFolder.get(m.folder)!.push(m)
+      } else {
+        noFolder.push(m)
+      }
+    }
+    for (const [f, items] of byFolder) materialGroups.push({ folder: f, items })
+    if (noFolder.length > 0) materialGroups.push({ folder: null, items: noFolder })
+  }
 
   function handleGenerate() {
     if (!lessonId) { toast.error("Выберите урок"); return }
@@ -125,6 +157,17 @@ export function AIPanel() {
     })
   }
 
+  const selectedStudent = students.find((s) => s.id === selectedStudentId)
+
+  const buildStudentContext = useCallback(() => {
+    if (!selectedStudent) return undefined
+    const levelLabel: Record<string, string> = {
+      ZERO: "A0", ALEF: "Алеф", ALEF_PLUS: "Алеф+",
+      BET: "Бет", GIMEL: "Гимель", DALET: "Далет", HE: "Хей", YAEL: "YAEL",
+    }
+    return `Контекст ученика: ${selectedStudent.firstName} ${selectedStudent.lastName}, уровень ${levelLabel[selectedStudent.currentLevel] ?? selectedStudent.currentLevel}${selectedStudent.goals ? `, цели: ${selectedStudent.goals}` : ""}. Адаптируй ответы к уровню и целям этого ученика.`
+  }, [selectedStudent])
+
   async function sendChat(text?: string) {
     const message = (text ?? chatInput).trim()
     if (!message || isSending) return
@@ -142,6 +185,7 @@ export function AIPanel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: newMsgs.map((m) => ({ role: m.role, content: m.content })),
+          studentContext: buildStudentContext(),
         }),
       })
 
@@ -190,6 +234,32 @@ export function AIPanel() {
     }
   }
 
+  async function handleCreateLesson() {
+    if (chatMessages.length < 2) return
+    setIsCreatingLesson(true)
+    setCreatedLessonId(null)
+    try {
+      const chatLevel = selectedStudent?.currentLevel ?? level
+      const res = await createLessonFromChat({
+        conversation: chatMessages,
+        studentId: selectedStudentId || undefined,
+        level: chatLevel,
+        exCount: 6,
+        fcCount: 10,
+      })
+      if (res.success) {
+        setCreatedLessonId(res.lessonId)
+        toast.success(`Урок «${res.lessonTitle}» создан — ${res.blocksCount} блоков · ${res.exercisesCount} упражнений · ${res.flashcardsCount} карточек`)
+      } else {
+        toast.error(res.error ?? "Ошибка при создании урока")
+      }
+    } catch {
+      toast.error("Не удалось создать урок")
+    } finally {
+      setIsCreatingLesson(false)
+    }
+  }
+
   const tabs: Array<{ id: Tab; label: string; icon: React.ElementType }> = [
     { id: "full", label: "Полный урок", icon: Sparkles },
     { id: "content", label: "Контент", icon: BookOpen },
@@ -234,6 +304,33 @@ export function AIPanel() {
       {/* Chat tab */}
       {tab === "chat" && (
         <div className="flex flex-col gap-3">
+
+          {/* Student selector */}
+          {students.length > 0 && (
+            <div className="flex items-center gap-2">
+              <User className="w-4 h-4 text-muted-foreground shrink-0" />
+              <div className="relative flex-1">
+                <select
+                  value={selectedStudentId}
+                  onChange={(e) => {
+                    setSelectedStudentId(e.target.value)
+                    setChatMessages([])
+                    setCreatedLessonId(null)
+                  }}
+                  className="w-full h-9 pl-3 pr-9 bg-background border border-input rounded-lg text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
+                >
+                  <option value="">Без привязки к ученику</option>
+                  {students.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.firstName} {s.lastName} · {s.currentLevel}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="absolute right-3 top-2.5 w-4 h-4 text-muted-foreground pointer-events-none" />
+              </div>
+            </div>
+          )}
+
           <div
             className="flex flex-col gap-3 overflow-y-auto rounded-xl border bg-muted/20 p-4"
             style={{ minHeight: "360px", maxHeight: "480px" }}
@@ -244,8 +341,21 @@ export function AIPanel() {
                   <MessageSquare className="w-6 h-6 text-violet-600" />
                 </div>
                 <div className="text-center">
-                  <p className="text-sm font-medium text-foreground">Задайте вопрос по ивриту</p>
-                  <p className="text-xs text-muted-foreground mt-1">Методика, грамматика, примеры</p>
+                  {selectedStudent ? (
+                    <>
+                      <p className="text-sm font-medium text-foreground">
+                        Контекст: {selectedStudent.firstName} {selectedStudent.lastName}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Уровень {selectedStudent.currentLevel}{selectedStudent.goals ? ` · ${selectedStudent.goals.slice(0, 60)}` : ""}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm font-medium text-foreground">Задайте вопрос по ивриту</p>
+                      <p className="text-xs text-muted-foreground mt-1">Методика, грамматика, примеры</p>
+                    </>
+                  )}
                 </div>
                 <div className="flex flex-wrap gap-2 justify-center">
                   {CHAT_SUGGESTIONS.map((s) => (
@@ -310,7 +420,7 @@ export function AIPanel() {
               </Button>
               {chatMessages.length > 0 && (
                 <button
-                  onClick={() => { setChatMessages([]); setStreamingText("") }}
+                  onClick={() => { setChatMessages([]); setStreamingText(""); setCreatedLessonId(null) }}
                   className="p-2 text-muted-foreground hover:text-destructive transition-colors rounded"
                   title="Очистить чат"
                 >
@@ -319,6 +429,39 @@ export function AIPanel() {
               )}
             </div>
           </div>
+
+          {/* Create lesson from chat */}
+          {chatMessages.length >= 4 && !createdLessonId && (
+            <Button
+              onClick={handleCreateLesson}
+              disabled={isCreatingLesson || isSending}
+              className="w-full gap-2 bg-violet-600 hover:bg-violet-700 text-white"
+              size="lg"
+            >
+              {isCreatingLesson ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Создаю урок из беседы... (~1 мин)
+                </>
+              ) : (
+                <>
+                  <PlusCircle className="w-4 h-4" />
+                  Создать урок из этой беседы
+                </>
+              )}
+            </Button>
+          )}
+
+          {/* Link to created lesson */}
+          {createdLessonId && (
+            <a
+              href={`/teacher/lessons/${createdLessonId}`}
+              className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm font-medium hover:bg-green-100 transition-colors"
+            >
+              <CheckCircle2 className="w-4 h-4 text-green-600" />
+              Урок создан — открыть в редакторе
+            </a>
+          )}
         </div>
       )}
 
@@ -399,28 +542,56 @@ export function AIPanel() {
           {/* Materials from library */}
           {(tab === "full" || tab === "content") && materials.length > 0 && (
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1.5 flex items-center gap-1.5">
-                <Library className="w-3.5 h-3.5" />
-                Материал из библиотеки (необязательно)
-              </label>
-              <div className="relative">
-                <select
-                  value={selectedMaterialId}
-                  onChange={(e) => setSelectedMaterialId(e.target.value)}
-                  className="w-full h-10 pl-3 pr-9 bg-background border border-input rounded-lg text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
-                >
-                  <option value="">— Без материала —</option>
-                  {materials.map((m) => (
-                    <option key={m.id} value={m.id}>{m.title} ({m.type})</option>
-                  ))}
-                </select>
-                <ChevronDown className="absolute right-3 top-3 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-sm font-medium text-foreground flex items-center gap-1.5">
+                  <Library className="w-3.5 h-3.5" />
+                  Материалы из библиотеки
+                </label>
+                {selectedMaterialIds.length > 0 && (
+                  <button
+                    onClick={() => setSelectedMaterialIds([])}
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Снять выбор
+                  </button>
+                )}
               </div>
-              {selectedMaterial && (
-                <p className="text-xs text-muted-foreground mt-1.5">
-                  ИИ использует содержимое этого материала как контекст для генерации.
-                </p>
-              )}
+              <div className="border rounded-lg bg-background overflow-y-auto max-h-44 divide-y">
+                {materialGroups.map(({ folder, items }) => (
+                  <div key={folder ?? "__none__"}>
+                    {folder && (
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 bg-muted/40 sticky top-0">
+                        <Folder className="w-3 h-3 text-violet-500 shrink-0" />
+                        <span className="text-xs font-medium text-muted-foreground">{folder}</span>
+                      </div>
+                    )}
+                    {items.map((m) => (
+                      <label
+                        key={m.id}
+                        className="flex items-center gap-2.5 px-3 py-2 hover:bg-muted/30 cursor-pointer transition-colors"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selectedMaterialIds.includes(m.id)}
+                          onChange={(e) => {
+                            setSelectedMaterialIds(prev =>
+                              e.target.checked ? [...prev, m.id] : prev.filter(id => id !== m.id)
+                            )
+                          }}
+                          className="rounded accent-violet-600 shrink-0"
+                        />
+                        <span className="flex-1 text-sm truncate">{m.title}</span>
+                        <span className="text-xs text-muted-foreground shrink-0">{m.type}</span>
+                      </label>
+                    ))}
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1.5">
+                {selectedMaterialIds.length > 0
+                  ? `Выбрано ${selectedMaterialIds.length} — ИИ использует их содержимое как контекст`
+                  : "Необязательно · выберите один или несколько"}
+              </p>
             </div>
           )}
 

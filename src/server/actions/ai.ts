@@ -1,4 +1,4 @@
-"use server"
+﻿"use server"
 
 import { auth } from "@/auth"
 import { db } from "@/server/db"
@@ -58,20 +58,46 @@ function blocksToTiptap(blocks: unknown[]): object {
   return { type: "doc", content }
 }
 
-// Fix unescaped control chars inside JSON string values (char-by-char)
+// Sanitize raw AI JSON output:
+// 1. Stray backslashes before non-JSON-escape chars (e.g. \י, \()  → \\char
+// 2. Unescaped control chars / U+2028/2029 inside strings            → \n, \r ...
+// 3. Unescaped embedded quotes inside string values                  → \"
+//    (Claude sometimes writes: "word "שלום" means…" — the inner " breaks parsing)
+//    Heuristic: a " inside a string is the CLOSING quote only when followed
+//    (after optional whitespace) by , } ] : or end-of-input.
+const VALID_JSON_ESCAPES = new Set(['"', '\\', '/', 'b', 'f', 'n', 'r', 't', 'u'])
 function sanitizeJsonString(s: string): string {
   let out = ""
   let inStr = false
   let esc = false
   for (let i = 0; i < s.length; i++) {
     const ch = s[i]
-    if (esc) { out += ch; esc = false; continue }
+    const cp = s.codePointAt(i) ?? 0
+    if (esc) {
+      if (inStr && !VALID_JSON_ESCAPES.has(ch)) out += "\\"  // double stray backslash
+      out += ch; esc = false; continue
+    }
     if (ch === "\\") { out += ch; esc = true; continue }
-    if (ch === '"') { inStr = !inStr; out += ch; continue }
+    if (ch === '"') {
+      if (!inStr) { inStr = true; out += '"'; continue }
+      // Inside a string — look ahead to decide if this is the closing quote
+      let j = i + 1
+      while (j < s.length && (s[j] === ' ' || s[j] === '\t' || s[j] === '\n' || s[j] === '\r')) j++
+      const next = j < s.length ? s[j] : ""
+      if (next === "," || next === "}" || next === "]" || next === ":" || next === "") {
+        inStr = false; out += '"'  // legitimate close
+      } else {
+        out += '\\"'  // embedded quote in content — escape it
+      }
+      continue
+    }
     if (inStr) {
-      if (ch === "\n") { out += "\\n"; continue }
-      if (ch === "\r") { out += "\\r"; continue }
-      if (ch === "\t") { out += "\\t"; continue }
+      if (cp === 0x0a) { out += "\\n"; continue }
+      if (cp === 0x0d) { out += "\\r"; continue }
+      if (cp === 0x09) { out += "\\t"; continue }
+      if (cp === 0x2028) { out += "\\u2028"; continue }
+      if (cp === 0x2029) { out += "\\u2029"; continue }
+      if (cp < 0x20) { out += `\\u${cp.toString(16).padStart(4, "0")}`; continue }
     }
     out += ch
   }
@@ -79,26 +105,48 @@ function sanitizeJsonString(s: string): string {
 }
 
 function extractJsonArray(raw: string): unknown[] {
-  // Replace smart/curly quotes with straight quotes
   const cleaned = raw
-    .replace(/[“”]/g, '"')
-    .replace(/[‘’]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2018\u2019]/g, "'")
 
-  // Strip markdown code blocks
   const mdMatch = cleaned.match(/```(?:json)?\s*(\[[\s\S]*?\])\s*```/)
   if (mdMatch) {
     try { return JSON.parse(sanitizeJsonString(mdMatch[1])) as unknown[] } catch {}
   }
 
-  // Grab everything from first [ to end of string
   const start = cleaned.indexOf("[")
   if (start === -1) throw new Error(`Не удалось разобрать ответ AI. Ответ: ${raw.slice(0, 300)}`)
   const candidate = sanitizeJsonString(cleaned.slice(start))
 
-  // Try complete array first
+  // diagnostic context captured from first failure
+  let diagCtx = ""
+
   const endIdx = candidate.lastIndexOf("]")
   if (endIdx !== -1) {
-    try { return JSON.parse(candidate.slice(0, endIdx + 1)) as unknown[] } catch {}
+    // Up to 8 attempts: on each "Expected ','" error insert a comma at the error pos
+    let json = candidate.slice(0, endIdx + 1)
+    for (let attempt = 0; attempt < 8; attempt++) {
+      try {
+        return JSON.parse(json) as unknown[]
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : ""
+        const posMatch = msg.match(/position (\d+)/)
+        if (posMatch) {
+          const pos = parseInt(posMatch[1])
+          // Capture context from first failure for diagnostics
+          if (attempt === 0) {
+            const lo = Math.max(0, pos - 40), hi = Math.min(json.length, pos + 40)
+            diagCtx = ` [pos ${pos}: "${json.slice(lo, hi).replace(/[\n\r]/g, "↵")}"]`
+          }
+          // "Expected ',' or ']'/'}'" → missing comma, insert one and retry
+          if (/Expected ','/.test(msg) && pos < json.length) {
+            json = json.slice(0, pos) + "," + json.slice(pos)
+            continue
+          }
+        }
+        break
+      }
+    }
   }
 
   // Truncated — repair by keeping only complete objects
@@ -107,7 +155,7 @@ function extractJsonArray(raw: string): unknown[] {
     try { return JSON.parse(candidate.slice(0, lastBrace + 1) + "]") as unknown[] } catch {}
   }
 
-  throw new Error(`Не удалось разобрать ответ AI. Ответ: ${raw.slice(0, 300)}`)
+  throw new Error(`Не удалось разобрать ответ AI.${diagCtx} Ответ: ${raw.slice(0, 100)}`)
 }
 
 // ─── Generate lesson content ─────────────────────────────────────────────────
@@ -226,7 +274,7 @@ export async function generateExercises(input: {
     const ai = getAI()
     const response = await ai.messages.create({
       model: MODEL,
-      max_tokens: 4096,
+      max_tokens: 8192,
       messages: [
         {
           role: "user",
@@ -270,27 +318,23 @@ export async function generateExercises(input: {
     })
     let sortOrder = (maxOrder?.sortOrder ?? -1) + 1
 
-    const created = await db.$transaction(
-      exercises.map((ex) =>
-        db.exercise.create({
-          data: {
-            lessonId: input.lessonId,
-            type: "SINGLE_CHOICE",
-            level: input.level as never,
-            titleRu: ex.titleRu,
-            instructions: ex.instructions,
-            content: ex.content as never,
-            correctAnswer: ex.correctAnswer as never,
-            explanation: ex.explanation,
-            sortOrder: sortOrder++,
-            isActive: true,
-          },
-        })
-      )
-    )
+    const created = await db.exercise.createMany({
+      data: exercises.map((ex, i) => ({
+        lessonId: input.lessonId,
+        type: "SINGLE_CHOICE",
+        level: input.level as never,
+        titleRu: ex.titleRu,
+        instructions: ex.instructions,
+        content: ex.content as never,
+        correctAnswer: ex.correctAnswer as never,
+        explanation: ex.explanation,
+        sortOrder: sortOrder + i,
+        isActive: true,
+      })),
+    })
 
     revalidatePath(`/teacher/lessons/${input.lessonId}`)
-    return { success: true as const, count: created.length }
+    return { success: true as const, count: created.count }
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Ошибка AI"
     return { success: false as const, error: msg }
@@ -354,26 +398,162 @@ export async function generateFlashcards(input: {
       exampleRu?: string
     }>
 
-    const created = await db.$transaction(
-      cards.map((card) =>
-        db.flashcard.create({
-          data: {
-            lessonId: input.lessonId,
-            wordHe: card.wordHe,
-            wordHeVowels: card.wordHeVowels ?? null,
-            translationRu: card.translationRu,
-            partOfSpeech: card.partOfSpeech ?? null,
-            exampleHe: card.exampleHe ?? null,
-            exampleRu: card.exampleRu ?? null,
-            level: input.level as never,
-            isActive: true,
-          },
-        })
-      )
-    )
+    const created = await db.flashcard.createMany({
+      data: cards.map((card) => ({
+        lessonId: input.lessonId,
+        wordHe: card.wordHe,
+        wordHeVowels: card.wordHeVowels ?? null,
+        translationRu: card.translationRu,
+        partOfSpeech: card.partOfSpeech ?? null,
+        exampleHe: card.exampleHe ?? null,
+        exampleRu: card.exampleRu ?? null,
+        level: input.level as never,
+        isActive: true,
+      })),
+    })
 
     revalidatePath(`/teacher/lessons/${input.lessonId}`)
-    return { success: true as const, count: created.length }
+    return { success: true as const, count: created.count }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Ошибка AI"
+    return { success: false as const, error: msg }
+  }
+}
+
+// ─── Get teacher's students for AI chat context ───────────────────────────────
+
+export async function getStudentsForAI() {
+  const session = await auth()
+  if (!session?.user || session.user.role !== "TEACHER") return []
+
+  const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } })
+  if (!teacher) return []
+
+  return db.studentProfile.findMany({
+    where: { teacherId: teacher.id, archivedAt: null },
+    select: { id: true, firstName: true, lastName: true, currentLevel: true, goals: true },
+    orderBy: { firstName: "asc" },
+  })
+}
+
+// ─── Get a student's recent lesson titles for AI context ─────────────────────
+
+async function getStudentRecentLessons(studentId: string): Promise<string[]> {
+  const assignments = await db.lessonAssignment.findMany({
+    where: { studentId },
+    select: { lesson: { select: { titleRu: true } } },
+    orderBy: { assignedAt: "desc" },
+    take: 10,
+  })
+  return assignments.map((a) => a.lesson.titleRu)
+}
+
+// ─── Create a new lesson from an AI chat conversation ────────────────────────
+
+export async function createLessonFromChat(input: {
+  conversation: { role: string; content: string }[]
+  studentId?: string
+  level?: string
+  exCount?: number
+  fcCount?: number
+}) {
+  const session = await auth()
+  if (!session?.user || session.user.role !== "TEACHER") {
+    return { success: false as const, error: "Нет доступа" }
+  }
+
+  const level = input.level ?? "ZERO"
+  const exCount = input.exCount ?? 6
+  const fcCount = input.fcCount ?? 10
+
+  const conversationText = input.conversation
+    .map((m) => `${m.role === "user" ? "Преподаватель" : "ИИ"}: ${m.content}`)
+    .join("\n\n")
+
+  let studentContext = ""
+  if (input.studentId) {
+    const student = await db.studentProfile.findUnique({
+      where: { id: input.studentId },
+      select: { firstName: true, lastName: true, currentLevel: true, goals: true },
+    })
+    if (student) {
+      const pastLessons = await getStudentRecentLessons(input.studentId)
+      studentContext = `\n\nУченик: ${student.firstName} ${student.lastName}, уровень ${student.currentLevel}${student.goals ? `, цели: ${student.goals}` : ""}.${pastLessons.length ? `\nПройденные уроки: ${pastLessons.join(", ")}.` : ""}`
+    }
+  }
+
+  try {
+    const ai = getAI()
+
+    // Step 1: Extract lesson title and topic from conversation
+    const metaRes = await ai.messages.create({
+      model: MODEL,
+      max_tokens: 512,
+      messages: [{
+        role: "user",
+        content: `На основе этой беседы преподавателя с ИИ-ассистентом по ивриту${studentContext ? ` (контекст ученика: ${studentContext.trim()})` : ""} определи:
+1. Название урока (краткое, на русском, 3–7 слов)
+2. Основная тема урока (1–2 предложения)
+
+Беседа:
+${conversationText.slice(0, 3000)}
+
+Верни JSON: {"titleRu": "...", "topic": "..."}
+Только JSON, никакого текста до или после.`,
+      }],
+    })
+
+    const metaText = metaRes.content.find((c) => c.type === "text")
+    let titleRu = "Урок из ИИ-беседы"
+    let topic = ""
+    if (metaText?.type === "text") {
+      try {
+        const cleaned = metaText.text.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim()
+        const meta = JSON.parse(cleaned) as { titleRu?: string; topic?: string }
+        if (meta.titleRu) titleRu = meta.titleRu
+        if (meta.topic) topic = meta.topic
+      } catch { /* use defaults */ }
+    }
+    if (!topic) topic = titleRu
+
+    // Step 2: Create the lesson record
+    const lesson = await db.lesson.create({
+      data: {
+        titleRu,
+        titleHe: "",
+        level: level as never,
+        status: "DRAFT",
+        authorId: session.user.id,
+        durationMinutes: 45,
+        tags: [],
+      },
+    })
+
+    // Step 3: Generate full lesson content using the conversation as context
+    const materialContext = `Контекст беседы преподавателя с ИИ-ассистентом:\n${conversationText.slice(0, 5000)}${studentContext}`
+    const result = await generateFullLesson({
+      lessonId: lesson.id,
+      topic,
+      level,
+      exCount,
+      fcCount,
+      materialContext,
+    })
+
+    if (!result.success) {
+      // Clean up the empty lesson on failure
+      await db.lesson.delete({ where: { id: lesson.id } })
+      return { success: false as const, error: result.error }
+    }
+
+    return {
+      success: true as const,
+      lessonId: lesson.id,
+      lessonTitle: titleRu,
+      blocksCount: result.blocksCount,
+      exercisesCount: result.exercisesCount,
+      flashcardsCount: result.flashcardsCount,
+    }
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Ошибка AI"
     return { success: false as const, error: msg }
@@ -401,7 +581,7 @@ export async function getMaterialsForAI() {
 
   return db.material.findMany({
     where: { uploadedBy: session.user.id, deletedAt: null, status: "READY" },
-    select: { id: true, title: true, type: true, extractedText: true },
+    select: { id: true, title: true, type: true, extractedText: true, folder: true },
     orderBy: { createdAt: "desc" },
     take: 50,
   })
@@ -443,7 +623,7 @@ export async function generateFullLesson(input: {
   const fcCount = input.fcCount ?? 15
 
   const contextBlock = input.materialContext
-    ? `\n\nДополнительный материал от преподавателя (используй как контекст):\n${input.materialContext.slice(0, 2000)}`
+    ? `\n\nДополнительный материал от преподавателя (используй как контекст):\n${input.materialContext.slice(0, 6000)}`
     : ""
 
   try {
@@ -511,22 +691,20 @@ export async function generateFullLesson(input: {
     })
     let sortOrder = (maxOrder?.sortOrder ?? -1) + 1
 
-    const createdExercises = await db.$transaction(
-      exercises.map(ex => db.exercise.create({
-        data: {
-          lessonId: input.lessonId,
-          type: "SINGLE_CHOICE",
-          level: input.level as never,
-          titleRu: ex.titleRu,
-          instructions: ex.instructions,
-          content: ex.content as never,
-          correctAnswer: ex.correctAnswer as never,
-          explanation: ex.explanation,
-          sortOrder: sortOrder++,
-          isActive: true,
-        },
-      }))
-    )
+    const createdExercises = await db.exercise.createMany({
+      data: exercises.map((ex, i) => ({
+        lessonId: input.lessonId,
+        type: "SINGLE_CHOICE",
+        level: input.level as never,
+        titleRu: ex.titleRu,
+        instructions: ex.instructions,
+        content: ex.content as never,
+        correctAnswer: ex.correctAnswer as never,
+        explanation: ex.explanation,
+        sortOrder: sortOrder + i,
+        isActive: true,
+      })),
+    })
 
     // 3. Generate flashcards
     const fcRes = await ai.messages.create({
@@ -550,28 +728,26 @@ export async function generateFullLesson(input: {
         }>
       : []
 
-    await db.$transaction(
-      cards.map(card => db.flashcard.create({
-        data: {
-          lessonId: input.lessonId,
-          wordHe: card.wordHe,
-          wordHeVowels: card.wordHeVowels ?? null,
-          translationRu: card.translationRu,
-          partOfSpeech: card.partOfSpeech ?? null,
-          exampleHe: card.exampleHe ?? null,
-          exampleRu: card.exampleRu ?? null,
-          level: input.level as never,
-          isActive: true,
-        },
-      }))
-    )
+    await db.flashcard.createMany({
+      data: cards.map(card => ({
+        lessonId: input.lessonId,
+        wordHe: card.wordHe,
+        wordHeVowels: card.wordHeVowels ?? null,
+        translationRu: card.translationRu,
+        partOfSpeech: card.partOfSpeech ?? null,
+        exampleHe: card.exampleHe ?? null,
+        exampleRu: card.exampleRu ?? null,
+        level: input.level as never,
+        isActive: true,
+      })),
+    })
 
     revalidatePath(`/teacher/lessons/${input.lessonId}`)
 
     return {
       success: true as const,
       blocksCount: blocks.length,
-      exercisesCount: createdExercises.length,
+      exercisesCount: createdExercises.count,
       flashcardsCount: cards.length,
     }
   } catch (err) {
