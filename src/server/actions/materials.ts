@@ -45,6 +45,16 @@ export async function deleteMaterial(id: string) {
   revalidatePath("/teacher/materials")
 }
 
+export async function setMaterialFolder(id: string, folder: string | null) {
+  const session = await auth()
+  if (session?.user?.role !== "TEACHER") throw new Error("Forbidden")
+
+  await db.material.update({ where: { id }, data: { folder } })
+
+  revalidatePath("/teacher/materials")
+  revalidatePath(`/teacher/materials/${id}`)
+}
+
 export async function assignMaterial(materialId: string, studentId: string) {
   const session = await auth()
   if (session?.user?.role !== "TEACHER") throw new Error("Forbidden")

@@ -11,9 +11,9 @@ export const metadata = { title: "Обзор" };
 
 const MATERIAL_CATEGORIES = [
   { label: "Карточки слов",    labelHe: "כרטיסיות מילים", emoji: "🃏", bg: "bg-emerald-50 border-emerald-100", text: "text-emerald-800", href: "/teacher/flashcards" },
-  { label: "Чтение",           labelHe: "קריאה",           emoji: "📖", bg: "bg-amber-50 border-amber-100",   text: "text-amber-800",   href: "/teacher/materials/list?search=чтение" },
-  { label: "Разговор",         labelHe: "שיחה",             emoji: "💬", bg: "bg-rose-50 border-rose-100",     text: "text-rose-800",    href: "/teacher/materials/list?search=разговор" },
-  { label: "Грамматика",       labelHe: "דקדוק",            emoji: "📝", bg: "bg-violet-50 border-violet-100", text: "text-violet-800",  href: "/teacher/materials/list?search=грамматика" },
+  { label: "Чтение",           labelHe: "קריאה",           emoji: "📖", bg: "bg-amber-50 border-amber-100",   text: "text-amber-800",   href: "/teacher/lessons?q=чтение" },
+  { label: "Разговор",         labelHe: "שיחה",             emoji: "💬", bg: "bg-rose-50 border-rose-100",     text: "text-rose-800",    href: "/teacher/lessons?q=разговор" },
+  { label: "Грамматика",       labelHe: "דקדוק",            emoji: "📝", bg: "bg-violet-50 border-violet-100", text: "text-violet-800",  href: "/teacher/lessons?q=грамматика" },
   { label: "Мини-тесты",       labelHe: "בחנים",            emoji: "⭐", bg: "bg-sky-50 border-sky-100",       text: "text-sky-800",     href: "/teacher/diagnostics" },
   { label: "Домашние задания", labelHe: "שיעורי בית",       emoji: "🏠", bg: "bg-orange-50 border-orange-100", text: "text-orange-800",  href: "/teacher/homework" },
 ];

@@ -28,7 +28,7 @@ export function formatDateTime(date: Date | string, locale: string = "ru-RU"): s
 export function getLevelLabel(level: string, locale: string = "ru"): string {
   const labels: Record<string, Record<string, string>> = {
     ru: {
-      ZERO: "Полный ноль",
+      ZERO: "A0",
       ALEF: "Алеф",
       ALEF_PLUS: "Алеф+",
       BET: "Бет",

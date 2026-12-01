@@ -35,7 +35,7 @@ export const authConfig: NextAuthConfig = {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
       const isTeacherRoute = nextUrl.pathname.startsWith("/teacher");
-      const isStudentRoute = nextUrl.pathname.startsWith("/student");
+      const isStudentRoute = nextUrl.pathname === "/student" || nextUrl.pathname.startsWith("/student/");
       const isAuthRoute = nextUrl.pathname.startsWith("/login") || nextUrl.pathname.startsWith("/register");
 
       if (isAuthRoute) {
@@ -81,7 +81,7 @@ export const authConfig: NextAuthConfig = {
         if (!parsed.success) return null;
 
         const user = await db.user.findUnique({
-          where: { email: parsed.data.email, deletedAt: null },
+          where: { email: parsed.data.email.toLowerCase(), deletedAt: null },
         });
 
         if (!user || !user.hashedPassword) return null;

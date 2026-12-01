@@ -8,7 +8,8 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const isProtectedRoute =
-    pathname.startsWith("/student") || pathname.startsWith("/teacher");
+    pathname === "/student" || pathname.startsWith("/student/") ||
+    pathname === "/teacher" || pathname.startsWith("/teacher/");
 
   if (isProtectedRoute) {
     const hasSession =

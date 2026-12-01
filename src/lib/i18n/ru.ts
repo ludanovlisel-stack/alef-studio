@@ -141,7 +141,7 @@ export const ru = {
     submitHomework: "Сдать домашнее задание",
   },
   levels: {
-    ZERO: "Полный ноль",
+    ZERO: "A0",
     ALEF: "Алеф",
     ALEF_PLUS: "Алеф+",
     BET: "Бет",

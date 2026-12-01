@@ -8,14 +8,18 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { getLevelLabel, formatDate } from "@/lib/utils"
 import { StudentLevelForm } from "@/components/teacher/StudentLevelForm"
+import { StudentInfoEditForm } from "@/components/teacher/StudentInfoEditForm"
 import { ArchiveStudentButton } from "@/components/teacher/ArchiveStudentButton"
+import { UnarchiveStudentButton } from "@/components/teacher/UnarchiveStudentButton"
+import { ResetStudentPasswordForm } from "@/components/teacher/ResetStudentPasswordForm"
+import { DeleteStudentButton } from "@/components/teacher/DeleteStudentButton"
 import EnrollmentPanel from "@/components/teacher/EnrollmentPanel"
 import { StudentAccessButton } from "@/components/teacher/StudentAccessButton"
 import { LessonAssignPanel } from "@/components/teacher/LessonAssignPanel"
 import {
   ChevronLeft, Mail, Phone, MessageCircle, BookOpen,
   ClipboardList, Calendar, User, Target, Globe, CheckCircle2,
-  AlertCircle, Clock, Plus,
+  AlertCircle, Clock, Plus, Archive,
 } from "lucide-react"
 
 interface Props { params: Promise<{ id: string }> }
@@ -50,7 +54,7 @@ export default async function StudentProfilePage({ params }: Props) {
 
   const [student, allCourses, allLessons, lessonAssignments] = await Promise.all([
     db.studentProfile.findFirst({
-      where: { id, teacherId: teacher.id, archivedAt: null },
+      where: { id, teacherId: teacher.id },
       include: {
         user: { select: { email: true, createdAt: true } },
         homeworks: {
@@ -98,15 +102,28 @@ export default async function StudentProfilePage({ params }: Props) {
   const initials = `${student.firstName.charAt(0)}${student.lastName.charAt(0)}`.toUpperCase()
   const fullName = `${student.firstName} ${student.lastName}`
 
+  const isArchived = !!student.archivedAt
+
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
       {/* Back */}
       <Link
-        href="/teacher/students"
+        href={isArchived ? "/teacher/students?filter=archived" : "/teacher/students"}
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
       >
-        <ChevronLeft className="w-4 h-4" /> Все ученики
+        <ChevronLeft className="w-4 h-4" /> {isArchived ? "Архив учеников" : "Все ученики"}
       </Link>
+
+      {/* Archived banner */}
+      {isArchived && (
+        <div className="flex items-center justify-between gap-4 bg-orange-50 border border-orange-200 rounded-xl px-4 py-3">
+          <div className="flex items-center gap-2 text-orange-800">
+            <Archive className="w-4 h-4 shrink-0" />
+            <span className="text-sm font-medium">Ученик в архиве — вход в систему заблокирован</span>
+          </div>
+          <UnarchiveStudentButton studentId={student.id} />
+        </div>
+      )}
 
       {/* Header */}
       <div className="bg-card border rounded-xl p-6">
@@ -195,6 +212,9 @@ export default async function StudentProfilePage({ params }: Props) {
           {student.age && (
             <InfoRow icon={<User className="w-4 h-4" />} label="Возраст" value={`${student.age} лет`} />
           )}
+          {student.country && (
+            <InfoRow icon={<Globe className="w-4 h-4" />} label="Страна" value={student.country} />
+          )}
           <InfoRow icon={<Globe className="w-4 h-4" />} label="Родной язык" value={student.nativeLanguage === "ru" ? "Русский" : student.nativeLanguage} />
           {student.goals && (
             <InfoRow icon={<Target className="w-4 h-4" />} label="Цели" value={student.goals} />
@@ -202,7 +222,28 @@ export default async function StudentProfilePage({ params }: Props) {
           {student.isMinor && student.guardianName && (
             <InfoRow icon={<User className="w-4 h-4" />} label="Родитель" value={`${student.guardianName}${student.guardianContact ? ` · ${student.guardianContact}` : ""}`} />
           )}
+          <StudentInfoEditForm
+            studentId={student.id}
+            current={{
+              age: student.age ?? null,
+              country: student.country ?? null,
+              phone: student.phone ?? null,
+              goals: student.goals ?? null,
+              guardianName: student.guardianName ?? null,
+              guardianContact: student.guardianContact ?? null,
+              isMinor: student.isMinor,
+            }}
+          />
         </div>
+      </div>
+
+      {/* Password reset */}
+      <div className="bg-card border rounded-xl p-5">
+        <h2 className="text-sm font-semibold text-foreground mb-1">Пароль ученика</h2>
+        <p className="text-xs text-muted-foreground mb-3">
+          Если ученик не может войти — задайте новый пароль и сообщите ему
+        </p>
+        <ResetStudentPasswordForm studentId={student.id} />
       </div>
 
       {/* Student access */}
@@ -286,12 +327,22 @@ export default async function StudentProfilePage({ params }: Props) {
       </div>
 
       {/* Danger zone */}
-      <div className="border border-destructive/20 rounded-xl p-5">
-        <h2 className="text-sm font-semibold text-destructive mb-1">Архивирование</h2>
-        <p className="text-xs text-muted-foreground mb-3">
-          Ученик пропадёт из списка. Все данные сохранятся.
-        </p>
-        <ArchiveStudentButton studentId={student.id} />
+      <div className="border border-destructive/20 rounded-xl p-5 space-y-4">
+        <h2 className="text-sm font-semibold text-destructive">Опасная зона</h2>
+        {!isArchived && (
+          <div>
+            <p className="text-xs text-muted-foreground mb-2">
+              Архивировать — ученик пропадёт из списка, данные сохранятся.
+            </p>
+            <ArchiveStudentButton studentId={student.id} />
+          </div>
+        )}
+        <div>
+          <p className="text-xs text-muted-foreground mb-2">
+            Удалить навсегда — все данные будут уничтожены, email освободится для повторной регистрации.
+          </p>
+          <DeleteStudentButton studentId={student.id} studentName={student.firstName} />
+        </div>
       </div>
     </div>
   )

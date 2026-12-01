@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   BookOpen, Calendar, ClipboardList, CreditCard,
   TrendingUp, ChevronRight, Play, Clock, Star,
-  CheckCircle, AlertCircle,
+  CheckCircle, AlertCircle, Phone, MessageCircle,
 } from "lucide-react";
 import { getLevelLabel, formatDateTime } from "@/lib/utils";
 
@@ -51,6 +51,11 @@ export default async function StudentDashboard() {
   if (!student) {
     redirect("/login");
   }
+
+  const teacher = await db.teacherProfile.findUnique({
+    where: { id: student.teacherId },
+    include: { user: { select: { name: true, email: true } } },
+  });
 
   // Redirect to diagnostic if student has never completed one
   const completedDiag = await db.diagnosticSession.findFirst({
@@ -309,6 +314,50 @@ export default async function StudentDashboard() {
               <Button asChild variant="outline" size="sm" className="border-blue-300 text-blue-700 hover:bg-blue-100">
                 <Link href="/student/calendar">Расписание</Link>
               </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Teacher contact */}
+      {teacher && (teacher.phone || teacher.telegram || teacher.whatsapp) && (
+        <Card className="border-violet-100 bg-violet-50/40 dark:bg-violet-950/10 dark:border-violet-900">
+          <CardContent className="p-4">
+            <p className="text-xs font-semibold text-violet-700 dark:text-violet-400 uppercase tracking-wide mb-3">
+              Связаться с преподавателем
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {teacher.phone && (
+                <a
+                  href={`tel:${teacher.phone}`}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-violet-200 dark:border-violet-800 text-sm font-medium text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/30 transition-colors"
+                >
+                  <Phone className="h-3.5 w-3.5" />
+                  {teacher.phone}
+                </a>
+              )}
+              {teacher.telegram && (
+                <a
+                  href={`https://t.me/${teacher.telegram.replace(/^@/, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-violet-200 dark:border-violet-800 text-sm font-medium text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/30 transition-colors"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  Telegram
+                </a>
+              )}
+              {teacher.whatsapp && (
+                <a
+                  href={`https://wa.me/${teacher.whatsapp.replace(/\D/g, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-violet-200 dark:border-violet-800 text-sm font-medium text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/30 transition-colors"
+                >
+                  <Phone className="h-3.5 w-3.5" />
+                  WhatsApp
+                </a>
+              )}
             </div>
           </CardContent>
         </Card>

@@ -120,6 +120,7 @@ model StudentProfile {
   whatsapp         String?
   dateOfBirth      DateTime?
   age              Int?
+  country          String?
   currentLevel     HebrewLevel @default(ZERO)
   goals            String?   @db.Text
   nativeLanguage   String    @default("ru")

@@ -8,6 +8,7 @@ import { MaterialType, HebrewLevel } from "@prisma/client"
 import { getLevelLabel } from "@/lib/utils"
 import { MaterialUpload } from "@/components/materials/MaterialUpload"
 import { MaterialDeleteButton } from "@/components/materials/MaterialDeleteButton"
+import { MaterialFolderButton } from "@/components/materials/MaterialFolderButton"
 import { FileText, Image as ImageIcon, Music, Video, File, ArrowLeft, Folder, FolderOpen } from "lucide-react"
 
 export const metadata = { title: "Мои материалы" }
@@ -125,7 +126,13 @@ export default async function MaterialsListPage({
         <MaterialUpload />
       </div>
 
-      {/* Folder chips */}
+      {/* Folder chips / hint */}
+      {allFolders.length === 0 && materials.length > 0 && (
+        <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/40 rounded-xl px-4 py-2.5">
+          <Folder className="w-3.5 h-3.5 shrink-0" />
+          <span>Нажмите <strong>«В папку»</strong> рядом с любым материалом, чтобы создать первую папку</span>
+        </div>
+      )}
       {allFolders.length > 0 && (
         <div className="space-y-2">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Папки</p>
@@ -232,7 +239,7 @@ export default async function MaterialsListPage({
                 <span className="text-xs text-muted-foreground">({items.length})</span>
               </div>
               <div className="space-y-2">
-                {items.map((m) => <MaterialRow key={m.id} m={m} />)}
+                {items.map((m) => <MaterialRow key={m.id} m={m} allFolders={allFolders} />)}
               </div>
             </section>
           ))}
@@ -240,16 +247,19 @@ export default async function MaterialsListPage({
       ) : (
         /* Flat list (filtered) */
         <div className="space-y-2">
-          {materials.map((m) => <MaterialRow key={m.id} m={m} />)}
+          {materials.map((m) => <MaterialRow key={m.id} m={m} allFolders={allFolders} />)}
         </div>
       )}
     </div>
   )
 }
 
-function MaterialRow({ m }: { m: { id: string; title: string; type: string; level: string | null; fileSize: number | null; tags: string[]; folder: string | null } }) {
+function MaterialRow({ m, allFolders }: {
+  m: { id: string; title: string; type: string; level: string | null; fileSize: number | null; tags: string[]; folder: string | null }
+  allFolders: string[]
+}) {
   return (
-    <div className="flex items-center gap-3 p-4 bg-white border rounded-2xl hover:shadow-sm transition-all group">
+    <div className="flex items-center gap-2 p-4 bg-white border rounded-2xl hover:shadow-sm transition-all group">
       <Link
         href={`/teacher/materials/${m.id}`}
         className="flex items-center gap-3 flex-1 min-w-0"
@@ -267,14 +277,12 @@ function MaterialRow({ m }: { m: { id: string; title: string; type: string; leve
             {formatSize(m.fileSize) ? ` · ${formatSize(m.fileSize)}` : ""}
           </p>
         </div>
-        {m.tags.length > 0 && (
-          <div className="flex gap-1 shrink-0">
-            {m.tags.slice(0, 2).map((tag) => (
-              <span key={tag} className="text-xs bg-muted rounded px-1.5 py-0.5">{tag}</span>
-            ))}
-          </div>
-        )}
       </Link>
+      <MaterialFolderButton
+        materialId={m.id}
+        currentFolder={m.folder}
+        allFolders={allFolders}
+      />
       <MaterialDeleteButton materialId={m.id} materialTitle={m.title} />
     </div>
   )

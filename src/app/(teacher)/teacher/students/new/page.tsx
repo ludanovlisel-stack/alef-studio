@@ -24,6 +24,8 @@ export default function NewStudentPage() {
     email: "",
     password: "",
     phone: "",
+    age: "",
+    country: "",
     currentLevel: "ZERO" as const,
     goals: "",
     isMinor: false,
@@ -42,6 +44,8 @@ export default function NewStudentPage() {
     try {
       const result = await createStudent({
         ...form,
+        age: form.age ? Number(form.age) : null,
+        country: form.country || null,
         currentLevel: form.currentLevel as "ZERO" | "ALEF" | "ALEF_PLUS" | "BET" | "GIMEL" | "DALET" | "HE" | "YAEL",
         isMinor: form.isMinor,
       });
@@ -113,14 +117,37 @@ export default function NewStudentPage() {
                 />
               </div>
             </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="phone">Телефон</Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  value={form.phone}
+                  onChange={(e) => handleChange("phone", e.target.value)}
+                  placeholder="+972 50 000 0000"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="age">Возраст</Label>
+                <Input
+                  id="age"
+                  type="number"
+                  min={1}
+                  max={120}
+                  value={form.age}
+                  onChange={(e) => handleChange("age", e.target.value)}
+                  placeholder="25"
+                />
+              </div>
+            </div>
             <div className="space-y-2">
-              <Label htmlFor="phone">Телефон</Label>
+              <Label htmlFor="country">Страна</Label>
               <Input
-                id="phone"
-                type="tel"
-                value={form.phone}
-                onChange={(e) => handleChange("phone", e.target.value)}
-                placeholder="+972 50 000 0000"
+                id="country"
+                value={form.country}
+                onChange={(e) => handleChange("country", e.target.value)}
+                placeholder="Россия, Израиль, США..."
               />
             </div>
           </CardContent>
@@ -178,7 +205,7 @@ export default function NewStudentPage() {
           <CardHeader>
             <CardTitle className="text-base">Начальный уровень</CardTitle>
             <CardDescription>
-              Выберите приблизительный уровень или оставьте «Полный ноль» для диагностики
+              Выберите приблизительный уровень или оставьте «A0» для диагностики
             </CardDescription>
           </CardHeader>
           <CardContent>
