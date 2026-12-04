@@ -4,9 +4,8 @@ import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
 import Link from "next/link"
-import { Badge } from "@/components/ui/badge"
-import { getLevelLabel } from "@/lib/utils"
-import { BookOpen, CheckCircle2, Clock, ChevronLeft, ChevronRight, Lock } from "lucide-react"
+import { cn, getLevelLabel } from "@/lib/utils"
+import { CheckCircle2, Clock, ChevronLeft, ChevronRight, Lock } from "lucide-react"
 import { studentLessonAccess } from "@/server/services/lesson-access"
 
 interface Props { params: Promise<{ slug: string }> }
@@ -57,46 +56,41 @@ export default async function CourseDetailPage({ params }: Props) {
   const progress = publishedLessons.length > 0 ? Math.round((completedCount / publishedLessons.length) * 100) : 0
 
   return (
-    <div className="p-6 max-w-3xl mx-auto">
+    <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-8">
       {/* Back */}
-      <Link href="/student/courses" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-5 transition-colors">
-        <ChevronLeft className="w-4 h-4" />
+      <Link href="/student/courses" className="mb-5 inline-flex items-center gap-1 text-sm text-lx-muted transition-colors hover:text-lx-cream">
+        <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
         Все курсы
       </Link>
 
       {/* Header */}
-      <div className="mb-6">
-        <div className="flex items-center gap-2 mb-2">
-          <Badge variant="secondary">{getLevelLabel(course.level, "ru")}</Badge>
-          <span className="text-sm text-muted-foreground">{publishedLessons.length} уроков</span>
+      <div className="lx-glass lx-rim mb-6 p-5 sm:p-6">
+        <div className="mb-2 flex items-center gap-2 text-xs">
+          <span className="rounded-full border border-[rgba(246,230,204,0.2)] px-2 py-0.5 font-semibold text-lx-cream">{getLevelLabel(course.level, "ru")}</span>
+          <span className="text-lx-muted">{publishedLessons.length} уроков</span>
         </div>
-        <h1 className="text-2xl font-bold text-foreground">{course.titleRu}</h1>
-        {course.titleHe && (
-          <p className="text-muted-foreground hebrew-text mt-1" dir="rtl">{course.titleHe}</p>
-        )}
-        {course.descriptionRu && (
-          <p className="text-sm text-muted-foreground mt-2">{course.descriptionRu}</p>
-        )}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h1 className="text-[34px] leading-tight text-lx-text">{course.titleRu}</h1>
+          {course.titleHe && <p className="font-hebrew text-[18px] text-lx-cream/80" dir="rtl">{course.titleHe}</p>}
+        </div>
+        {course.descriptionRu && <p className="mt-2 text-sm text-lx-muted">{course.descriptionRu}</p>}
 
         {/* Progress bar */}
         {completedCount > 0 && (
           <div className="mt-4">
-            <div className="flex justify-between text-xs text-muted-foreground mb-1.5">
+            <div className="mb-1.5 flex justify-between text-xs text-lx-muted">
               <span>Прогресс: {completedCount} из {publishedLessons.length} уроков</span>
-              <span>{progress}%</span>
+              <span className="font-semibold text-lx-sand">{progress}%</span>
             </div>
-            <div className="h-2 bg-muted rounded-full overflow-hidden">
-              <div
-                className="h-full bg-primary rounded-full transition-all"
-                style={{ width: `${progress}%` }}
-              />
+            <div className="h-2 overflow-hidden rounded-full bg-[rgba(4,31,36,0.6)]">
+              <div className="h-full rounded-full bg-[linear-gradient(90deg,#f6e6cc,#dfbd91)] shadow-[0_0_10px_rgba(223,189,145,0.5)] transition-all" style={{ width: `${progress}%` }} />
             </div>
           </div>
         )}
       </div>
 
       {/* Lessons list */}
-      <div className="space-y-2">
+      <ol className="space-y-2.5">
         {publishedLessons.map((lp, idx) => {
           const lesson = lp.lesson
           const done = completedLessonIds.has(lesson.id)
@@ -105,18 +99,20 @@ export default async function CourseDetailPage({ params }: Props) {
           const unlocked = access.open.has(lesson.id)
 
           return (
-            <div key={lp.id}>
+            <li key={lp.id}>
               {unlocked ? (
-                <Link href={`/student/lessons/${lesson.id}`}>
+                <Link href={`/student/lessons/${lesson.id}`} className="block">
                   <LessonRow lesson={lesson} idx={idx} done={done} inProgress={inProgress} unlocked />
                 </Link>
               ) : (
-                <LessonRow lesson={lesson} idx={idx} done={done} inProgress={inProgress} unlocked={false} />
+                <div aria-disabled="true">
+                  <LessonRow lesson={lesson} idx={idx} done={done} inProgress={inProgress} unlocked={false} />
+                </div>
               )}
-            </div>
+            </li>
           )
         })}
-      </div>
+      </ol>
     </div>
   )
 }
@@ -130,41 +126,37 @@ function LessonRow({
   inProgress: boolean
   unlocked: boolean
 }) {
+  const current = inProgress && !done
   return (
-    <div className={`flex items-center gap-4 p-4 bg-card border rounded-xl transition-all
-      ${done ? "border-green-200 dark:border-green-900" : "border-border"}
-      ${unlocked ? "hover:border-primary/40 hover:shadow-sm cursor-pointer" : "opacity-60 cursor-not-allowed"}
-    `}>
-      <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shrink-0
-        ${done ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300"
-          : inProgress ? "bg-blue-100 text-blue-700"
-          : unlocked ? "bg-primary/10 text-primary"
-          : "bg-muted text-muted-foreground"}
-      `}>
-        {done ? <CheckCircle2 className="w-5 h-5" />
-          : !unlocked ? <Lock className="w-4 h-4" />
-          : idx + 1}
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-          {inProgress && !done && (
-            <Badge className="text-xs bg-blue-100 text-blue-700 hover:bg-blue-100">В процессе</Badge>
-          )}
+    <div className={cn(
+      "lx-glass group flex items-center gap-4 p-4 transition-colors",
+      unlocked ? "hover:border-[rgba(246,230,204,0.35)]" : "cursor-not-allowed opacity-60",
+      current && "!border-[rgba(246,220,170,0.5)]",
+    )}>
+      <span className={cn(
+        "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums",
+        done ? "border border-[rgba(131,198,190,0.5)] bg-[rgba(40,124,121,0.35)] text-lx-glow"
+          : current ? "lx-btn-sand shadow-[0_0_20px_rgba(246,220,170,0.45)]"
+          : unlocked ? "border border-[rgba(246,230,204,0.45)] bg-[#0b3a3d] text-lx-cream"
+          : "border border-[rgba(246,230,204,0.18)] bg-[rgba(4,31,36,0.7)] text-lx-muted",
+      )}>
+        {done ? <CheckCircle2 className="h-5 w-5" /> : !unlocked ? <Lock className="h-4 w-4" /> : idx + 1}
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="mb-0.5 flex flex-wrap items-center gap-2.5 text-xs text-lx-muted">
+          {current && <span className="font-semibold text-lx-sand">В процессе</span>}
+          {done && <span className="text-lx-glow">Пройден</span>}
           {lesson.durationMinutes && (
-            <span className="text-xs text-muted-foreground flex items-center gap-1">
-              <Clock className="w-3 h-3" /> {lesson.durationMinutes} мин
-            </span>
+            <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {lesson.durationMinutes} мин</span>
           )}
         </div>
-        <p className="font-medium text-foreground text-sm">{lesson.titleRu}</p>
-        {lesson.titleHe && (
-          <p className="text-xs text-muted-foreground hebrew-text" dir="rtl">{lesson.titleHe}</p>
-        )}
-        {lesson.descriptionRu && (
-          <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{lesson.descriptionRu}</p>
-        )}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <p className="text-[15px] font-medium text-lx-text">{lesson.titleRu}</p>
+          {lesson.titleHe && <p className="font-hebrew text-[14px] text-lx-cream/75" dir="rtl">{lesson.titleHe}</p>}
+        </div>
+        {lesson.descriptionRu && <p className="mt-0.5 line-clamp-1 text-xs text-lx-muted">{lesson.descriptionRu}</p>}
       </div>
-      {unlocked && <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />}
+      {unlocked && <ChevronRight className="h-4 w-4 shrink-0 text-lx-cream/70 rtl:rotate-180" />}
     </div>
   )
 }

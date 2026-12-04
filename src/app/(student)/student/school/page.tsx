@@ -48,14 +48,14 @@ export default async function StudentSchoolPage() {
                 return (
                   <li key={l.id}>
                     <Link href={`/student/school/${l.id}`}
-                      className={cn("ds-press flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm hover:shadow-md", l.id === nextId && "ring-2 ring-sky-400")}>
+                      className={cn("ds-press flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm hover:shadow-md", l.id === nextId && "ring-2 ring-amber-300")}>
                       <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[30px]">{l.emoji}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[17px] font-semibold text-slate-900">{l.title}</span>
                         <span className="block truncate text-sm text-slate-500">{l.topic} · {allQuestions(l.content).length} заданий</span>
                         {score !== undefined
                           ? <span className="text-sm text-emerald-700">Пройден · лучший результат {score}%</span>
-                          : l.id === nextId ? <span className="text-sm font-semibold text-sky-700">Следующий — вперёд ▶</span> : null}
+                          : l.id === nextId ? <span className="text-sm font-semibold text-amber-700">Следующий — вперёд ▶</span> : null}
                       </span>
                     </Link>
                   </li>

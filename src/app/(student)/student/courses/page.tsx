@@ -4,8 +4,7 @@ import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
 import Link from "next/link"
-import { Badge } from "@/components/ui/badge"
-import { getLevelLabel } from "@/lib/utils"
+import { cn, getLevelLabel } from "@/lib/utils"
 import { BookOpen, ChevronRight, GraduationCap } from "lucide-react"
 
 export const metadata = { title: "Курсы" }
@@ -32,16 +31,16 @@ export default async function StudentCoursesPage() {
   const LEVEL_ORDER = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"]
 
   return (
-    <div className="p-6 max-w-3xl mx-auto">
+    <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-foreground">Курсы</h1>
-        <p className="text-muted-foreground text-sm mt-1">Доступные учебные программы</p>
+        <h1 className="text-[38px] leading-tight text-lx-text">Курсы</h1>
+        <p className="mt-1 text-sm text-lx-muted">Доступные учебные программы</p>
       </div>
 
       {courses.length === 0 ? (
-        <div className="text-center py-20">
-          <GraduationCap className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-40" />
-          <p className="text-muted-foreground">Пока нет доступных курсов</p>
+        <div className="py-20 text-center">
+          <GraduationCap className="mx-auto mb-4 h-12 w-12 text-lx-sand/50" strokeWidth={1.2} />
+          <p className="text-lx-muted">Пока нет доступных курсов</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -51,36 +50,32 @@ export default async function StudentCoursesPage() {
             const levelIdx = LEVEL_ORDER.indexOf(course.level)
             const studentIdx = LEVEL_ORDER.indexOf(student.currentLevel)
             const isCurrentLevel = levelIdx <= studentIdx + 1
+            const inProgress = enrolled && !enrolled.completedAt
 
             return (
-              <Link key={course.id} href={`/student/courses/${course.slug}`}>
-                <div className="group flex items-center gap-4 p-4 bg-card border border-border rounded-xl hover:border-primary/40 hover:shadow-sm transition-all">
-                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                    <BookOpen className="w-6 h-6 text-primary" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <Badge variant="secondary" className="text-xs">{getLevelLabel(course.level, "ru")}</Badge>
-                      {enrolled && !enrolled.completedAt && (
-                        <Badge className="text-xs bg-blue-100 text-blue-700 hover:bg-blue-100">В процессе</Badge>
-                      )}
-                      {enrolled?.completedAt && (
-                        <Badge className="text-xs bg-green-100 text-green-700 hover:bg-green-100">Завершён</Badge>
-                      )}
-                      {isCurrentLevel && !enrolled && (
-                        <Badge className="text-xs bg-violet-100 text-violet-700 hover:bg-violet-100">Рекомендуется</Badge>
-                      )}
+              <Link key={course.id} href={`/student/courses/${course.slug}`} className="block">
+                <div className={cn(
+                  "lx-glass lx-rim group flex items-center gap-4 p-4 transition-transform duration-200 hover:-translate-y-0.5",
+                  inProgress && "!border-[rgba(246,220,170,0.5)]",
+                )}>
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.45)]">
+                    <BookOpen className="h-6 w-6 text-lx-sand" strokeWidth={1.4} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex flex-wrap items-center gap-2 text-xs">
+                      <span className="rounded-full border border-[rgba(246,230,204,0.2)] px-2 py-0.5 font-semibold text-lx-cream">{getLevelLabel(course.level, "ru")}</span>
+                      {inProgress && <span className="lx-btn-sand rounded-full px-2 py-0.5 font-semibold">В процессе</span>}
+                      {enrolled?.completedAt && <span className="rounded-full bg-[rgba(40,124,121,0.35)] px-2 py-0.5 font-semibold text-lx-glow">Завершён</span>}
+                      {isCurrentLevel && !enrolled && <span className="rounded-full bg-[rgba(246,230,204,0.1)] px-2 py-0.5 font-semibold text-lx-sand">Рекомендуется</span>}
                     </div>
-                    <p className="font-semibold text-foreground leading-tight">{course.titleRu}</p>
-                    {course.titleHe && (
-                      <p className="text-sm text-muted-foreground hebrew-text" dir="rtl">{course.titleHe}</p>
-                    )}
-                    {course.descriptionRu && (
-                      <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{course.descriptionRu}</p>
-                    )}
-                    <p className="text-xs text-muted-foreground mt-1">{lessonCount} уроков</p>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                      <p className="font-display text-[22px] leading-tight text-lx-text">{course.titleRu}</p>
+                      {course.titleHe && <p className="font-hebrew text-[15px] text-lx-cream/75" dir="rtl">{course.titleHe}</p>}
+                    </div>
+                    {course.descriptionRu && <p className="mt-1 line-clamp-2 text-[13px] text-lx-muted">{course.descriptionRu}</p>}
+                    <p className="mt-1 text-xs text-lx-muted">{lessonCount} уроков</p>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0 group-hover:text-primary transition-colors" />
+                  <ChevronRight className="h-5 w-5 shrink-0 text-lx-cream/70 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
                 </div>
               </Link>
             )
