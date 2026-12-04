@@ -3,7 +3,7 @@ import { ArrowRight, BookOpenText, ClipboardList, Layers, MessagesSquare, Puzzle
 import { PRACTICE_META, PRACTICE_SECTIONS, type PracticeSection } from "@/lib/practice"
 
 // One drawn sign per section, in the sand of the theme
-const ICON: Record<PracticeSection, typeof Layers> = {
+export const PRACTICE_ICON: Record<PracticeSection, typeof Layers> = {
   words: Layers, reading: BookOpenText, speaking: MessagesSquare, grammar: Puzzle, test: Target, homework: ClipboardList,
 }
 
@@ -34,7 +34,7 @@ export function PracticeTiles({ wordsCount, homeworkOpen, readingCount = 0 }: { 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {PRACTICE_SECTIONS.map((s) => {
           const meta = PRACTICE_META[s]
-          const Icon = ICON[s]
+          const Icon = PRACTICE_ICON[s]
           return (
             <Link
               key={s}
