@@ -133,7 +133,7 @@ export function LoginForm({ contacts }: { contacts: TeacherContacts }) {
         </div>
       </main>
 
-      <FoxCompanion width={340} className="pointer-events-auto fixed bottom-4 end-4 hidden md:block xl:end-[6vw]" />
+      <FoxCompanion width={340} priority className="pointer-events-auto fixed bottom-4 end-4 hidden md:block xl:end-[6vw]" />
     </div>
   );
 }
