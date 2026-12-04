@@ -21,6 +21,8 @@ interface AppShellProps {
   yaelPrep?: boolean
   /** The student has a school grade or prepares for the bagrut */
   school?: boolean
+  /** Full-screen study mode; by default it follows the route */
+  focus?: boolean
   children: React.ReactNode
 }
 
@@ -29,7 +31,7 @@ const BENTO_ROUTES = [/^\/student$/, /^\/teacher$/, /^\/student\/lessons\/[^/]+$
 // A lesson is studied full screen over the blurred landscape: the program opens only as a drawer
 const FOCUS_ROUTES = [/^\/student\/lessons\/[^/]+$/, /^\/student\/yael\/(?!attempts)[^/]+$/]
 
-export function AppShell({ role, displayName, sidebar, layout, yaelPrep, school, children }: AppShellProps) {
+export function AppShell({ role, displayName, sidebar, layout, yaelPrep, school, focus: focusProp, children }: AppShellProps) {
   const pathname = usePathname()
   const [locale, setLocale] = useLocale()
   // The teacher keeps her previous choice; for students the programme panel starts folded, as in the new cabinet
@@ -44,7 +46,7 @@ export function AppShell({ role, displayName, sidebar, layout, yaelPrep, school,
   const drawerOpen = drawerPath === pathname
   const setDrawerOpen = (open: boolean) => setDrawerPath(open ? pathname : null)
   const hasSidebar = !!sidebar
-  const focus = FOCUS_ROUTES.some((re) => re.test(pathname))
+  const focus = focusProp ?? FOCUS_ROUTES.some((re) => re.test(pathname))
   const docked = isXl && !focus
 
   function toggleSidebar() {

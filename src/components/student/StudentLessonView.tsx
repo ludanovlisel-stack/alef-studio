@@ -6,14 +6,14 @@ import type { ExerciseData } from "@/types/exercise"
 import ExerciseEngine from "@/components/exercise/ExerciseEngine"
 import { getLevelLabel, cn } from "@/lib/utils"
 import {
-  ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Circle, Eye, Layers, ListChecks, ListTree,
-  NotebookPen, Send, X,
+  ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronRight, Circle, Eye, Layers, ListChecks, ListTree,
+  NotebookPen, Play, Puzzle, Send, X,
 } from "lucide-react"
 import { isTeacherNote } from "@/lib/teacher-notes"
 import { completeLessonAttempt } from "@/server/actions/lessons"
 import { toast } from "sonner"
 import { nikud } from "@/components/ui/nikud-text"
-import { EmptyState, IconButton, LessonItem, PanelHeader, SegmentedControl } from "@/components/ds"
+import { FoxCompanion, foxReact } from "@/components/brand/FoxCompanion"
 import { FlashcardStudyClient } from "./FlashcardStudyClient"
 
 interface FlashcardData {
@@ -83,6 +83,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
   }, [sheetOpen])
 
   const handleExerciseComplete = useCallback((idx: number, result: { isCorrect: boolean; score: number }) => {
+    if (result.isCorrect) foxReact("success")
     setCompletedExercises((prev) => new Set([...prev, idx]))
     setScores((prev) => ({
       correct: prev.correct + (result.isCorrect ? 1 : 0),
@@ -99,6 +100,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
       }
     }
     setFinished(true)
+    foxReact("complete")
   }
 
   // On the shared screen the lesson can be gone through again from the start
@@ -166,256 +168,433 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
       : { label: "Завершить урок", onClick: handleFinishLesson, finish: true }
   }
 
-  return (
+  /* ---------- Pieces shared by the student's page and the teacher's shared screen ---------- */
+
+  const canvasBody = (
+    <div style={show ? { zoom: show.zoom } : undefined}>
+      {finished ? (
+        <div className="flex flex-col items-center py-14 text-center">
+          <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-[rgba(246,230,204,0.4)] bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.35),rgba(16,73,75,0.6))] shadow-[0_0_30px_rgba(223,189,145,0.35)]">
+            <CheckCircle2 className="h-8 w-8 text-lx-sand" strokeWidth={1.5} />
+          </span>
+          <h2 className="text-[34px] text-lx-text">Урок завершён</h2>
+          {scores.total > 0 && (
+            <p className="mt-1 text-sm text-lx-muted">Упражнения: {scores.correct} из {scores.total} правильно</p>
+          )}
+          {show ? (
+            <button type="button" onClick={restart} className="lx-btn-sand mt-6 inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold">
+              Пройти урок ещё раз
+            </button>
+          ) : (
+            <Link href="/student/lessons" className="lx-btn-sand mt-6 inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold">
+              Вернуться к урокам
+            </Link>
+          )}
+        </div>
+      ) : tab === "lesson" ? (
+        lesson.content ? (
+          <>
+            {lesson.descriptionRu && <p className="mb-4 text-[15px] leading-relaxed text-lx-muted">{lesson.descriptionRu}</p>}
+            <LessonContent content={lesson.content} />
+          </>
+        ) : (
+          <p className="py-10 text-center text-sm italic text-lx-muted">Содержание урока не добавлено</p>
+        )
+      ) : tab === "flashcards" ? (
+        <div className="space-y-4 pt-1">
+          <p className="text-sm text-lx-muted">Нажмите на карточку, чтобы увидеть перевод</p>
+          <FlashcardStudyClient cards={lesson.flashcards} noSave={isPreview} />
+        </div>
+      ) : (
+        <div className="space-y-5 pt-1">
+          {exercises.length > 1 && (
+            <div className="flex gap-1" aria-hidden="true">
+              {exercises.map((_, i) => (
+                <div
+                  key={i}
+                  className={cn(
+                    "h-1.5 flex-1 rounded-full transition-colors",
+                    completedExercises.has(i) ? "bg-lx-sand" : i === currentExIdx ? "bg-[rgba(246,230,204,0.45)]" : "bg-[rgba(246,230,204,0.12)]",
+                  )}
+                />
+              ))}
+            </div>
+          )}
+          {/* key forces remount on exercise change, resetting state */}
+          {exercises[currentExIdx] && (
+            <ExerciseEngine
+              key={exercises[currentExIdx].id}
+              exercise={exercises[currentExIdx]}
+              isPreview={isPreview && !show}
+              // The teacher's screen checks answers right in the browser: nothing goes to the student's results
+              localCheck={!!show}
+              lessonAttemptId={lessonAttemptId}
+              onComplete={(result) => handleExerciseComplete(currentExIdx, result)}
+              showNext={currentExIdx < exercises.length - 1}
+              onNext={() => setCurrentExIdx((i) => i + 1)}
+            />
+          )}
+        </div>
+      )}
+    </div>
+  )
+
+  const progressBar = (
+    <div className="flex min-w-[120px] flex-1 items-center gap-3">
+      <BookOpen className="hidden h-5 w-5 shrink-0 text-lx-sand sm:block" strokeWidth={1.5} />
+      <span className="hidden shrink-0 text-sm text-lx-cream md:inline">Прогресс урока</span>
+      <div className="h-2 flex-1 overflow-hidden rounded-full border border-[rgba(246,230,204,0.18)] bg-[rgba(4,31,36,0.6)]" role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100} aria-label="Прогресс урока">
+        <div className="h-full rounded-full bg-[linear-gradient(90deg,#f6dcaa,#dfbd91)] shadow-[0_0_10px_rgba(246,220,170,0.6)] transition-[width] duration-300" style={{ width: `${Math.max(3, progressPct)}%` }} />
+      </div>
+      <span className="text-xs font-semibold tabular-nums text-lx-cream">
+        {tab === "exercises" ? `${currentExIdx + 1} / ${exercises.length}` : `${progressPct}%`}
+      </span>
+    </div>
+  )
+
+  const footerNav = !finished && (
     <>
-      {/* ---------- Lesson canvas ---------- */}
-      <section className={show ? "flex h-dvh flex-col overflow-hidden bg-surface" : "flex h-[calc(100dvh-6.5rem)] flex-col overflow-hidden rounded-[24px] bg-surface md:h-[calc(100dvh-2.6rem)]"} aria-label="Урок">
-        <header className="flex items-start justify-between gap-3 px-5 pb-3 pt-4 sm:px-7 sm:pt-5">
-          <div className="min-w-0">
-            <p className="text-xs text-ink-2">
-              {finished ? "Урок завершён" : `Блок ${blockIdx + 1} из ${blocks.length} · ${BLOCK_LABEL[tab]}`}
-              {" · "}{getLevelLabel(lesson.level, "ru")}
-              {lesson.durationMinutes ? ` · ${lesson.durationMinutes} мин` : ""}
-            </p>
-            <h1 className="mt-0.5 text-[24px] font-normal leading-tight tracking-[-0.035em] text-ink sm:text-[28px]">{lesson.titleRu}</h1>
-            {lesson.titleHe && <p className="hebrew-text text-ink-2" dir="rtl">{lesson.titleHe}</p>}
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
+      {back ? (
+        <button type="button" onClick={back.onClick} className="lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium">
+          <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {back.label}
+        </button>
+      ) : null}
+      {next && (
+        <button
+          type="button"
+          onClick={next.onClick}
+          disabled={next.disabled}
+          data-paw=""
+          className="lx-btn-sand inline-flex h-11 items-center gap-2 rounded-full px-6 text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-45"
+        >
+          {next.label}
+          {next.finish ? <CheckCircle2 className="h-4 w-4" /> : <ArrowRight className="h-4 w-4 rtl:rotate-180" />}
+        </button>
+      )}
+    </>
+  )
+
+  const contentsButton = (
+    <button
+      type="button"
+      onClick={() => setSheetOpen(true)}
+      aria-label="Содержание и заметки"
+      title="Содержание и заметки"
+      className={cn("lx-btn-ghost inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium sm:px-4", !show && "xl:hidden")}
+    >
+      <ListTree className="h-[18px] w-[18px]" strokeWidth={1.75} />
+      <span className="hidden sm:inline">Содержание</span>
+    </button>
+  )
+
+  const planList = (
+    <ol className="relative mt-3 space-y-1.5">
+      <span className="absolute inset-y-4 start-[19px] w-px bg-[rgba(246,230,204,0.22)]" aria-hidden="true" />
+      {blocks.map((b) => {
+        const active = tab === b && !finished
+        const Icon = b === "lesson" ? BookOpen : b === "exercises" ? ListChecks : Layers
+        const meta = b === "lesson"
+          ? (sections.length ? `${sections.length} ${plural(sections.length, "раздел", "раздела", "разделов")}` : "Теория и примеры")
+          : b === "exercises" ? `${completedExercises.size} из ${exercises.length}` : `${lesson.flashcards.length} ${plural(lesson.flashcards.length, "слово", "слова", "слов")}`
+        return (
+          <li key={b}>
             <button
               type="button"
-              onClick={() => setSheetOpen(true)}
-              aria-label="Содержание и заметки"
-              title="Содержание и заметки"
-              className="ds-press inline-flex h-10 items-center gap-2 rounded-full border border-line px-3 text-sm font-medium text-ink hover:bg-neutral-soft sm:px-4"
+              onClick={() => { openBlock(b); setSheetOpen(false) }}
+              aria-current={active ? "step" : undefined}
+              className={cn(
+                "relative flex w-full items-center gap-3 rounded-full py-2 pe-4 ps-2 text-start text-[15px] transition-colors",
+                active ? "lx-btn-sand font-semibold" : "text-lx-cream hover:bg-[rgba(246,230,204,0.08)]",
+              )}
             >
-              <ListTree className="h-[18px] w-[18px]" strokeWidth={1.75} />
-              <span className="hidden sm:inline">Содержание</span>
+              <span className={cn(
+                "relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
+                active ? "bg-lx-on-sand text-lx-sand" : "border border-[rgba(246,230,204,0.45)] bg-[#0b3a3d] text-lx-sand",
+              )}>
+                {active ? <Play className="h-3 w-3 fill-current" /> : <Icon className="h-3 w-3" />}
+              </span>
+              <span className="min-w-0 flex-1 truncate">{BLOCK_LABEL[b]}</span>
+              <span className={cn("shrink-0 text-xs tabular-nums", active ? "text-lx-on-sand/80" : "text-lx-muted")}>{meta}</span>
             </button>
-            {show ? show.controls : <IconButton label="Закрыть урок" icon={X} href="/student/lessons" tone="ghost" className="border border-line" />}
+            {b === "lesson" && sections.length > 0 && (
+              <ul className="ms-[38px] mt-1 space-y-0.5 border-s border-[rgba(246,230,204,0.12)] ps-3">
+                {sections.map((s, i) => (
+                  <li key={i}>
+                    <button type="button" onClick={() => goToSection(i)} className="block w-full truncate rounded-lg px-2 py-1 text-start text-[13px] text-lx-muted hover:bg-[rgba(246,230,204,0.06)] hover:text-lx-cream">
+                      {nikud(s)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {b === "exercises" && tab === "exercises" && exercises.length > 1 && (
+              <ul className="ms-[38px] mt-1 space-y-0.5 border-s border-[rgba(246,230,204,0.12)] ps-3">
+                {exercises.map((ex, i) => (
+                  <li key={ex.id}>
+                    <button
+                      type="button"
+                      disabled={!canOpenExercise(i)}
+                      onClick={() => { setCurrentExIdx(i); openBlock("exercises"); setSheetOpen(false) }}
+                      className={cn(
+                        "flex w-full items-center gap-1.5 rounded-lg px-2 py-1 text-start text-[13px] disabled:cursor-not-allowed disabled:opacity-40",
+                        i === currentExIdx ? "text-lx-sand" : "text-lx-muted hover:bg-[rgba(246,230,204,0.06)] hover:text-lx-cream",
+                      )}
+                    >
+                      {completedExercises.has(i) ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> : <Circle className="h-3.5 w-3.5 shrink-0" />}
+                      <span className="truncate">{nikud(ex.titleRu ?? `Упражнение ${i + 1}`)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  )
+
+  const wordsList = lesson.flashcards.length > 0 ? (
+    <ul className="divide-y divide-[rgba(246,230,204,0.1)]">
+      {lesson.flashcards.map((c) => (
+        <li key={c.id}>
+          <button type="button" onClick={() => { openBlock("flashcards"); setSheetOpen(false) }} className="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-3 px-1 py-2 text-start hover:bg-[rgba(246,230,204,0.05)]">
+            <span className="hebrew-text truncate text-left text-[20px] text-lx-text" dir="rtl">{c.wordHeVowels || c.wordHe}</span>
+            <span className="truncate text-[13px] text-lx-cream/85">{c.translationRu}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p className="py-6 text-center text-sm text-lx-muted">В этом уроке нет карточек слов</p>
+  )
+
+  const notesPanel = (
+    <section className="flex min-h-0 flex-col" aria-label="Заметки к уроку">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-[22px] text-lx-text">
+          <NotebookPen className="h-5 w-5 text-lx-sand" strokeWidth={1.5} /> Заметки
+        </h2>
+        <Link href="/student/notes" className="rounded-full border border-[rgba(246,230,204,0.25)] px-3 py-1 text-xs text-lx-cream hover:bg-[rgba(246,230,204,0.1)]">Все заметки</Link>
+      </div>
+      {isPreview && <p className="mt-1 text-xs text-lx-muted">В предпросмотре заметки не показываются</p>}
+      <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto scrollbar-thin pe-1">
+        {notes.map((n) => (
+          <div key={n.id} className={cn("flex items-start gap-2.5", !n.fromTeacher && "flex-row-reverse")}>
+            <span className={cn(
+              "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+              n.fromTeacher ? "lx-btn-sand" : "border border-[rgba(246,230,204,0.3)] bg-[rgba(16,73,75,0.8)] text-lx-cream",
+            )}>
+              {n.fromTeacher ? "П" : "Я"}
+            </span>
+            <div className={cn("min-w-0 max-w-[85%]", !n.fromTeacher && "text-end")}>
+              <div className={cn(
+                "whitespace-pre-line rounded-[16px] border border-[rgba(246,230,204,0.12)] px-3.5 py-2.5 text-start text-[13.5px] leading-snug text-lx-text",
+                n.fromTeacher ? "rounded-ss-[6px] bg-[rgba(4,31,36,0.5)]" : "rounded-se-[6px] bg-[rgba(40,124,121,0.25)]",
+              )}>
+                {nikud(n.text)}
+              </div>
+              <p className="mt-1 text-[11px] text-lx-muted">{n.date}</p>
+            </div>
           </div>
+        ))}
+      </div>
+      <Link
+        href="/student/notes"
+        className="group mt-3 flex min-h-[52px] items-center gap-2 rounded-[16px] border border-[rgba(246,230,204,0.18)] bg-[rgba(4,31,36,0.45)] ps-4 pe-1.5 text-sm text-lx-muted transition-colors hover:border-[rgba(246,230,204,0.4)]"
+      >
+        <span className="flex-1">Запишите вопрос или новый пример…</span>
+        <span className="lx-btn-sand flex h-9 w-9 items-center justify-center rounded-full">
+          <Send className="h-4 w-4" />
+        </span>
+      </Link>
+    </section>
+  )
+
+  const resultChips = (
+    <div className="flex flex-wrap gap-1.5">
+      {exercises.length > 0 && <MiniChip icon={ListChecks}>Упражнения {completedExercises.size}/{exercises.length}</MiniChip>}
+      {scores.total > 0 && <MiniChip icon={CheckCircle2}>Верно {scores.correct} из {scores.total}</MiniChip>}
+      {lesson.flashcards.length > 0 && <MiniChip icon={Layers}>Карточек {lesson.flashcards.length}</MiniChip>}
+    </div>
+  )
+
+  /* Below the widest screens the plan, the words and the notes slide over the lesson */
+  const sheet = sheetOpen && (
+    <div className={cn("fixed inset-0 z-50", !show && "xl:hidden")} role="dialog" aria-modal="true" aria-label="Содержание урока">
+      <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-[rgba(2,16,19,0.6)] backdrop-blur-[2px]" onClick={() => setSheetOpen(false)} />
+      <div className="lx-glass absolute inset-y-0 end-0 flex w-[min(440px,100vw)] flex-col gap-5 overflow-y-auto scrollbar-thin !rounded-none !bg-[rgba(6,40,44,0.97)] p-5 md:inset-y-3 md:end-3 md:!rounded-[24px]">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-[24px] text-lx-text"><ListTree className="h-5 w-5 text-lx-sand" /> План урока</h2>
+            <p className="text-xs text-lx-muted">{blocks.length} {plural(blocks.length, "блок", "блока", "блоков")} · {getLevelLabel(lesson.level, "ru")}</p>
+          </div>
+          <button type="button" onClick={() => setSheetOpen(false)} aria-label="Закрыть" className="lx-btn-ghost flex h-10 w-10 items-center justify-center rounded-full">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        {planList}
+        {lesson.flashcards.length > 0 && (
+          <div>
+            <h2 className="mb-1 flex items-center gap-2 text-[22px] text-lx-text"><Layers className="h-5 w-5 text-lx-sand" strokeWidth={1.5} /> Слова урока</h2>
+            {wordsList}
+          </div>
+        )}
+        {!show && (
+          <>
+            {resultChips}
+            {notesPanel}
+          </>
+        )}
+      </div>
+    </div>
+  )
+
+  /* ---------- «Показать ученику»: the teacher's shared screen, one canvas on the whole screen ---------- */
+  if (show) {
+    return (
+      <>
+        <section className="flex h-dvh flex-col overflow-hidden bg-[rgba(6,40,44,0.9)]" aria-label="Урок">
+          <header className="flex items-start justify-between gap-3 border-b border-[rgba(246,230,204,0.1)] px-5 pb-3 pt-4 sm:px-7 sm:pt-5">
+            <div className="min-w-0">
+              <p className="text-xs text-lx-muted">
+                {finished ? "Урок завершён" : `Блок ${blockIdx + 1} из ${blocks.length} · ${BLOCK_LABEL[tab]}`}
+                {" · "}{getLevelLabel(lesson.level, "ru")}
+                {lesson.durationMinutes ? ` · ${lesson.durationMinutes} мин` : ""}
+              </p>
+              <h1 className="mt-0.5 text-[28px] text-lx-text sm:text-[32px]">{lesson.titleRu}</h1>
+              {lesson.titleHe && <p className="hebrew-text text-lx-cream/80" dir="rtl">{lesson.titleHe}</p>}
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {contentsButton}
+              {show.controls}
+            </div>
+          </header>
+          <div ref={canvasRef} className="min-h-0 flex-1 overflow-y-auto scrollbar-thin px-5 py-5 sm:px-7">
+            {/* On the shared screen the width is limited outside the zoom, so bigger text wraps instead of running off */}
+            <div className="mx-auto max-w-5xl">{canvasBody}</div>
+          </div>
+          {!finished && (
+            <footer className="flex flex-wrap items-center gap-3 border-t border-[rgba(246,230,204,0.1)] px-5 py-3 sm:px-7">
+              {progressBar}
+              <div className="flex gap-2">{footerNav}</div>
+            </footer>
+          )}
+        </section>
+        {sheet}
+      </>
+    )
+  }
+
+  /* ---------- The student's lesson: plan, canvas, words and notes, progress below ---------- */
+  return (
+    <>
+      <div className="flex flex-col gap-4 lg:h-[calc(100dvh-7.5rem)]">
+        <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
+            <nav aria-label="Путь" className="mb-2 inline-flex max-w-full items-center gap-2 rounded-full border border-[rgba(246,230,204,0.16)] bg-[rgba(4,31,36,0.45)] py-1 pe-4 ps-1 text-[13px] text-lx-cream backdrop-blur">
+              <Link href="/student/lessons" aria-label="Закрыть урок" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-[rgba(246,230,204,0.1)]">
+                <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+              </Link>
+              <Link href="/student/lessons" className="shrink-0 hover:text-lx-text">Уроки</Link>
+              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-lx-muted rtl:rotate-180" />
+              <span className="truncate text-lx-muted">{lesson.titleRu}</span>
+            </nav>
+            <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+              <h1 className="text-[32px] leading-[1.05] text-lx-text sm:text-[42px]">{lesson.titleRu}</h1>
+              {lesson.titleHe && <p className="hebrew-text text-[20px] text-lx-cream/85" dir="rtl">{lesson.titleHe}</p>}
+            </div>
+            <p className="mt-1 text-[13px] text-lx-muted">
+              {finished ? "Урок завершён" : `Блок ${blockIdx + 1} из ${blocks.length} · ${BLOCK_LABEL[tab]}`}
+              {" · "}Уровень {getLevelLabel(lesson.level, "ru")}
+              {lesson.durationMinutes ? ` · ${lesson.durationMinutes} мин` : ""}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">{contentsButton}</div>
         </header>
 
-        {isPreview && !show && (
-          <div className="mx-5 mb-2 flex items-center gap-2 rounded-full bg-mint px-4 py-2 text-xs font-medium text-ink sm:mx-7">
+        {isPreview && (
+          <div className="flex items-center gap-2 self-start rounded-full border border-[rgba(131,198,190,0.35)] bg-[rgba(40,124,121,0.25)] px-4 py-2 text-xs font-medium text-lx-glow">
             <Eye className="h-4 w-4 shrink-0" />
             Предпросмотр — результаты не сохраняются
           </div>
         )}
 
-        <div ref={canvasRef} className="min-h-0 flex-1 overflow-y-auto scrollbar-thin px-5 pb-6 sm:px-7">
-          <div className={show ? "mx-auto max-w-5xl" : "mx-auto max-w-3xl"}>
-          {/* On the shared screen the width is limited outside the zoom, so bigger text wraps instead of running off */}
-          <div style={show ? { zoom: show.zoom } : undefined}>
-            {finished ? (
-              <div className="flex flex-col items-center py-14 text-center">
-                <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-mint">
-                  <CheckCircle2 className="h-7 w-7 text-ink" strokeWidth={1.75} />
-                </span>
-                <h2 className="text-[26px] font-normal tracking-[-0.035em] text-ink">Урок завершён</h2>
-                {scores.total > 0 && (
-                  <p className="mt-1 text-sm text-ink-2">Упражнения: {scores.correct} из {scores.total} правильно</p>
-                )}
-                {show ? (
-                  <button type="button" onClick={restart} className="ds-press mt-6 inline-flex h-11 items-center rounded-full bg-ink px-6 text-sm font-medium text-white hover:bg-ink-hover">
-                    Пройти урок ещё раз
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-[250px_minmax(0,1fr)_300px] 2xl:grid-cols-[270px_minmax(0,1fr)_330px]">
+          {/* Plan */}
+          <aside className="hidden min-h-0 flex-col gap-4 xl:flex">
+            <section className="lx-glass lx-rim min-h-0 overflow-y-auto scrollbar-thin p-4" aria-labelledby="plan-title">
+              <h2 id="plan-title" className="flex items-center gap-2 text-[22px] text-lx-text">
+                <ListTree className="h-5 w-5 text-lx-sand" strokeWidth={1.5} /> План урока
+              </h2>
+              {planList}
+            </section>
+            <FoxCompanion width={220} className="mt-auto self-center" label="Лисичка рядом с уроком" />
+          </aside>
+
+          {/* Canvas */}
+          <section className="lx-glass lx-rim flex min-h-[60vh] flex-col overflow-hidden lg:min-h-0" aria-label="Урок">
+            <div className="flex items-center justify-between gap-3 border-b border-[rgba(246,230,204,0.1)] px-5 py-3 sm:px-6">
+              <h2 className="flex items-center gap-2.5 text-[22px] text-lx-text">
+                {tab === "lesson" ? <BookOpen className="h-5 w-5 text-lx-sand" strokeWidth={1.5} /> : tab === "exercises" ? <Puzzle className="h-5 w-5 text-lx-sand" strokeWidth={1.5} /> : <Layers className="h-5 w-5 text-lx-sand" strokeWidth={1.5} />}
+                {finished ? "Итог" : BLOCK_LABEL[tab]}
+              </h2>
+              {tab === "exercises" && !finished && exercises.length > 1 && (
+                <div className="flex items-center gap-2 text-sm tabular-nums text-lx-cream">
+                  <button type="button" aria-label="Предыдущее упражнение" disabled={currentExIdx === 0} onClick={() => setCurrentExIdx((i) => Math.max(0, i - 1))} className="lx-btn-ghost flex h-8 w-8 items-center justify-center rounded-full disabled:opacity-35">
+                    <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
                   </button>
-                ) : (
-                  <Link href="/student/lessons" className="ds-press mt-6 inline-flex h-11 items-center rounded-full bg-ink px-6 text-sm font-medium text-white hover:bg-ink-hover">
-                    Вернуться к урокам
-                  </Link>
-                )}
+                  {currentExIdx + 1} из {exercises.length}
+                  <button type="button" aria-label="Следующее упражнение" disabled={!canOpenExercise(currentExIdx + 1) || currentExIdx >= exercises.length - 1} onClick={() => setCurrentExIdx((i) => i + 1)} className="lx-btn-ghost flex h-8 w-8 items-center justify-center rounded-full disabled:opacity-35">
+                    <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                  </button>
+                </div>
+              )}
+            </div>
+            <div ref={canvasRef} className="min-h-0 flex-1 overflow-y-auto scrollbar-thin px-5 py-5 sm:px-7">
+              <div className="mx-auto max-w-3xl">{canvasBody}</div>
+            </div>
+          </section>
+
+          {/* Words and notes */}
+          <aside className="hidden min-h-0 flex-col gap-4 xl:flex">
+            <section className="lx-glass lx-rim flex max-h-[55%] min-h-0 flex-col p-4" aria-labelledby="words-title">
+              <div className="flex items-center gap-1 rounded-full border border-[rgba(246,230,204,0.14)] bg-[rgba(4,31,36,0.45)] p-1">
+                <span id="words-title" className="lx-btn-sand flex h-8 flex-1 items-center justify-center rounded-full text-[13px] font-semibold">Слова урока</span>
+                <Link href="/student/flashcards" className="flex h-8 flex-1 items-center justify-center rounded-full text-[13px] text-lx-cream hover:bg-[rgba(246,230,204,0.08)]">Мои слова</Link>
               </div>
-            ) : tab === "lesson" ? (
-              lesson.content ? (
-                <>
-                  {lesson.descriptionRu && <p className="mb-4 text-[15px] leading-relaxed text-ink-2">{lesson.descriptionRu}</p>}
-                  <LessonContent content={lesson.content} />
-                </>
-              ) : (
-                <p className="py-10 text-center text-sm italic text-ink-2">Содержание урока не добавлено</p>
-              )
-            ) : tab === "flashcards" ? (
-              <div className="space-y-4 pt-1">
-                <p className="text-sm text-ink-2">Нажмите на карточку, чтобы увидеть перевод</p>
-                <FlashcardStudyClient cards={lesson.flashcards} noSave={isPreview} />
-              </div>
-            ) : (
-              <div className="space-y-5 pt-1">
-                {exercises.length > 1 && (
-                  <div className="flex gap-1" aria-hidden="true">
-                    {exercises.map((_, i) => (
-                      <div
-                        key={i}
-                        className={cn(
-                          "h-1.5 flex-1 rounded-full transition-colors",
-                          completedExercises.has(i) ? "bg-ink" : i === currentExIdx ? "bg-ink-3" : "bg-neutral-soft",
-                        )}
-                      />
-                    ))}
-                  </div>
-                )}
-                {/* key forces remount on exercise change, resetting state */}
-                {exercises[currentExIdx] && (
-                  <ExerciseEngine
-                    key={exercises[currentExIdx].id}
-                    exercise={exercises[currentExIdx]}
-                    isPreview={isPreview && !show}
-                    // The teacher's screen checks answers right in the browser: nothing goes to the student's results
-                    localCheck={!!show}
-                    lessonAttemptId={lessonAttemptId}
-                    onComplete={(result) => handleExerciseComplete(currentExIdx, result)}
-                    showNext={currentExIdx < exercises.length - 1}
-                    onNext={() => setCurrentExIdx((i) => i + 1)}
-                  />
-                )}
-              </div>
-            )}
-          </div>
-          </div>
+              <div className="mt-2 min-h-0 flex-1 overflow-y-auto scrollbar-thin pe-1">{wordsList}</div>
+            </section>
+            <section className="lx-glass lx-rim flex min-h-0 flex-1 flex-col gap-3 p-4">
+              {resultChips}
+              {notesPanel}
+            </section>
+          </aside>
         </div>
 
         {!finished && (
-          <footer className="flex flex-wrap items-center gap-3 border-t border-neutral-soft px-5 py-3 sm:px-7">
-            {back ? (
-              <button type="button" onClick={back.onClick} className="ds-press inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-ink hover:bg-neutral-soft">
-                <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {back.label}
-              </button>
-            ) : null}
-            <div className="flex min-w-[120px] flex-1 items-center gap-3">
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-soft" role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100} aria-label="Прогресс урока">
-                <div className="h-full rounded-full bg-ink transition-[width] duration-300" style={{ width: `${Math.max(3, progressPct)}%` }} />
-              </div>
-              <span className="text-xs font-medium tabular-nums text-ink-2">
-                {tab === "exercises" ? `${currentExIdx + 1} / ${exercises.length}` : `${progressPct}%`}
-              </span>
-            </div>
-            {next && (
-              <button
-                type="button"
-                onClick={next.onClick}
-                disabled={next.disabled}
-                className="ds-press inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-hover disabled:opacity-40"
-              >
-                {next.label}
-                {next.finish ? <CheckCircle2 className="h-4 w-4" /> : <ArrowRight className="h-4 w-4 rtl:rotate-180" />}
-              </button>
-            )}
+          <footer className="lx-glass lx-rim sticky bottom-24 z-20 flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6 lg:static">
+            {progressBar}
+            <div className="flex gap-2">{footerNav}</div>
           </footer>
         )}
-      </section>
-
-      {sheetOpen && (
-      <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Содержание урока">
-        <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-ink/30" onClick={() => setSheetOpen(false)} />
-        <div className="absolute inset-y-0 end-0 flex w-[min(440px,100vw)] flex-col gap-1.5 overflow-y-auto scrollbar-thin bg-shell p-2 shadow-[var(--ds-shell-shadow)] md:inset-y-3 md:end-3 md:rounded-[28px]">
-        {/* ---------- Lesson contents ---------- */}
-        <section className="flex flex-col rounded-[24px] bg-panel-lilac p-4 sm:p-5" aria-label="Содержание урока">
-          <PanelHeader
-            title="Содержание урока"
-            subtitle={`${blocks.length} ${blocks.length === 1 ? "блок" : "блока"} · ${getLevelLabel(lesson.level, "ru")}`}
-            action={<IconButton label="Закрыть" icon={X} onClick={() => setSheetOpen(false)} />}
-          />
-          {blocks.length > 1 && (
-            <div className="mt-3">
-              <SegmentedControl
-                value={tab}
-                onChange={openBlock}
-                options={blocks.map((b) => ({
-                  value: b,
-                  label: b === "exercises" ? `${BLOCK_LABEL[b]} ${completedExercises.size}/${exercises.length}` : BLOCK_LABEL[b],
-                }))}
-              />
-            </div>
-          )}
-          <div className="mt-3 flex flex-col gap-1.5">
-            {tab === "lesson" && (sections.length ? sections.map((s, i) => (
-              <LessonItem key={i} title={nikud(s)} subtitle={`Раздел ${i + 1}`} icon={BookOpen} onClick={() => goToSection(i)} />
-            )) : (
-              <LessonItem title="Материал урока" subtitle={lesson.descriptionRu ?? "Теория и примеры"} icon={BookOpen} active onClick={() => { openBlock("lesson"); setSheetOpen(false) }} />
-            ))}
-            {tab === "exercises" && exercises.map((ex, i) => (
-              <LessonItem
-                key={ex.id}
-                title={nikud(ex.titleRu ?? `Упражнение ${i + 1}`)}
-                subtitle={completedExercises.has(i) ? "Выполнено" : `Упражнение ${i + 1}`}
-                icon={completedExercises.has(i) ? CheckCircle2 : Circle}
-                active={i === currentExIdx}
-                disabled={!canOpenExercise(i)}
-                onClick={() => { setCurrentExIdx(i); openBlock("exercises"); setSheetOpen(false) }}
-              />
-            ))}
-            {tab === "flashcards" && lesson.flashcards.map((c) => (
-              <LessonItem
-                key={c.id}
-                title={<span className="font-hebrew" dir="rtl">{c.wordHeVowels || c.wordHe}</span>}
-                subtitle={c.translationRu}
-                icon={Layers}
-                onClick={() => { openBlock("flashcards"); setSheetOpen(false) }}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* ---------- Notes & results ---------- */}
-        {!show && (
-        <section className="flex flex-col rounded-[24px] bg-surface p-5" aria-label="Заметки и результаты">
-          <PanelHeader
-            title="Заметки к уроку"
-            subtitle={isPreview ? "В предпросмотре заметки не показываются" : "Ваши заметки и комментарии преподавателя"}
-            action={<IconButton label="Все заметки" icon={NotebookPen} href="/student/notes" tone="ghost" className="border border-line" />}
-          />
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {exercises.length > 0 && (
-              <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-neutral-soft px-3 text-xs font-medium text-ink">
-                <ListChecks className="h-3.5 w-3.5" /> Упражнения {completedExercises.size}/{exercises.length}
-              </span>
-            )}
-            {scores.total > 0 && (
-              <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-mint px-3 text-xs font-medium text-ink">
-                <CheckCircle2 className="h-3.5 w-3.5" /> Верно {scores.correct} из {scores.total}
-              </span>
-            )}
-            {lesson.flashcards.length > 0 && (
-              <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-powder px-3 text-xs font-medium text-ink">
-                <Layers className="h-3.5 w-3.5" /> Карточек {lesson.flashcards.length}
-              </span>
-            )}
-          </div>
-          <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto scrollbar-thin pe-1">
-            {notes.length === 0 ? (
-              <EmptyState icon={NotebookPen} title="Заметок к этому уроку нет" text="Запишите вопрос преподавателю или то, что хочется повторить." />
-            ) : notes.map((n) => (
-              <div key={n.id} className={cn("flex items-start gap-2.5", !n.fromTeacher && "flex-row-reverse")}>
-                <span className={cn("mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold", n.fromTeacher ? "bg-course" : "bg-mint")}>
-                  {n.fromTeacher ? "П" : "Я"}
-                </span>
-                <div className={cn("min-w-0 max-w-[85%]", !n.fromTeacher && "text-end")}>
-                  <div className={cn(
-                    "whitespace-pre-line rounded-[18px] px-3.5 py-2.5 text-start text-[13.5px] leading-snug text-ink",
-                    n.fromTeacher ? "rounded-ss-[6px] bg-neutral-soft" : "rounded-se-[6px] bg-shell",
-                  )}>
-                    {nikud(n.text)}
-                  </div>
-                  <p className="mt-1 text-[11px] text-ink-3">{n.date}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <Link
-            href="/student/notes"
-            className="group mt-3 flex h-11 items-center gap-2 rounded-full border border-line ps-4 pe-1 text-sm text-ink-3 transition-colors hover:border-ink-3"
-          >
-            <span className="flex-1">Записать вопрос или заметку…</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-white group-hover:bg-ink-hover">
-              <Send className="h-4 w-4" />
-            </span>
-          </Link>
-        </section>
-        )}
-        </div>
       </div>
-      )}
+      {sheet}
     </>
+  )
+}
+
+function plural(n: number, one: string, few: string, many: string) {
+  const m10 = n % 10, m100 = n % 100
+  if (m10 === 1 && m100 !== 11) return one
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few
+  return many
+}
+
+function MiniChip({ icon: Icon, children }: { icon: typeof Layers; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[rgba(246,230,204,0.16)] bg-[rgba(246,230,204,0.06)] px-2.5 text-[11.5px] font-medium text-lx-cream">
+      <Icon className="h-3.5 w-3.5 text-lx-sand" /> {children}
+    </span>
   )
 }
 

@@ -65,7 +65,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
       </header>
 
       {/* Current course and level */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
         <section className="lx-glass lx-rim relative overflow-hidden p-5 sm:p-6" aria-label="Текущий урок">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
             <div className="relative hidden h-[120px] w-[150px] shrink-0 overflow-hidden rounded-2xl sm:block">
@@ -127,7 +127,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
       </div>
 
       {/* Four quick panels */}
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Tile icon={CalendarDays} title="Следующий урок" href="/student/calendar">
           {data.nextEvent ? (
             <>
@@ -159,7 +159,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
       </div>
 
       {/* Route, goals, milestones */}
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.85fr)]">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.85fr)]">
         <RouteCard levels={data.levels} />
 
         <section className="lx-glass lx-rim p-5" aria-labelledby="goals-title">
@@ -219,7 +219,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
       </div>
 
       {/* Communication and the full list */}
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <FeedbackPanel feedback={data.feedback} notes={data.notes} teacher={data.teacher} studentInitial={data.studentInitial} />
         <PlaylistPanel lessons={data.playlist} currentId={data.currentAssignmentId} homework={data.homework} flashcardsDue={data.cardsDue} />
       </div>
@@ -251,13 +251,13 @@ export function Bar({ value, label, className }: { value: number; label: string;
   )
 }
 
-function Chip({ icon: Icon, children, href, flip }: { icon: typeof BookOpen; children: React.ReactNode; href?: string; flip?: boolean }) {
+export function Chip({ icon: Icon, children, href, flip }: { icon: typeof BookOpen; children: React.ReactNode; href?: string; flip?: boolean }) {
   const cls = "inline-flex h-8 items-center gap-1.5 rounded-full border border-[rgba(246,230,204,0.18)] bg-[rgba(246,230,204,0.06)] px-3 text-xs font-medium text-lx-cream"
   const inner = <><Icon className={cn("h-3.5 w-3.5 text-lx-sand", flip && "rotate-180")} strokeWidth={1.75} />{children}</>
   return href ? <Link href={href} className={cn(cls, "hover:bg-[rgba(246,230,204,0.12)]")}>{inner}</Link> : <span className={cls}>{inner}</span>
 }
 
-function Tile({ icon: Icon, title, href, badge, children }: { icon: typeof BookOpen; title: string; href: string; badge?: number; children: React.ReactNode }) {
+export function Tile({ icon: Icon, title, href, badge, children }: { icon: typeof BookOpen; title: string; href: string; badge?: number; children: React.ReactNode }) {
   return (
     <Link href={href} className="lx-glass lx-rim group relative flex min-h-[132px] gap-3.5 p-5 pe-4 transition-transform duration-200 hover:-translate-y-0.5">
       <span className="relative shrink-0 pt-0.5">
@@ -265,7 +265,7 @@ function Tile({ icon: Icon, title, href, badge, children }: { icon: typeof BookO
         {badge ? <span className="absolute -end-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#f9dcae,#d9a26a)] px-1 text-[11px] font-bold text-lx-on-sand">{badge}</span> : null}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block whitespace-nowrap font-display text-[21px] leading-tight text-lx-text">{title}</span>
+        <span className="block truncate font-display text-[clamp(17px,1.45vw,21px)] leading-tight text-lx-text">{title}</span>
         <span className="mt-1.5 block space-y-0.5 text-[14px] text-lx-cream/90">{children}</span>
       </span>
       <span className="absolute bottom-4 end-4 flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(246,230,204,0.45)] text-lx-cream transition-colors group-hover:bg-[rgba(246,230,204,0.12)]">
