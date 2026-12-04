@@ -21,7 +21,7 @@ export default async function YaelAttemptPage({ params }: { params: Promise<{ id
   if (!attempt.finishedAt) redirect(`/student/yael/${attempt.testId}`)
   return (
     <div className="mx-auto max-w-4xl px-5 py-8">
-      <Link href="/student/yael" className="text-sm font-medium text-ink-2 underline underline-offset-2">← Все экзамены</Link>
+      <Link href="/student/yael" className="lx-btn-ghost inline-flex h-10 items-center rounded-full px-4 text-sm font-medium">← Все экзамены</Link>
       <YaelReview
         title={attempt.test.title}
         content={normalizeYael(attempt.test.content)}
