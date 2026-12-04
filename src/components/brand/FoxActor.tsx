@@ -86,6 +86,7 @@ export function FoxActor({
       onClick={onClick}
       title={title}
       role={onClick ? "button" : undefined}
+      data-paw="off"
       aria-label={onClick ? label ?? title : undefined}
     >
       {/* the books left behind when it leaps */}
