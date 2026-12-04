@@ -358,7 +358,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
       {lesson.flashcards.map((c) => (
         <li key={c.id}>
           <button type="button" onClick={() => { openBlock("flashcards"); setSheetOpen(false) }} className="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-3 px-1 py-2 text-start hover:bg-[rgba(246,230,204,0.05)]">
-            <span className="hebrew-text truncate text-left text-[20px] text-lx-text" dir="rtl">{c.wordHeVowels || c.wordHe}</span>
+            <span className="hebrew-text max-w-full justify-self-start truncate text-[20px] text-lx-text" dir="rtl">{c.wordHeVowels || c.wordHe}</span>
             <span className="truncate text-[13px] text-lx-cream/85">{c.translationRu}</span>
           </button>
         </li>
