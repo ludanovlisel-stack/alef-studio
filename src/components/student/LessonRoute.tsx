@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ArrowRight, BookOpen, Check, Clock, List, Lock, Map as MapIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { usePref } from "@/components/shell/prefs"
+import { FoxHop } from "./FoxHop"
 
 export interface RouteLesson {
   id: string
@@ -56,7 +57,7 @@ export function LessonRoute({ lessons, prefKey, defaultView }: { lessons: RouteL
           ))}
         </div>
       </div>
-      {view === "route" ? <Route lessons={lessons} /> : <Rows lessons={lessons} />}
+      {view === "route" ? <Route lessons={lessons} storeKey={`lx-fox-at:${prefKey}`} /> : <Rows lessons={lessons} />}
     </div>
   )
 }
@@ -91,9 +92,10 @@ function Badge({ l, size = 40 }: { l: RouteLesson; size?: number }) {
 
 /* ---------- Route: a trail of portals, alternating sides on wide screens ---------- */
 
-function Route({ lessons }: { lessons: RouteLesson[] }) {
+function Route({ lessons, storeKey }: { lessons: RouteLesson[]; storeKey: string }) {
   return (
-    <ol className="relative mx-auto max-w-3xl">
+    <div className="relative mx-auto max-w-3xl">
+    <ol className="relative">
       {/* The trail */}
       <span aria-hidden="true" className="absolute inset-y-6 start-[27px] w-[3px] rounded-full bg-[linear-gradient(180deg,rgba(246,220,170,0.7),rgba(131,198,190,0.35)_60%,rgba(246,230,204,0.08))] md:start-1/2 md:-translate-x-1/2 rtl:md:translate-x-1/2" />
       {lessons.map((l, i) => {
@@ -136,6 +138,8 @@ function Route({ lessons }: { lessons: RouteLesson[] }) {
         )
       })}
     </ol>
+    <FoxHop currentId={lessons.find((l) => l.state === "current")?.id ?? null} ids={lessons.map((l) => l.id)} storeKey={storeKey} />
+    </div>
   )
 }
 
@@ -143,7 +147,7 @@ function Route({ lessons }: { lessons: RouteLesson[] }) {
 function Portal({ l }: { l: RouteLesson }) {
   const lit = l.state === "current"
   return (
-    <span className="relative flex h-[60px] w-[56px] items-end justify-center">
+    <span data-portal={l.id} className="relative flex h-[60px] w-[56px] items-end justify-center">
       <svg viewBox="0 0 56 60" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
           <radialGradient id={`pg-${l.id}`} cx="0.5" cy="0.7" r="0.6">

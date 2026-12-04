@@ -19,7 +19,7 @@ export default async function PlaySchoolLessonPage({ params }: { params: Promise
   if (!row) notFound()
   const l = toSchoolLessonData(row)
   return (
-    <div className="lx-classic min-h-full rounded-[24px] bg-gradient-to-b from-slate-100 to-sky-50">
+    <div className="min-h-full">
       <SchoolLessonPlayer key={newSessionId()} lesson={{ id: l.id, title: l.title, emoji: l.emoji, label: schoolLessonLabel(l) }} content={l.content} preview backHref="/teacher/kids" />
     </div>
   )

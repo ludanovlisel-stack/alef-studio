@@ -481,6 +481,28 @@ select option {
   18% { opacity: 1; transform: rotate(var(--lx-rot, 35deg)) scale(1); }
   100% { opacity: 0; transform: rotate(var(--lx-rot, 35deg)) scale(0.95) translateY(-2px); }
 }
+/* Paw prints the route fox leaves where it takes off and lands */
+@keyframes lx-print {
+  0% { opacity: 0; transform: rotate(80deg) scale(0.5); }
+  15% { opacity: 1; transform: rotate(80deg) scale(1); }
+  100% { opacity: 0; transform: rotate(80deg) scale(1); }
+}
+/* Children's island map: a print lighting up as the fox passes, falling water, a lantern breathing */
+@keyframes lx-paw-light {
+  0% { opacity: 0.18; }
+  40% { opacity: 1; }
+  100% { opacity: 1; }
+}
+@keyframes lx-fall {
+  0% { opacity: 0.55; }
+  50% { opacity: 0.95; }
+  100% { opacity: 0.55; }
+}
+@keyframes lx-flicker {
+  0%, 100% { opacity: 1; }
+  45% { opacity: 0.82; }
+  55% { opacity: 0.95; }
+}
 /* Reduced motion: a still highlight instead of the trail */
 .lx-paw-flash {
   box-shadow: 0 0 0 2px var(--lx-cream), 0 0 18px rgba(223, 189, 145, 0.6) !important;

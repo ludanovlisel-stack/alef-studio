@@ -294,7 +294,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <div className="relative">
                 <span className="absolute -inset-3 rounded-full bg-[conic-gradient(from_200deg,rgba(246,220,170,0.7),rgba(131,198,190,0.2),rgba(246,220,170,0.7))] blur-[2px]" aria-hidden="true" />
                 <Image
-                  src="/teacher-lisel.jpg"
+                  src="/teacher-lisel-2026.jpg"
                   alt="Лисэль — преподаватель иврита"
                   width={200}
                   height={200}

@@ -28,14 +28,14 @@ export default async function PlayKidsLessonPage({
       aria-current={older === (value === "older") ? "page" : undefined}
       className={cn(
         "inline-flex h-9 items-center rounded-full px-4 text-sm font-medium",
-        older === (value === "older") ? "bg-ink text-white" : "bg-white/80 text-ink hover:bg-white",
+        older === (value === "older") ? "lx-btn-sand" : "lx-btn-ghost",
       )}
     >
       {label}
     </Link>
   )
   return (
-    <div className="lx-classic min-h-full rounded-[24px] bg-gradient-to-b from-sky-100 via-amber-50 to-emerald-50">
+    <div className="min-h-full">
       <div className="flex flex-wrap items-center justify-center gap-2 px-4 pt-4">
         <span className="text-sm text-ink-2">Как видит ребёнок:</span>
         {tab("young", "ещё не читает")}

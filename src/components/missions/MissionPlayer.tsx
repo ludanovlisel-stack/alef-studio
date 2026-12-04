@@ -92,7 +92,7 @@ export function MissionPlayer({ mission, content, training, challenge, totalXp, 
           {saved ? (
             <>
               <button type="button" onClick={() => { setXp(saved!.xp); setStage(saved!.stage) }}
-                className="ds-press inline-flex h-12 items-center rounded-xl bg-sky-600 px-6 text-[16px] font-semibold text-white shadow hover:bg-sky-700">
+                className="ds-press inline-flex h-12 items-center rounded-xl lx-btn-sand px-6 text-[16px] font-semibold shadow">
                 Продолжить: {STAGES[saved.stage]} ▶
               </button>
               <button type="button" onClick={() => { writeResume(mission.id, null); setStage(0) }} className="text-sm font-medium text-slate-600 underline underline-offset-2">
@@ -101,7 +101,7 @@ export function MissionPlayer({ mission, content, training, challenge, totalXp, 
             </>
           ) : (
             <button type="button" onClick={() => setStage(0)}
-              className="ds-press inline-flex h-12 items-center rounded-xl bg-sky-600 px-6 text-[16px] font-semibold text-white shadow hover:bg-sky-700">
+              className="ds-press inline-flex h-12 items-center rounded-xl lx-btn-sand px-6 text-[16px] font-semibold shadow">
               Начать миссию ▶
             </button>
           )}
@@ -134,7 +134,7 @@ export function MissionPlayer({ mission, content, training, challenge, totalXp, 
           <p className="text-sm font-semibold text-slate-900">
             Уровень {after.level} · {after.name}{after.level > before.level && <span className="ms-2 text-emerald-600">— новый уровень! 🎉</span>}
           </p>
-          <div className="mt-2 h-3 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-sky-500" style={{ width: `${pct}%` }} /></div>
+          <div className="mt-2 h-3 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[linear-gradient(90deg,#f3d6a8,#dfbd91)]" style={{ width: `${pct}%` }} /></div>
           {after.to && <p className="mt-1 text-xs text-slate-500">до следующего уровня {after.to - totalXp - xp} XP</p>}
         </div>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -154,7 +154,7 @@ export function MissionPlayer({ mission, content, training, challenge, totalXp, 
         </Link>
         <ol className="flex flex-1 gap-1" aria-label="Этапы миссии">
           {STAGES.map((name, i) => (
-            <li key={name} title={name} className={cn("h-2 flex-1 rounded-full", i < stage ? "bg-sky-500" : i === stage ? "bg-sky-300" : "bg-white")} />
+            <li key={name} title={name} className={cn("h-2 flex-1 rounded-full", i < stage ? "bg-[#dfbd91]" : i === stage ? "bg-[#dfbd91]/50" : "bg-white")} />
           ))}
         </ol>
         <span className="shrink-0 rounded-xl bg-white px-3 py-1.5 text-sm font-semibold text-sky-700 shadow-sm">{xp} XP</span>
@@ -199,7 +199,7 @@ function Hint({ text, label }: { text: string; label: string }) {
 
 function NextButton({ onClick, children = "Дальше ▶" }: { onClick: () => void; children?: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="ds-press inline-flex h-12 items-center rounded-xl bg-sky-600 px-6 text-[16px] font-semibold text-white shadow hover:bg-sky-700">
+    <button type="button" onClick={onClick} className="ds-press inline-flex h-12 items-center rounded-xl lx-btn-sand px-6 text-[16px] font-semibold shadow">
       {children}
     </button>
   )

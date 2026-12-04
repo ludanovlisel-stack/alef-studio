@@ -98,7 +98,7 @@ export function KidsLessonPlayer({ lesson, game, preview = false, backHref = "/s
         {saved ? (
           <div className="mt-8 flex flex-col items-center gap-3">
             <button type="button" onClick={() => begin(saved.part, saved.mistakes)}
-              className="ds-press inline-flex h-16 items-center gap-3 rounded-full bg-emerald-500 px-10 text-[22px] font-semibold text-white shadow-lg hover:bg-emerald-600">
+              className="ds-press inline-flex h-16 items-center gap-3 rounded-full lx-btn-sand px-10 text-[22px] font-semibold shadow-lg">
               Продолжить: часть {saved.part + 1} ▶
             </button>
             <button type="button" onClick={() => { writeResume(lesson.id, null); begin(0, 0) }} className="text-[16px] font-medium text-ink-2 underline underline-offset-2">
@@ -107,7 +107,7 @@ export function KidsLessonPlayer({ lesson, game, preview = false, backHref = "/s
           </div>
         ) : (
           <button type="button" onClick={() => begin(0, 0)}
-            className="ds-press mt-8 inline-flex h-16 items-center gap-3 rounded-full bg-emerald-500 px-10 text-[22px] font-semibold text-white shadow-lg hover:bg-emerald-600">
+            className="ds-press mt-8 inline-flex h-16 items-center gap-3 rounded-full lx-btn-sand px-10 text-[22px] font-semibold shadow-lg">
             Играть ▶
           </button>
         )}
@@ -160,7 +160,7 @@ export function KidsLessonPlayer({ lesson, game, preview = false, backHref = "/s
           <X className="h-5 w-5" />
         </Link>
         <div className="h-4 flex-1 overflow-hidden rounded-full bg-white shadow-inner">
-          <div className="h-full rounded-full bg-emerald-400 transition-[width] duration-500" style={{ width: `${((done + 1) / total) * 100}%` }} />
+          <div className="h-full rounded-full bg-[linear-gradient(90deg,#f3d6a8,#dfbd91)] transition-[width] duration-500" style={{ width: `${((done + 1) / total) * 100}%` }} />
         </div>
         <span className="shrink-0 rounded-full bg-white px-3 py-1 text-sm font-semibold text-ink shadow-sm">Часть {part + 1} из {parts.length}</span>
       </div>
@@ -223,7 +223,7 @@ function Meet({ step, onNext }: { step: Extract<KidsStep, { kind: "meet" }>; onN
       </div>
       <Translit text={w.translit} className="mt-1 text-[20px]" />
       <p className="mt-1 text-[24px] text-ink">{w.ru}</p>
-      <button type="button" onClick={onNext} className="ds-press mt-8 inline-flex h-16 items-center rounded-full bg-emerald-500 px-12 text-[22px] font-semibold text-white shadow-lg hover:bg-emerald-600">
+      <button type="button" onClick={onNext} className="ds-press mt-8 inline-flex h-16 items-center rounded-full lx-btn-sand px-12 text-[22px] font-semibold shadow-lg">
         Дальше ▶
       </button>
     </div>
@@ -454,7 +454,7 @@ function MeetLetter({ step, onNext }: { step: Extract<KidsLetterStep, { kind: "m
           <p className="text-[15px] text-ink-2">{l.word.translit} — {l.word.ru}</p>
         </div>
       </div>
-      <button type="button" onClick={onNext} className="ds-press mt-7 inline-flex h-16 items-center rounded-full bg-emerald-500 px-12 text-[22px] font-semibold text-white shadow-lg hover:bg-emerald-600">
+      <button type="button" onClick={onNext} className="ds-press mt-7 inline-flex h-16 items-center rounded-full lx-btn-sand px-12 text-[22px] font-semibold shadow-lg">
         Дальше ▶
       </button>
     </div>
@@ -679,7 +679,7 @@ function SayIt({ word, onNext }: { word: KidsWord; onNext: () => void }) {
       </div>
       <Translit text={word.translit} className="mt-1 text-[22px]" />
       <button type="button" onClick={() => { chime(true); onNext() }}
-        className="ds-press mt-8 inline-flex h-16 items-center rounded-full bg-emerald-500 px-10 text-[22px] font-semibold text-white shadow-lg hover:bg-emerald-600">
+        className="ds-press mt-8 inline-flex h-16 items-center rounded-full lx-btn-sand px-10 text-[22px] font-semibold shadow-lg">
         Сказал(а)! ✓
       </button>
     </div>
@@ -738,7 +738,7 @@ function Trace({ letter, onNext }: { letter: KidsLetter; onNext: () => void }) {
           🧽 Стереть
         </button>
         <button type="button" onClick={() => { chime(true); onNext() }}
-          className="ds-press inline-flex h-14 items-center rounded-full bg-emerald-500 px-8 text-[20px] font-semibold text-white shadow-lg hover:bg-emerald-600">
+          className="ds-press inline-flex h-14 items-center rounded-full lx-btn-sand px-8 text-[20px] font-semibold shadow-lg">
           Готово ✓
         </button>
       </div>
@@ -824,7 +824,7 @@ function BreakScreen({ brk, partDone, partsTotal, onContinue }: { brk: KidsBreak
           </button>
         )}
         <button type="button" onClick={onContinue}
-          className="ds-press inline-flex h-14 items-center rounded-full bg-emerald-500 px-8 text-[20px] font-semibold text-white shadow-lg hover:bg-emerald-600">
+          className="ds-press inline-flex h-14 items-center rounded-full lx-btn-sand px-8 text-[20px] font-semibold shadow-lg">
           Дальше: часть {partDone + 1} ▶
         </button>
       </div>
@@ -864,7 +864,7 @@ function SyllablesMeet({ letter, syllables, onNext }: { letter: KidsLetter; syll
           </div>
         ))}
       </div>
-      <button type="button" onClick={onNext} className="ds-press mt-8 inline-flex h-16 items-center rounded-full bg-emerald-500 px-12 text-[22px] font-semibold text-white shadow-lg hover:bg-emerald-600">
+      <button type="button" onClick={onNext} className="ds-press mt-8 inline-flex h-16 items-center rounded-full lx-btn-sand px-12 text-[22px] font-semibold shadow-lg">
         Дальше ▶
       </button>
     </div>
