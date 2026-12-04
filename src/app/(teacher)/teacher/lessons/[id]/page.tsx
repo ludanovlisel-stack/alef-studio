@@ -55,7 +55,7 @@ export default async function LessonEditorPage({ params }: PageProps) {
   return (
     <div className="p-4 sm:p-6 max-w-5xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-5 gap-3">
+      <div className="mb-5 flex flex-col gap-3">
         <div className="flex-1 min-w-0">
           <Link href="/teacher/lessons">
             <Button variant="ghost" size="sm" className="mb-2 -ml-2">
@@ -64,7 +64,7 @@ export default async function LessonEditorPage({ params }: PageProps) {
             </Button>
           </Link>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl font-bold text-foreground">{lesson.titleRu}</h1>
+            <h1 className="text-[30px] leading-tight text-lx-text">{lesson.titleRu}</h1>
             <span
               className={`text-xs font-medium px-2 py-0.5 rounded-full ${
                 statusColors[lesson.status] ?? statusColors.DRAFT

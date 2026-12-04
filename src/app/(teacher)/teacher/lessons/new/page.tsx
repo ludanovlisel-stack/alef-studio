@@ -138,7 +138,7 @@ export default function NewLessonPage() {
             onClick={() => setMode(value)}
             className={cn(
               "flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-colors",
-              mode === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              mode === value ? "lx-btn-sand" : "text-muted-foreground hover:text-foreground"
             )}
           >
             <Icon className="w-4 h-4" />
@@ -282,7 +282,7 @@ export default function NewLessonPage() {
                       onClick={() => setWriter(value)}
                       className={cn(
                         "py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
-                        writer === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                        writer === value ? "lx-btn-sand" : "text-muted-foreground hover:text-foreground"
                       )}
                     >
                       {label}

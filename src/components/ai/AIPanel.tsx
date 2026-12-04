@@ -494,7 +494,7 @@ export function AIPanel() {
             className={cn(
               "flex-shrink-0 flex items-center justify-center gap-2 py-2 px-3 text-sm rounded-lg transition-all",
               tab === id
-                ? "bg-background text-foreground shadow-sm font-medium"
+                ? "lx-btn-sand font-medium"
                 : "text-muted-foreground hover:text-foreground",
               id === "full" && tab !== id && "text-violet-500 hover:text-violet-700"
             )}
@@ -819,7 +819,7 @@ export function AIPanel() {
                     onClick={() => setWriter(value)}
                     className={cn(
                       "py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
-                      writer === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                      writer === value ? "lx-btn-sand" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     {label}

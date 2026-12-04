@@ -80,7 +80,7 @@ export default async function TeacherHomeworkPage({
             href={`/teacher/homework?tab=${t}${student ? `&student=${student.id}` : ""}`}
             className={`flex-1 text-center text-sm font-medium py-1.5 rounded-lg transition-all ${
               tab === t
-                ? "bg-background shadow-sm text-foreground"
+                ? "lx-btn-sand"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >

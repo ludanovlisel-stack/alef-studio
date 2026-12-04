@@ -44,7 +44,7 @@ export default function LessonActions({ lessonId, status, title }: LessonActions
   }
 
   return (
-    <div className="flex items-center gap-2 shrink-0 self-start">
+    <div className="flex flex-wrap items-center gap-2 self-start">
       <Link href={`/teacher/ai?lessonId=${lessonId}`}>
         <Button variant="outline" size="sm">
           <Sparkles className="w-4 h-4 sm:mr-1.5" />

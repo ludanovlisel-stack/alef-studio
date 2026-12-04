@@ -98,7 +98,7 @@ export default async function LessonsPage({
             href={`/teacher/lessons?tab=${t}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
             className={`flex-1 text-center text-sm font-medium py-1.5 rounded-lg transition-all ${
               tab === t
-                ? "bg-background shadow-sm text-foreground"
+                ? "lx-btn-sand"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
