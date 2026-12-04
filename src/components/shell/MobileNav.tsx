@@ -38,7 +38,7 @@ export function MobileNav({ role, yaelPrep, school, locale, onLocaleChange, hasS
     <>
       <nav
         aria-label={t("Основная навигация", "ניווט ראשי")}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-shell/95 px-2 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[rgba(4,31,36,0.92)] px-2 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 backdrop-blur-xl lg:hidden"
       >
         <ul className="flex items-center justify-around">
           {bar.map((item) => {
@@ -73,8 +73,8 @@ export function MobileNav({ role, yaelPrep, school, locale, onLocaleChange, hasS
       </nav>
 
       {sheet && (
-        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label={t("Все разделы", "כל האזורים")}>
-          <button type="button" aria-label={t("Закрыть", "סגור")} className="absolute inset-0 bg-ink/30" onClick={() => setSheet(false)} />
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t("Все разделы", "כל האזורים")}>
+          <button type="button" aria-label={t("Закрыть", "סגור")} className="absolute inset-0 bg-[rgba(2,16,19,0.6)]" onClick={() => setSheet(false)} />
           <div className="absolute inset-x-0 bottom-0 max-h-[80dvh] overflow-y-auto rounded-t-[24px] bg-shell p-4 pb-[max(env(safe-area-inset-bottom),16px)]">
             <div className="mb-3 flex items-center justify-between">
               <p className="text-lg font-medium tracking-[-0.02em]">{t("Разделы", "אזורים")}</p>

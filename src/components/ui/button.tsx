@@ -4,18 +4,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "ds-press inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-shell disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "ds-press inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-lx-deep disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-ink text-white hover:bg-ink-hover",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-line bg-surface text-ink hover:bg-neutral-soft",
-        secondary: "bg-nested text-ink hover:bg-lavgray",
+        default: "lx-btn-sand font-semibold",
+        destructive: "border border-[rgba(255,194,183,0.45)] bg-[rgba(170,74,62,0.55)] text-[#fff1ec] hover:bg-[rgba(170,74,62,0.75)]",
+        outline: "lx-btn-ghost",
+        secondary: "border border-[rgba(131,198,190,0.28)] bg-[rgba(131,198,190,0.14)] text-ink hover:bg-[rgba(131,198,190,0.22)]",
         ghost: "text-ink hover:bg-neutral-soft",
-        link: "text-ink underline-offset-4 hover:underline",
-        success: "bg-[#5f8a7a] text-white hover:bg-[#527a6b]",
-        warning: "bg-[#b08a5e] text-white hover:bg-[#9c7a52]",
+        link: "text-lx-sand underline-offset-4 hover:underline",
+        success: "border border-[rgba(169,226,184,0.4)] bg-[rgba(63,130,98,0.6)] text-[#f1fff4] hover:bg-[rgba(63,130,98,0.8)]",
+        warning: "border border-[rgba(223,189,145,0.45)] bg-[rgba(176,138,94,0.5)] text-lx-text hover:bg-[rgba(176,138,94,0.7)]",
       },
       size: {
         default: "h-10 px-5",
@@ -38,16 +38,19 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   loading?: boolean;
+  /** Leaves the sand paw trail when pressed (for «Начать», «Продолжить», «Далее», «Проверить») */
+  paw?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, loading = false, children, disabled, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, loading = false, paw, children, disabled, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
         disabled={disabled || loading}
+        data-paw={paw ? "" : undefined}
         {...props}
       >
         {loading ? (

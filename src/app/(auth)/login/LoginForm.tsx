@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import Link from "next/link";
-import { MessageCircle, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, MessageCircle, Send } from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
+import { SceneBackdrop } from "@/components/brand/SceneBackdrop";
+import { FoxCompanion } from "@/components/brand/FoxCompanion";
 
 /** How a person without an account reaches the teacher: her messengers from the profile, and the request form */
 export interface TeacherContacts { whatsapp: string | null; telegram: string | null }
@@ -53,33 +55,26 @@ export function LoginForm({ contacts }: { contacts: TeacherContacts }) {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-shell-outer p-4">
-      <div className="w-full max-w-md space-y-6">
-        {/* Logo */}
-        <div className="text-center">
-          <div className="inline-flex items-center gap-3 mb-2">
-            <span className="text-4xl font-bold text-violet-600">א</span>
-            <div className="text-left">
-              <div className="font-bold text-xl tracking-tight">Алеф</div>
-              <div className="text-sm text-muted-foreground">Студия иврита</div>
-            </div>
-          </div>
-          <p className="text-muted-foreground text-sm mt-2">
-            סטודיו לעברית · Студия иврита
-          </p>
-        </div>
+    <div className="relative flex min-h-dvh flex-col">
+      <SceneBackdrop variant="app" />
 
-        <Card className="rounded-[28px] border-[1.5px] border-white bg-shell shadow-[var(--ds-shell-shadow)]">
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl">Добро пожаловать</CardTitle>
-            <CardDescription>
-              Войдите в свой личный кабинет
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+      <header className="flex items-center justify-between px-4 py-4 sm:px-8 sm:py-6">
+        <Logo />
+        <Link href="/" className="lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm">
+          <ArrowLeft className="h-4 w-4" /> На главную
+        </Link>
+      </header>
+
+      <main className="flex flex-1 items-center justify-center px-4 pb-10 lg:justify-start lg:ps-[9vw]">
+        <div className="lx-reveal w-full max-w-[440px]">
+          <section className="lx-glass lx-rim p-6 sm:p-8" aria-labelledby="login-title">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-lx-sand">Личный кабинет</p>
+            <h1 id="login-title" className="mt-2 text-[40px] text-lx-text">Добро пожаловать</h1>
+            <p className="mt-1 text-[15px] text-lx-muted">Войдите, чтобы продолжить свой маршрут в иврите</p>
+
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email" className="text-lx-cream">Email</Label>
                 <Input
                   id="email"
                   type="email"
@@ -88,11 +83,11 @@ export function LoginForm({ contacts }: { contacts: TeacherContacts }) {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
-                  className="h-11"
+                  className="h-12 text-[15px]"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Пароль</Label>
+                <Label htmlFor="password" className="text-lx-cream">Пароль</Label>
                 <Input
                   id="password"
                   type="password"
@@ -101,48 +96,44 @@ export function LoginForm({ contacts }: { contacts: TeacherContacts }) {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   autoComplete="current-password"
-                  className="h-11"
+                  className="h-12 text-[15px]"
                 />
               </div>
-              <Button
-                type="submit"
-                className="w-full h-11"
-                loading={loading}
-              >
-                Войти
+              <Button type="submit" size="xl" className="w-full" loading={loading} paw>
+                Войти <ArrowRight className="h-4 w-4" />
               </Button>
             </form>
 
-            <div className="mt-4 p-4 rounded-lg bg-violet-50 dark:bg-violet-950/20 border border-violet-100 dark:border-violet-900">
-              <p className="text-sm text-center text-muted-foreground">
-                Нет аккаунта? Обратитесь к преподавателю:
-              </p>
+            <div className="mt-6 border-t border-[rgba(246,230,204,0.14)] pt-5">
+              <p className="text-center text-sm text-lx-muted">Нет аккаунта? Обратитесь к преподавателю:</p>
               <div className="mt-3 flex flex-wrap justify-center gap-2">
                 {contacts.whatsapp && (
                   <a href={`https://wa.me/${contacts.whatsapp}?text=${encodeURIComponent(HELLO)}`} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-violet-600 px-4 text-sm font-medium text-white hover:bg-violet-700">
-                    <MessageCircle className="h-4 w-4" /> Написать в WhatsApp
+                    className="lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium">
+                    <MessageCircle className="h-4 w-4 text-lx-sand" /> Написать в WhatsApp
                   </a>
                 )}
                 {contacts.telegram && (
                   <a href={`https://t.me/${contacts.telegram}`} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-violet-600 px-4 text-sm font-medium text-white hover:bg-violet-700">
-                    <Send className="h-4 w-4" /> Написать в Telegram
+                    className="lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium">
+                    <Send className="h-4 w-4 text-lx-sand" /> Написать в Telegram
                   </a>
                 )}
                 <Link href="/#contact"
-                  className="inline-flex h-10 items-center rounded-full border border-violet-300 bg-white/70 px-4 text-sm font-medium text-violet-700 hover:bg-white dark:bg-transparent dark:text-violet-300">
+                  className="lx-btn-ghost inline-flex h-11 items-center rounded-full px-4 text-sm font-medium">
                   Оставить заявку
                 </Link>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </section>
 
-        <p className="text-center text-xs text-muted-foreground">
-          Платформа для изучения иврита с индивидуальным подходом
-        </p>
-      </div>
+          <p className="mt-5 text-center text-xs text-lx-muted/80">
+            LexIvrit · студия иврита · <span lang="he" dir="rtl">סטודיו לעברית</span>
+          </p>
+        </div>
+      </main>
+
+      <FoxCompanion width={340} className="pointer-events-auto fixed bottom-4 end-4 hidden md:block xl:end-[6vw]" />
     </div>
   );
 }

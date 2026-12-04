@@ -7,7 +7,7 @@ import { LogOut } from "lucide-react"
 /** A calm, friendly frame for young children: no adult menu, just the lessons and a way out */
 export function KidsShell({ firstName, children }: { firstName: string; children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-sky-100 via-amber-50 to-emerald-50">
+    <div className="lx-classic min-h-dvh bg-gradient-to-b from-sky-100 via-amber-50 to-emerald-50">
       <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 pt-4 sm:px-6">
         <Link href="/student/kids" className="flex items-center gap-2">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink font-hebrew text-[22px] text-white">א</span>

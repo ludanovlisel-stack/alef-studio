@@ -7,7 +7,7 @@ import { LogOut } from "lucide-react"
 /** A calm, app-like frame for children of 9–12: no adult menu and no toddler tone */
 export function MissionsShell({ firstName, children }: { firstName: string; children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-slate-100 to-sky-50">
+    <div className="lx-classic min-h-dvh bg-gradient-to-b from-slate-100 to-sky-50">
       <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 pt-4 sm:px-6">
         <Link href="/student/missions" className="flex items-center gap-2.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 font-hebrew text-[20px] text-white">א</span>

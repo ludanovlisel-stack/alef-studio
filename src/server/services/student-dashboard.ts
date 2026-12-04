@@ -1,0 +1,167 @@
+import { db } from "@/server/db"
+import { closedLabel, studentLessonAccess } from "@/server/services/lesson-access"
+import type { StudentHomeData } from "@/components/dashboard/StudentHome"
+
+const dateFmt = (d: Date) => d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" })
+
+/** Levels in order; YAEL is an exam, not a level, so it is not on the route */
+const LEVELS = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"] as const
+
+/**
+ * Everything the student's home screen shows, read for one user. Returns where to send the student
+ * instead, when the home screen is not theirs yet (no profile, a child's cabinet, no diagnostic).
+ * Only reads; private teacher notes never leave the server.
+ */
+export async function loadStudentHome(userId: string): Promise<{ redirect: string } | { data: StudentHomeData }> {
+  const now = new Date()
+  const student = await db.studentProfile.findUnique({
+    where: { userId },
+    include: {
+      lessonAssignments: {
+        where: { status: { not: "SKIPPED" } },
+        orderBy: [{ position: "asc" }, { assignedAt: "asc" }],
+        include: {
+          lesson: {
+            select: {
+              titleRu: true, descriptionRu: true, durationMinutes: true,
+              _count: { select: { exercises: { where: { isActive: true } }, flashcards: { where: { isActive: true } } } },
+            },
+          },
+        },
+      },
+      homeworks: {
+        where: { status: { in: ["NOT_STARTED", "IN_PROGRESS", "NEEDS_REVISION", "OVERDUE"] } },
+        orderBy: { dueDate: "asc" },
+        take: 8,
+      },
+      calendarEvents: {
+        where: { status: "SCHEDULED", startAt: { gte: now } },
+        orderBy: { startAt: "asc" },
+        take: 1,
+      },
+      flashcardProgress: {
+        where: { dueDate: { lte: now } },
+        select: { id: true },
+        take: 200,
+      },
+      enrollments: {
+        where: { isActive: true, course: { deletedAt: null } },
+        orderBy: { enrolledAt: "desc" },
+        take: 1,
+        select: { course: { select: { titleRu: true, slug: true } } },
+      },
+    },
+  })
+
+  if (!student) return { redirect: "/login" }
+  // Young children have their own cabinet with picture lessons and no diagnostic test
+  if (student.isKid) return { redirect: student.kidAge === "teen" ? "/student/missions" : "/student/kids" }
+
+  const completedDiag = await db.diagnosticSession.findFirst({
+    where: { studentId: student.id, status: "COMPLETED" },
+    select: { id: true },
+  })
+  if (!completedDiag) return { redirect: "/student/diagnostic" }
+
+  const [teacher, reviewed, notes, cardsTotal, homeworkDone] = await Promise.all([
+    db.teacherProfile.findUnique({
+      where: { id: student.teacherId },
+      select: { phone: true, telegram: true, whatsapp: true, user: { select: { name: true } } },
+    }),
+    db.homeworkAssignment.findMany({
+      where: { studentId: student.id, status: "REVIEWED", feedback: { not: null } },
+      orderBy: { reviewedAt: "desc" },
+      take: 5,
+      select: { id: true, title: true, feedback: true, score: true, reviewedAt: true, updatedAt: true },
+    }),
+    // Only notes the student may see: shared by the teacher or written by the student
+    db.note.findMany({
+      where: {
+        deletedAt: null,
+        OR: [{ studentId: student.id, isShared: true }, { authorId: userId }],
+      },
+      orderBy: { updatedAt: "desc" },
+      take: 6,
+      select: { id: true, content: true, authorId: true, updatedAt: true },
+    }),
+    db.flashcardProgress.count({ where: { studentId: student.id } }),
+    db.homeworkAssignment.count({ where: { studentId: student.id, status: { in: ["SUBMITTED", "REVIEWED"] } } }),
+  ])
+
+  const lessons = student.lessonAssignments
+  // Lessons open on the days of the classes: the current one is the first open lesson not yet passed
+  const access = await studentLessonAccess(student.id)
+  const isOpen = (a: (typeof lessons)[number]) => access.open.has(a.lessonId)
+  const inProgress = lessons.findIndex((a) => isOpen(a) && a.status === "IN_PROGRESS")
+  const pending = lessons.findIndex((a) => isOpen(a) && a.status === "PENDING")
+  const lastOpen = lessons.findLastIndex(isOpen)
+  const currentIdx = Math.max(0, inProgress >= 0 ? inProgress : pending >= 0 ? pending : lastOpen)
+  const current = lessons[currentIdx]
+  const completed = lessons.filter((a) => a.status === "COMPLETED").length
+  const nextEvent = student.calendarEvents[0]
+  const levelIdx = Math.max(0, LEVELS.indexOf(student.currentLevel as (typeof LEVELS)[number]))
+
+  return {
+    data: {
+      firstName: student.firstName,
+      level: student.currentLevel,
+      levels: LEVELS.map((l, i) => ({ code: l, state: i < levelIdx ? "done" : i === levelIdx ? "current" : "ahead" })),
+      goalsText: student.goals?.trim() || null,
+      courseTitle: student.enrollments[0]?.course.titleRu ?? null,
+      courseSlug: student.enrollments[0]?.course.slug ?? null,
+      current: current
+        ? {
+            lessonId: current.lessonId,
+            title: current.lesson.titleRu,
+            description: current.lesson.descriptionRu,
+            durationMinutes: current.lesson.durationMinutes,
+            exercises: current.lesson._count.exercises,
+            flashcards: current.lesson._count.flashcards,
+            status: current.status,
+            index: currentIdx + 1,
+            total: lessons.length,
+            prevId: lessons[currentIdx - 1]?.lessonId ?? null,
+            nextId: lessons[currentIdx + 1] && isOpen(lessons[currentIdx + 1]) ? lessons[currentIdx + 1].lessonId : null,
+          }
+        : null,
+      completedLessons: completed,
+      totalLessons: lessons.length,
+      nextEvent: nextEvent ? { iso: nextEvent.startAt.toISOString(), title: nextEvent.title } : null,
+      homeworkOpen: student.homeworks.length,
+      homeworkNextDue: student.homeworks.find((h) => h.dueDate)?.dueDate?.toISOString() ?? null,
+      homeworkDone,
+      cardsTotal,
+      cardsDue: student.flashcardProgress.length,
+      upcoming: lessons.slice(Math.max(0, currentIdx - 1), currentIdx + 3).map((a) => ({
+        lessonId: a.lessonId, title: a.lesson.titleRu, done: a.status === "COMPLETED", open: isOpen(a),
+      })),
+      feedback: reviewed.map((h) => ({
+        id: h.id, title: h.title, feedback: h.feedback ?? "", score: h.score, date: dateFmt(h.reviewedAt ?? h.updatedAt),
+      })),
+      notes: notes.map((n) => ({
+        id: n.id,
+        text: n.content.length > 280 ? `${n.content.slice(0, 280)}…` : n.content,
+        date: dateFmt(n.updatedAt),
+        fromTeacher: n.authorId !== userId,
+      })),
+      teacher: teacher ? { name: teacher.user.name ?? "Преподаватель", phone: teacher.phone, telegram: teacher.telegram, whatsapp: teacher.whatsapp } : null,
+      studentInitial: student.firstName.trim()[0]?.toUpperCase() ?? "Я",
+      playlist: lessons.map((a) => ({
+        assignmentId: a.id,
+        lessonId: a.lessonId,
+        title: a.lesson.titleRu,
+        durationMinutes: a.lesson.durationMinutes,
+        status: a.status,
+        lockNote: isOpen(a) ? null : closedLabel(access, a.lessonId),
+      })),
+      currentAssignmentId: current?.id ?? null,
+      homework: student.homeworks.map((h) => ({
+        id: h.id,
+        title: h.title,
+        status: h.status,
+        due: h.dueDate ? dateFmt(h.dueDate) : null,
+        overdue: !!h.dueDate && h.dueDate < now,
+      })),
+    },
+  }
+}

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./lexivrit-palette.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -42,49 +43,98 @@
   --color-ink-hover: var(--ds-ink-hover);
   --color-line: var(--ds-line);
 
+  /* LexIvrit brand tokens */
+  --color-lx-deep: var(--lx-deep);
+  --color-lx-bg: var(--lx-bg);
+  --color-lx-panel: var(--lx-panel);
+  --color-lx-teal: var(--lx-teal);
+  --color-lx-glow: var(--lx-glow);
+  --color-lx-sand: var(--lx-sand);
+  --color-lx-cream: var(--lx-cream);
+  --color-lx-text: var(--lx-text);
+  --color-lx-muted: var(--lx-muted);
+  --color-lx-coral: var(--lx-coral);
+  --color-lx-on-sand: var(--lx-on-sand);
+
   --font-sans: var(--font-manrope), var(--font-noto-hebrew), ui-sans-serif, system-ui, sans-serif;
   --font-hebrew: var(--font-noto-hebrew), var(--font-manrope), sans-serif;
-}
-
-/* Dusty, low-saturation replacements for the default violet family used across pages */
-@theme {
-  --color-violet-50: #f5f3f8;
-  --color-violet-100: #ece8f1;
-  --color-violet-200: #ddd7e6;
-  --color-violet-300: #cbc2d8;
-  --color-violet-400: #b0a5c3;
-  --color-violet-500: #93879f;
-  --color-violet-600: #776b86;
-  --color-violet-700: #5e546b;
-  --color-violet-800: #463f50;
-  --color-violet-900: #312c38;
-  --color-violet-950: #1f1c24;
-  --color-purple-50: #f5f3f8;
-  --color-purple-100: #ece8f1;
-  --color-purple-200: #ddd7e6;
-  --color-purple-300: #cbc2d8;
-  --color-purple-400: #b0a5c3;
-  --color-purple-500: #93879f;
-  --color-purple-600: #776b86;
-  --color-purple-700: #5e546b;
-  --color-purple-800: #463f50;
-  --color-purple-900: #312c38;
-  --color-indigo-50: #f3f4f6;
-  --color-indigo-100: #e8e7ef;
-  --color-indigo-200: #d7d5e2;
-  --color-indigo-300: #c0bdd0;
-  --color-indigo-400: #a29fb7;
-  --color-indigo-500: #85819b;
-  --color-indigo-600: #6b6781;
-  --color-indigo-700: #555168;
-  --color-indigo-800: #3f3c4e;
-  --color-indigo-900: #2c2a37;
-  --color-fuchsia-100: #f0e6ec;
-  --color-fuchsia-700: #7a5a6c;
+  --font-display: var(--font-cormorant), var(--font-noto-hebrew), Georgia, serif;
 }
 
 :root {
-  /* Palette */
+  color-scheme: dark;
+
+  /* LexIvrit palette (design kit, prototype/theme.css) */
+  --lx-deep: #041f24;
+  --lx-bg: #062e32;
+  --lx-panel: #10494b;
+  --lx-teal: #287c79;
+  --lx-glow: #83c6be;
+  --lx-sand: #dfbd91;
+  --lx-cream: #f6e6cc;
+  --lx-text: #fff5e5;
+  --lx-muted: #c5dad4;
+  --lx-coral: #d89489;
+  --lx-on-sand: #142d2c;
+  --lx-success: #a9e2b8;
+  --lx-error: #ffc2b7;
+  --lx-border: rgba(246, 230, 204, 0.3);
+  --lx-border-soft: rgba(246, 230, 204, 0.16);
+  /* Learning screens: dense glass that stays readable without the blur */
+  --lx-glass: rgba(8, 52, 55, 0.86);
+  /* Public page: lighter glass over the landscape */
+  --lx-glass-public: rgba(10, 58, 60, 0.62);
+  --lx-shadow: 0 12px 32px rgba(0, 26, 34, 0.4);
+  --lx-sand-gradient: linear-gradient(180deg, #fbead0 0%, #ecd0a6 48%, #d9b27f 100%);
+
+  /* The design-system names the pages use, mapped onto the LexIvrit palette */
+  --ds-shell-outer: var(--lx-deep);
+  --ds-shell: rgba(6, 40, 44, 0.9);
+  --ds-surface: var(--lx-glass);
+  --ds-panel-lilac: rgba(16, 73, 75, 0.88);
+  --ds-course: #165a5a;
+  --ds-nested: rgba(131, 198, 190, 0.12);
+  --ds-neutral-soft: rgba(246, 230, 204, 0.08);
+  --ds-powder: rgba(216, 148, 137, 0.2);
+  --ds-mint: rgba(131, 198, 190, 0.2);
+  --ds-lavgray: rgba(197, 218, 212, 0.14);
+  --ds-beige: rgba(223, 189, 145, 0.18);
+  --ds-ink: var(--lx-text);
+  --ds-ink-2: var(--lx-muted);
+  --ds-ink-3: #9fbcb6;
+  --ds-ink-hover: var(--lx-cream);
+  --ds-line: rgba(246, 230, 204, 0.18);
+
+  --ds-shell-shadow: var(--lx-shadow);
+  --ds-card-shadow: 0 6px 18px rgba(0, 20, 26, 0.28);
+  --ds-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* shadcn-style semantic tokens */
+  --background: 188 79% 11%;
+  --foreground: 37 100% 95%;
+  --card: 184 73% 13%;
+  --card-foreground: 37 100% 95%;
+  --popover: 186 75% 12%;
+  --popover-foreground: 37 100% 95%;
+  --primary: 34 56% 72%;
+  --primary-foreground: 177 38% 13%;
+  --secondary: 182 44% 20%;
+  --secondary-foreground: 37 100% 95%;
+  --muted: 183 45% 17%;
+  --muted-foreground: 162 20% 81%;
+  --accent: 178 36% 25%;
+  --accent-foreground: 37 100% 95%;
+  --destructive: 7 55% 52%;
+  --destructive-foreground: 37 100% 97%;
+  --border: 180 28% 27%;
+  --input: 180 28% 30%;
+  --ring: 37 71% 88%;
+  --radius-val: 1.25rem;
+}
+
+/* The children's cabinets keep their original bright design */
+.lx-classic {
+  color-scheme: light;
   --ds-shell-outer: #b2a9c1;
   --ds-shell: #e5e6e1;
   --ds-surface: #ffffff;
@@ -101,12 +151,8 @@
   --ds-ink-3: #89858f;
   --ds-ink-hover: #303030;
   --ds-line: #d5d4d0;
-
   --ds-shell-shadow: 0 24px 60px -15px rgba(46, 35, 65, 0.3);
   --ds-card-shadow: 0 2px 8px rgba(40, 35, 50, 0.04);
-  --ds-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-
-  /* shadcn-style semantic tokens mapped onto the palette */
   --background: 72 9% 89%;
   --foreground: 0 0% 9%;
   --card: 0 0% 100%;
@@ -126,45 +172,72 @@
   --border: 48 6% 83%;
   --input: 48 6% 83%;
   --ring: 0 0% 9%;
-  --radius-val: 1.25rem;
-}
-
-.dark {
-  --background: 224 71.4% 4.1%;
-  --foreground: 210 20% 98%;
-  --card: 224 71.4% 4.1%;
-  --card-foreground: 210 20% 98%;
-  --popover: 224 71.4% 4.1%;
-  --popover-foreground: 210 20% 98%;
-  --primary: 263.4 70% 50.4%;
-  --primary-foreground: 210 20% 98%;
-  --secondary: 215 27.9% 16.9%;
-  --secondary-foreground: 210 20% 98%;
-  --muted: 215 27.9% 16.9%;
-  --muted-foreground: 217.9 10.6% 64.9%;
-  --accent: 215 27.9% 16.9%;
-  --accent-foreground: 210 20% 98%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 210 20% 98%;
-  --border: 215 27.9% 16.9%;
-  --input: 215 27.9% 16.9%;
-  --ring: 263.4 70% 50.4%;
+  color: #171717;
 }
 
 * {
   border-color: hsl(var(--border));
 }
 
+html {
+  background-color: var(--lx-deep);
+}
+
+/* The page background sits on <html>, so the fixed landscape (z-index below 0) shows through <body> */
 body {
-  background-color: var(--ds-shell-outer);
   color: hsl(var(--foreground));
-  font-size: 14.5px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.55;
   font-feature-settings: "rlig" 1, "calt" 1;
 }
 
-h1, h2, h3 {
-  line-height: 1.2;
+::selection {
+  background: rgba(223, 189, 145, 0.45);
+  color: var(--lx-text);
+}
+
+/* Headings: Cormorant Garamond, sized by its x-height so it reads like the body text it sits among */
+h1, h2, h3,
+.font-display {
+  font-family: var(--font-cormorant), var(--font-noto-hebrew), Georgia, serif;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.005em;
+  font-size-adjust: 0.5;
+  font-variant-numeric: lining-nums;
+}
+h1[dir="rtl"], h2[dir="rtl"], h3[dir="rtl"], h1:lang(he), h2:lang(he), h3:lang(he) {
+  font-size-adjust: none;
+}
+.lx-classic h1, .lx-classic h2, .lx-classic h3 {
+  font-family: var(--font-sans);
+  font-size-adjust: none;
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--lx-cream);
+  outline-offset: 3px;
+}
+.lx-classic :focus-visible {
+  outline-color: #171717;
+}
+
+/* Inputs: readable placeholders and native controls in the dark scheme */
+::placeholder {
+  color: #9fbcb6;
+  opacity: 1;
+}
+select option {
+  background-color: #0b3c40;
+  color: var(--lx-text);
+}
+.lx-classic ::placeholder {
+  color: #89858f;
+}
+.lx-classic select option {
+  background-color: #fff;
+  color: #171717;
 }
 
 /* Hebrew: dedicated font for correct nikud, never negative tracking */
@@ -181,7 +254,9 @@ h1, h2, h3 {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -234,22 +309,195 @@ h1, h2, h3 {
 }
 
 .page-title {
-  font-size: 1.75rem;
+  font-size: 2rem;
   font-weight: 500;
-  letter-spacing: -0.035em;
 }
 
-/* Inside the workspace panels the old bold page headings read too heavy */
 .ds-main h1 {
   font-weight: 500;
-  letter-spacing: -0.03em;
 }
 
 .ds-press {
-  transition: transform 120ms var(--ds-ease), background-color 140ms var(--ds-ease), color 140ms var(--ds-ease);
+  transition: transform 120ms var(--ds-ease), background-color 140ms var(--ds-ease), color 140ms var(--ds-ease), box-shadow 180ms var(--ds-ease);
 }
 .ds-press:active {
   transform: scale(0.98);
+}
+
+/* ---------- LexIvrit surfaces ---------- */
+
+@layer components {
+  /* Learning screens: dense glass, readable even where backdrop-filter is unsupported */
+  .lx-glass {
+    background-color: var(--lx-glass);
+    border: 1px solid var(--lx-border-soft);
+    border-radius: 22px;
+    box-shadow: var(--lx-shadow), inset 0 1px 0 rgba(255, 245, 229, 0.08);
+    backdrop-filter: blur(14px) saturate(1.1);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  }
+  /* Public page: a lighter glass over the landscape */
+  .lx-glass-public {
+    background-color: var(--lx-glass-public);
+    border: 1px solid var(--lx-border);
+    border-radius: 22px;
+    box-shadow: var(--lx-shadow), inset 0 1px 0 rgba(255, 245, 229, 0.14);
+    backdrop-filter: blur(16px) saturate(1.15);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  }
+  /* A thin luminous rim along the edge of glass panels */
+  .lx-rim {
+    position: relative;
+  }
+  .lx-rim::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(160deg, rgba(246, 230, 204, 0.55), rgba(246, 230, 204, 0.06) 35%, rgba(131, 198, 190, 0.05) 70%, rgba(223, 189, 145, 0.35));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Primary action: the cream-to-sand button with dark text and a fine light rim */
+  .lx-btn-sand {
+    background-image: var(--lx-sand-gradient);
+    color: var(--lx-on-sand);
+    border: 1px solid rgba(255, 248, 234, 0.85);
+    box-shadow: 0 0 0 1px rgba(223, 189, 145, 0.25), 0 6px 22px rgba(223, 189, 145, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  .lx-btn-sand:hover {
+    box-shadow: 0 0 0 1px rgba(223, 189, 145, 0.4), 0 8px 28px rgba(223, 189, 145, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    filter: brightness(1.03);
+  }
+  .lx-btn-ghost {
+    background-color: rgba(6, 46, 50, 0.45);
+    color: var(--lx-text);
+    border: 1px solid var(--lx-border);
+  }
+  .lx-btn-ghost:hover {
+    background-color: rgba(16, 73, 75, 0.7);
+    box-shadow: 0 0 16px rgba(131, 198, 190, 0.22);
+  }
+}
+
+/* Sand buttons always carry dark text, whatever text colour the page asked for */
+.lx-btn-sand.text-white:not(.lx-classic *) {
+  color: var(--lx-on-sand);
+}
+
+/* The dark ink fill of the old design becomes the sand accent */
+.bg-ink:not(.lx-classic *) {
+  background-color: var(--lx-sand);
+  background-image: var(--lx-sand-gradient);
+  color: var(--lx-on-sand);
+}
+.bg-ink.text-white:not(.lx-classic *),
+.bg-ink .text-white:not(.lx-classic *) {
+  color: var(--lx-on-sand);
+}
+.hover\:bg-ink-hover:hover:not(.lx-classic *) {
+  background-color: var(--lx-cream);
+  background-image: none;
+}
+.bg-ink-hover:not(.lx-classic *) {
+  background-color: var(--lx-cream);
+  color: var(--lx-on-sand);
+}
+.bg-primary:not(.lx-classic *) {
+  background-image: var(--lx-sand-gradient);
+}
+
+/* White cards of the old design become glass */
+.bg-white:not(.lx-classic *),
+.hover\:bg-white:hover:not(.lx-classic *) {
+  background-color: var(--lx-glass);
+}
+.bg-white\/45:not(.lx-classic *), .bg-white\/50:not(.lx-classic *), .bg-white\/55:not(.lx-classic *),
+.bg-white\/60:not(.lx-classic *), .bg-white\/70:not(.lx-classic *), .bg-white\/75:not(.lx-classic *) {
+  background-color: rgba(246, 230, 204, 0.1);
+}
+.bg-white\/80:not(.lx-classic *), .bg-white\/85:not(.lx-classic *), .bg-white\/90:not(.lx-classic *) {
+  background-color: rgba(8, 52, 55, 0.8);
+}
+.bg-white\/10:not(.lx-classic *), .bg-white\/20:not(.lx-classic *) {
+  background-color: rgba(246, 230, 204, 0.08);
+}
+.hover\:bg-white\/60:hover:not(.lx-classic *), .hover\:bg-white\/70:hover:not(.lx-classic *),
+.hover\:bg-white\/80:hover:not(.lx-classic *), .hover\:bg-white\/90:hover:not(.lx-classic *) {
+  background-color: rgba(246, 230, 204, 0.16);
+}
+.border-white:not(.lx-classic *), .md\:border-white:not(.lx-classic *) {
+  border-color: var(--lx-border-soft);
+}
+.ring-white:not(.lx-classic *) {
+  --tw-ring-color: rgba(246, 230, 204, 0.4);
+}
+.via-white:not(.lx-classic *) {
+  --tw-gradient-via: var(--lx-bg);
+}
+
+/* ---------- Paw trail (the «Волшебные следы» motion) ---------- */
+
+.lx-paw {
+  position: fixed;
+  z-index: 2147483000;
+  width: 22px;
+  height: 22px;
+  color: #fff0cd;
+  filter: drop-shadow(0 0 4px #f4dec0) drop-shadow(0 0 9px rgba(223, 189, 145, 0.55));
+  opacity: 0;
+  pointer-events: none;
+  animation: lx-paw 800ms ease-out forwards;
+  animation-delay: var(--lx-delay, 0ms);
+}
+@keyframes lx-paw {
+  0% { opacity: 0; transform: rotate(var(--lx-rot, 35deg)) scale(0.65); }
+  18% { opacity: 1; transform: rotate(var(--lx-rot, 35deg)) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--lx-rot, 35deg)) scale(0.95) translateY(-2px); }
+}
+/* Reduced motion: a still highlight instead of the trail */
+.lx-paw-flash {
+  box-shadow: 0 0 0 2px var(--lx-cream), 0 0 18px rgba(223, 189, 145, 0.6) !important;
+}
+
+/* ---------- Environment ---------- */
+
+@keyframes lx-shimmer {
+  0%, 100% { opacity: 0.25; transform: translateX(0) scaleX(1); }
+  50% { opacity: 0.65; transform: translateX(14px) scaleX(1.06); }
+}
+@keyframes lx-drift {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 0.9; }
+  85% { opacity: 0.7; }
+  100% { transform: translateY(-120px); opacity: 0; }
+}
+@keyframes lx-float {
+  0%, 100% { transform: translateY(0) rotate(var(--lx-tilt, -8deg)); }
+  50% { transform: translateY(-10px) rotate(calc(var(--lx-tilt, -8deg) + 2deg)); }
+}
+@keyframes lx-fall {
+  from { background-position: 0 0; }
+  to { background-position: 0 240px; }
+}
+@keyframes lx-glow-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.9; }
+}
+@keyframes lx-reveal {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.lx-reveal {
+  animation: lx-reveal 420ms var(--ds-ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lx-anim, .lx-reveal { animation: none !important; }
+  .lx-paw { display: none; }
 }
 
 /* Exercise styles */
@@ -258,31 +506,32 @@ h1, h2, h3 {
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem;
-  border-radius: 0.5rem;
+  border-radius: 0.875rem;
   border: 1px solid hsl(var(--border));
+  background-color: rgba(246, 230, 204, 0.04);
   cursor: pointer;
   transition: all 0.15s;
 }
 
 .exercise-option:hover {
-  border-color: hsl(var(--primary) / 0.5);
-  background-color: hsl(var(--primary) / 0.05);
+  border-color: hsl(var(--primary) / 0.6);
+  background-color: hsl(var(--primary) / 0.08);
 }
 
 .exercise-option.selected {
   border-color: hsl(var(--primary));
-  background-color: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
+  background-image: var(--lx-sand-gradient);
+  color: var(--lx-on-sand);
 }
 
 .exercise-option.correct {
-  border-color: #22c55e;
-  background-color: #f0fdf4;
+  border-color: #6fcf8f;
+  background-color: rgba(111, 207, 143, 0.14);
 }
 
 .exercise-option.incorrect {
-  border-color: #ef4444;
-  background-color: #fef2f2;
+  border-color: #e7a197;
+  background-color: rgba(216, 148, 137, 0.14);
 }
 
 /* Flashcard */
@@ -296,7 +545,7 @@ h1, h2, h3 {
 .flashcard-inner {
   position: relative;
   width: 100%;
-  transition: transform 0.5s;
+  transition: transform 0.4s var(--ds-ease);
   transform-style: preserve-3d;
 }
 
@@ -308,9 +557,10 @@ h1, h2, h3 {
 .flashcard-back {
   position: absolute;
   inset: 0;
-  border-radius: 1.25rem;
-  border: 1px solid hsl(var(--border));
-  background-color: hsl(var(--card));
+  border-radius: 1.375rem;
+  border: 1px solid var(--lx-border-soft);
+  background-color: var(--lx-glass);
+  box-shadow: var(--lx-shadow);
   padding: 2rem;
   display: flex;
   flex-direction: column;
@@ -323,9 +573,14 @@ h1, h2, h3 {
   transform: rotateY(180deg);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .flashcard-inner { transition: none; }
+}
+
 /* Scrollbar */
 .scrollbar-thin {
   scrollbar-width: thin;
+  scrollbar-color: rgba(246, 230, 204, 0.22) transparent;
 }
 
 .scrollbar-thin::-webkit-scrollbar {
@@ -337,7 +592,7 @@ h1, h2, h3 {
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background-color: hsl(var(--border));
+  background-color: rgba(246, 230, 204, 0.22);
   border-radius: 9999px;
 }
 
@@ -364,16 +619,4 @@ h1, h2, h3 {
 @media (prefers-reduced-motion: reduce) {
   .kids-bounce, .kids-float, .kids-confetti { animation: none; }
   .kids-pop, .kids-shake, .kids-burst { animation-duration: 0.01ms; }
-}
-
-/* Short windows (a laptop with browser bars, or zoomed in): a slimmer frame and icon rail, so the rail fits
-   and the page keeps its full height to scroll in. Unlayered, so these win over the utility classes. */
-@media (min-width: 768px) and (max-height: 640px) {
-  .shell-outer { padding: 0.75rem; }
-  .shell-frame { height: calc(100dvh - 1.5rem); }
-  .shell-rail { padding-top: 0.5rem; padding-bottom: 0.5rem; }
-  .shell-rail .rail-logo { width: 2.25rem; height: 2.25rem; margin-bottom: 0.5rem; }
-  .shell-rail .rail-group { gap: 0.125rem; }
-  .shell-rail .rail-bottom { margin-top: 0.25rem; gap: 0.125rem; }
-  .shell-rail .ds-press { width: 2.25rem; height: 2.25rem; }
 }
