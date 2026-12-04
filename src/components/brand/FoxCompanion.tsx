@@ -16,9 +16,9 @@ import { FoxActor, useFoxActor } from "@/components/brand/FoxActor"
 
 export type FoxState = "idle" | "awake" | "curious" | "pet" | "success" | "hint" | "complete" | "achievement" | "portal" | "loading"
 
-/** The fox on its books is 344 × 144 px in the original frames; it is never blown up much past that */
-const NATIVE_W = 350
-const NATIVE_H = 146
+/** The fox asleep on its books is 358 × 167 px at scale 1; it is never blown up much past that */
+const NATIVE_W = 362
+const NATIVE_H = 170
 
 export function foxReact(state: FoxState) {
   window.dispatchEvent(new CustomEvent<FoxState>("lx-fox", { detail: state }))
@@ -79,7 +79,7 @@ export function FoxCompanion({
         className="relative block rounded-[40%] focus-visible:outline-offset-4"
         style={{ width: w, height: h }}
       >
-        <FoxActor actorRef={actor.ref} scale={scale} at={{ x: 224 * scale, y: 143 * scale }} />
+        <FoxActor actorRef={actor.ref} scale={scale} at={{ x: 244 * scale, y: 165 * scale }} />
       </button>
     </div>
   )
