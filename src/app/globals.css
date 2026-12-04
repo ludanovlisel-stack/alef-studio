@@ -407,6 +407,17 @@ select option {
 .bg-ink .text-white:not(.lx-classic *) {
   color: var(--lx-on-sand);
 }
+/* Inside a sand card: muted white text turns muted dark, white buttons turn dark */
+.bg-ink [class*="text-white/"]:not(.lx-classic *) {
+  color: rgba(20, 45, 44, 0.72);
+}
+.bg-ink .bg-white:not(.lx-classic *) {
+  background-color: var(--lx-on-sand);
+  color: var(--lx-cream);
+}
+.bg-ink .bg-white:hover:not(.lx-classic *) {
+  background-color: #1d3d3b;
+}
 .hover\:bg-ink-hover:hover:not(.lx-classic *) {
   background-color: var(--lx-cream);
   background-image: none;
