@@ -320,7 +320,7 @@ function RouteCard({ levels }: { levels: StudentHomeData["levels"] }) {
   )
 }
 
-function Laurel({ className }: { className?: string }) {
+export function Laurel({ className }: { className?: string }) {
   // Leaves along two arcs that meet under the level, like a wreath
   const cx = 80, cy = 62, r = 50
   const leaves: Array<{ x: number; y: number; rot: number; side: number }> = []

@@ -92,13 +92,13 @@ export function TelegramNotifications({ role }: { role: "teacher" | "student" })
   }
 
   return (
-    <div className="bg-card border border-border rounded-xl p-5 space-y-4">
+    <div className="lx-glass lx-rim p-5 sm:p-6 space-y-4">
       <div className="flex items-start gap-4">
-        <div className="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center shrink-0">
-          <MessageSquare className="w-5 h-5 text-green-600 dark:text-green-400" />
+        <div className="w-11 h-11 rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.5)] flex items-center justify-center shrink-0">
+          <MessageSquare className="w-5 h-5 text-lx-sand" strokeWidth={1.5} />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-medium">Уведомления в Telegram</p>
+          <p className="font-display text-[24px] leading-tight text-lx-text">Уведомления в Telegram</p>
           <p className="text-sm text-muted-foreground mt-0.5">
             Бот сайта пишет вам в Telegram, когда на сайте происходит что-то важное.
           </p>

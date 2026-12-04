@@ -71,31 +71,33 @@ export function ChatThread({ studentId, viewerIsTeacher, myInitial, otherInitial
     <div className={cn("flex min-h-0 flex-col", className)}>
       <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto scrollbar-thin pe-1">
         {messages === null ? (
-          <div className="flex flex-1 items-center justify-center gap-2 py-6 text-sm text-ink-3"><Loader2 className="h-4 w-4 animate-spin" /> Загружаю…</div>
+          <div className="flex flex-1 items-center justify-center gap-2 py-6 text-sm text-lx-muted"><Loader2 className="h-4 w-4 animate-spin" /> Загружаю…</div>
         ) : messages.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-neutral-soft text-ink-2"><MessageCircle className="h-5 w-5" /></span>
-            <p className="max-w-[34ch] text-sm text-ink-3">{emptyText}</p>
+            <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[rgba(246,230,204,0.3)] bg-[rgba(4,31,36,0.5)] text-lx-sand"><MessageCircle className="h-5 w-5" /></span>
+            <p className="max-w-[34ch] text-sm text-lx-muted">{emptyText}</p>
           </div>
         ) : (
           messages.map((m) => {
             const mine = m.fromTeacher === viewerIsTeacher
             return (
               <div key={m.id} className={cn("flex items-start gap-2.5", mine && "flex-row-reverse")}>
-                <span className={cn("mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold", mine ? "bg-mint" : "bg-course")}>
+                <span className={cn("mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold", mine ? "border border-[rgba(246,230,204,0.5)] bg-[radial-gradient(circle_at_35%_30%,#fff1d4,#dfbd91)] text-[#173c3a]" : "border border-[rgba(131,198,190,0.45)] bg-[rgba(40,124,121,0.45)] text-lx-text")}>
                   {mine ? myInitial : otherInitial}
                 </span>
                 <div className={cn("min-w-0 max-w-[85%]", mine && "text-end")}>
                   <div
                     dir="auto"
                     className={cn(
-                      "whitespace-pre-wrap break-words rounded-[18px] px-3.5 py-2.5 text-start text-[13.5px] leading-snug text-ink",
-                      mine ? "rounded-se-[6px] bg-shell" : "rounded-ss-[6px] bg-neutral-soft",
+                      "whitespace-pre-wrap break-words rounded-[18px] border px-3.5 py-2.5 text-start text-[14px] leading-snug",
+                      mine
+                        ? "rounded-se-[6px] border-[rgba(246,230,204,0.5)] bg-[linear-gradient(160deg,#fbf0dc,#e9d1a8)] text-[#173c3a]"
+                        : "rounded-ss-[6px] border-[rgba(131,198,190,0.28)] bg-[linear-gradient(135deg,rgba(131,198,190,0.18),rgba(8,52,55,0.7))] text-lx-text",
                     )}
                   >
                     {m.text}
                   </div>
-                  <p className="mt-1 text-[11px] text-ink-3">{stamp(m.createdAt)}</p>
+                  <p className="mt-1 text-[11px] text-lx-muted">{stamp(m.createdAt)}</p>
                 </div>
               </div>
             )
@@ -105,7 +107,7 @@ export function ChatThread({ studentId, viewerIsTeacher, myInitial, otherInitial
 
       <form
         onSubmit={(e) => { e.preventDefault(); send() }}
-        className="mt-3 flex items-end gap-2 rounded-[22px] border border-line ps-4 pe-1 py-1 focus-within:border-ink-3"
+        className="mt-3 flex items-end gap-2 rounded-[22px] border border-[rgba(246,230,204,0.22)] bg-[rgba(4,31,36,0.55)] ps-4 pe-1 py-1 focus-within:border-[rgba(246,230,204,0.5)]"
       >
         <textarea
           value={text}
@@ -121,13 +123,13 @@ export function ChatThread({ studentId, viewerIsTeacher, myInitial, otherInitial
           maxLength={4000}
           placeholder={placeholder ?? "Написать сообщение…"}
           aria-label="Сообщение"
-          className="min-h-9 flex-1 resize-none bg-transparent py-2 text-base text-ink outline-none placeholder:text-ink-3 md:text-sm"
+          className="min-h-9 flex-1 resize-none bg-transparent py-2 text-base text-lx-text outline-none placeholder:text-lx-muted md:text-sm"
         />
         <button
           type="submit"
           disabled={sending || !text.trim()}
           aria-label="Отправить"
-          className="mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-colors hover:bg-ink-hover disabled:opacity-40"
+          className="lx-btn-sand mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full disabled:opacity-40"
         >
           {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
         </button>
