@@ -139,7 +139,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <Link href="/login" className="inline-flex h-11 items-center gap-2 rounded-full px-3 text-[14.5px] text-lx-text hover:text-lx-cream sm:px-4">
               <Users className="h-[18px] w-[18px]" strokeWidth={1.5} /> Войти
             </Link>
-            <Link href="#contact" data-paw className="lx-btn-sand hidden h-11 items-center gap-2 rounded-full px-5 text-[14.5px] font-semibold sm:inline-flex">
+            <Link href="#contact" data-paw className="lx-btn-sand hidden h-11 items-center gap-2 whitespace-nowrap rounded-full px-5 text-[14.5px] font-semibold sm:inline-flex">
               Начать обучение <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

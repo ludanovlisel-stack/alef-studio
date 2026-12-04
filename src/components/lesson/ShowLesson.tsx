@@ -30,7 +30,7 @@ export function ShowLesson({ lesson }: { lesson: Lesson }) {
     window.localStorage.setItem(KEY, String(v))
   }
 
-  const button = "flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink hover:border-ink-3 disabled:opacity-40"
+  const button = "lx-btn-ghost flex h-10 w-10 items-center justify-center rounded-full disabled:opacity-40"
 
   const controls = (
     <div className="flex items-center gap-1.5">

@@ -104,11 +104,11 @@ export function ShowDiagnostic({ levels }: { levels: ShowLevel[] }) {
     setResults([]); setBetween(null); setFinalLevel(null); setRound((r) => r + 1)
   }
 
-  const button = "flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink hover:border-ink-3 disabled:opacity-40"
+  const button = "lx-btn-ghost flex h-10 w-10 items-center justify-center rounded-full disabled:opacity-40"
   const primary = "ds-press inline-flex h-11 items-center gap-2 rounded-full bg-ink px-6 text-sm font-medium text-white hover:bg-ink-hover"
 
   return (
-    <div className="flex h-dvh flex-col bg-surface">
+    <div className="flex h-dvh flex-col bg-[rgba(6,40,44,0.88)]">
       <header className="flex items-center justify-between gap-3 border-b border-neutral-soft px-5 py-3">
         <div className="min-w-0">
           <p className="text-xs text-ink-2">

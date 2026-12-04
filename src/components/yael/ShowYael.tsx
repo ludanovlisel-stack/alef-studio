@@ -385,10 +385,10 @@ export function ShowYael({ tests, initialTestId }: { tests: ShowYaelTest[]; init
   }
 
   const test = tests.find((t) => t.id === testId) ?? tests[0]
-  const button = "flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink hover:border-ink-3 disabled:opacity-40"
+  const button = "lx-btn-ghost flex h-10 w-10 items-center justify-center rounded-full disabled:opacity-40"
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh bg-[rgba(6,40,44,0.82)]">
       <header className="sticky top-0 z-10 border-b border-line bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2">
           <nav className="flex flex-1 flex-wrap gap-1" aria-label="Части урока">

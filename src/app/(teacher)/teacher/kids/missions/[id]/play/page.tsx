@@ -19,7 +19,7 @@ export default async function PlayMissionPage({ params }: { params: Promise<{ id
   if (!row) notFound()
   const m = toMissionData(row)
   return (
-    <div className="min-h-full rounded-[24px] bg-gradient-to-b from-slate-100 to-sky-50">
+    <div className="lx-classic min-h-full rounded-[24px] bg-gradient-to-b from-slate-100 to-sky-50">
       <MissionPlayer
         key={newSessionId()}
         mission={{ id: m.id, title: m.title, emoji: m.emoji, place: m.place }}

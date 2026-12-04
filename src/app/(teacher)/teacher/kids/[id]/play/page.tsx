@@ -35,7 +35,7 @@ export default async function PlayKidsLessonPage({
     </Link>
   )
   return (
-    <div className="min-h-full rounded-[24px] bg-gradient-to-b from-sky-100 via-amber-50 to-emerald-50">
+    <div className="lx-classic min-h-full rounded-[24px] bg-gradient-to-b from-sky-100 via-amber-50 to-emerald-50">
       <div className="flex flex-wrap items-center justify-center gap-2 px-4 pt-4">
         <span className="text-sm text-ink-2">Как видит ребёнок:</span>
         {tab("young", "ещё не читает")}

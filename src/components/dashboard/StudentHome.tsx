@@ -67,11 +67,11 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
       {/* Current course and level */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
         <section className="lx-glass lx-rim relative overflow-hidden p-5 sm:p-6" aria-label="Текущий урок">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-5">
             <div className="relative hidden h-[120px] w-[150px] shrink-0 overflow-hidden rounded-2xl sm:block">
               <RouteVignette kind="scroll" />
             </div>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-[min(100%,260px)] flex-1">
               <p className="text-[15px] text-lx-muted">{data.courseTitle ? "Текущий курс" : "Мои уроки"}</p>
               <h2 className="mt-0.5 truncate text-[34px] leading-tight text-lx-text sm:text-[38px]">
                 {data.courseTitle ?? data.current?.title ?? "Уроки ещё не назначены"}
@@ -95,7 +95,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
               <Link
                 href={`/student/lessons/${data.current.lessonId}`}
                 data-paw
-                className="lx-btn-sand inline-flex h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full px-6 text-[15px] font-semibold sm:self-center"
+                className="lx-btn-sand inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold"
               >
                 {data.current.status === "IN_PROGRESS" ? "Продолжить урок" : "Начать урок"} <ArrowRight className="h-4 w-4" />
               </Link>
