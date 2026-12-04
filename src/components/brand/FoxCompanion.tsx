@@ -1,79 +1,70 @@
 "use client"
 
-import Image from "next/image"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { PawPrint, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useMediaQuery, usePref } from "@/components/shell/prefs"
+import { FoxActor, useFoxActor } from "@/components/brand/FoxActor"
 
 /**
- * The fox guide. The kit has one still pose (asleep on the books) and one real 9-frame animation
- * (waking up and settling back, 1.62 s), so: idle is the still pose; awake, pet, success, complete and
- * achievement play that animation once; hint and curious get a soft glow. Nothing else is faked —
- * no eye tracking, no warping of the picture. Reactions last under two seconds, then idle again.
+ * The fox guide: the same fox in the cloak as on the maps (FoxActor), asleep on its books. It is never a
+ * still picture: it breathes, opens its eyes every few seconds and now and then sits up to look round.
+ * Reactions: awake and pet wake it up; success, complete, achievement and portal make it get up on its
+ * books, crouch as if to spring and settle back; hint and curious make it open its eyes, with a soft glow.
  * Any part of the app can ask for a reaction: `foxReact("success")`.
  */
 
 export type FoxState = "idle" | "awake" | "curious" | "pet" | "success" | "hint" | "complete" | "achievement" | "portal" | "loading"
 
-const WAKE_MS = 1620
-const PLAYS: FoxState[] = ["awake", "pet", "success", "complete", "achievement", "portal"]
-const PRIORITY: Partial<Record<FoxState, number>> = { complete: 3, achievement: 3, success: 2, hint: 2, pet: 1, awake: 1, portal: 1, curious: 0 }
 const HIDDEN_KEY = "lx-fox-hidden"
+/** The fox on its books is 344 × 144 px in the original frames; it is never blown up much past that */
+const NATIVE_W = 350
+const NATIVE_H = 146
 
 export function foxReact(state: FoxState) {
   window.dispatchEvent(new CustomEvent<FoxState>("lx-fox", { detail: state }))
 }
 
 export function FoxCompanion({
-  className, width = 300, priority = false, hideable = true, label = "Лисичка-проводник",
+  className, width = 300, hideable = true, label = "Лисичка-проводник",
 }: {
   className?: string
   width?: number
+  /** Kept for the callers; the frames are small and load at once */
   priority?: boolean
   /** Shows the small «скрыть» control; the choice is remembered */
   hideable?: boolean
   label?: string
 }) {
-  const [state, setState] = useState<FoxState>("idle")
-  const [play, setPlay] = useState(0)
+  const [glow, setGlow] = useState(false)
   const [hiddenPref, setHiddenPref] = usePref<"0" | "1">(HIDDEN_KEY, "0")
   const hidden = hideable && hiddenPref === "1"
   const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)", false)
-  const timer = useRef<number | null>(null)
-  const current = useRef<FoxState>("idle")
-  const reduce = useRef(false)
-  const preloaded = useRef(false)
-  useEffect(() => { reduce.current = reduceMotion }, [reduceMotion])
-  const height = Math.round((width * 246) / 724)
+  const actor = useFoxActor({ alive: !hidden })
+  const glowTimer = useRef<number | null>(null)
+  const scale = Math.min(1.15, width / NATIVE_W)
 
   const react = useCallback((next: FoxState) => {
-    const busy = current.current !== "idle"
-    if (busy && (PRIORITY[next] ?? 0) < (PRIORITY[current.current] ?? 0)) return
-    if (timer.current) window.clearTimeout(timer.current)
-    current.current = next
-    setState(next)
-    const animated = PLAYS.includes(next) && !reduce.current
-    if (animated) setPlay((n) => n + 1)
-    timer.current = window.setTimeout(() => { current.current = "idle"; setState("idle") }, animated ? WAKE_MS : 1200)
-  }, [])
+    if (next === "hint" || next === "curious" || next === "loading" || reduceMotion) {
+      setGlow(true)
+      if (glowTimer.current) window.clearTimeout(glowTimer.current)
+      glowTimer.current = window.setTimeout(() => setGlow(false), 1400)
+    }
+    if (next === "awake" || next === "pet") void actor.perk()
+    else if (next === "success" || next === "complete" || next === "achievement" || next === "portal") void actor.cheer()
+    else if (next === "hint" || next === "curious") void actor.peek()
+  }, [actor, reduceMotion])
 
   useEffect(() => {
     const on = (e: Event) => react((e as CustomEvent<FoxState>).detail)
     window.addEventListener("lx-fox", on)
     return () => {
       window.removeEventListener("lx-fox", on)
-      if (timer.current) window.clearTimeout(timer.current)
+      if (glowTimer.current) window.clearTimeout(glowTimer.current)
     }
   }, [react])
 
   const hide = (v: boolean) => setHiddenPref(v ? "1" : "0")
-  // The animation is fetched before the first touch, so the reaction starts at once
-  function preload() {
-    if (preloaded.current || reduce.current) return
-    preloaded.current = true
-    for (let i = 0; i < 3; i++) { const img = new window.Image(); img.src = `/brand/fox-wake.webp?p=${i}` }
-  }
 
   if (hidden) {
     return (
@@ -89,15 +80,14 @@ export function FoxCompanion({
     )
   }
 
-  const playing = PLAYS.includes(state) && !reduceMotion
-  const glow = state === "hint" || state === "curious" || state === "loading" || (PLAYS.includes(state) && reduceMotion)
-
+  const w = NATIVE_W * scale
+  const h = NATIVE_H * scale
   return (
-    <div className={cn("group relative select-none", className)} style={{ width }}>
+    <div className={cn("group relative select-none", className)} style={{ width: w }}>
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute inset-x-[8%] bottom-[2%] top-[18%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,214,160,0.45),rgba(223,189,145,0.12)_55%,transparent)] transition-opacity duration-500",
+          "pointer-events-none absolute inset-x-[4%] -top-[20%] bottom-0 rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,214,160,0.45),rgba(223,189,145,0.12)_55%,transparent)] transition-opacity duration-500",
           glow ? "opacity-100" : "opacity-40",
         )}
       />
@@ -105,21 +95,12 @@ export function FoxCompanion({
         type="button"
         data-paw="off"
         onClick={() => react("pet")}
-        onPointerEnter={(e) => { preload(); if (e.pointerType === "mouse") react("curious") }}
-        onFocus={preload}
+        onPointerEnter={(e) => { if (e.pointerType === "mouse") react("curious") }}
         aria-label={`${label}: погладить`}
-        className="relative block w-full rounded-[40%] focus-visible:outline-offset-4"
+        className="relative block rounded-[40%] focus-visible:outline-offset-4"
+        style={{ width: w, height: h }}
       >
-        <Image
-          src={playing ? `/brand/fox-wake.webp?p=${play % 3}` : "/brand/fox-idle.webp"}
-          alt=""
-          width={width}
-          height={height}
-          priority={priority}
-          unoptimized
-          draggable={false}
-          className="h-auto w-full drop-shadow-[0_14px_24px_rgba(0,18,22,0.55)]"
-        />
+        <FoxActor actorRef={actor.ref} scale={scale} at={{ x: 224 * scale, y: 143 * scale }} />
       </button>
       {hideable && (
         <button

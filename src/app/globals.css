@@ -498,6 +498,11 @@ select option {
   50% { opacity: 0.95; }
   100% { opacity: 0.55; }
 }
+/* The travelling fox breathing while it waits */
+@keyframes lx-fox-breath {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.006, 1.018); }
+}
 @keyframes lx-flicker {
   0%, 100% { opacity: 1; }
   45% { opacity: 0.82; }

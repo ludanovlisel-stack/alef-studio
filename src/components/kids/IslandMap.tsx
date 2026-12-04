@@ -3,12 +3,14 @@
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
+import { FoxActor, foxTimeline, useFoxActor } from "@/components/brand/FoxActor"
 
 /**
  * The children's lesson map: floating stone islands in a zig-zag, each with a carved tablet, joined by a
- * trail of glowing paw prints. The fox sleeps on the island of the next lesson. When a lesson has been
- * finished since the last visit (remembered on this device), the fox wakes, hops along the trail to the
- * new island and the prints light up behind it. With «reduce motion» it simply lies there.
+ * trail of glowing paw prints. The fox sleeps on its books on the island of the next lesson. When a lesson has been
+ * finished since the last visit (remembered on this device), the fox wakes, gets up and leaps to the new
+ * island, the prints lighting up beneath it, lands in a ring of light and sits there. Waiting, it breathes, opens its eyes and
+ * now and then sits up to look round; a tap wakes it (see FoxActor). With «reduce motion» it simply lies there.
  */
 
 export type Isle = {
@@ -22,21 +24,18 @@ export type Isle = {
 type Pt = { x: number; y: number }
 type Paw = { x: number; y: number; rot: number; seg: number; at: number }
 
-const FOX_W = 164
-const FOX_H = Math.round((FOX_W * 246) / 724)
-/** Where the fox lies, from the island's anchor (middle of the moss): left of the tablet */
-const FOX_SPOT: Pt = { x: -72, y: 8 }
-const HOP_MS = 420
+/** Where the fox lies on its books, from the island's anchor (middle of the moss): left of the tablet */
+const FOX_SPOT: Pt = { x: -52, y: 6 }
 const PAW_STEP = 27
 
 export function IslandMap({ isles, nextId, storeKey }: { isles: Isle[]; nextId: string | null; storeKey: string }) {
   const root = useRef<HTMLDivElement>(null)
-  const fox = useRef<HTMLDivElement>(null)
+  const actor = useFoxActor()
   const [anchors, setAnchors] = useState<Pt[]>([])
   const [foxAt, setFoxAt] = useState<Pt | null>(null)
-  const [awake, setAwake] = useState(false)
-  // Prints of the stretch being walked: they light one after another, `at` (0…1) along the leap
-  const [walk, setWalk] = useState<{ from: number; to: number; ms: number } | null>(null)
+  const [foxScale, setFoxScale] = useState(0.44)
+  // Prints of the stretch being crossed: each island-to-island stretch lights during its flight
+  const [walk, setWalk] = useState<{ from: number; times: { start: number; ms: number }[] } | null>(null)
   const [pending, setPending] = useState<{ from: number; to: number } | null>(null)
   const busy = useRef(false)
 
@@ -52,59 +51,17 @@ export function IslandMap({ isles, nextId, storeKey }: { isles: Isle[]; nextId: 
     })
   }, [])
 
-  const hop = useCallback((from: number, to: number) => {
-    const el = fox.current
+  const hop = useCallback(async (from: number, to: number) => {
     const a = measure()
-    if (!el || !a[to]) { busy.current = false; setPending(null); return }
-    // The whole way along the trail, island by island
-    const pts: Pt[] = []
-    for (let s = from; s < to; s++) pts.push(...curvePoints(a[s], a[s + 1], 40, s === from))
-    const lens = cumulative(pts)
-    const total = lens[lens.length - 1] || 1
-    const hops = Math.max(3, Math.round(total / 95))
-    const ms = hops * HOP_MS
-    const end = spot(a[to])
-    const startSpot = spot(a[from])
-    const frames: Keyframe[] = []
-    const N = 48
-    let i = 0
-    for (let k = 0; k <= N; k++) {
-      const t = k / N
-      const d = t * total
-      while (i < lens.length - 2 && lens[i + 1] < d) i++
-      const f = (d - lens[i]) / ((lens[i + 1] - lens[i]) || 1)
-      const p = { x: pts[i].x + (pts[i + 1].x - pts[i].x) * f, y: pts[i].y + (pts[i + 1].y - pts[i].y) * f }
-      // Off the island and back onto one: the lying spot at both ends, the trail itself in between
-      const w = Math.min(1, Math.abs(1 - 2 * t) * 1.6)
-      const near = t < 0.5 ? startSpot : end
-      const x = p.x + (near.x - (t < 0.5 ? a[from].x : a[to].x)) * w
-      const y = p.y + (near.y - (t < 0.5 ? a[from].y : a[to].y)) * w
-      const phase = (t * hops) % 1
-      const lift = Math.sin(Math.PI * phase) * 30
-      const dir = pts[Math.min(i + 1, pts.length - 1)].x - pts[i].x
-      // squashed for a moment on each landing
-      const squash = phase < 0.07 || phase > 0.95 ? 0.9 : 1
-      frames.push({
-        transform: `translate(${x - end.x}px, ${y - lift - end.y}px) scaleX(${dir < -0.5 ? -1 : 1}) scale(${2 - squash}, ${squash})`,
-        offset: t,
-      })
-    }
-    // Onto the new island at once, so the flight below (drawn from there) starts on the old one
-    el.style.left = `${end.x - FOX_W / 2}px`
-    el.style.top = `${end.y - FOX_H}px`
-    setFoxAt(end)
+    if (!a[to]) { busy.current = false; setPending(null); return }
+    const spots = a.slice(from, to + 1).map(spot)
     setPending(null)
-    setWalk({ from, to, ms })
-    const anim = el.animate(frames, { duration: ms, easing: "linear" })
-    anim.onfinish = () => {
-      el.animate(
-        [{ transform: "scale(1.08, .9)" }, { transform: "scale(.97, 1.04)" }, { transform: "none" }],
-        { duration: 360, easing: "ease-out" },
-      )
-      busy.current = false
-      window.setTimeout(() => { setAwake(false); setWalk(null) }, 2200)
-    }
-  }, [measure])
+    setWalk({ from, times: foxTimeline(spots) })
+    await actor.leap(spots)
+    setFoxAt(spots[spots.length - 1])
+    busy.current = false
+    window.setTimeout(() => setWalk(null), 400)
+  }, [measure, actor])
 
   // Lays the trail and the fox out, and keeps them in place when the layout changes. The first time round
   // it also decides on a leap: when the next lesson is further on than where the fox lay last time on this device.
@@ -115,6 +72,7 @@ export function IslandMap({ isles, nextId, storeKey }: { isles: Isle[]; nextId: 
     const ro = new ResizeObserver(() => {
       const a = measure()
       setAnchors(a)
+      setFoxScale(box.clientWidth < 520 ? 0.34 : 0.44)
       if (nextIdx < 0 || !a[nextIdx]) return
       if (first) {
         first = false
@@ -149,8 +107,7 @@ export function IslandMap({ isles, nextId, storeKey }: { isles: Isle[]; nextId: 
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return
       io.disconnect()
-      setAwake(true)
-      timer = window.setTimeout(() => hop(pending.from, pending.to), 700)
+      timer = window.setTimeout(() => { void hop(pending.from, pending.to) }, 500)
     }, { threshold: 0.5 })
     io.observe(target)
     return () => { io.disconnect(); window.clearTimeout(timer) }
@@ -200,10 +157,11 @@ export function IslandMap({ isles, nextId, storeKey }: { isles: Isle[]; nextId: 
         </defs>
         {paws.map((p, k) => {
           const walked = nextIdx < 0 || p.seg < nextIdx
-          const walking = walk && p.seg >= walk.from && p.seg < walk.to
+          const leg = walk ? walk.times[p.seg - walk.from] : undefined
+          const walking = !!leg
           const pendingDim = pending && p.seg >= pending.from && p.seg < pending.to
           const lit = walked && !pendingDim
-          const delay = walking ? ((p.seg - walk.from + p.at) / (walk.to - walk.from)) * walk.ms : 0
+          const delay = leg ? leg.start + p.at * leg.ms : 0
           return (
             <use
               key={k}
@@ -232,29 +190,16 @@ export function IslandMap({ isles, nextId, storeKey }: { isles: Isle[]; nextId: 
       {/* The fox, over everything */}
       {foxAt && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
-          <div
-            ref={fox}
-            className="absolute"
-            style={{ left: foxAt.x - FOX_W / 2, top: foxAt.y - FOX_H, width: FOX_W, height: FOX_H, transformOrigin: "50% 100%" }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={awake ? "/brand/fox-wake.webp?p=isle" : "/brand/fox-idle.webp"}
-              alt=""
-              width={FOX_W}
-              height={FOX_H}
-              draggable={false}
-              className="h-full w-full drop-shadow-[0_10px_14px_rgba(0,18,22,0.6)]"
-            />
-          </div>
+          <FoxActor actorRef={actor.ref} scale={foxScale} at={foxAt} className="pointer-events-auto cursor-pointer" onClick={() => { void actor.perk() }} title="Лисичка" />
         </div>
       )}
     </div>
   )
 }
 
+/** Where the fox lies on an island: left of the tablet, never past the left edge */
 function spot(a: Pt): Pt {
-  return { x: a.x + FOX_SPOT.x, y: a.y + FOX_SPOT.y }
+  return { x: Math.max(100, a.x + FOX_SPOT.x), y: a.y + FOX_SPOT.y }
 }
 
 /** From one island down to the next: out under the first, in from the side onto the second */
