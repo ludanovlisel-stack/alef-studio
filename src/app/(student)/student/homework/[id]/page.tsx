@@ -5,7 +5,6 @@ import { redirect } from "next/navigation"
 import { db } from "@/server/db"
 import Link from "next/link"
 import { ChevronLeft, BookOpen, Clock, CheckCircle2 } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import { SubmitHomeworkForm } from "@/components/student/SubmitHomeworkForm"
 import { HomeworkExercisesForm } from "@/components/student/HomeworkExercisesForm"
 import { HomeworkResults } from "@/components/homework/HomeworkResults"
@@ -43,22 +42,22 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
   const isSubmitted = hw.status === "SUBMITTED"
 
   return (
-    <div className="p-6 max-w-2xl mx-auto">
-      <Link href="/student/homework" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-5 transition-colors">
-        <ChevronLeft className="w-4 h-4" /> Все задания
+    <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-8">
+      <Link href="/student/homework" className="lx-btn-ghost mb-5 inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium">
+        <ChevronLeft className="w-4 h-4 rtl:rotate-180" /> Все задания
       </Link>
 
       {/* Header */}
-      <div className="bg-card border rounded-xl p-5 mb-5">
+      <div className="lx-glass lx-rim mb-5 p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4 mb-3">
-          <h1 className="text-xl font-bold text-foreground">{hw.title}</h1>
-          {isReviewed && <Badge className="bg-green-100 text-green-700 hover:bg-green-100 shrink-0">Проверено</Badge>}
-          {isSubmitted && <Badge className="bg-orange-100 text-orange-700 hover:bg-orange-100 shrink-0">Ждёт проверки</Badge>}
+          <h1 className="text-[32px] leading-tight text-lx-text sm:text-[38px]">{hw.title}</h1>
+          {isReviewed && <span className="shrink-0 rounded-full border border-[rgba(131,198,190,0.5)] px-3 py-1 text-xs font-semibold text-lx-glow">Проверено</span>}
+          {isSubmitted && <span className="shrink-0 rounded-full border border-[rgba(223,189,145,0.5)] px-3 py-1 text-xs font-semibold text-lx-sand">Ждёт проверки</span>}
         </div>
 
         <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
           {hw.lesson && (
-            <Link href={`/student/lessons/${hw.lesson.id}`} className="flex items-center gap-1.5 hover:text-primary transition-colors">
+            <Link href={`/student/lessons/${hw.lesson.id}`} className="flex items-center gap-1.5 text-lx-cream transition-colors hover:text-lx-text">
               <BookOpen className="w-3.5 h-3.5" />
               {hw.lesson.titleRu}
             </Link>
@@ -72,25 +71,25 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
         </div>
 
         {hw.instructions && (
-          <div className="mt-4 pt-4 border-t border-border">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{exercises.length ? "Письменное задание" : "Задание"}</p>
-            <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">{hw.instructions}</p>
+          <div className="mt-4 pt-4 border-t border-[rgba(246,230,204,0.14)]">
+            <p className="text-[12px] font-semibold text-lx-sand/85 uppercase tracking-[0.16em] mb-2">{exercises.length ? "Письменное задание" : "Задание"}</p>
+            <p className="text-[15px] text-lx-text whitespace-pre-wrap leading-relaxed">{hw.instructions}</p>
           </div>
         )}
       </div>
 
       {/* Reviewed: show feedback */}
       {isReviewed && (
-        <div className="bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-xl p-5 mb-5">
+        <div className="lx-glass mb-5 p-5 !border-[rgba(131,198,190,0.45)] bg-[linear-gradient(135deg,rgba(40,124,121,0.32),rgba(8,52,55,0.86))]">
           <div className="flex items-center gap-2 mb-3">
-            <CheckCircle2 className="w-4 h-4 text-green-600" />
-            <p className="text-sm font-semibold text-green-800 dark:text-green-200">Задание проверено</p>
+            <CheckCircle2 className="w-4 h-4 text-lx-glow" />
+            <p className="text-sm font-semibold text-lx-text">Задание проверено</p>
             {hw.score !== null && (
-              <span className="text-sm text-green-700 dark:text-green-300">· {hw.score}/100</span>
+              <span className="text-sm font-semibold text-lx-glow">· {hw.score}/100</span>
             )}
           </div>
           {hw.feedback && (
-            <p className="text-sm text-green-900 dark:text-green-100 whitespace-pre-wrap">{hw.feedback}</p>
+            <p className="text-[15px] text-lx-cream whitespace-pre-wrap leading-relaxed">{hw.feedback}</p>
           )}
         </div>
       )}
@@ -101,28 +100,28 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
       {exercises.length > 0 && !hw.submission ? (
         <HomeworkExercisesForm homeworkId={hw.id} exercises={exercises} level={student.currentLevel} hasWritingTask={!!hw.instructions} />
       ) : submissionText !== null ? (
-        <div className="bg-card border rounded-xl p-5">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">
+        <div className="lx-glass lx-rim p-5 sm:p-6">
+          <p className="text-[12px] font-semibold text-lx-sand/85 uppercase tracking-[0.16em] mb-3">
             Ваш ответ
             {hw.submittedAt && (
-              <span className="normal-case font-normal ml-2">
+              <span className="normal-case tracking-normal font-normal text-lx-muted ml-2">
                 · {new Date(hw.submittedAt).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}
               </span>
             )}
           </p>
-          <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed bg-muted/40 rounded-lg p-4">
+          <p className="text-[15px] text-lx-text whitespace-pre-wrap leading-relaxed rounded-[16px] border border-[rgba(246,230,204,0.14)] bg-[rgba(4,31,36,0.45)] p-4">
             {submissionText || <span className="text-muted-foreground italic">Ответ без текста</span>}
           </p>
           {!isReviewed && (
-            <div className="mt-4 pt-4 border-t border-border">
-              <p className="text-xs text-muted-foreground mb-3">Хотите изменить ответ?</p>
+            <div className="mt-4 pt-4 border-t border-[rgba(246,230,204,0.14)]">
+              <p className="text-xs text-lx-muted mb-3">Хотите изменить ответ?</p>
               <SubmitHomeworkForm homeworkId={hw.id} initialText={submissionText} />
             </div>
           )}
         </div>
       ) : (
-        <div className="bg-card border rounded-xl p-5">
-          <p className="text-sm font-semibold text-foreground mb-4">Ваш ответ</p>
+        <div className="lx-glass lx-rim p-5 sm:p-6">
+          <p className="text-[12px] font-semibold text-lx-sand/85 uppercase tracking-[0.16em] mb-4">Ваш ответ</p>
           <SubmitHomeworkForm homeworkId={hw.id} />
         </div>
       )}

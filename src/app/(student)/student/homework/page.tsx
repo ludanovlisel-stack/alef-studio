@@ -8,14 +8,6 @@ import { ClipboardList, Clock, AlertCircle, CheckCircle2, ChevronRight, BookOpen
 
 export const metadata = { title: "Домашние задания" }
 
-const STATUS_CONFIG = {
-  NOT_STARTED: { label: "Не начато", color: "bg-blue-100 text-blue-700" },
-  IN_PROGRESS: { label: "Выполняю", color: "bg-yellow-100 text-yellow-700" },
-  SUBMITTED: { label: "Сдано", color: "bg-orange-100 text-orange-700" },
-  REVIEWED: { label: "Проверено", color: "bg-green-100 text-green-700" },
-  OVERDUE: { label: "Просрочено", color: "bg-red-100 text-red-700" },
-} as const
-
 export default async function StudentHomeworkPage() {
   const session = await auth()
   if (!session?.user) redirect("/login")
@@ -37,115 +29,115 @@ export default async function StudentHomeworkPage() {
   const submitted = homeworks.filter((h) => h.status === "SUBMITTED")
   const reviewed = homeworks.filter((h) => h.status === "REVIEWED")
 
+  const day = (d: Date) => new Date(d).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })
+
   return (
-    <div className="p-6 max-w-2xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-foreground">Домашние задания</h1>
-        <p className="text-sm text-muted-foreground mt-1">Задания от преподавателя</p>
-      </div>
+    <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-8">
+      <header className="flex items-center gap-4">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.45)]">
+          <ClipboardList className="h-7 w-7 text-lx-sand drop-shadow-[0_0_8px_rgba(223,189,145,0.4)]" strokeWidth={1.4} />
+        </span>
+        <div className="min-w-0">
+          <h1 className="text-[36px] leading-tight text-lx-text sm:text-[42px]">Домашние задания</h1>
+          <p className="mt-1.5 text-sm text-lx-muted">Задания от преподавателя</p>
+        </div>
+      </header>
 
       {homeworks.length === 0 ? (
-        <div className="text-center py-16 bg-card border rounded-xl">
-          <ClipboardList className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-30" />
-          <p className="text-muted-foreground">Заданий пока нет</p>
-          <p className="text-sm text-muted-foreground mt-1">Преподаватель ещё не назначил домашние задания</p>
+        <div className="lx-glass lx-rim mt-8 flex flex-col items-center px-6 py-14 text-center">
+          <ClipboardList className="mb-4 h-12 w-12 text-lx-sand/50" strokeWidth={1.2} />
+          <p className="text-[24px] text-lx-text font-display">Заданий пока нет</p>
+          <p className="mt-1 text-sm text-lx-muted">Преподаватель ещё не назначил домашние задания</p>
         </div>
       ) : (
-        <div className="space-y-8">
-          {/* Ожидают выполнения */}
+        <div className="mt-8 space-y-8">
           {pending.length > 0 && (
-            <section>
-              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-                Нужно сделать ({pending.length})
-              </h2>
-              <div className="space-y-2">
-                {pending.map((hw) => {
-                  const isOverdue = hw.dueDate && hw.dueDate < now
-                  return (
-                    <Link key={hw.id} href={`/student/homework/${hw.id}`}
-                      className="flex items-center gap-4 p-4 bg-card border rounded-xl hover:border-primary/40 hover:shadow-sm transition-all group">
-                      <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${isOverdue ? "bg-red-100" : "bg-primary/10"}`}>
-                        {isOverdue
-                          ? <AlertCircle className="w-4 h-4 text-red-500" />
-                          : <ClipboardList className="w-4 h-4 text-primary" />}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                          <span className="font-medium text-sm text-foreground">{hw.title}</span>
-                          {isOverdue && (
-                            <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-medium">Просрочено</span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                          {hw.lesson && <span className="flex items-center gap-1"><BookOpen className="w-3 h-3" />{hw.lesson.titleRu}</span>}
-                          {hw.dueDate && (
-                            <span className={`flex items-center gap-1 ${isOverdue ? "text-red-500" : ""}`}>
-                              <Clock className="w-3 h-3" />
-                              до {new Date(hw.dueDate).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 group-hover:text-primary transition-colors" />
-                    </Link>
-                  )
-                })}
-              </div>
-            </section>
+            <Section title="Нужно сделать" count={pending.length}>
+              {pending.map((hw) => {
+                const isOverdue = !!hw.dueDate && hw.dueDate < now
+                return (
+                  <Row
+                    key={hw.id}
+                    href={`/student/homework/${hw.id}`}
+                    tone={isOverdue ? "coral" : "sand"}
+                    icon={isOverdue ? AlertCircle : ClipboardList}
+                    title={hw.title}
+                    badge={isOverdue ? "Просрочено" : null}
+                  >
+                    {hw.lesson && <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" />{hw.lesson.titleRu}</span>}
+                    {hw.dueDate && (
+                      <span className={`flex items-center gap-1 ${isOverdue ? "text-lx-coral" : ""}`}>
+                        <Clock className="h-3 w-3" /> до {day(hw.dueDate)}
+                      </span>
+                    )}
+                  </Row>
+                )
+              })}
+            </Section>
           )}
 
-          {/* Сданы, ждут проверки */}
           {submitted.length > 0 && (
-            <section>
-              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-                На проверке ({submitted.length})
-              </h2>
-              <div className="space-y-2 opacity-80">
-                {submitted.map((hw) => (
-                  <Link key={hw.id} href={`/student/homework/${hw.id}`}
-                    className="flex items-center gap-4 p-4 bg-card border rounded-xl hover:border-primary/40 transition-all group">
-                    <div className="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center shrink-0">
-                      <Clock className="w-4 h-4 text-orange-500" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className="font-medium text-sm text-foreground">{hw.title}</span>
-                      {hw.submission && (
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          Сдано {new Date(hw.submission.submittedAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}
-                        </p>
-                      )}
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 group-hover:text-primary transition-colors" />
-                  </Link>
-                ))}
-              </div>
-            </section>
+            <Section title="На проверке" count={submitted.length}>
+              {submitted.map((hw) => (
+                <Row key={hw.id} href={`/student/homework/${hw.id}`} tone="muted" icon={Clock} title={hw.title}>
+                  {hw.submission && <span>Сдано {day(hw.submission.submittedAt)}</span>}
+                </Row>
+              ))}
+            </Section>
           )}
 
-          {/* Проверены */}
           {reviewed.length > 0 && (
-            <section>
-              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-                Проверены ({reviewed.length})
-              </h2>
-              <div className="space-y-2 opacity-70">
-                {reviewed.map((hw) => (
-                  <Link key={hw.id} href={`/student/homework/${hw.id}`}
-                    className="flex items-center gap-4 p-4 bg-card border rounded-xl hover:border-primary/40 transition-all group">
-                    <div className="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center shrink-0">
-                      <CheckCircle2 className="w-4 h-4 text-green-500" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className="font-medium text-sm text-foreground">{hw.title}</span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 group-hover:text-primary transition-colors" />
-                  </Link>
-                ))}
-              </div>
-            </section>
+            <Section title="Проверены" count={reviewed.length}>
+              {reviewed.map((hw) => (
+                <Row key={hw.id} href={`/student/homework/${hw.id}`} tone="glow" icon={CheckCircle2} title={hw.title} />
+              ))}
+            </Section>
           )}
         </div>
       )}
     </div>
+  )
+}
+
+function Section({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
+  return (
+    <section>
+      <p role="heading" aria-level={2} className="mb-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-lx-sand/85">
+        {title} <span className="text-lx-muted">· {count}</span>
+      </p>
+      <div className="space-y-2.5">{children}</div>
+    </section>
+  )
+}
+
+const TONE = {
+  sand: "border-[rgba(246,230,204,0.4)] bg-[rgba(223,189,145,0.14)] text-lx-sand",
+  coral: "border-[rgba(216,148,137,0.55)] bg-[rgba(216,148,137,0.16)] text-lx-coral",
+  muted: "border-[rgba(246,230,204,0.22)] bg-[rgba(4,31,36,0.5)] text-lx-cream",
+  glow: "border-[rgba(131,198,190,0.5)] bg-[rgba(40,124,121,0.3)] text-lx-glow",
+} as const
+
+function Row({ href, tone, icon: Icon, title, badge, children }: {
+  href: string
+  tone: keyof typeof TONE
+  icon: React.ComponentType<{ className?: string }>
+  title: string
+  badge?: string | null
+  children?: React.ReactNode
+}) {
+  return (
+    <Link href={href} className="lx-glass group flex items-center gap-4 p-4 transition-colors hover:border-[rgba(246,230,204,0.35)]">
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border ${TONE[tone]}`}>
+        <Icon className="h-4 w-4" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[15px] font-medium text-lx-text">{title}</span>
+          {badge && <span className="rounded-full border border-[rgba(216,148,137,0.5)] px-2 py-0.5 text-xs font-semibold text-lx-coral">{badge}</span>}
+        </div>
+        {children && <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-lx-muted">{children}</div>}
+      </div>
+      <ChevronRight className="h-4 w-4 shrink-0 text-lx-cream/60 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
+    </Link>
   )
 }

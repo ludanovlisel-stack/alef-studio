@@ -37,25 +37,25 @@ export default async function StudentMaterialPage({
   const url = material.storageUrl
 
   return (
-    <div className="p-6 max-w-4xl mx-auto space-y-4">
+    <div className="mx-auto max-w-4xl space-y-5 px-5 py-6 sm:px-8 sm:py-8">
       <Link
         href="/student/materials"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        className="lx-btn-ghost inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium"
       >
-        <ChevronLeft className="w-4 h-4" /> Назад к материалам
+        <ChevronLeft className="w-4 h-4 rtl:rotate-180" /> Назад к материалам
       </Link>
 
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-xl font-bold">{material.title}</h1>
-          <div className="flex flex-wrap gap-2 mt-1">
+          <h1 className="text-[32px] leading-tight text-lx-text sm:text-[38px]">{material.title}</h1>
+          <div className="flex flex-wrap items-center gap-2 mt-2">
             {material.level && (
-              <span className="text-xs bg-primary/10 text-primary rounded-full px-2 py-0.5">
+              <span className="text-xs font-semibold text-lx-glow border border-[rgba(131,198,190,0.4)] rounded-full px-2 py-0.5">
                 {getLevelLabel(material.level)}
               </span>
             )}
             {material.topics.map((t) => (
-              <span key={t} className="text-xs text-muted-foreground">{t}</span>
+              <span key={t} className="text-xs text-lx-muted">{t}</span>
             ))}
           </div>
         </div>
@@ -63,7 +63,7 @@ export default async function StudentMaterialPage({
           <a
             href={url}
             download
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm hover:bg-muted transition-colors shrink-0"
+            className="lx-btn-ghost inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium shrink-0"
           >
             <Download className="w-4 h-4" /> Скачать
           </a>
@@ -73,7 +73,7 @@ export default async function StudentMaterialPage({
       {url ? (
         <FileViewer type={material.type} mimeType={material.mimeType} url={url} title={material.title} />
       ) : (
-        <div className="bg-card border rounded-xl p-8 text-center text-muted-foreground">
+        <div className="lx-glass lx-rim p-8 text-center text-lx-muted">
           Файл недоступен
         </div>
       )}
@@ -94,7 +94,7 @@ function FileViewer({
 }) {
   if (type === "IMAGE" || mimeType?.startsWith("image/")) {
     return (
-      <div className="rounded-xl overflow-hidden border bg-muted/30 flex items-center justify-center p-4 min-h-48">
+      <div className="lx-glass lx-rim overflow-hidden flex items-center justify-center p-4 min-h-48">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={url} alt={title} className="max-w-full max-h-[70vh] object-contain rounded-lg" />
       </div>
@@ -103,11 +103,11 @@ function FileViewer({
 
   if (type === "AUDIO" || mimeType?.startsWith("audio/")) {
     return (
-      <div className="bg-card border rounded-xl p-8 flex flex-col items-center gap-4">
-        <div className="w-16 h-16 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-          <Music className="w-8 h-8 text-purple-500" />
+      <div className="lx-glass lx-rim p-8 flex flex-col items-center gap-4">
+        <div className="w-16 h-16 rounded-full border border-[rgba(246,230,204,0.4)] bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.3),rgba(16,73,75,0.6))] flex items-center justify-center">
+          <Music className="w-8 h-8 text-lx-sand" strokeWidth={1.4} />
         </div>
-        <p className="text-sm font-medium">{title}</p>
+        <p className="text-sm font-medium text-lx-text">{title}</p>
         <audio controls src={url} className="w-full max-w-md" />
       </div>
     )
@@ -115,7 +115,7 @@ function FileViewer({
 
   if (type === "VIDEO" || mimeType?.startsWith("video/")) {
     return (
-      <div className="rounded-xl overflow-hidden border bg-black">
+      <div className="overflow-hidden rounded-[22px] border border-[rgba(246,230,204,0.2)] bg-black">
         <video controls src={url} className="w-full max-h-[70vh]" />
       </div>
     )
@@ -123,7 +123,7 @@ function FileViewer({
 
   if (type === "PDF") {
     return (
-      <div className="rounded-xl overflow-hidden border" style={{ height: "75vh" }}>
+      <div className="overflow-hidden rounded-[22px] border border-[rgba(246,230,204,0.2)]" style={{ height: "75vh" }}>
         <iframe src={url} className="w-full h-full" title={title} />
       </div>
     )
@@ -135,7 +135,7 @@ function FileViewer({
   ) {
     const viewerUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`
     return (
-      <div className="rounded-xl overflow-hidden border" style={{ height: "75vh" }}>
+      <div className="overflow-hidden rounded-[22px] border border-[rgba(246,230,204,0.2)]" style={{ height: "75vh" }}>
         <iframe src={viewerUrl} className="w-full h-full" title={title} />
       </div>
     )
@@ -143,26 +143,26 @@ function FileViewer({
 
   if (type === "TXT" || mimeType === "text/plain") {
     return (
-      <div className="rounded-xl overflow-hidden border" style={{ height: "60vh" }}>
+      <div className="overflow-hidden rounded-[22px] border border-[rgba(246,230,204,0.2)]" style={{ height: "60vh" }}>
         <iframe src={url} className="w-full h-full bg-white dark:bg-neutral-900" title={title} />
       </div>
     )
   }
 
   return (
-    <div className="bg-card border rounded-xl p-8 text-center space-y-4">
-      <div className="w-16 h-16 rounded-xl bg-muted flex items-center justify-center mx-auto">
+    <div className="lx-glass lx-rim p-8 text-center space-y-4">
+      <div className="w-16 h-16 rounded-2xl border border-[rgba(246,230,204,0.22)] bg-[rgba(4,31,36,0.5)] flex items-center justify-center mx-auto">
         {type === "PDF" ? (
-          <FileText className="w-8 h-8 text-red-500" />
+          <FileText className="w-8 h-8 text-lx-sand" />
         ) : (
-          <File className="w-8 h-8 text-muted-foreground" />
+          <File className="w-8 h-8 text-lx-cream/70" />
         )}
       </div>
-      <p className="text-muted-foreground text-sm">Предварительный просмотр недоступен</p>
+      <p className="text-lx-muted text-sm">Предварительный просмотр недоступен</p>
       <a
         href={url}
         download
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+        className="lx-btn-sand inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold"
       >
         <Download className="w-4 h-4" /> Скачать файл
       </a>

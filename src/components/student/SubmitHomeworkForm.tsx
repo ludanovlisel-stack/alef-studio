@@ -31,7 +31,7 @@ export function SubmitHomeworkForm({ homeworkId, initialText = "" }: Props) {
 
   if (submitted) {
     return (
-      <div className="text-center py-6 text-sm text-green-700 dark:text-green-300">
+      <div className="text-center py-6 text-sm text-lx-glow">
         ✓ Задание успешно сдано. Ожидайте проверки преподавателя.
       </div>
     )
@@ -44,7 +44,7 @@ export function SubmitHomeworkForm({ homeworkId, initialText = "" }: Props) {
         placeholder="Напишите ваш ответ здесь..."
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="w-full border border-border rounded-lg px-3 py-2.5 text-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+        className="w-full rounded-[14px] border border-[rgba(246,230,204,0.2)] bg-[rgba(4,31,36,0.55)] px-3.5 py-3 text-lx-text placeholder:text-lx-muted/70 focus:border-[rgba(246,230,204,0.45)] focus:outline-none focus:ring-2 focus:ring-[rgba(223,189,145,0.25)] text-[15px] resize-none"
       />
       <Button type="submit" disabled={loading} className="w-full">
         {loading
