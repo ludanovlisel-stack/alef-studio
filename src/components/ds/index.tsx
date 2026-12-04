@@ -244,35 +244,35 @@ export function CourseCard({
   )
 }
 
-// Matte, softly lit abstract composition: a milky Hebrew letter on lavender and powder forms
+// Softly lit abstract composition: a cream Hebrew letter on teal and sand stones
 export function CourseIllustration({ className }: { className?: string }) {
   const id = useId().replace(/:/g, "")
   return (
     <svg viewBox="0 0 220 200" className={className} aria-hidden="true">
       <defs>
         <radialGradient id={`${id}-a`} cx="35%" cy="30%" r="75%">
-          <stop offset="0%" stopColor="#f3eff8" />
-          <stop offset="55%" stopColor="#b9add0" />
-          <stop offset="100%" stopColor="#8f82a8" />
+          <stop offset="0%" stopColor="#d7f0ea" />
+          <stop offset="55%" stopColor="#5fa59e" />
+          <stop offset="100%" stopColor="#10494b" />
         </radialGradient>
         <radialGradient id={`${id}-b`} cx="35%" cy="30%" r="75%">
-          <stop offset="0%" stopColor="#fbf1f1" />
-          <stop offset="60%" stopColor="#dcc4c7" />
-          <stop offset="100%" stopColor="#b99ca1" />
+          <stop offset="0%" stopColor="#fbead0" />
+          <stop offset="60%" stopColor="#dfbd91" />
+          <stop offset="100%" stopColor="#9c7448" />
         </radialGradient>
         <linearGradient id={`${id}-c`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#e2dceb" />
+          <stop offset="0%" stopColor="#fff5e5" />
+          <stop offset="100%" stopColor="#f6dcaa" />
         </linearGradient>
         <linearGradient id={`${id}-d`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#cfc6dd" />
-          <stop offset="100%" stopColor="#a69ab9" />
+          <stop offset="0%" stopColor="#3b8a85" />
+          <stop offset="100%" stopColor="#16504f" />
         </linearGradient>
         <filter id={`${id}-s`} x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#4a3f5c" floodOpacity="0.22" />
+          <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#021013" floodOpacity="0.45" />
         </filter>
       </defs>
-      <ellipse cx="128" cy="186" rx="82" ry="9" fill="#5b4f6e" opacity="0.14" />
+      <ellipse cx="128" cy="186" rx="82" ry="9" fill="#021013" opacity="0.35" />
       <rect x="44" y="104" width="86" height="62" rx="18" fill={`url(#${id}-d)`} filter={`url(#${id}-s)`} transform="rotate(-10 87 135)" />
       <circle cx="150" cy="96" r="52" fill={`url(#${id}-a)`} filter={`url(#${id}-s)`} />
       <circle cx="82" cy="78" r="24" fill={`url(#${id}-b)`} filter={`url(#${id}-s)`} />

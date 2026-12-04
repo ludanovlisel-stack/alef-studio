@@ -60,9 +60,9 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
 
   if (sessionDone) {
     return (
-      <div className="text-center py-16 bg-card border rounded-xl">
-        <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-3" />
-        <p className="font-semibold text-foreground mb-1">Сессия завершена!</p>
+      <div className="lx-glass lx-rim py-16 text-center">
+        <CheckCircle2 className="mx-auto mb-3 h-12 w-12 text-lx-glow" strokeWidth={1.5} />
+        <p className="mb-1 font-display text-[28px] text-lx-text">Сессия завершена!</p>
         <p className="text-sm text-muted-foreground mb-4">Вы повторили {reviewed} карточек</p>
         <Button variant="outline" size="sm" onClick={() => { setCurrent(0); setFlipped(false); setSessionDone(false); setReviewed(0) }}>
           <RotateCcw className="w-4 h-4 mr-2" /> Начать снова
@@ -80,7 +80,7 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
         <span>{current + 1} / {queue.length}</span>
         <div className="flex gap-1">
           {queue.map((_, i) => (
-            <div key={i} className={cn("h-1.5 w-6 rounded-full", i < current ? "bg-green-500" : i === current ? "bg-primary" : "bg-muted")} />
+            <div key={i} className={cn("h-1.5 w-6 rounded-full", i < current ? "bg-lx-glow" : i === current ? "bg-lx-sand" : "bg-[rgba(246,230,204,0.15)]")} />
           ))}
         </div>
       </div>
@@ -88,8 +88,8 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
       {/* Card */}
       <div
         className={cn(
-          "relative min-h-[280px] bg-card border-2 rounded-2xl cursor-pointer select-none transition-all duration-300",
-          flipped ? "border-primary/40 shadow-md" : "border-border hover:border-primary/20 hover:shadow-sm"
+          "lx-glass lx-rim relative min-h-[280px] cursor-pointer select-none transition-all duration-300",
+          flipped ? "!border-[rgba(246,220,170,0.5)] shadow-[0_0_40px_rgba(223,189,145,0.2)]" : "hover:-translate-y-0.5 hover:!border-[rgba(246,230,204,0.35)]"
         )}
         onClick={handleFlip}
       >
@@ -100,7 +100,7 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
         {!flipped ? (
           /* Front — Hebrew */
           <div className="flex flex-col items-center justify-center h-full min-h-[280px] p-8 gap-3">
-            <p className="text-5xl font-bold hebrew-text leading-relaxed" dir="rtl">{card.wordHe}</p>
+            <p className="hebrew-text text-5xl font-bold leading-relaxed text-lx-text drop-shadow-[0_0_18px_rgba(246,220,170,0.35)]" dir="rtl">{card.wordHe}</p>
             {card.wordHeVowels && card.wordHeVowels !== card.wordHe && (
               <p className="text-2xl hebrew-nikud text-muted-foreground" dir="rtl">{card.wordHeVowels}</p>
             )}
@@ -112,11 +112,11 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
           /* Back — Translation + example */
           <div className="flex flex-col justify-center min-h-[280px] p-8 gap-4">
             <div className="text-center">
-              <p className="text-3xl font-bold text-foreground mb-1">{card.translationRu}</p>
+              <p className="mb-1 font-display text-[36px] text-lx-text">{card.translationRu}</p>
               <p className="text-2xl text-muted-foreground hebrew-text" dir="rtl">{card.wordHe}</p>
             </div>
             {card.exampleHe && (
-              <div className="bg-muted/50 rounded-lg p-3 space-y-1">
+              <div className="space-y-1 rounded-[16px] border border-[rgba(246,230,204,0.12)] bg-[rgba(4,31,36,0.45)] p-3">
                 <p className="text-base hebrew-text leading-loose text-foreground" dir="rtl">{card.exampleHe}</p>
                 {card.exampleRu && <p className="text-sm text-muted-foreground italic">{card.exampleRu}</p>}
               </div>

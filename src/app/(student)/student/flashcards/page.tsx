@@ -35,10 +35,10 @@ export default async function StudentFlashcardsPage() {
 
   if (flashcards.length === 0) {
     return (
-      <div className="p-6 max-w-2xl mx-auto">
+      <div className="mx-auto max-w-2xl p-5 sm:p-7">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-foreground">Личный словарь</h1>
-          <p className="text-muted-foreground text-sm mt-1">Флеш-карточки для запоминания слов</p>
+          <h1 className="text-[38px] text-lx-text sm:text-[44px]">Личный словарь</h1>
+          <p className="mt-1 text-sm text-lx-muted">Флеш-карточки для запоминания слов</p>
         </div>
         <div className="text-center py-20">
           <CreditCard className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-40" />
@@ -63,34 +63,34 @@ export default async function StudentFlashcardsPage() {
   ]
 
   return (
-    <div className="p-6 max-w-2xl mx-auto">
+    <div className="mx-auto max-w-2xl p-5 sm:p-7">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-foreground">Личный словарь</h1>
-        <p className="text-muted-foreground text-sm mt-1">Флеш-карточки для запоминания слов</p>
+        <h1 className="text-[38px] text-lx-text sm:text-[44px]">Личный словарь</h1>
+        <p className="mt-1 text-sm text-lx-muted">Флеш-карточки для запоминания слов</p>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3 mb-6">
-        <div className="bg-card border rounded-xl p-4 text-center">
-          <div className="text-2xl font-bold text-orange-500">{dueCards.length}</div>
-          <div className="text-xs text-muted-foreground mt-1">Повторить</div>
+        <div className="lx-glass p-4 text-center">
+          <div className="font-display text-[34px] leading-none text-lx-coral">{dueCards.length}</div>
+          <div className="mt-1.5 text-xs text-lx-muted">Повторить</div>
         </div>
-        <div className="bg-card border rounded-xl p-4 text-center">
-          <div className="text-2xl font-bold text-primary">{newCards.length}</div>
-          <div className="text-xs text-muted-foreground mt-1">Новых</div>
+        <div className="lx-glass p-4 text-center">
+          <div className="font-display text-[34px] leading-none text-lx-sand">{newCards.length}</div>
+          <div className="mt-1.5 text-xs text-lx-muted">Новых</div>
         </div>
-        <div className="bg-card border rounded-xl p-4 text-center">
-          <div className="text-2xl font-bold text-green-500">{learnedCards.length}</div>
-          <div className="text-xs text-muted-foreground mt-1">Выучено</div>
+        <div className="lx-glass p-4 text-center">
+          <div className="font-display text-[34px] leading-none text-lx-glow">{learnedCards.length}</div>
+          <div className="mt-1.5 text-xs text-lx-muted">Выучено</div>
         </div>
       </div>
 
       {studyQueue.length > 0 ? (
         <FlashcardStudyClient cards={studyQueue} />
       ) : (
-        <div className="text-center py-16 bg-card border rounded-xl">
+        <div className="lx-glass lx-rim py-16 text-center">
           <div className="text-4xl mb-3">🎉</div>
-          <p className="font-semibold text-foreground mb-1">На сегодня всё готово!</p>
+          <p className="mb-1 font-display text-[28px] text-lx-text">На сегодня всё готово!</p>
           <p className="text-sm text-muted-foreground">Следующее повторение запланировано автоматически</p>
         </div>
       )}
@@ -98,13 +98,13 @@ export default async function StudentFlashcardsPage() {
       {/* All cards list */}
       {learnedCards.length > 0 && (
         <div className="mt-8">
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Все слова ({flashcards.length})</h2>
+          <h2 className="mb-3 text-[24px] text-lx-text">Все слова ({flashcards.length})</h2>
           <div className="space-y-2">
             {flashcards.map((f) => {
               const prog = f.progress[0]
               return (
-                <div key={f.id} className="flex items-center gap-3 px-4 py-3 bg-card border rounded-lg">
-                  <span className="text-lg font-medium hebrew-text flex-shrink-0 w-20 text-right" dir="rtl">
+                <div key={f.id} className="flex items-center gap-3 rounded-[16px] border border-[rgba(246,230,204,0.1)] bg-[rgba(8,52,55,0.7)] px-4 py-3">
+                  <span className="hebrew-text w-24 flex-shrink-0 text-right text-xl text-lx-text" dir="rtl">
                     {f.wordHe}
                   </span>
                   <span className="text-sm text-foreground flex-1">{f.translationRu}</span>

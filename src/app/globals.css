@@ -267,28 +267,36 @@ select option {
   text-align: right;
 }
 
-.hebrew-text {
-  direction: rtl;
-  unicode-bidi: embed;
+/* Default Hebrew sizes; in a layer, so a size class on the element (text-5xl) wins */
+@layer components {
+  .hebrew-text {
+    direction: rtl;
+    unicode-bidi: embed;
+    font-size: 1.1em;
+    line-height: 1.8;
+  }
+
+  .hebrew-large {
+    font-size: 1.4em;
+    line-height: 2;
+    direction: rtl;
+  }
+
+  .hebrew-xlarge {
+    font-size: 2em;
+    line-height: 2;
+    direction: rtl;
+  }
+
+  .hebrew-nikud {
+    font-size: 1.3em;
+    line-height: 2.2;
+  }
+}
+
+/* Hebrew is never set smaller than the text around it, even next to a small Russian label */
+.hebrew-text:where(.text-xs, .text-sm) {
   font-size: 1.1em;
-  line-height: 1.8;
-}
-
-.hebrew-large {
-  font-size: 1.4em;
-  line-height: 2;
-  direction: rtl;
-}
-
-.hebrew-xlarge {
-  font-size: 2em;
-  line-height: 2;
-  direction: rtl;
-}
-
-.hebrew-nikud {
-  font-size: 1.3em;
-  line-height: 2.2;
 }
 
 .nikud-sign {
