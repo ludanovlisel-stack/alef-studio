@@ -118,24 +118,24 @@ export default function ExerciseEngine({
   }
 
   return (
-    <div className="bg-card border border-border rounded-xl overflow-hidden">
+    <div className="overflow-hidden rounded-[20px] border border-[rgba(246,230,204,0.16)] bg-[rgba(4,31,36,0.32)]">
       {/* Header */}
-      <div className="px-5 py-3 border-b border-border bg-muted/20 flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3 border-b border-[rgba(246,230,204,0.1)] px-5 py-3.5">
         <div>
           {exercise.titleRu && (
-            <h3 className="font-medium text-foreground text-sm">{nikud(exercise.titleRu)}</h3>
+            <h3 className="text-[21px] font-normal leading-tight text-lx-text">{nikud(exercise.titleRu)}</h3>
           )}
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-0.5 text-xs text-lx-muted">
             {EXERCISE_TYPE_LABELS[exercise.type]}
           </p>
         </div>
         {isPreview && (
-          <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
+          <span className="shrink-0 rounded-full border border-[rgba(223,189,145,0.5)] px-2.5 py-0.5 text-xs font-semibold text-lx-sand">
             Предпросмотр
           </span>
         )}
         {exercise.durationSeconds && (
-          <span className="text-xs text-muted-foreground">
+          <span className="shrink-0 text-xs text-lx-muted">
             ~{Math.ceil(exercise.durationSeconds / 60)} мин
           </span>
         )}
@@ -144,7 +144,7 @@ export default function ExerciseEngine({
       {/* Body */}
       <div className="p-4 sm:p-5">
         {exercise.instructions && (
-          <p className="text-sm text-muted-foreground mb-4 italic">{nikud(exercise.instructions)}</p>
+          <p className="mb-4 text-sm italic text-lx-cream/85">{nikud(exercise.instructions)}</p>
         )}
 
         {renderExercise() ?? (
@@ -153,24 +153,26 @@ export default function ExerciseEngine({
       </div>
 
       {/* Footer — result & actions */}
-      <div className="px-4 sm:px-5 py-4 border-t border-border">
+      <div className="border-t border-[rgba(246,230,204,0.1)] px-4 py-4 sm:px-5">
         {result ? (
           <div className="space-y-3">
-            <div className={cn(
-              "flex items-center gap-2 text-sm font-medium",
-              result.isCorrect ? "text-green-700" : "text-red-600"
+            <div role="status" className={cn(
+              "flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-[15px] font-semibold text-lx-text",
+              result.isCorrect
+                ? "border-[rgba(131,198,190,0.55)] bg-[rgba(40,124,121,0.35)]"
+                : "border-[rgba(216,148,137,0.6)] bg-[rgba(216,148,137,0.14)]"
             )}>
               {result.isCorrect ? (
-                <><CheckCircle2 className="w-4 h-4" /> Правильно! +{result.score} очков</>
+                <><CheckCircle2 className="h-5 w-5 text-lx-glow" /> Верно! +{result.score} очков</>
               ) : (
-                <><XCircle className="w-4 h-4" /> Неправильно</>
+                <><XCircle className="h-5 w-5 text-lx-coral" /> Неправильно</>
               )}
             </div>
             {result.explanation && (
-              <p className="text-sm text-muted-foreground">{nikud(result.explanation)}</p>
+              <p className="text-sm text-lx-cream/85">{nikud(result.explanation)}</p>
             )}
             {showNext && onNext && (
-              <Button size="sm" onClick={onNext}>
+              <Button size="sm" onClick={onNext} paw>
                 Следующее упражнение
                 <ChevronRight className="w-4 h-4 ml-1" />
               </Button>

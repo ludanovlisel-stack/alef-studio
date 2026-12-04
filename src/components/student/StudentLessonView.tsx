@@ -7,7 +7,7 @@ import ExerciseEngine from "@/components/exercise/ExerciseEngine"
 import { getLevelLabel, cn } from "@/lib/utils"
 import {
   ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronRight, Circle, Eye, Layers, ListChecks, ListTree,
-  NotebookPen, Play, Puzzle, Send, X,
+  Lightbulb, NotebookPen, Pin, Play, Puzzle, Send, X,
 } from "lucide-react"
 import { isTeacherNote } from "@/lib/teacher-notes"
 import { completeLessonAttempt } from "@/server/actions/lessons"
@@ -704,55 +704,58 @@ function startsWithHebrew(text: string) {
 function SeedBlockNode({ block }: { block: SeedBlock }) {
   switch (block.type) {
     case "heading":
-      return <h2 data-lesson-heading className="mt-6 mb-2 scroll-mt-4 text-[19px] font-medium tracking-[-0.02em] text-foreground first:mt-0">{nikud(block.text)}</h2>
+      return <h2 data-lesson-heading className="mt-7 mb-2 scroll-mt-4 text-[26px] font-normal leading-tight text-lx-text first:mt-0">{nikud(block.text)}</h2>
 
     case "text":
-      return <p className="text-sm text-foreground leading-relaxed">{nikud(block.text)}</p>
+      return <p className="text-[15px] text-lx-text/90 leading-relaxed">{nikud(block.text)}</p>
 
     case "tip":
       return (
-        <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
-          💡 {nikud(block.text)}
+        <div className="relative rounded-[18px] border border-[rgba(223,189,145,0.65)] bg-[linear-gradient(160deg,#fbf1de,#efdcbb)] px-5 py-4 text-[15px] leading-relaxed text-[#1d3b39] shadow-[0_14px_30px_rgba(2,16,19,0.35)]">
+          <p className="mb-1 flex items-center gap-2 font-display text-[19px] font-semibold text-[#173c3a]">
+            <Lightbulb className="h-4 w-4 text-[#b8792f]" aria-hidden="true" /> Обрати внимание
+          </p>
+          {nikud(block.text)}
         </div>
       )
 
     case "example":
       return (
-        <div className="bg-muted/50 rounded-lg px-4 py-3 space-y-1">
-          <p className="text-xl font-medium hebrew-text leading-loose" dir="rtl">{nikud(block.he)}</p>
+        <div className="space-y-1 rounded-[18px] border border-[rgba(131,198,190,0.3)] bg-[linear-gradient(135deg,rgba(131,198,190,0.17),rgba(8,52,55,0.55))] px-5 py-3.5">
+          <p className="hebrew-text text-[26px] font-medium leading-loose text-lx-text" dir="rtl">{nikud(block.he)}</p>
           {block.transliteration && (
-            <p className="text-xs text-muted-foreground italic">{block.transliteration}</p>
+            <p className="text-xs italic text-lx-muted">{block.transliteration}</p>
           )}
-          <p className="text-sm text-foreground">{nikud(block.ru)}</p>
+          <p className="text-[15px] text-lx-cream">{nikud(block.ru)}</p>
         </div>
       )
 
     case "table":
       return (
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-[20px] border border-[rgba(246,230,204,0.2)] bg-[rgba(4,31,36,0.35)] shadow-[inset_0_1px_0_rgba(255,245,229,0.06)]">
+          <table className="w-full text-[15px]">
             {block.headers.length > 0 && (
               <thead>
-                <tr className="bg-muted/50">
+                <tr className="bg-[rgba(246,230,204,0.05)]">
                   {block.headers.map((h, i) => (
-                    <th key={i} className="px-3 py-2 text-left font-medium text-foreground text-xs uppercase tracking-wide">{h}</th>
+                    <th key={i} className="px-4 py-2.5 text-start font-display text-[19px] font-semibold text-lx-sand">{h}</th>
                   ))}
                 </tr>
               </thead>
             )}
             <tbody>
               {block.rows.map((row, ri) => (
-                <tr key={ri} className="border-t border-border hover:bg-muted/30 transition-colors">
+                <tr key={ri} className="border-t border-[rgba(246,230,204,0.1)] bg-[rgba(131,198,190,0.05)] transition-colors odd:bg-[rgba(131,198,190,0.1)] hover:bg-[rgba(131,198,190,0.16)]">
                   {row.map((cell, ci) => {
                     // Any cell can hold Hebrew (a word, an example, a corrected form); Russian ones stay left-to-right
                     const rtl = startsWithHebrew(cell)
                     return (
-                      <td key={ci} className={`px-3 py-2 text-foreground ${ci === 0 ? "font-semibold text-base" : ""} ${rtl ? "hebrew-text" : ""}`}
+                      <td key={ci} className={`px-4 py-2.5 text-lx-text ${ci === 0 ? "font-semibold" : ""} ${rtl ? "hebrew-text text-[19px] leading-snug" : ""}`}
                         dir={rtl ? "rtl" : "ltr"}>
                         {rtl && cell.includes(" — ") ? (
                           <>
                             <span className="block">{nikud(cell.slice(0, cell.indexOf(" — ")))}</span>
-                            <span className="block text-xs font-normal text-muted-foreground" dir="ltr">{nikud(cell.slice(cell.indexOf(" — ") + 3))}</span>
+                            <span className="block text-xs font-normal text-lx-muted" dir="ltr">{nikud(cell.slice(cell.indexOf(" — ") + 3))}</span>
                           </>
                         ) : nikud(cell)}
                       </td>
@@ -785,14 +788,14 @@ function TipTapNode({ node }: { node: TipTapNodeType }) {
       const example = exampleOf(node)
       if (example) return <div className="my-2"><SeedBlockNode block={example} /></div>
       if (!node.content?.length) return null
-      return <p className="my-2 text-[15px] leading-relaxed text-foreground">{node.content.map((n, i) => <TipTapNode key={i} node={n} />)}</p>
+      return <p className="my-2 text-[15px] leading-relaxed text-lx-text/90">{node.content.map((n, i) => <TipTapNode key={i} node={n} />)}</p>
     }
     case "heading": {
       const level = (node.attrs?.level as number) ?? 1
       const children = node.content?.map((n, i) => <TipTapNode key={i} node={n} />)
-      if (level === 1) return <h1 data-lesson-heading className="mt-8 mb-3 scroll-mt-4 text-[22px] font-medium tracking-[-0.02em] text-foreground first:mt-0">{children}</h1>
-      if (level === 2) return <h2 data-lesson-heading className="mt-8 mb-3 scroll-mt-4 border-t border-border pt-6 text-[19px] font-medium tracking-[-0.02em] text-foreground first:mt-0 first:border-0 first:pt-0">{children}</h2>
-      return <h3 data-lesson-heading className="mt-5 mb-2 scroll-mt-4 text-[16px] font-medium text-foreground">{children}</h3>
+      if (level === 1) return <h1 data-lesson-heading className="mt-8 mb-3 scroll-mt-4 text-[30px] font-normal leading-tight text-lx-text first:mt-0">{children}</h1>
+      if (level === 2) return <h2 data-lesson-heading className="mt-8 mb-3 scroll-mt-4 border-t border-[rgba(246,230,204,0.12)] pt-6 text-[26px] font-normal leading-tight text-lx-text first:mt-0 first:border-0 first:pt-0">{children}</h2>
+      return <h3 data-lesson-heading className="mt-5 mb-2 scroll-mt-4 text-[21px] font-semibold leading-tight text-lx-sand">{children}</h3>
     }
     case "bulletList":
       return <ul className="my-2 list-disc space-y-1 pl-5 text-[15px] leading-relaxed">{node.content?.map((n, i) => <TipTapNode key={i} node={n} />)}</ul>
@@ -811,7 +814,8 @@ function TipTapNode({ node }: { node: TipTapNodeType }) {
         )
       }
       return (
-        <div className="not-prose my-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200 [&>p]:my-0 [&>p]:text-sm [&>p]:text-inherit">
+        <div className="not-prose my-4 relative rounded-[18px] border border-[rgba(223,189,145,0.65)] bg-[linear-gradient(160deg,#fbf1de,#efdcbb)] px-5 py-4 text-[15px] leading-relaxed text-[#1d3b39] shadow-[0_14px_30px_rgba(2,16,19,0.35)] [&_p]:my-0 [&_p]:text-[15px] [&_p]:text-inherit [&_li]:text-inherit [&_strong]:text-[#0f2f2d]">
+          <Pin aria-hidden="true" className="absolute -top-2.5 start-4 h-5 w-5 rotate-[-18deg] fill-[#d8806d] text-[#9c4d3f]" />
           {node.content?.map((n, i) => <TipTapNode key={i} node={n} />)}
         </div>
       )

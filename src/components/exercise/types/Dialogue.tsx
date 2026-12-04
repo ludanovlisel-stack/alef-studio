@@ -31,9 +31,9 @@ export default function Dialogue({ content, correctAnswer, onAnswer, showResult,
   return (
     <div className="space-y-4">
       {content.context && (
-        <p className="text-sm text-muted-foreground italic border-l-2 border-primary/30 pl-3">{content.context}</p>
+        <p className="border-s-2 border-[rgba(223,189,145,0.6)] ps-3 text-sm italic text-lx-cream/85">{content.context}</p>
       )}
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         {content.lines.map((line, lineIdx) => {
           const currentBlankIdx = line.isBlank ? blankIdx++ : -1
           const isCorrect = showResult && line.isBlank &&
@@ -42,8 +42,11 @@ export default function Dialogue({ content, correctAnswer, onAnswer, showResult,
 
           return (
             <div key={lineIdx} className="flex items-start gap-3">
-              <span className="text-xs font-medium text-muted-foreground shrink-0 mt-1 w-16 text-right">
-                {line.speaker}:
+              <span className="flex w-20 shrink-0 items-center justify-end gap-2 pt-2 text-xs font-semibold text-lx-sand">
+                <span className="truncate">{line.speaker}</span>
+                <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[rgba(246,230,204,0.45)] bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.45),rgba(16,73,75,0.7))] text-[11px] text-lx-text">
+                  {line.speaker?.trim().charAt(0)}
+                </span>
               </span>
               {line.isBlank ? (
                 <div className="flex-1 space-y-1">
@@ -54,26 +57,26 @@ export default function Dialogue({ content, correctAnswer, onAnswer, showResult,
                   disabled={disabled || !!showResult}
                   dir="rtl"
                   className={cn(
-                    "flex-1 px-3 py-1.5 border rounded text-sm hebrew-text text-right",
-                    "focus:outline-none focus:ring-1 focus:ring-ring",
-                    isCorrect && "border-green-500 bg-green-50 text-green-800",
-                    isWrong && "border-red-400 bg-red-50 text-red-800",
-                    !showResult && "border-input bg-background",
+                    "flex-1 rounded-[16px] border px-4 py-2.5 text-[19px] hebrew-text text-right text-lx-text",
+                    "focus:outline-none focus:ring-2 focus:ring-[rgba(223,189,145,0.3)]",
+                    isCorrect && "border-[rgba(131,198,190,0.75)] bg-[rgba(40,124,121,0.35)]",
+                    isWrong && "border-[rgba(216,148,137,0.75)] bg-[rgba(216,148,137,0.16)]",
+                    !showResult && "border-dashed border-[rgba(223,189,145,0.55)] bg-[rgba(4,31,36,0.55)]",
                     "w-full"
                   )}
                 />
-                {line.hint && <p className="text-xs text-muted-foreground italic">{line.hint}</p>}
+                {line.hint && <p className="text-xs italic text-lx-muted">{line.hint}</p>}
                 </div>
               ) : (
-                <p className="flex-1 text-sm hebrew-text pt-1" dir="rtl">{line.text}</p>
+                <p className="flex-1 rounded-[16px] border border-[rgba(131,198,190,0.28)] bg-[linear-gradient(135deg,rgba(131,198,190,0.16),rgba(8,52,55,0.55))] px-4 py-2.5 text-[19px] hebrew-text text-lx-text" dir="rtl">{line.text}</p>
               )}
             </div>
           )
         })}
       </div>
       {showResult && (
-        <div className="text-sm text-muted-foreground">
-          <span className="font-medium">Правильные ответы: </span>
+        <div className="text-sm text-lx-muted">
+          <span className="font-medium text-lx-cream">Правильные ответы: </span>
           <span className="hebrew-text" dir="rtl">{correctAnswer.answers.join(" · ")}</span>
         </div>
       )}

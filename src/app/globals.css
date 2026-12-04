@@ -175,8 +175,11 @@
   color: #171717;
 }
 
-* {
-  border-color: hsl(var(--border));
+/* In the base layer, so border colour utilities (border-transparent, border-[…], .lx-glass) win over it */
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
 }
 
 html {
