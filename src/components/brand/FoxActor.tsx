@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef } from "react"
 
 /**
  * The fox in the cloak, played from the twelve frames of the teacher's animation (keyed off the green
- * screen and lined up, so the books stand still while the camera of the original moves): asleep on its
+ * screen, lined up so the books stand still while the camera of the original moves, cleaned of the gif's
+ * grain and stored at twice the size, so it stays crisp on sharp screens): asleep on its
  * books → waking → looking up → getting up → standing → crouching → leaping → landing → sitting.
  * Consecutive frames dissolve into each other, so it moves as one character, never a swapped picture.
  *
@@ -21,20 +22,20 @@ type Box = { x: number; y: number; w: number; h: number }
 
 /** Frames 0–11 in the books' world (origin: bottom middle of the books), native pixels */
 const FRAMES: Box[] = [
-  { x: -221.5, y: -141.5, w: 344, h: 144 },
-  { x: -221.5, y: -160.5, w: 344, h: 163 },
-  { x: -221.5, y: -171.5, w: 344, h: 174 },
-  { x: -217.5, y: -194.5, w: 341, h: 197 },
-  { x: -218.5, y: -230.5, w: 342, h: 233 },
-  { x: -199.5, y: -238.5, w: 350, h: 240 },
-  { x: -178.5, y: -194.5, w: 346, h: 196 },
-  { x: -136, y: -244, w: 364, h: 163 },
-  { x: -104, y: -193, w: 333, h: 174 },
-  { x: -77, y: -155, w: 332, h: 157 },
-  { x: -31, y: -203, w: 269, h: 209 },
-  { x: -1, y: -243, w: 218, h: 248 },
+  { x: -222.5, y: -141.5, w: 346, h: 145 },
+  { x: -221.5, y: -161.5, w: 345, h: 165 },
+  { x: -222.5, y: -172.5, w: 346, h: 176 },
+  { x: -218.5, y: -195.5, w: 343, h: 199 },
+  { x: -219.5, y: -231.5, w: 344, h: 235 },
+  { x: -199.5, y: -239.5, w: 351, h: 242 },
+  { x: -178.5, y: -194.5, w: 347, h: 197 },
+  { x: -136, y: -245, w: 365, h: 165 },
+  { x: -104, y: -194, w: 334, h: 176 },
+  { x: -77, y: -156, w: 333, h: 159 },
+  { x: -31, y: -203, w: 270, h: 210 },
+  { x: -2, y: -244, w: 220, h: 250 },
 ]
-const BOOKS: Box = { x: -122, y: -58, w: 244, h: 59 }
+const BOOKS: Box = { x: -122, y: -59, w: 245, h: 61 }
 /** Where the sitting fox (frames 9–11) stands, in the books' world */
 const SIT: Pt = { x: 108, y: 4 }
 /** The middle of the fox's body: crouching on the books (6) and crouching on the ground (9) */
