@@ -60,7 +60,7 @@ export function InquiryList({ inquiries }: { inquiries: InquiryItem[] }) {
           <button
             key={f.key}
             onClick={() => setFilter(f.key)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium border ${filter === f.key ? "bg-primary text-primary-foreground border-primary" : "bg-background hover:bg-muted"}`}
+            className={`h-10 rounded-full px-4 text-sm font-medium ${filter === f.key ? "lx-btn-sand" : "lx-btn-ghost"}`}
           >
             {f.label}
             {f.key === "open" ? ` (${open.length})` : ` (${inquiries.length})`}

@@ -10,6 +10,7 @@ import { EXERCISE_TYPE_LABELS, type ExerciseType } from "@/types/exercise"
 import { nikud } from "@/components/ui/nikud-text"
 import { PracticeAutoToggle, PracticeTaskActions, ReadingTextActions } from "@/components/teacher/PracticeControls"
 import { listReadingTexts } from "@/server/services/reading"
+import { PRACTICE_ICON } from "@/components/student/PracticeTiles"
 
 // One line that tells the teacher which task this is, whatever its type
 function taskPreview(content: unknown): string {
@@ -59,7 +60,7 @@ export async function TeacherPracticeView({ sectionParam }: { sectionParam?: str
               s === section ? "border-ink bg-ink text-white" : "border-line text-ink hover:bg-neutral-soft",
             )}
           >
-            <span aria-hidden="true">{PRACTICE_META[s].emoji}</span>
+            <SectionIcon section={s} className="h-4 w-4" />
             {PRACTICE_META[s].title}
             <span className={cn("text-xs tabular-nums", s === section ? "text-white/70" : "text-ink-3")}>{countOf(s)}</span>
           </Link>
@@ -68,7 +69,7 @@ export async function TeacherPracticeView({ sectionParam }: { sectionParam?: str
           href="/teacher/homework"
           className="ds-press inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-ink-2 hover:bg-neutral-soft"
         >
-          <span aria-hidden="true">{PRACTICE_META.homework.emoji}</span> Домашние задания ↗
+          <SectionIcon section="homework" className="h-4 w-4" /> Домашние задания ↗
         </Link>
       </nav>
 
@@ -116,7 +117,7 @@ export async function TeacherPracticeView({ sectionParam }: { sectionParam?: str
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 id="section-title" className="flex items-center gap-2 text-[22px] font-normal tracking-[-0.03em] text-ink">
-              <span aria-hidden="true">{meta.emoji}</span> {meta.title}
+              <SectionIcon section={section} className="h-5 w-5 text-lx-sand" /> {meta.title}
               <span className="font-hebrew text-base text-ink-3" dir="rtl">{meta.he}</span>
             </h2>
             <p className="mt-0.5 text-sm text-ink-2">
@@ -170,4 +171,10 @@ export async function TeacherPracticeView({ sectionParam }: { sectionParam?: str
       </section>
     </div>
   )
+}
+
+/** The drawn sign of a practice section, the same as on the student's tiles */
+function SectionIcon({ section, className }: { section: keyof typeof PRACTICE_ICON; className?: string }) {
+  const Icon = PRACTICE_ICON[section]
+  return <Icon aria-hidden="true" className={className} strokeWidth={1.6} />
 }

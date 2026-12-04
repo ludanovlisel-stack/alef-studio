@@ -141,8 +141,8 @@ export default async function MaterialsListPage({
               href="/teacher/materials/list"
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                 !folderFilter
-                  ? "bg-violet-100 border-violet-300 text-violet-800"
-                  : "bg-white border-border text-muted-foreground hover:text-foreground hover:border-primary/40"
+                  ? "lx-btn-sand border-transparent"
+                  : "lx-btn-ghost"
               }`}
             >
               Все материалы
@@ -153,8 +153,8 @@ export default async function MaterialsListPage({
                 href={`/teacher/materials/list?folder=${encodeURIComponent(f)}`}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                   folderFilter === f
-                    ? "bg-violet-100 border-violet-300 text-violet-800"
-                    : "bg-white border-border text-muted-foreground hover:text-foreground hover:border-primary/40"
+                    ? "lx-btn-sand border-transparent"
+                    : "lx-btn-ghost"
                 }`}
               >
                 {folderFilter === f ? (
@@ -169,8 +169,8 @@ export default async function MaterialsListPage({
               href="/teacher/materials/list?folder=__none__"
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                 folderFilter === "__none__"
-                  ? "bg-violet-100 border-violet-300 text-violet-800"
-                  : "bg-white border-border text-muted-foreground hover:text-foreground hover:border-primary/40"
+                  ? "lx-btn-sand border-transparent"
+                  : "lx-btn-ghost"
               }`}
             >
               Без папки

@@ -90,8 +90,8 @@ export default async function StudentsPage({
               filter === key
                 ? key === "archived"
                   ? "bg-orange-100 border-orange-300 text-orange-800"
-                  : "bg-violet-100 border-violet-300 text-violet-800"
-                : "bg-white border-border text-muted-foreground hover:text-foreground hover:border-primary/40"
+                  : "lx-btn-sand border-transparent"
+                : "lx-btn-ghost"
             }`}
           >
             {label}
@@ -161,7 +161,7 @@ export default async function StudentsPage({
                     {/* Select button */}
                     <Link
                       href={`/teacher/students/${student.id}`}
-                      className="text-center text-sm font-semibold py-2 border rounded-xl hover:bg-muted/30 transition-colors text-foreground"
+                      className="lx-btn-ghost rounded-full py-2 text-center text-sm font-semibold"
                     >
                       Выбрать
                     </Link>

@@ -250,7 +250,7 @@ export function DiagnosticQuestionsEditor({ levels, questions, readOnly }: {
               role="tab"
               aria-selected={level === l.value}
               onClick={() => { setLevel(l.value); setEditing(null); setDrafted(null); setAiOpen(false) }}
-              className={`rounded-full border px-3 py-1.5 text-sm ${level === l.value ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-muted"}`}
+              className={`rounded-full border px-3 py-1.5 text-sm ${level === l.value ? "lx-btn-sand border-transparent" : "lx-btn-ghost"}`}
             >
               {l.label} <span className="opacity-70">· {n}</span>
             </button>

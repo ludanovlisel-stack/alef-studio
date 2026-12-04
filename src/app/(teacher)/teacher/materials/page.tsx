@@ -4,78 +4,17 @@ import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { redirect } from "next/navigation"
 import Link from "next/link"
-import { ChevronRight, Folder } from "lucide-react"
-import { MaterialType } from "@prisma/client"
+import { ArrowRight, BookOpenText, ChevronRight, ClipboardList, Folder, Layers, MessagesSquare, Puzzle, Target } from "lucide-react"
 
 export const metadata = { title: "Библиотека" }
 
 const CATEGORIES = [
-  {
-    label: "Карточки слов",
-    labelHe: "כרטיסיות מילים",
-    emoji: "🃏",
-    bg: "bg-emerald-50 border-emerald-100",
-    text: "text-emerald-800",
-    textHe: "text-emerald-600",
-    href: "/teacher/flashcards",
-    countKey: "flashcards" as const,
-    unit: "слов",
-  },
-  {
-    label: "Чтение",
-    labelHe: "קריאה",
-    emoji: "📖",
-    bg: "bg-amber-50 border-amber-100",
-    text: "text-amber-800",
-    textHe: "text-amber-600",
-    href: "/teacher/materials/list?type=reading",
-    countKey: "reading" as const,
-    unit: "фраз",
-  },
-  {
-    label: "Разговор",
-    labelHe: "שיחה",
-    emoji: "💬",
-    bg: "bg-rose-50 border-rose-100",
-    text: "text-rose-800",
-    textHe: "text-rose-600",
-    href: "/teacher/materials/list?type=conversation",
-    countKey: "conversation" as const,
-    unit: "заданий",
-  },
-  {
-    label: "Грамматика",
-    labelHe: "דקדוק",
-    emoji: "📝",
-    bg: "bg-violet-50 border-violet-100",
-    text: "text-violet-800",
-    textHe: "text-violet-600",
-    href: "/teacher/materials/list?type=grammar",
-    countKey: "grammar" as const,
-    unit: "разборов",
-  },
-  {
-    label: "Мини-тесты",
-    labelHe: "בחנים",
-    emoji: "⭐",
-    bg: "bg-sky-50 border-sky-100",
-    text: "text-sky-800",
-    textHe: "text-sky-600",
-    href: "/teacher/diagnostics",
-    countKey: "tests" as const,
-    unit: "тестов",
-  },
-  {
-    label: "Домашние задания",
-    labelHe: "שיעורי בית",
-    emoji: "🏠",
-    bg: "bg-orange-50 border-orange-100",
-    text: "text-orange-800",
-    textHe: "text-orange-600",
-    href: "/teacher/homework",
-    countKey: "homework" as const,
-    unit: "заданий",
-  },
+  { label: "Карточки слов", labelHe: "כרטיסיות מילים", Icon: Layers, href: "/teacher/flashcards", countKey: "flashcards" as const, unit: "слов" },
+  { label: "Чтение", labelHe: "קריאה", Icon: BookOpenText, href: "/teacher/materials/list?type=reading", countKey: "reading" as const, unit: "фраз" },
+  { label: "Разговор", labelHe: "שיחה", Icon: MessagesSquare, href: "/teacher/materials/list?type=conversation", countKey: "conversation" as const, unit: "заданий" },
+  { label: "Грамматика", labelHe: "דקדוק", Icon: Puzzle, href: "/teacher/materials/list?type=grammar", countKey: "grammar" as const, unit: "разборов" },
+  { label: "Мини-тесты", labelHe: "בחנים", Icon: Target, href: "/teacher/diagnostics", countKey: "tests" as const, unit: "тестов" },
+  { label: "Домашние задания", labelHe: "שיעורי בית", Icon: ClipboardList, href: "/teacher/homework", countKey: "homework" as const, unit: "заданий" },
 ]
 
 export default async function MaterialsPage() {
@@ -89,7 +28,7 @@ export default async function MaterialsPage() {
   if (!teacher) redirect("/teacher")
 
   // Count materials for each category
-  const [flashcardCount, materialCount, homeworkCount] = await Promise.all([
+  const [flashcardCount, , homeworkCount] = await Promise.all([
     db.flashcard.count({ where: { lesson: { authorId: session.user.id }, isActive: true } }),
     db.material.count({ where: { deletedAt: null } }),
     db.homeworkAssignment.count({ where: { student: { teacherId: teacher.id } } }),
@@ -105,49 +44,53 @@ export default async function MaterialsPage() {
   }
 
   return (
-    <div className="p-5 max-w-2xl mx-auto space-y-6 pb-10">
+    <div className="mx-auto max-w-3xl space-y-6 p-5 pb-10">
       <div className="pt-1">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Библиотека</h1>
-        <p className="text-sm text-muted-foreground mt-1">Выбери, что потренировать на уроке.</p>
+        <h1 className="text-[38px] leading-tight text-lx-text">Библиотека</h1>
+        <p className="mt-1 text-sm text-lx-muted">Выбери, что потренировать на уроке.</p>
       </div>
 
       {/* Мои материалы — teacher's uploaded files */}
       <Link
         href="/teacher/materials/list"
-        className="flex items-center gap-4 p-4 bg-white border rounded-2xl shadow-sm hover:shadow-md transition-all group"
+        className="lx-glass lx-rim group flex items-center gap-4 p-4 transition-transform duration-200 hover:-translate-y-0.5"
       >
-        <div className="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
-          <Folder className="h-5 w-5 text-emerald-600" />
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.45)]">
+          <Folder className="h-5 w-5 text-lx-sand" strokeWidth={1.5} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-lx-text">Мои материалы</p>
+          <p className="text-sm text-lx-muted">Файлы, ссылки и тексты преподавателя</p>
         </div>
-        <div className="flex-1 min-w-0">
-          <p className="font-semibold text-foreground">Мои материалы</p>
-          <p className="text-sm text-muted-foreground">Файлы, ссылки и тексты преподавателя</p>
-        </div>
-        <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
+        <ChevronRight className="h-5 w-5 shrink-0 text-lx-cream/70 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
       </Link>
 
       {/* 6 category tiles */}
-      <div className="grid grid-cols-2 gap-3">
-        {CATEGORIES.map((cat) => (
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {CATEGORIES.map(({ label, labelHe, Icon, href, countKey, unit }) => (
           <Link
-            key={cat.label}
-            href={cat.href}
-            className={`rounded-2xl border p-4 ${cat.bg} hover:shadow-sm transition-all group`}
+            key={label}
+            href={href}
+            className="lx-glass lx-rim group relative flex min-h-[128px] flex-col justify-between overflow-hidden p-4 transition-transform duration-200 hover:-translate-y-0.5"
           >
-            <p className={`text-[11px] font-medium mb-1 ${cat.textHe}`} dir="rtl">
-              {cat.labelHe}
-            </p>
-            <div className="flex items-end justify-between gap-2">
-              <div>
-                <p className={`font-bold text-base leading-tight ${cat.text}`}>{cat.label}</p>
-                {counts[cat.countKey] > 0 && (
-                  <p className={`text-xs mt-0.5 ${cat.text} opacity-80`}>
-                    {counts[cat.countKey]} {cat.unit}
+            <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-10 h-32 w-32 rounded-full bg-[radial-gradient(circle,rgba(246,220,170,0.14),transparent_70%)]" />
+            <div className="flex items-start justify-between gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.45)]">
+                <Icon className="h-5 w-5 text-lx-sand drop-shadow-[0_0_8px_rgba(223,189,145,0.4)]" strokeWidth={1.4} />
+              </span>
+              <p className="font-hebrew text-end text-[14px] text-lx-cream/80" dir="rtl">{labelHe}</p>
+            </div>
+            <div className="mt-3 flex items-end justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-display text-[23px] leading-tight text-lx-text">{label}</p>
+                {counts[countKey] > 0 && (
+                  <p className="mt-0.5 text-xs text-lx-muted">
+                    {counts[countKey]} {unit}
                   </p>
                 )}
               </div>
-              <span className="text-2xl select-none group-hover:scale-110 transition-transform origin-bottom-right">
-                {cat.emoji}
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[rgba(246,230,204,0.4)] text-lx-cream transition-colors group-hover:bg-[rgba(246,230,204,0.12)]">
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
               </span>
             </div>
           </Link>
