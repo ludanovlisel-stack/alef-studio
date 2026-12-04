@@ -44,13 +44,16 @@ const MATERIALS = [
 const ghost = "inline-flex h-10 items-center gap-2 rounded-full border border-[rgba(246,230,204,0.3)] bg-[rgba(246,230,204,0.06)] px-4 text-sm font-medium text-lx-cream transition-colors hover:bg-[rgba(246,230,204,0.14)]"
 const sand = "lx-btn-sand inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold"
 
-/** The teacher's home: today's lesson, what needs attention, the schedule and the tools, calm and dense */
+/**
+ * The teacher's home: today's lesson, what needs attention, the schedule and the tools, calm and dense.
+ * Its columns follow the room it gets, not the screen: next to the students list it is much narrower.
+ */
 export function TeacherHome({ data }: { data: TeacherHomeData }) {
   const { current } = data
   const weekPct = Math.round((Math.min(data.week.done, data.week.goal) / data.week.goal) * 100)
 
   return (
-    <div className="space-y-4 pb-2">
+    <div className="@container space-y-4 pb-2">
       <header className="flex flex-wrap items-end justify-between gap-4 px-1">
         <div>
           <h1 className="text-[40px] text-lx-text sm:text-[46px]">Пространство преподавателя</h1>
@@ -79,11 +82,11 @@ export function TeacherHome({ data }: { data: TeacherHomeData }) {
 
       {/* Current lesson */}
       <section className="lx-glass lx-rim relative overflow-hidden p-0" aria-label="Текущий урок">
-        <div className="absolute inset-y-0 end-0 hidden w-[44%] opacity-60 md:block">
+        <div className="absolute inset-y-0 end-0 hidden w-[44%] opacity-60 @2xl:block">
           <RouteVignette kind="arches" />
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,52,55,1),rgba(8,52,55,0.35)_45%,rgba(8,52,55,0.6))] rtl:bg-[linear-gradient(270deg,rgba(8,52,55,1),rgba(8,52,55,0.35)_45%,rgba(8,52,55,0.6))]" />
         </div>
-        <div className="relative grid gap-5 p-6 sm:p-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+        <div className="relative grid gap-5 p-6 @xl:p-7 @3xl:grid-cols-[minmax(0,1fr)_auto] @3xl:items-end">
           <div className="min-w-0">
             <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-lx-sand">
               Текущий урок{current ? ` · ${current.studentName}` : ""}
@@ -141,7 +144,7 @@ export function TeacherHome({ data }: { data: TeacherHomeData }) {
       </section>
 
       {/* What needs attention */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 @md:grid-cols-2 @5xl:grid-cols-4">
         <Tile icon={Users} title="Ученики" href="/teacher/students">
           <span className="block">Активных: {data.studentsCount}</span>
           <span className="block text-lx-muted">{data.group === "all" ? "Все группы" : GROUPS.find((g) => g.value === data.group)?.label}</span>
@@ -162,7 +165,7 @@ export function TeacherHome({ data }: { data: TeacherHomeData }) {
         </Tile>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)]">
+      <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-2 @6xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)]">
         {/* Schedule */}
         <section className="lx-glass lx-rim flex min-h-[320px] flex-col p-5" aria-labelledby="t-schedule">
           <PanelTitle id="t-schedule" icon={CalendarDays} title="Расписание" sub="Ближайшие занятия" href="/teacher/calendar" linkLabel="Календарь" />
@@ -216,7 +219,7 @@ export function TeacherHome({ data }: { data: TeacherHomeData }) {
         </section>
 
         {/* Week and materials */}
-        <section className="lx-glass lx-rim flex min-h-[320px] flex-col p-5 lg:col-span-2 xl:col-span-1" aria-labelledby="t-materials">
+        <section className="lx-glass lx-rim flex min-h-[320px] flex-col p-5 @2xl:col-span-2 @6xl:col-span-1" aria-labelledby="t-materials">
           <PanelTitle id="t-materials" icon={Library} title="Неделя" sub="Неделя начинается с воскресенья" href="/teacher/materials" linkLabel="Библиотека" />
           <div className="mt-3 flex justify-between rounded-[18px] border border-[rgba(246,230,204,0.1)] bg-[rgba(4,31,36,0.35)] px-3 py-3">
             {data.weekDays.map((d) => (
