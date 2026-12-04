@@ -4,10 +4,12 @@ import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
+import { demoBlocked } from "@/server/services/demo"
 
 // ─── Create course ────────────────────────────────────────────────────────────
 
 export async function createCourse(formData: FormData) {
+  { const blocked = await demoBlocked(); if (blocked) return { success: false as const, error: blocked } }
   const session = await auth()
   if (!session?.user || session.user.role !== "TEACHER") {
     return { success: false as const, error: "Нет доступа" }
@@ -49,6 +51,7 @@ export async function createCourse(formData: FormData) {
 // ─── Update course ────────────────────────────────────────────────────────────
 
 export async function updateCourse(courseId: string, formData: FormData) {
+  { const blocked = await demoBlocked(); if (blocked) return { success: false as const, error: blocked } }
   const session = await auth()
   if (!session?.user || session.user.role !== "TEACHER") {
     return { success: false as const, error: "Нет доступа" }
@@ -77,6 +80,7 @@ export async function updateCourse(courseId: string, formData: FormData) {
 // ─── Publish / unpublish ──────────────────────────────────────────────────────
 
 export async function publishCourse(courseId: string) {
+  { const blocked = await demoBlocked(); if (blocked) return { success: false as const, error: blocked } }
   const session = await auth()
   if (!session?.user || session.user.role !== "TEACHER") {
     return { success: false as const, error: "Нет доступа" }
@@ -92,6 +96,7 @@ export async function publishCourse(courseId: string) {
 }
 
 export async function unpublishCourse(courseId: string) {
+  { const blocked = await demoBlocked(); if (blocked) return { success: false as const, error: blocked } }
   const session = await auth()
   if (!session?.user || session.user.role !== "TEACHER") {
     return { success: false as const, error: "Нет доступа" }
@@ -109,6 +114,7 @@ export async function unpublishCourse(courseId: string) {
 // ─── Delete course (soft) ─────────────────────────────────────────────────────
 
 export async function deleteCourse(courseId: string) {
+  { const blocked = await demoBlocked(); if (blocked) return { success: false as const, error: blocked } }
   const session = await auth()
   if (!session?.user || session.user.role !== "TEACHER") {
     return { success: false as const, error: "Нет доступа" }
@@ -125,6 +131,7 @@ export async function deleteCourse(courseId: string) {
 // ─── Add lesson to course ─────────────────────────────────────────────────────
 
 export async function addLessonToCourse(courseId: string, lessonId: string) {
+  { const blocked = await demoBlocked(); if (blocked) return { success: false as const, error: blocked } }
   const session = await auth()
   if (!session?.user || session.user.role !== "TEACHER") {
     return { success: false as const, error: "Нет доступа" }
@@ -154,6 +161,7 @@ export async function addLessonToCourse(courseId: string, lessonId: string) {
 // ─── Remove lesson from course ────────────────────────────────────────────────
 
 export async function removeLessonFromCourse(courseId: string, lessonId: string) {
+  { const blocked = await demoBlocked(); if (blocked) return { success: false as const, error: blocked } }
   const session = await auth()
   if (!session?.user || session.user.role !== "TEACHER") {
     return { success: false as const, error: "Нет доступа" }
@@ -175,15 +183,14 @@ export async function reorderCourseLessons(courseId: string, orderedLessonIds: s
     return { success: false as const, error: "Нет доступа" }
   }
   try {
-    await db.$transaction(
-      orderedLessonIds.map((lessonId, idx) =>
-        db.lessonCoursePosition.updateMany({
-          where: { courseId, lessonId },
-          data: { position: idx },
-        })
-      )
-    )
+    // 20+ lessons on a busy database need more than the default 5 seconds
+    await db.$transaction(async (tx) => {
+      for (const [idx, lessonId] of orderedLessonIds.entries()) {
+        await tx.lessonCoursePosition.updateMany({ where: { courseId, lessonId }, data: { position: idx } })
+      }
+    }, { maxWait: 20_000, timeout: 60_000 })
     revalidatePath(`/teacher/courses/${courseId}`)
+    revalidatePath("/student", "layout")
     return { success: true as const }
   } catch {
     return { success: false as const, error: "Ошибка" }

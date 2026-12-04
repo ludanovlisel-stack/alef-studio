@@ -1,12 +1,12 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { assignLessonToStudent, unassignLessonFromStudent } from "@/server/actions/lessons"
+import { assignLessonToStudent, unassignLessonFromStudent, reorderStudentLessons } from "@/server/actions/lessons"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { toast } from "sonner"
 import { getLevelLabel } from "@/lib/utils"
-import { Plus, Trash2, BookOpen, ChevronDown, ChevronUp } from "lucide-react"
+import { Plus, Trash2, ChevronDown, ChevronUp, ArrowUp, ArrowDown } from "lucide-react"
 
 type Level = "ZERO" | "ALEF" | "ALEF_PLUS" | "BET" | "GIMEL" | "DALET" | "HE" | "YAEL"
 
@@ -65,13 +65,30 @@ export function LessonAssignPanel({ studentId, allLessons, assignments: initialA
     })
   }
 
+  // Swap with the neighbour and save at once; on failure the old order comes back
+  function handleMove(idx: number, dir: -1 | 1) {
+    const to = idx + dir
+    if (to < 0 || to >= assignments.length) return
+    const before = assignments
+    const next = [...assignments]
+    ;[next[idx], next[to]] = [next[to], next[idx]]
+    setAssignments(next)
+    startTransition(async () => {
+      const res = await reorderStudentLessons(studentId, next.map((a) => a.lessonId))
+      if (!res.success) {
+        setAssignments(before)
+        toast.error(res.error ?? "Не удалось сохранить порядок")
+      }
+    })
+  }
+
   return (
     <div className="bg-card border rounded-xl p-5">
       <div className="flex items-center justify-between mb-3">
         <div>
           <h2 className="text-sm font-semibold text-foreground">Уроки ученика</h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {assignments.length} назначено
+            {assignments.length} назначено{assignments.length > 1 ? " · порядок меняется стрелками ↑↓" : ""}
           </p>
         </div>
         <Button
@@ -88,9 +105,31 @@ export function LessonAssignPanel({ studentId, allLessons, assignments: initialA
       {/* Assigned list */}
       {assignments.length > 0 ? (
         <div className="space-y-1.5 mb-3">
-          {assignments.map((a) => (
+          {assignments.map((a, idx) => (
             <div key={a.lessonId} className="flex items-center gap-2 p-2 rounded-lg bg-muted/40">
-              <BookOpen className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              <div className="flex flex-col shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleMove(idx, -1)}
+                  disabled={idx === 0}
+                  aria-label="Поднять урок выше"
+                  title="Выше"
+                  className="p-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-25 disabled:hover:bg-transparent"
+                >
+                  <ArrowUp className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMove(idx, 1)}
+                  disabled={idx === assignments.length - 1}
+                  aria-label="Опустить урок ниже"
+                  title="Ниже"
+                  className="p-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-25 disabled:hover:bg-transparent"
+                >
+                  <ArrowDown className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <span className="text-xs text-muted-foreground w-5 text-center font-mono shrink-0">{idx + 1}</span>
               <span className="flex-1 text-sm truncate">{a.lesson.titleRu}</span>
               <Badge variant="secondary" className="text-xs shrink-0">
                 {getLevelLabel(a.lesson.level, "ru")}

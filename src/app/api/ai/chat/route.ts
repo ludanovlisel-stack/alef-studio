@@ -1,7 +1,10 @@
-export const runtime = "edge"
+// Edge runtime is deprecated in Next.js 16; route runs as Node.js serverless.
+// Vercel Hobby cap is 10s — we self-abort the Anthropic stream at 8s so the
+// function always finishes cleanly before Vercel kills it hard.
+export const maxDuration = 10
 
 import { NextRequest, NextResponse } from "next/server"
-import { getToken } from "next-auth/jwt"
+import { edgeAuth } from "@/auth/edge"
 import Anthropic from "@anthropic-ai/sdk"
 
 const MODEL = "claude-haiku-5-5"
@@ -11,13 +14,13 @@ const HEBREW_TUTOR_SYSTEM = `Ты — ИИ-ассистент для препо�
 Правила:
 - Отвечай на русском языке, если явно не попросили иначе
 - Иврит пиши с огласовками (никуд) когда это учебный контекст
-- Уровни: ZERO (абсолютный ноль) → ALEF → ALEF_PLUS → BET → GIMEL → DALET → HE → YAEL
+- Уровни: ZERO (абсолютный ноль) → ALEF → ALEF_PLUS → BET → GIMEL → DALET → HE. YAEL/YAELNET — это экзамен, а не уровень
 - Будь кратким и точным
 - Для примеров иврита используй транслитерацию в скобках`
 
 export async function POST(req: NextRequest) {
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET! })
-  if (!token || token.role !== "TEACHER") {
+  const session = await edgeAuth()
+  if (!session?.user || session.user.role !== "TEACHER") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }
 
@@ -84,7 +87,7 @@ export async function POST(req: NextRequest) {
 
   const stream = await client.messages.create({
     model: MODEL,
-    max_tokens: 1200,
+    max_tokens: 3000,
     system,
     messages: dedupedMessages,
     stream: true,
@@ -93,18 +96,37 @@ export async function POST(req: NextRequest) {
   const encoder = new TextEncoder()
   const readable = new ReadableStream({
     async start(controller) {
+      const enqueue = (chunk: string) => {
+        try { controller.enqueue(encoder.encode(chunk)) } catch { /* closed */ }
+      }
+
+      // Keep-alive pings every 2s so the connection doesn't look idle.
+      let heartbeat: ReturnType<typeof setInterval> | null = setInterval(() => {
+        enqueue(": ping\n\n")
+      }, 2000)
+
+      // Self-abort at 8s so we always finish before Vercel's 10s hard kill.
+      // This gives the user a clean partial answer instead of a broken stream.
+      let timedOut = false
+      const budgetTimer = setTimeout(() => { timedOut = true }, 8000)
+
       try {
         for await (const event of stream) {
+          if (timedOut) {
+            enqueue(`data: ${JSON.stringify({ text: "\n\n*(ответ сокращён — превышен лимит времени)*" })}\n\n`)
+            break
+          }
           if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-            const data = `data: ${JSON.stringify({ text: event.delta.text })}\n\n`
-            controller.enqueue(encoder.encode(data))
+            enqueue(`data: ${JSON.stringify({ text: event.delta.text })}\n\n`)
           }
         }
-        controller.enqueue(encoder.encode("data: [DONE]\n\n"))
+        enqueue("data: [DONE]\n\n")
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Ошибка ИИ"
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ error: msg })}\n\n`))
+        enqueue(`data: ${JSON.stringify({ error: msg })}\n\n`)
       } finally {
+        clearTimeout(budgetTimer)
+        if (heartbeat) { clearInterval(heartbeat); heartbeat = null }
         controller.close()
       }
     },

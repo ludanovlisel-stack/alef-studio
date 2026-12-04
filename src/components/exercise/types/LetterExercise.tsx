@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import type { LetterExerciseContent, LetterExerciseAnswer } from "@/types/exercise"
+import { sameAnswer } from "@/lib/exercise-check"
 import { cn } from "@/lib/utils"
 
 interface Props {
@@ -17,7 +18,7 @@ export default function LetterExercise({ content, correctAnswer, onAnswer, showR
   const [value, setValue] = useState(userAnswer?.answer ?? "")
   const [selected, setSelected] = useState<string | null>(null)
 
-  const isCorrect = showResult && value.trim() === correctAnswer.answer.trim()
+  const isCorrect = showResult && sameAnswer(value, correctAnswer.answer)
 
   if (content.mode === "identify") {
     return (

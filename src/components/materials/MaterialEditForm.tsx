@@ -29,7 +29,7 @@ interface Material {
   fileSize: number | null
 }
 
-const LEVELS: HebrewLevel[] = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE", "YAEL"]
+const LEVELS: HebrewLevel[] = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"]
 
 function FilePreview({ material }: { material: Material }) {
   if (!material.storageUrl) return null
@@ -169,7 +169,7 @@ export function MaterialEditForm({ material, allFolders = [] }: { material: Mate
           id: material.id,
           title,
           folder: folder.trim() || null,
-          level: level as HebrewLevel | null,
+          level: (level === "" ? null : level) as HebrewLevel | null,
           topics,
           tags,
           isPublic,

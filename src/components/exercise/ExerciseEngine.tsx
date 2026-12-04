@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react"
 import type { ExerciseData } from "@/types/exercise"
 import { submitExerciseAttempt } from "@/server/actions/exercises"
+import { checkAnswer } from "@/lib/exercise-check"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { EXERCISE_TYPE_LABELS } from "@/types/exercise"
@@ -22,14 +23,17 @@ import Dialogue from "./types/Dialogue"
 import Written from "./types/Written"
 import SentenceBuild from "./types/SentenceBuild"
 import Listening from "./types/Listening"
+import { nikud } from "@/components/ui/nikud-text"
 
 interface ExerciseEngineProps {
   exercise: ExerciseData
   isPreview?: boolean
   lessonAttemptId?: string
-  onComplete?: (result: { isCorrect: boolean; score: number }) => void
+  onComplete?: (result: { isCorrect: boolean; score: number; answer?: unknown }) => void
   showNext?: boolean
   onNext?: () => void
+  /** Generated practice tasks are not stored in the DB: check them in the browser */
+  localCheck?: boolean
 }
 
 export default function ExerciseEngine({
@@ -39,6 +43,7 @@ export default function ExerciseEngine({
   onComplete,
   showNext,
   onNext,
+  localCheck = false,
 }: ExerciseEngineProps) {
   const [userAnswer, setUserAnswer] = useState<unknown>(null)
   const [result, setResult] = useState<{ isCorrect: boolean; score: number; explanation?: string | null } | null>(null)
@@ -51,6 +56,13 @@ export default function ExerciseEngine({
   async function handleSubmit() {
     if (userAnswer === null) {
       toast.error("Выберите или введите ответ")
+      return
+    }
+
+    if (localCheck) {
+      const r = checkAnswer(exercise.type, exercise.content as never, exercise.correctAnswer as never, userAnswer)
+      setResult({ ...r, explanation: exercise.explanation })
+      onComplete?.({ ...r, answer: userAnswer })
       return
     }
 
@@ -111,7 +123,7 @@ export default function ExerciseEngine({
       <div className="px-5 py-3 border-b border-border bg-muted/20 flex items-center justify-between">
         <div>
           {exercise.titleRu && (
-            <h3 className="font-medium text-foreground text-sm">{exercise.titleRu}</h3>
+            <h3 className="font-medium text-foreground text-sm">{nikud(exercise.titleRu)}</h3>
           )}
           <p className="text-xs text-muted-foreground">
             {EXERCISE_TYPE_LABELS[exercise.type]}
@@ -132,7 +144,7 @@ export default function ExerciseEngine({
       {/* Body */}
       <div className="p-4 sm:p-5">
         {exercise.instructions && (
-          <p className="text-sm text-muted-foreground mb-4 italic">{exercise.instructions}</p>
+          <p className="text-sm text-muted-foreground mb-4 italic">{nikud(exercise.instructions)}</p>
         )}
 
         {renderExercise() ?? (
@@ -155,7 +167,7 @@ export default function ExerciseEngine({
               )}
             </div>
             {result.explanation && (
-              <p className="text-sm text-muted-foreground">{result.explanation}</p>
+              <p className="text-sm text-muted-foreground">{nikud(result.explanation)}</p>
             )}
             {showNext && onNext && (
               <Button size="sm" onClick={onNext}>

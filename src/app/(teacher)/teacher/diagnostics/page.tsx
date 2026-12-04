@@ -4,7 +4,7 @@ import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
 import { getLevelLabel } from "@/lib/utils"
-import { CheckCircle2, Clock, AlertCircle, ChevronRight } from "lucide-react"
+import { CheckCircle2, Clock, AlertCircle, ChevronRight, ListChecks, Presentation } from "lucide-react"
 import Link from "next/link"
 import { DiagnosticAdjust } from "@/components/teacher/DiagnosticAdjust"
 
@@ -56,6 +56,15 @@ export default async function TeacherDiagnosticsPage() {
         <p className="text-muted-foreground text-sm mt-1">
           Результаты вступительного теста и корректировка уровня
         </p>
+        <div className="flex flex-wrap gap-2 mt-4">
+          {/* For a trial lesson in Google Meet: the test on a shared screen, nothing saved */}
+          <a href="/show/diagnostic" target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+            <Presentation className="h-4 w-4" /> Провести с учеником
+          </a>
+          <Link href="/teacher/diagnostics/questions" className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium hover:bg-muted">
+            <ListChecks className="h-4 w-4" /> Вопросы диагностики
+          </Link>
+        </div>
       </div>
 
       {/* Completed */}

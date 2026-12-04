@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 import {
   generateLessonContent,
+  getLessonWriters,
   generateExercises,
   generateFlashcards,
   getTeacherLessons,
@@ -18,6 +19,8 @@ import {
   getStudentsForAI,
   createLessonFromChat,
 } from "@/server/actions/ai"
+import { generateFullLessonSteps } from "@/lib/generate-lesson-client"
+import { CHATGPT_EFFORTS, isRetryableWriterError } from "@/lib/writer-effort"
 
 type Lesson = { id: string; titleRu: string; level: string; status: string }
 type Material = { id: string; title: string; type: string; extractedText: string | null; folder: string | null }
@@ -65,6 +68,9 @@ export function AIPanel() {
 
   // Full-lesson streaming state
   const [isGenerating, setIsGenerating] = useState(false)
+  // Who writes the lesson text (full lesson and content tabs); ChatGPT only when its key is set
+  const [writer, setWriter] = useState<"claude" | "chatgpt">("claude")
+  const [chatgptReady, setChatgptReady] = useState(false)
   const [generateStatus, setGenerateStatus] = useState("")
 
   // Chat state
@@ -126,9 +132,13 @@ export function AIPanel() {
   useEffect(() => {
     getTeacherLessons().then((ls) => {
       setLessons(ls)
-      if (ls[0]) { setLessonId(ls[0].id); setLevel(ls[0].level) }
+      // «Переделать с ИИ» on a lesson page opens the panel on that lesson
+      const wanted = new URLSearchParams(window.location.search).get("lessonId")
+      const first = ls.find((l) => l.id === wanted) ?? ls[0]
+      if (first) { setLessonId(first.id); setLevel(first.level); if (wanted === first.id) setTopic(first.titleRu) }
       setLoadingLessons(false)
     })
+    getLessonWriters().then((w) => setChatgptReady(w.chatgpt)).catch(() => {})
     getMaterialsForAI().then(setMaterials)
     getStudentsForAI().then(setStudents)
     // Load general chat history on first mount
@@ -198,65 +208,32 @@ export function AIPanel() {
 
     if (tab === "full") {
       setIsGenerating(true)
-      setGenerateStatus("Подготовка...")
-
-      fetch("/api/ai/generate-full", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lessonId, topic, level, exCount, fcCount, materialContext }),
-      }).then(async (response) => {
-        if (!response.ok || !response.body) {
-          const errText = await response.text().catch(() => "Ошибка сервера")
-          setResult({ ok: false, msg: errText })
-          setIsGenerating(false)
-          return
-        }
-
-        const reader = response.body.getReader()
-        const decoder = new TextDecoder()
-        let buffer = ""
-
-        while (true) {
-          const { done, value } = await reader.read()
-          if (done) break
-          buffer += decoder.decode(value, { stream: true })
-          const lines = buffer.split("\n")
-          buffer = lines.pop() ?? ""
-
-          for (const line of lines) {
-            if (!line.startsWith("data: ")) continue
-            const payload = line.slice(6).trim()
-            if (!payload) continue
-            try {
-              const data = JSON.parse(payload) as {
-                type: string; text?: string; step?: number
-                blocksCount?: number; count?: number
-                exercisesCount?: number; flashcardsCount?: number
-                error?: string
-              }
-              if (data.type === "status" && data.text) {
-                setGenerateStatus(data.text)
-              } else if (data.type === "done") {
-                setResult({ ok: true, msg: `Урок готов: ${data.blocksCount} блоков · ${data.exercisesCount} упражнений · ${data.flashcardsCount} карточек` })
-                setIsGenerating(false)
-              } else if (data.type === "error") {
-                setResult({ ok: false, msg: data.error ?? "Ошибка генерации" })
-                setIsGenerating(false)
-              }
-            } catch { /* skip malformed event */ }
-          }
-        }
-        setIsGenerating(false)
-      }).catch((err: unknown) => {
-        setResult({ ok: false, msg: err instanceof Error ? err.message : "Ошибка сети" })
-        setIsGenerating(false)
-      })
+      setGenerateStatus("Начинаю...")
+      generateFullLessonSteps({ lessonId, topic, level, exCount, fcCount, materialContext, writer, replace: true }, (text) => setGenerateStatus(text))
+        .then((r) => setResult({ ok: true, msg: `Урок готов: ${r.blocksCount} блоков · ${r.exercisesCount} упражнений · ${r.flashcardsCount} карточек` }))
+        .catch((err: unknown) => setResult({ ok: false, msg: err instanceof Error ? err.message : "Ошибка генерации" }))
+        .finally(() => setIsGenerating(false))
       return
     }
 
     startTransition(async () => {
       if (tab === "content") {
-        const res = await generateLessonContent({ lessonId, topic, level })
+        // ChatGPT may not finish a long lesson within the server's 5 minutes: then it tries again, thinking less
+        const efforts = writer === "chatgpt" ? CHATGPT_EFFORTS : (["high"] as const)
+        let res: Awaited<ReturnType<typeof generateLessonContent>> = { success: false, error: "ChatGPT не успел написать урок. Попробуйте ещё раз или выберите Claude." }
+        for (let i = 0; i < efforts.length; i++) {
+          if (i > 0) setResult({ ok: true, msg: "Урок получился длинным — ChatGPT пишет его ещё раз, быстрее..." })
+          try {
+            res = await generateLessonContent({ lessonId, topic, level, writer, effort: efforts[i] })
+          } catch (err) {
+            // The server was cut off: the call itself fails
+            const message = err instanceof Error ? err.message : String(err)
+            res = { success: false, error: isRetryableWriterError(message) || writer === "chatgpt" ? "ChatGPT не успел написать урок. Попробуйте ещё раз или выберите Claude." : message }
+            if (writer === "chatgpt") continue
+            break
+          }
+          if (res.success || !isRetryableWriterError(res.error ?? "")) break
+        }
         if (res.success) {
           setResult({ ok: true, msg: `Контент сохранён (${(res.blocks?.length ?? 0)} блоков)` })
         } else {
@@ -317,11 +294,12 @@ export function AIPanel() {
     })
 
     const abortCtrl = new AbortController()
-    // Reset silence timer each time data arrives — abort if silent for 45s
+    // Reset silence timer each time data arrives — abort if silent for 15s
+    // (server sends heartbeat pings every 2s, so 15s means a real dead connection)
     let silenceTimer: ReturnType<typeof setTimeout> | null = null
     const resetSilence = () => {
       if (silenceTimer) clearTimeout(silenceTimer)
-      silenceTimer = setTimeout(() => abortCtrl.abort(), 45000)
+      silenceTimer = setTimeout(() => abortCtrl.abort(), 15000)
     }
     resetSilence()
 
@@ -825,6 +803,37 @@ export function AIPanel() {
             </div>
           </div>
 
+          {/* Who writes the lesson text */}
+          {(tab === "full" || tab === "content") && (
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-1.5">Кто пишет текст урока</label>
+              <div className="grid grid-cols-2 gap-2 p-1 bg-muted rounded-xl">
+                {([
+                  { value: "claude", label: "Claude" },
+                  { value: "chatgpt", label: "ChatGPT" },
+                ] as const).map(({ value, label }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    disabled={isPending || isGenerating || (value === "chatgpt" && !chatgptReady)}
+                    onClick={() => setWriter(value)}
+                    className={cn(
+                      "py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
+                      writer === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                {chatgptReady
+                  ? tab === "full" ? "Упражнения и карточки в любом случае делает Claude — по новому тексту урока" : "Текст урока будет написан заново и заменит старый"
+                  : "ChatGPT пока не подключён: нужен ключ OpenAI в настройках сайта"}
+              </p>
+            </div>
+          )}
+
           {/* Topic */}
           <div>
             <label className="block text-sm font-medium text-foreground mb-1.5">
@@ -986,7 +995,7 @@ export function AIPanel() {
 
           <p className="text-xs text-muted-foreground text-center">
             {tab === "full"
-              ? "Контент, упражнения и карточки заменят существующие в этом уроке"
+              ? "Контент, упражнения и карточки заменят существующие в этом уроке (старые упражнения и карточки скрываются)"
               : tab === "content"
               ? "Контент будет сохранён в урок и заменит существующий"
               : tab === "exercises"

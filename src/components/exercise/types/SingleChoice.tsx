@@ -4,6 +4,7 @@ import { useState } from "react"
 import type { SingleChoiceContent, SingleChoiceAnswer } from "@/types/exercise"
 import { cn } from "@/lib/utils"
 import { CheckCircle2, XCircle } from "lucide-react"
+import { nikud } from "@/components/ui/nikud-text"
 
 interface Props {
   content: SingleChoiceContent
@@ -25,9 +26,9 @@ export default function SingleChoice({ content, correctAnswer, onAnswer, showRes
 
   return (
     <div className="space-y-3">
-      <p className="font-medium text-foreground leading-relaxed">{content.question}</p>
+      <p className="font-medium text-foreground leading-relaxed">{nikud(content.question)}</p>
       {content.questionHe && (
-        <p className="text-muted-foreground hebrew-text text-lg" dir="rtl">{content.questionHe}</p>
+        <p className="font-hebrew text-[26px] font-medium leading-relaxed text-foreground" dir="rtl">{nikud(content.questionHe)}</p>
       )}
       <div className="space-y-2 mt-4">
         {content.options.map((opt) => {
@@ -46,7 +47,7 @@ export default function SingleChoice({ content, correctAnswer, onAnswer, showRes
                 "w-full text-left px-4 py-3 rounded-lg border text-sm transition-all",
                 isCorrectShown && "border-green-500 bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-200",
                 isWrong && "border-red-400 bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200",
-                isSelected && !showResult && "border-primary bg-primary/5",
+                isSelected && !showResult && "border-primary bg-primary text-primary-foreground font-semibold shadow-sm",
                 !isSelected && !showResult && "border-border hover:border-primary/50 hover:bg-muted/50",
                 (disabled || showResult) && "cursor-default"
               )}
@@ -54,7 +55,7 @@ export default function SingleChoice({ content, correctAnswer, onAnswer, showRes
               <span className="flex items-center gap-2">
                 {isCorrectShown && <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />}
                 {isWrong && <XCircle className="w-4 h-4 text-red-500 shrink-0" />}
-                {opt}
+                {nikud(opt)}
               </span>
             </button>
           )

@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import type { DragOrderContent, DragOrderAnswer } from "@/types/exercise"
+import { shuffle, stableShuffle } from "@/lib/shuffle"
 import { cn } from "@/lib/utils"
 import { GripVertical, RotateCcw } from "lucide-react"
 
@@ -16,7 +17,7 @@ interface Props {
 
 export default function DragOrder({ content, correctAnswer, onAnswer, showResult, userAnswer, disabled }: Props) {
   const [order, setOrder] = useState<string[]>(
-    userAnswer?.order ?? [...content.words].sort(() => Math.random() - 0.5)
+    userAnswer?.order ?? stableShuffle(content.words, true)
   )
   const [dragging, setDragging] = useState<number | null>(null)
 
@@ -41,7 +42,7 @@ export default function DragOrder({ content, correctAnswer, onAnswer, showResult
   }
 
   function reset() {
-    const shuffled = [...content.words].sort(() => Math.random() - 0.5)
+    const shuffled = shuffle(content.words)
     setOrder(shuffled)
     onAnswer({ order: shuffled })
   }

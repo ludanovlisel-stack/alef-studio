@@ -52,8 +52,7 @@ export default async function StudentsPage({
     if (level === "ZERO") return "с нуля";
     if (["ALEF", "ALEF_PLUS"].includes(level)) return "Алеф";
     if (["BET", "GIMEL"].includes(level)) return "Бет–Гимел";
-    if (["DALET", "HE"].includes(level)) return "Дalet–hэй";
-    if (level === "YAEL") return "YAEL";
+    if (["DALET", "HE"].includes(level)) return "Далет–Хей";
     return "Взрослые 20+";
   }
 

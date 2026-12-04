@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { db } from "@/server/db";
+import { inquiryMessage, notifyTeachers } from "@/server/services/notify";
 
 export async function POST(req: NextRequest) {
   try {
@@ -14,7 +15,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.redirect(new URL("/?error=validation", req.url));
     }
 
-    await db.inquiry.create({
+    const inquiry = await db.inquiry.create({
       data: {
         name,
         email,
@@ -24,6 +25,8 @@ export async function POST(req: NextRequest) {
         status: "NEW",
       },
     });
+    // The teacher hears about a new trial-lesson request right away, in Telegram
+    after(() => notifyTeachers("bookings", inquiryMessage(inquiry)));
 
     return NextResponse.redirect(new URL("/?submitted=true", req.url));
   } catch (error) {

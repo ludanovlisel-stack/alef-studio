@@ -1,0 +1,137 @@
+"use client"
+
+import { useCallback, useEffect, useRef, useState } from "react"
+import { toast } from "sonner"
+import { Loader2, MessageCircle, Send } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { getThread, sendMessage, type ChatMessage } from "@/server/actions/messages"
+
+interface Props {
+  /** The teacher's view of one student's thread; a student's own thread needs none */
+  studentId?: string
+  viewerIsTeacher: boolean
+  myInitial: string
+  otherInitial: string
+  emptyText: string
+  placeholder?: string
+  className?: string
+}
+
+const POLL_MS = 15_000
+const timeFmt = new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit" })
+const dayFmt = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long" })
+
+function stamp(iso: string) {
+  const d = new Date(iso)
+  const today = new Date()
+  const sameDay = d.toDateString() === today.toDateString()
+  return sameDay ? timeFmt.format(d) : `${dayFmt.format(d)}, ${timeFmt.format(d)}`
+}
+
+/** A chat between a student and the teacher: newest at the bottom, checked for new messages every few seconds */
+export function ChatThread({ studentId, viewerIsTeacher, myInitial, otherInitial, emptyText, placeholder, className }: Props) {
+  const [messages, setMessages] = useState<ChatMessage[] | null>(null)
+  const [text, setText] = useState("")
+  const [sending, setSending] = useState(false)
+  const listRef = useRef<HTMLDivElement>(null)
+  const lastId = useRef<string | null>(null)
+
+  const load = useCallback(() => {
+    getThread(studentId).then((res) => setMessages(res ?? [])).catch(() => {})
+  }, [studentId])
+
+  useEffect(() => {
+    load()
+    const timer = setInterval(() => { if (document.visibilityState === "visible") load() }, POLL_MS)
+    return () => clearInterval(timer)
+  }, [load])
+
+  // Keep the newest message in view when one arrives
+  useEffect(() => {
+    const last = messages?.[messages.length - 1]?.id ?? null
+    if (last && last !== lastId.current && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight
+    lastId.current = last
+  }, [messages])
+
+  async function send() {
+    const value = text.trim()
+    if (!value || sending) return
+    setSending(true)
+    const res = await sendMessage(value, studentId)
+    setSending(false)
+    if (!res.success) {
+      toast.error(res.error)
+      return
+    }
+    setText("")
+    setMessages((prev) => [...(prev ?? []), res.message])
+  }
+
+  return (
+    <div className={cn("flex min-h-0 flex-col", className)}>
+      <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto scrollbar-thin pe-1">
+        {messages === null ? (
+          <div className="flex flex-1 items-center justify-center gap-2 py-6 text-sm text-ink-3"><Loader2 className="h-4 w-4 animate-spin" /> Загружаю…</div>
+        ) : messages.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-neutral-soft text-ink-2"><MessageCircle className="h-5 w-5" /></span>
+            <p className="max-w-[34ch] text-sm text-ink-3">{emptyText}</p>
+          </div>
+        ) : (
+          messages.map((m) => {
+            const mine = m.fromTeacher === viewerIsTeacher
+            return (
+              <div key={m.id} className={cn("flex items-start gap-2.5", mine && "flex-row-reverse")}>
+                <span className={cn("mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold", mine ? "bg-mint" : "bg-course")}>
+                  {mine ? myInitial : otherInitial}
+                </span>
+                <div className={cn("min-w-0 max-w-[85%]", mine && "text-end")}>
+                  <div
+                    dir="auto"
+                    className={cn(
+                      "whitespace-pre-wrap break-words rounded-[18px] px-3.5 py-2.5 text-start text-[13.5px] leading-snug text-ink",
+                      mine ? "rounded-se-[6px] bg-shell" : "rounded-ss-[6px] bg-neutral-soft",
+                    )}
+                  >
+                    {m.text}
+                  </div>
+                  <p className="mt-1 text-[11px] text-ink-3">{stamp(m.createdAt)}</p>
+                </div>
+              </div>
+            )
+          })
+        )}
+      </div>
+
+      <form
+        onSubmit={(e) => { e.preventDefault(); send() }}
+        className="mt-3 flex items-end gap-2 rounded-[22px] border border-line ps-4 pe-1 py-1 focus-within:border-ink-3"
+      >
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault()
+              send()
+            }
+          }}
+          rows={Math.min(4, Math.max(1, text.split("\n").length))}
+          dir="auto"
+          maxLength={4000}
+          placeholder={placeholder ?? "Написать сообщение…"}
+          aria-label="Сообщение"
+          className="min-h-9 flex-1 resize-none bg-transparent py-2 text-base text-ink outline-none placeholder:text-ink-3 md:text-sm"
+        />
+        <button
+          type="submit"
+          disabled={sending || !text.trim()}
+          aria-label="Отправить"
+          className="mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-colors hover:bg-ink-hover disabled:opacity-40"
+        >
+          {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+        </button>
+      </form>
+    </div>
+  )
+}

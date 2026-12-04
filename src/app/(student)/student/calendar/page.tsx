@@ -3,13 +3,16 @@ export const dynamic = "force-dynamic"
 import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
-import { Calendar, Clock, BookOpen, ChevronLeft, ChevronRight } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import { Calendar, Clock, ChevronLeft, ChevronRight } from "lucide-react"
+import { BookingPicker } from "@/components/calendar/BookingPicker"
+import { LocalTime } from "@/components/calendar/LocalTime"
 
 export const metadata = { title: "Мой календарь" }
 
 const EVENT_LABELS: Record<string, { label: string; color: string }> = {
   LESSON: { label: "Урок", color: "bg-violet-100 text-violet-700" },
+  MAKEUP: { label: "Замена", color: "bg-violet-100 text-violet-700" },
+  TRIAL: { label: "Пробный", color: "bg-violet-100 text-violet-700" },
   HOMEWORK_DUE: { label: "Дедлайн ДЗ", color: "bg-orange-100 text-orange-700" },
   TEST: { label: "Тест", color: "bg-blue-100 text-blue-700" },
   OTHER: { label: "Другое", color: "bg-gray-100 text-gray-700" },
@@ -19,7 +22,8 @@ const MONTH_NAMES = [
   "Январь","Февраль","Март","Апрель","Май","Июнь",
   "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь",
 ]
-const DAY_NAMES = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"]
+// The week starts on Sunday, as in Israel
+const DAY_NAMES = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"]
 
 interface Props {
   searchParams: Promise<{ y?: string; m?: string }>
@@ -34,8 +38,11 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
 
   const sp = await searchParams
   const now = new Date()
-  const year = Number(sp.y) || now.getFullYear()
-  const month = Number(sp.m) ?? now.getMonth()   // 0-based
+  // Without ?y=&m= (the sidebar link) the current month; anything out of range falls back too
+  const y = parseInt(sp.y ?? "", 10)
+  const m = parseInt(sp.m ?? "", 10)
+  const year = y >= 2000 && y <= 2100 ? y : now.getFullYear()
+  const month = m >= 0 && m <= 11 ? m : now.getMonth()   // 0-based
 
   const startOfMonth = new Date(year, month, 1)
   const endOfMonth = new Date(year, month + 1, 0, 23, 59, 59)
@@ -43,6 +50,7 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
   const events = await db.calendarEvent.findMany({
     where: {
       studentId: student.id,
+      status: { not: "CANCELLED" },
       startAt: { gte: startOfMonth, lte: endOfMonth },
     },
     orderBy: { startAt: "asc" },
@@ -50,8 +58,8 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
 
   // Build grid
   const firstDay = startOfMonth.getDay() // 0=Sun
-  // Adjust for Mon-start: Sun=6, Mon=0
-  const startOffset = (firstDay === 0 ? 6 : firstDay - 1)
+  // Sunday-start week, as in Israel
+  const startOffset = firstDay
   const daysInMonth = endOfMonth.getDate()
 
   // Events by day
@@ -71,7 +79,11 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
     <div className="p-6 max-w-3xl mx-auto">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-foreground">Мой календарь</h1>
-        <p className="text-sm text-muted-foreground mt-1">Расписание уроков и дедлайны</p>
+        <p className="text-sm text-muted-foreground mt-1">Запись на уроки, расписание и дедлайны</p>
+      </div>
+
+      <div className="mb-8">
+        <BookingPicker />
       </div>
 
       {/* Month nav */}
@@ -180,9 +192,9 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
                     </div>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <Clock className="w-3 h-3" />
-                      {date.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}
+                      <LocalTime iso={date.toISOString()} />
                       {ev.endAt && (
-                        <> — {new Date(ev.endAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}</>
+                        <> — <LocalTime iso={new Date(ev.endAt).toISOString()} /></>
                       )}
                     </div>
                     {ev.teacherNote && (

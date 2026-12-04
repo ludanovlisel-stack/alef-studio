@@ -17,6 +17,7 @@
     "db:seed:courses": "dotenv run -f .env.local -- tsx prisma/seed-courses.ts",
     "db:fix:exercises": "dotenv run -f .env.local -- tsx prisma/fix-exercise-formats.ts",
     "db:studio": "prisma studio",
+    "tg:read": "dotenv run -f .env.local -- tsx scripts/telegram-messages.ts",
     "setup": "npm run db:push && npm run db:seed"
   },
   "dependencies": {
@@ -70,6 +71,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
+    "jsonrepair": "^3.15.0",
     "lucide-react": "^1.83.0",
     "next": "16.4.6",
     "next-auth": "^5.0.0-beta.32",

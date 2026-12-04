@@ -1,6 +1,18 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/auth"
 import { db } from "@/server/db"
+import { deleteGoogleEvent, updateGoogleEvent } from "@/lib/google-calendar"
+
+/** Mirror a change into the teacher's Google Calendar; the site stays right even if Google fails */
+async function syncGoogle(userId: string, googleEventId: string | null, change: "delete" | { start?: Date; end?: Date; title?: string }) {
+  if (!googleEventId) return
+  try {
+    if (change === "delete") await deleteGoogleEvent(userId, googleEventId)
+    else await updateGoogleEvent(userId, googleEventId, change)
+  } catch (e) {
+    console.error("[events] google sync", e)
+  }
+}
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth()
@@ -8,6 +20,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const { id } = await params
   const { title, startAt, endAt, status, teacherNote } = await req.json()
+
+  const before = await db.calendarEvent.findFirst({ where: { id, student: { teacher: { userId: session.user.id } } } })
+  if (!before) return NextResponse.json({ ok: true, count: 0 })
 
   const event = await db.calendarEvent.updateMany({
     where: { id, student: { teacher: { userId: session.user.id } } },
@@ -20,6 +35,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     },
   })
 
+  if (status === "CANCELLED" && before.status !== "CANCELLED") {
+    await syncGoogle(session.user.id, before.googleEventId, "delete")
+    await db.calendarEvent.update({ where: { id }, data: { googleEventId: null } })
+  } else if (startAt !== undefined || endAt !== undefined) {
+    await syncGoogle(session.user.id, before.googleEventId, {
+      ...(startAt !== undefined ? { start: new Date(startAt) } : {}),
+      ...(endAt !== undefined ? { end: new Date(endAt) } : {}),
+    })
+  }
+
   return NextResponse.json({ ok: true, count: event.count })
 }
 
@@ -29,6 +54,8 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
 
   const { id } = await params
 
+  const before = await db.calendarEvent.findFirst({ where: { id, student: { teacher: { userId: session.user.id } } } })
+  if (before) await syncGoogle(session.user.id, before.googleEventId, "delete")
   await db.calendarEvent.deleteMany({
     where: { id, student: { teacher: { userId: session.user.id } } },
   })

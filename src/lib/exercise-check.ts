@@ -1,0 +1,128 @@
+// Pure answer checking, shared by the server action and client-only practice tasks
+import type { ExerciseType, ExerciseContent, ExerciseCorrectAnswer } from "@/types/exercise"
+
+/**
+ * A typed answer reduced to what matters: students type Hebrew without vowel points,
+ * skip the final period and may write «е» for «ё». Vowel exercises keep the points (they are the answer).
+ */
+export function normAnswer(s: string | null | undefined, keepNikud = false): string {
+  let t = (s ?? "").normalize("NFC").replace(/[֑-ֽ֯́]/g, "") // cantillation, meteg, stress marks
+  if (!keepNikud) t = t.replace(/[ְ-ׇ]/g, (c) => (c === "־" ? " " : ""))
+  return t
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .replace(/[.,!?;:"'«»„“”״׳()\[\]\-–—־…]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
+/** Same answer once both sides are normalised */
+export function sameAnswer(given: string | null | undefined, expected: string | null | undefined, keepNikud = false) {
+  const e = normAnswer(expected, keepNikud)
+  return e !== "" && normAnswer(given, keepNikud) === e
+}
+
+export function checkAnswer(
+  type: ExerciseType,
+  content: ExerciseContent,
+  correctAnswer: ExerciseCorrectAnswer,
+  userAnswer: unknown
+): { isCorrect: boolean; score: number } {
+  try {
+    switch (type) {
+      case "SINGLE_CHOICE": {
+        const ca = correctAnswer as { answer: string }
+        const ua = userAnswer as { answer: string }
+        const correct = ua?.answer?.trim() === ca.answer?.trim()
+        return { isCorrect: correct, score: correct ? 100 : 0 }
+      }
+
+      case "MULTIPLE_CHOICE": {
+        const ca = correctAnswer as { answers: string[] }
+        const ua = userAnswer as { answers: string[] }
+        const correct = new Set(ca.answers)
+        const given = new Set(ua?.answers ?? [])
+        const hits = [...correct].filter((x) => given.has(x)).length
+        const score = Math.round((hits / correct.size) * 100)
+        return { isCorrect: hits === correct.size && given.size === correct.size, score }
+      }
+
+      case "FILL_BLANK": {
+        const ca = correctAnswer as { answers: string[] }
+        const ua = userAnswer as { answers: string[] }
+        const given = ua?.answers ?? []
+        let hits = 0
+        ca.answers.forEach((ans, i) => {
+          if (sameAnswer(given[i], ans)) hits++
+        })
+        const score = Math.round((hits / ca.answers.length) * 100)
+        return { isCorrect: hits === ca.answers.length, score }
+      }
+
+      case "MATCHING": {
+        const ca = correctAnswer as { pairs: Array<{ left: string; right: string }> }
+        const ua = userAnswer as { pairs: Array<{ left: string; right: string }> }
+        const givenMap = new Map((ua?.pairs ?? []).map((p) => [p.left, p.right]))
+        let hits = 0
+        ca.pairs.forEach((p) => {
+          if (givenMap.get(p.left) === p.right) hits++
+        })
+        const score = Math.round((hits / ca.pairs.length) * 100)
+        return { isCorrect: hits === ca.pairs.length, score }
+      }
+
+      case "DRAG_ORDER":
+      case "SENTENCE_BUILD": {
+        const ca = correctAnswer as { sentence?: string; order?: string[]; alternatives?: string[] }
+        const ua = userAnswer as { sentence?: string; order?: string[] }
+        const userStr = ua?.sentence ?? ua?.order?.join(" ") ?? ""
+        const correctStr = ca?.sentence ?? ca?.order?.join(" ") ?? ""
+        const correct = [correctStr, ...(ca.alternatives ?? [])].some((a) => sameAnswer(userStr, a, true))
+        return { isCorrect: correct, score: correct ? 100 : 0 }
+      }
+
+      case "TRANSLATE":
+      case "ERROR_CORRECTION":
+      case "VERB_FORM":
+      case "LETTER_EXERCISE":
+      case "VOWEL_EXERCISE": {
+        const ca = correctAnswer as { answer?: string; form?: string; correction?: string; alternatives?: string[] }
+        const ua = userAnswer as { answer?: string; form?: string; correction?: string }
+        const correctStr = ca.answer ?? ca.form ?? ca.correction ?? ""
+        const userStr = ua?.answer ?? ua?.form ?? ua?.correction ?? ""
+        // In a vowel exercise the points are the answer itself
+        const keep = type === "VOWEL_EXERCISE"
+        const correct = [correctStr, ...(ca.alternatives ?? [])].some((a) => sameAnswer(userStr, a, keep))
+        return { isCorrect: correct, score: correct ? 100 : 0 }
+      }
+
+      case "DIALOGUE": {
+        const ca = correctAnswer as { answers: string[] }
+        const ua = userAnswer as { answers: string[] }
+        const given = ua?.answers ?? []
+        let hits = 0
+        ca.answers.forEach((ans, i) => {
+          if (sameAnswer(given[i], ans)) hits++
+        })
+        const score = Math.round((hits / ca.answers.length) * 100)
+        return { isCorrect: hits === ca.answers.length, score }
+      }
+
+      case "WRITTEN":
+        // Teacher reviews manually — always pass with 50% score
+        return { isCorrect: true, score: 50 }
+
+      case "LISTENING": {
+        const ca = correctAnswer as { answer: string }
+        const ua = userAnswer as { answer: string }
+        const correct = sameAnswer(ua?.answer, ca.answer)
+        return { isCorrect: correct, score: correct ? 100 : 0 }
+      }
+
+      default:
+        return { isCorrect: false, score: 0 }
+    }
+  } catch {
+    return { isCorrect: false, score: 0 }
+  }
+}

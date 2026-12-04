@@ -1,0 +1,127 @@
+import { unstable_cache } from "next/cache"
+import { db } from "@/server/db"
+import { eventStudent, listGoogleEvents } from "@/lib/google-calendar"
+
+// Lessons open for a student one by one, on the days of the classes: every class in the calendar
+// (booked by the student or added by the teacher) opens the next lesson of their programme on its day.
+// Classes in the teacher's Google Calendar count too, when the student is recognised in them
+// (their email among the guests, or their first name in the title).
+// The first lesson is open from the start; a lesson once started or passed stays open, so it can be redone.
+// The tester's made-up students (demo cabinet) have every lesson open, so the whole site can be checked.
+
+const TZ = "Asia/Jerusalem"
+const day = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" })
+
+export interface LessonAccess {
+  /** The student's lessons in programme order: the course first, then lessons assigned outside it */
+  order: string[]
+  open: Set<string>
+  /** The next class that will open a lesson, if one is booked */
+  nextOpening: Date | null
+}
+
+export async function studentLessonAccess(studentId: string): Promise<LessonAccess> {
+  const now = new Date()
+  const today = day.format(now)
+  const [profile, events] = await Promise.all([
+    db.studentProfile.findUnique({
+      where: { id: studentId },
+      select: {
+        createdAt: true,
+        teacher: { select: { id: true, isDemo: true, userId: true } },
+        enrollments: {
+          where: { isActive: true, course: { deletedAt: null } },
+          orderBy: { enrolledAt: "desc" },
+          take: 1,
+          select: {
+            course: {
+              select: {
+                lessons: {
+                  where: { lesson: { deletedAt: null, status: "PUBLISHED" } },
+                  orderBy: { position: "asc" },
+                  select: { lessonId: true },
+                },
+              },
+            },
+          },
+        },
+        lessonAssignments: {
+          where: { status: { not: "SKIPPED" } },
+          orderBy: [{ position: "asc" }, { assignedAt: "asc" }],
+          select: { lessonId: true, status: true },
+        },
+      },
+    }),
+    db.calendarEvent.findMany({
+      where: { studentId, type: { in: ["LESSON", "MAKEUP"] }, status: { in: ["SCHEDULED", "COMPLETED"] } },
+      orderBy: { startAt: "asc" },
+      select: { startAt: true, lessonId: true, googleEventId: true },
+    }),
+  ])
+  if (!profile) return { order: [], open: new Set(), nextOpening: null }
+
+  const course = profile.enrollments[0]?.course.lessons.map((l) => l.lessonId) ?? []
+  const order = [...new Set([...course, ...profile.lessonAssignments.map((a) => a.lessonId)])]
+
+  if (profile.teacher?.isDemo) return { order, open: new Set(order), nextOpening: null }
+
+  // The site's classes and this student's classes from Google Calendar, without counting one twice
+  const fromSite = new Set(events.map((e) => e.googleEventId).filter(Boolean))
+  const google = (await studentGoogleClasses(profile.teacher.id, profile.teacher.userId, studentId, profile.createdAt))
+    .filter((g) => !fromSite.has(g.id))
+  const classes = [
+    ...events.map((e) => ({ at: e.startAt, lessonId: e.lessonId })),
+    ...google.map((g) => ({ at: new Date(g.start), lessonId: null })),
+  ].sort((a, b) => a.at.getTime() - b.at.getTime())
+
+  const arrived = classes.filter((e) => day.format(e.at) <= today)
+  const open = new Set(order.slice(0, Math.max(1, arrived.length)))
+  for (const a of profile.lessonAssignments) if (a.status === "IN_PROGRESS" || a.status === "COMPLETED") open.add(a.lessonId)
+  for (const e of arrived) if (e.lessonId) open.add(e.lessonId)
+
+  const nextOpening = classes.find((e) => day.format(e.at) > today)?.at ?? null
+  return { order, open, nextOpening }
+}
+
+/** «Откроется 12 декабря» for a closed lesson */
+export function opensLabel(nextOpening: Date | null) {
+  return nextOpening
+    ? `Откроется ${nextOpening.toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: TZ })}`
+    : "Откроется в день занятия"
+}
+
+/** What a closed lesson says: the nearest one gets the date of the next class */
+export function closedLabel(access: LessonAccess, lessonId: string) {
+  const nearest = access.order.find((id) => !access.open.has(id))
+  return lessonId === nearest ? opensLabel(access.nextOpening) : "Откроется в день занятия"
+}
+
+/** The teacher's Google events for a few minutes, so pages do not ask Google on every click */
+const cachedGoogleEvents = unstable_cache(
+  async (teacherUserId: string, fromDay: string) => {
+    const from = new Date(`${fromDay}T00:00:00Z`)
+    const to = new Date(Date.now() + 90 * 86_400_000)
+    return listGoogleEvents(teacherUserId, from, to)
+  },
+  ["lesson-access-google"],
+  { revalidate: 300 },
+)
+
+/** This student's classes in the teacher's Google Calendar since they joined; none if Google is not connected or fails */
+async function studentGoogleClasses(teacherId: string, teacherUserId: string, studentId: string, since: Date) {
+  try {
+    // From the start of the month the student joined: one cached list serves the students of that month
+    const fromDay = `${since.toISOString().slice(0, 7)}-01`
+    const items = await cachedGoogleEvents(teacherUserId, fromDay)
+    if (!items?.length) return []
+    const students = (await db.studentProfile.findMany({
+      where: { teacherId, user: { deletedAt: null } },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, firstName: true, user: { select: { email: true } } },
+    })).map((s) => ({ id: s.id, firstName: s.firstName, email: s.user.email }))
+    return items.filter((i) => eventStudent(i, students)?.id === studentId)
+  } catch (e) {
+    console.error("[lesson-access] google", e)
+    return []
+  }
+}

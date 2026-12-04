@@ -4,10 +4,13 @@ import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
 import StudentLessonView from "@/components/student/StudentLessonView"
+import { withShuffledOptions } from "@/lib/shuffle"
+import { withoutTeacherNotes } from "@/lib/teacher-notes"
+import { studentLessonAccess } from "@/server/services/lesson-access"
 
 interface Props {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ preview?: string }>
+  searchParams: Promise<{ preview?: string; block?: string }>
 }
 
 export default async function StudentLessonPage({ params, searchParams }: Props) {
@@ -15,8 +18,9 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
   if (!session?.user) redirect("/login")
 
   const { id } = await params
-  const { preview } = await searchParams
-  const isPreview = preview === "1"
+  const { preview, block } = await searchParams
+  // Only the teacher looks at a lesson without it being the student's
+  const isPreview = preview === "1" && session.user.role === "TEACHER"
 
   const lesson = await db.lesson.findUnique({
     where: { id },
@@ -46,12 +50,11 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
     },
   })
 
-  // For course-based access: check lesson is in a published course
-  const coursePosition = !assignment ? await db.lessonCoursePosition.findFirst({
-    where: { lessonId: id, course: { isPublished: true } },
-  }) : null
-
-  if (!isPreview && !assignment && !coursePosition) redirect("/student/lessons")
+  // Lessons open one by one, on the days of the classes (see lesson-access)
+  if (!isPreview) {
+    const access = await studentLessonAccess(studentProfile.id)
+    if (!access.open.has(id)) redirect("/student/lessons")
+  }
 
   // Create or find lesson attempt
   let attemptId: string | undefined
@@ -67,6 +70,10 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
       })
       attemptId = created.id
     }
+    // Opening a lesson starts it in the program; a passed lesson stays passed when studied again
+    if (assignment.status === "PENDING") {
+      await db.lessonAssignment.update({ where: { id: assignment.id }, data: { status: "IN_PROGRESS", startedAt: new Date() } })
+    }
   }
 
   // Load flashcard progress for this student
@@ -81,14 +88,30 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
 
   const progressByCard = new Map(flashcardProgress.map((p) => [p.flashcardId, p]))
 
+  // Only notes the student may see: shared by the teacher or written by the student
+  const lessonNotes = isPreview
+    ? []
+    : await db.note.findMany({
+        where: {
+          lessonId: id,
+          deletedAt: null,
+          OR: [{ studentId: studentProfile.id, isShared: true }, { authorId: session.user.id }],
+        },
+        orderBy: { updatedAt: "desc" },
+        take: 10,
+        select: { id: true, content: true, authorId: true, updatedAt: true },
+      })
+
   return (
     <StudentLessonView
+      initialBlock={block === "exercises" || block === "flashcards" ? block : undefined}
       lesson={{
         id: lesson.id,
         titleRu: lesson.titleRu,
         titleHe: lesson.titleHe ?? undefined,
         descriptionRu: lesson.descriptionRu ?? undefined,
-        content: lesson.content,
+        // The teacher's notes (minute plan, answers) never reach a student
+        content: session.user.role === "TEACHER" ? lesson.content : withoutTeacherNotes(lesson.content),
         level: lesson.level,
         durationMinutes: lesson.durationMinutes ?? undefined,
         exercises: lesson.exercises.map((ex) => ({
@@ -97,7 +120,7 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
           level: ex.level,
           titleRu: ex.titleRu ?? undefined,
           instructions: ex.instructions ?? undefined,
-          content: ex.content as never,
+          content: withShuffledOptions(ex.content) as never,
           correctAnswer: ex.correctAnswer as never,
           explanation: ex.explanation ?? undefined,
           durationSeconds: ex.durationSeconds ?? undefined,
@@ -121,6 +144,12 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
       }}
       isPreview={isPreview}
       lessonAttemptId={attemptId}
+      notes={lessonNotes.map((n) => ({
+        id: n.id,
+        text: n.content,
+        fromTeacher: n.authorId !== session.user.id,
+        date: n.updatedAt.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }),
+      }))}
     />
   )
 }

@@ -1,4 +1,6 @@
 export const dynamic = "force-dynamic"
+// The AI draft of a homework takes about a minute
+export const maxDuration = 300
 
 import { auth } from "@/auth"
 import { redirect } from "next/navigation"
@@ -7,7 +9,7 @@ import { NewHomeworkForm } from "@/components/teacher/NewHomeworkForm"
 
 export const metadata = { title: "Новое задание" }
 
-export default async function NewHomeworkPage() {
+export default async function NewHomeworkPage({ searchParams }: { searchParams: Promise<{ studentId?: string }> }) {
   const session = await auth()
   if (session?.user?.role !== "TEACHER") redirect("/login")
 
@@ -40,6 +42,7 @@ export default async function NewHomeworkPage() {
           name: s.user.name ?? s.user.email,
         }))}
         lessons={lessons}
+        initialStudentId={(await searchParams).studentId}
       />
     </div>
   )

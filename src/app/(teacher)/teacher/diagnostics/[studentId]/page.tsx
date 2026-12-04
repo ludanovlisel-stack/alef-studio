@@ -56,7 +56,7 @@ export default async function StudentDiagnosticPage({ params }: Props) {
   const displayName = student.user.name ?? student.user.email
   const latestDiag = student.diagnostics[0]
 
-  const LEVEL_ORDER = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE", "YAEL"]
+  const LEVEL_ORDER = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"]
 
   return (
     <div className="p-6 max-w-3xl mx-auto">

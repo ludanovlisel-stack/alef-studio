@@ -5,15 +5,17 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { publishLesson, archiveLesson } from "@/server/actions/lessons"
 import { toast } from "sonner"
-import { Globe, Archive, Eye, Loader2 } from "lucide-react"
+import { Globe, Archive, Eye, Loader2, Sparkles, Presentation } from "lucide-react"
 import Link from "next/link"
+import DeleteLessonButton from "@/components/lesson/DeleteLessonButton"
 
 interface LessonActionsProps {
   lessonId: string
   status: string
+  title: string
 }
 
-export default function LessonActions({ lessonId, status }: LessonActionsProps) {
+export default function LessonActions({ lessonId, status, title }: LessonActionsProps) {
   const router = useRouter()
   const [loading, setLoading] = useState<string | null>(null)
 
@@ -43,6 +45,21 @@ export default function LessonActions({ lessonId, status }: LessonActionsProps) 
 
   return (
     <div className="flex items-center gap-2 shrink-0 self-start">
+      <Link href={`/teacher/ai?lessonId=${lessonId}`}>
+        <Button variant="outline" size="sm">
+          <Sparkles className="w-4 h-4 sm:mr-1.5" />
+          <span className="hidden sm:inline">Переделать с ИИ</span>
+        </Button>
+      </Link>
+
+      {/* For Google Meet: the lesson in a new tab, large and without the teacher's notes */}
+      <a href={`/show/${lessonId}`} target="_blank" rel="noopener" title="Открыть урок для показа экрана — без ваших заметок">
+        <Button variant="outline" size="sm">
+          <Presentation className="w-4 h-4 sm:mr-1.5" />
+          <span className="hidden sm:inline">Показать ученику</span>
+        </Button>
+      </a>
+
       <Link href={`/teacher/lessons/${lessonId}/preview`}>
         <Button variant="outline" size="sm">
           <Eye className="w-4 h-4 sm:mr-1.5" />
@@ -77,6 +94,7 @@ export default function LessonActions({ lessonId, status }: LessonActionsProps) 
           <span className="hidden sm:inline">Архив</span>
         </Button>
       )}
+      <DeleteLessonButton lessonId={lessonId} title={title} afterDelete="/teacher/lessons" />
     </div>
   )
 }

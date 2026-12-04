@@ -8,6 +8,9 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { getLevelLabel, formatDate } from "@/lib/utils"
 import { StudentLevelForm } from "@/components/teacher/StudentLevelForm"
+import { KidModeToggle } from "@/components/teacher/KidsControls"
+import { SchoolGradeControl } from "@/components/teacher/SchoolLessonEditor"
+import { YaelPrepToggle } from "@/components/yael/YaelTeacherControls"
 import { StudentInfoEditForm } from "@/components/teacher/StudentInfoEditForm"
 import { ArchiveStudentButton } from "@/components/teacher/ArchiveStudentButton"
 import { UnarchiveStudentButton } from "@/components/teacher/UnarchiveStudentButton"
@@ -20,6 +23,7 @@ import {
   ChevronLeft, Mail, Phone, MessageCircle, BookOpen,
   ClipboardList, Calendar, User, Target, Globe, CheckCircle2,
   AlertCircle, Clock, Plus, Archive,
+  MessagesSquare,
 } from "lucide-react"
 
 interface Props { params: Promise<{ id: string }> }
@@ -151,7 +155,13 @@ export default async function StudentProfilePage({ params }: Props) {
               Ученик с {formatDate(student.enrolledAt)}
             </p>
           </div>
-          <div className="flex gap-2 shrink-0">
+          <div className="flex flex-wrap justify-end gap-2 shrink-0">
+            <Button asChild size="sm" variant="outline">
+              <Link href={`/teacher/messages?s=${student.id}`}>
+                <MessagesSquare className="w-3.5 h-3.5 mr-1.5" />
+                Написать
+              </Link>
+            </Button>
             <Button asChild size="sm">
               <Link href={`/teacher/homework/new?studentId=${student.id}`}>
                 <Plus className="w-3.5 h-3.5 mr-1.5" />
@@ -253,6 +263,33 @@ export default async function StudentProfilePage({ params }: Props) {
           Создайте временную ссылку, чтобы зайти в кабинет этого ученика
         </p>
         <StudentAccessButton studentId={student.id} studentEmail={student.user.email} />
+      </div>
+
+      {/* YAEL exam preparation */}
+      <div className="bg-card border rounded-xl p-5">
+        <h2 className="text-sm font-semibold text-foreground mb-1">🎓 Готовится к YAEL / YAELNET</h2>
+        <p className="text-xs text-muted-foreground mb-3">
+          Ученик увидит тренировочные экзамены в формате YAEL. <Link href="/teacher/yael" className="underline">Тесты и результаты →</Link>
+        </p>
+        <YaelPrepToggle studentId={student.id} on={student.yaelPrep} />
+      </div>
+
+      {/* Israeli school grade and the bagrut */}
+      <div className="bg-card border rounded-xl p-5">
+        <h2 className="text-sm font-semibold text-foreground mb-1">🏫 Израильская школа и багрут</h2>
+        <p className="text-xs text-muted-foreground mb-3">
+          Ученик увидит уроки по программе своего класса и, если готовится к багруту, уроки к экзамену по ивриту. Старые детские уроки остаются как были. <Link href="/teacher/kids" className="underline">Уроки по программе →</Link>
+        </p>
+        <SchoolGradeControl studentId={student.id} grade={student.schoolGrade} bagrutTrack={student.bagrutTrack} />
+      </div>
+
+      {/* Kid mode */}
+      <div className="bg-card border rounded-xl p-5">
+        <h2 className="text-sm font-semibold text-foreground mb-1">🧸 Детский режим (дети от 6 лет)</h2>
+        <p className="text-xs text-muted-foreground mb-3">
+          Вместо обычного кабинета ученик видит простые уроки-игры с картинками. <Link href="/teacher/kids" className="underline">Детские уроки →</Link>
+        </p>
+        <KidModeToggle studentId={student.id} isKid={student.isKid} kidAge={student.kidAge} />
       </div>
 
       {/* Change level */}

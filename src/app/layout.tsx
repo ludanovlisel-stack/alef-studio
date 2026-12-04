@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Manrope, Noto_Sans_Hebrew } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 
-const inter = Inter({
+const manrope = Manrope({
   subsets: ["latin", "cyrillic"],
-  variable: "--font-inter",
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+// Noto Sans Hebrew positions nikud correctly; it also catches Hebrew glyphs Manrope lacks
+const hebrew = Noto_Sans_Hebrew({
+  subsets: ["hebrew"],
+  weight: ["400", "500", "600"],
+  variable: "--font-noto-hebrew",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -24,9 +33,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ru" suppressHydrationWarning>
-      <body className={`${inter.variable} font-sans antialiased`}>
+      <body className={`${manrope.variable} ${hebrew.variable} font-sans antialiased`}>
         {children}
-        <Toaster richColors position="top-right" />
+        <Toaster position="top-right" toastOptions={{ className: "!rounded-2xl" }} />
       </body>
     </html>
   );

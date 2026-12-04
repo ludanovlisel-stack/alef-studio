@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/server/db"
+import { auth } from "@/auth"
+import { CALENDAR_STATE_PREFIX, saveCalendarTokens } from "@/lib/google-calendar"
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl
@@ -8,6 +10,23 @@ export async function GET(req: NextRequest) {
   const error = searchParams.get("error")
 
   const baseUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000"
+
+  // The Google Calendar connection comes back through this same registered URL
+  if (userId?.startsWith(CALENDAR_STATE_PREFIX)) {
+    const back = `${baseUrl}/teacher/calendar`
+    const session = await auth()
+    const calendarUser = userId.slice(CALENDAR_STATE_PREFIX.length)
+    // Only the signed-in teacher may attach a calendar to her own account
+    if (error || !code || session?.user?.id !== calendarUser || session.user.role !== "TEACHER") {
+      return NextResponse.redirect(`${back}?google=denied`)
+    }
+    try {
+      await saveCalendarTokens(calendarUser, code)
+      return NextResponse.redirect(`${back}?google=connected`)
+    } catch (e) {
+      return NextResponse.redirect(`${back}?google=${e instanceof Error && e.message === "no_calendar_access" ? "no_access" : "failed"}`)
+    }
+  }
 
   if (error || !code || !userId) {
     return NextResponse.redirect(`${baseUrl}/teacher/settings/drive?error=access_denied`)

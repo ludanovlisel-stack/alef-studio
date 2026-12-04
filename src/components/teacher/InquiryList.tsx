@@ -1,0 +1,173 @@
+"use client"
+
+import { useState, useTransition } from "react"
+import { toast } from "sonner"
+import { Mail, Phone, MessageCircle, Inbox } from "lucide-react"
+import { Card, CardContent } from "@/components/ui/card"
+import { setInquiryNote, setInquiryStatus, type InquiryStatusValue } from "@/server/actions/inquiries"
+
+export interface InquiryItem {
+  id: string
+  name: string
+  email: string
+  phone: string | null
+  message: string | null
+  goals: string | null
+  status: InquiryStatusValue
+  note: string | null
+  createdAt: string
+}
+
+const STATUS: Record<InquiryStatusValue, { label: string; className: string }> = {
+  NEW: { label: "Новая", className: "bg-amber-100 text-amber-800 border-amber-200" },
+  CONTACTED: { label: "Я связалась", className: "bg-sky-100 text-sky-800 border-sky-200" },
+  ENROLLED: { label: "Стал(а) учеником", className: "bg-emerald-100 text-emerald-800 border-emerald-200" },
+  DECLINED: { label: "Отказ", className: "bg-gray-100 text-gray-600 border-gray-200" },
+}
+
+const FILTERS: Array<{ key: "open" | "all"; label: string }> = [
+  { key: "open", label: "Нужно ответить" },
+  { key: "all", label: "Все заявки" },
+]
+
+const dateFmt = new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Jerusalem", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
+
+/** Digits of an Israeli or international phone for a WhatsApp link: 05x… becomes 9725x… */
+function whatsappNumber(phone: string) {
+  const digits = phone.replace(/\D/g, "")
+  if (digits.startsWith("0")) return `972${digits.slice(1)}`
+  return digits
+}
+
+export function InquiryList({ inquiries }: { inquiries: InquiryItem[] }) {
+  const [filter, setFilter] = useState<"open" | "all">("open")
+  const open = inquiries.filter((i) => i.status === "NEW")
+  const shown = filter === "open" ? open : inquiries
+
+  return (
+    <div className="p-6 space-y-6">
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Заявки на пробный урок</h1>
+          <p className="text-muted-foreground text-sm mt-1">
+            Заявки из формы «Записаться на занятие» на главной странице сайта. Новые также приходят в Telegram.
+          </p>
+        </div>
+      </div>
+
+      <div className="flex gap-2">
+        {FILTERS.map((f) => (
+          <button
+            key={f.key}
+            onClick={() => setFilter(f.key)}
+            className={`px-4 py-2 rounded-lg text-sm font-medium border ${filter === f.key ? "bg-primary text-primary-foreground border-primary" : "bg-background hover:bg-muted"}`}
+          >
+            {f.label}
+            {f.key === "open" ? ` (${open.length})` : ` (${inquiries.length})`}
+          </button>
+        ))}
+      </div>
+
+      {shown.length === 0 ? (
+        <div className="text-center py-16 text-muted-foreground">
+          <Inbox className="h-10 w-10 mx-auto mb-3 opacity-50" />
+          {filter === "open" ? "Все заявки разобраны" : "Заявок пока нет"}
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {shown.map((i) => <InquiryCard key={i.id} inquiry={i} />)}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function InquiryCard({ inquiry }: { inquiry: InquiryItem }) {
+  const [status, setStatus] = useState(inquiry.status)
+  const [note, setNote] = useState(inquiry.note ?? "")
+  const [savedNote, setSavedNote] = useState(inquiry.note ?? "")
+  const [pending, startTransition] = useTransition()
+
+  function changeStatus(next: InquiryStatusValue) {
+    const prev = status
+    setStatus(next)
+    startTransition(async () => {
+      const res = await setInquiryStatus(inquiry.id, next)
+      if (!res.success) { setStatus(prev); toast.error(res.error) }
+    })
+  }
+
+  function saveNote() {
+    if (note.trim() === savedNote.trim()) return
+    startTransition(async () => {
+      const res = await setInquiryNote(inquiry.id, note)
+      if (res.success) { setSavedNote(note); toast.success("Заметка сохранена") }
+      else toast.error(res.error)
+    })
+  }
+
+  return (
+    <Card>
+      <CardContent className="p-4 space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div className="font-semibold text-base">{inquiry.name}</div>
+            <div className="text-xs text-muted-foreground">{dateFmt.format(new Date(inquiry.createdAt))}</div>
+          </div>
+          <span className={`text-xs px-2 py-1 rounded-full border whitespace-nowrap ${STATUS[status].className}`}>
+            {STATUS[status].label}
+          </span>
+        </div>
+
+        <div className="space-y-1 text-sm">
+          <a href={`mailto:${inquiry.email}`} className="flex items-center gap-2 text-primary hover:underline break-all">
+            <Mail className="h-4 w-4 shrink-0" /> {inquiry.email}
+          </a>
+          {inquiry.phone && (
+            <div className="flex items-center gap-3 flex-wrap">
+              <a href={`tel:${inquiry.phone}`} className="flex items-center gap-2 text-primary hover:underline">
+                <Phone className="h-4 w-4 shrink-0" /> {inquiry.phone}
+              </a>
+              <a
+                href={`https://wa.me/${whatsappNumber(inquiry.phone)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 text-emerald-700 hover:underline"
+              >
+                <MessageCircle className="h-4 w-4" /> WhatsApp
+              </a>
+            </div>
+          )}
+        </div>
+
+        {(inquiry.message || inquiry.goals) && (
+          <div className="text-sm bg-muted/50 rounded-lg p-3 space-y-1">
+            {inquiry.message && <div>{inquiry.message}</div>}
+            {inquiry.goals && <div><span className="text-muted-foreground">Цели: </span>{inquiry.goals}</div>}
+          </div>
+        )}
+
+        <textarea
+          className="w-full border rounded-lg px-3 py-2 text-sm bg-background min-h-[60px] resize-y"
+          placeholder="Ваша заметка: когда связались, о чём договорились…"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          onBlur={saveNote}
+        />
+
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(STATUS) as InquiryStatusValue[]).map((s) => (
+            <button
+              key={s}
+              disabled={pending || s === status}
+              onClick={() => changeStatus(s)}
+              className={`text-xs px-3 py-1.5 rounded-lg border ${s === status ? STATUS[s].className + " font-semibold" : "bg-background hover:bg-muted"} disabled:cursor-default`}
+            >
+              {STATUS[s].label}
+            </button>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  )
+}

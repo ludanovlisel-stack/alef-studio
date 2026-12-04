@@ -1,0 +1,47 @@
+export const dynamic = "force-dynamic"
+
+import Link from "next/link"
+import { notFound, redirect } from "next/navigation"
+import { auth } from "@/auth"
+import { db } from "@/server/db"
+import { cn } from "@/lib/utils"
+import { newSessionId } from "@/lib/practice"
+import { buildGameFor, toKidsLessonData } from "@/server/services/kids"
+import { KidsLessonPlayer } from "@/components/kids/KidsLessonPlayer"
+
+export const metadata = { title: "Проверка детского урока" }
+
+/** The teacher plays the lesson exactly as a child of the chosen age sees it; no stars are saved */
+export default async function PlayKidsLessonPage({
+  params, searchParams,
+}: { params: Promise<{ id: string }>; searchParams: Promise<{ age?: string }> }) {
+  const session = await auth()
+  if (!session?.user || session.user.role !== "TEACHER") redirect("/login")
+  const [{ id }, { age }] = await Promise.all([params, searchParams])
+  const row = await db.kidsLesson.findUnique({ where: { id } })
+  if (!row) notFound()
+  const lesson = toKidsLessonData(row)
+  const older = age === "older"
+  const tab = (value: "young" | "older", label: string) => (
+    <Link
+      href={`/teacher/kids/${id}/play${value === "older" ? "?age=older" : ""}`}
+      aria-current={older === (value === "older") ? "page" : undefined}
+      className={cn(
+        "inline-flex h-9 items-center rounded-full px-4 text-sm font-medium",
+        older === (value === "older") ? "bg-ink text-white" : "bg-white/80 text-ink hover:bg-white",
+      )}
+    >
+      {label}
+    </Link>
+  )
+  return (
+    <div className="min-h-full rounded-[24px] bg-gradient-to-b from-sky-100 via-amber-50 to-emerald-50">
+      <div className="flex flex-wrap items-center justify-center gap-2 px-4 pt-4">
+        <span className="text-sm text-ink-2">Как видит ребёнок:</span>
+        {tab("young", "ещё не читает")}
+        {tab("older", "уже читает")}
+      </div>
+      <KidsLessonPlayer key={newSessionId()} lesson={lesson} game={buildGameFor(lesson, older)} older={older} preview backHref="/teacher/kids" />
+    </div>
+  )
+}

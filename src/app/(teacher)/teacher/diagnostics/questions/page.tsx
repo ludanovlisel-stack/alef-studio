@@ -1,0 +1,52 @@
+export const maxDuration = 300
+export const dynamic = "force-dynamic"
+
+import Link from "next/link"
+import { redirect } from "next/navigation"
+import { ChevronLeft, Presentation } from "lucide-react"
+import { auth } from "@/auth"
+import { db } from "@/server/db"
+import { HEBREW_LEVELS, getLevelLabel } from "@/lib/utils"
+import { isDemoTeacherUser } from "@/server/services/demo"
+import { DiagnosticQuestionsEditor } from "@/components/teacher/DiagnosticQuestionsEditor"
+
+export const metadata = { title: "Вопросы диагностики" }
+
+export default async function DiagnosticQuestionsPage() {
+  const session = await auth()
+  if (session?.user?.role !== "TEACHER") redirect("/login")
+
+  const [rows, readOnly] = await Promise.all([
+    db.diagnosticQuestion.findMany({
+      where: { level: { in: [...HEBREW_LEVELS] } },
+      orderBy: [{ questionNum: "asc" }, { createdAt: "asc" }],
+      select: { id: true, level: true, textRu: true, textHe: true, options: true, correctAnswer: true, explanation: true, isActive: true },
+    }),
+    isDemoTeacherUser(session.user.id),
+  ])
+
+  return (
+    <div className="p-5 max-w-3xl mx-auto space-y-5 pb-10">
+      <Link href="/teacher/diagnostics" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ChevronLeft className="h-4 w-4" /> Диагностика учеников
+      </Link>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Вопросы диагностики</h1>
+          <p className="text-muted-foreground text-sm mt-1">
+            Тест идёт по уровням от нулевого. Здесь видны все вопросы и правильные ответы, их можно поправить, добавить свои или выключить ненужные.
+          </p>
+          {readOnly && <p className="text-sm text-amber-700 mt-2">В демо-кабинете вопросы только для просмотра.</p>}
+        </div>
+        <a href="/show/diagnostic" target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium hover:bg-muted">
+          <Presentation className="h-4 w-4" /> Провести с учеником
+        </a>
+      </div>
+      <DiagnosticQuestionsEditor
+        levels={HEBREW_LEVELS.map((l) => ({ value: l, label: getLevelLabel(l, "ru") }))}
+        questions={rows.map((q) => ({ ...q, options: Array.isArray(q.options) ? (q.options as string[]) : [] }))}
+        readOnly={readOnly}
+      />
+    </div>
+  )
+}

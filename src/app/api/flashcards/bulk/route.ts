@@ -2,12 +2,15 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { HebrewLevel } from "@prisma/client"
+import { DEMO_READONLY_ERROR, isDemoTeacherUser } from "@/server/services/demo"
 
 export async function POST(req: NextRequest) {
   const session = await auth()
   if (session?.user?.role !== "TEACHER") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }
+  // Cards without a lesson are shared with all students
+  if (await isDemoTeacherUser(session.user.id)) return NextResponse.json({ error: DEMO_READONLY_ERROR }, { status: 403 })
 
   const { flashcards, level } = await req.json()
   if (!Array.isArray(flashcards) || flashcards.length === 0) {

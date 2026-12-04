@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +9,7 @@ import { db } from "@/server/db";
 import {
   BookOpen, Users, Calendar, Star, ArrowRight,
   CheckCircle, Globe, Sparkles, Clock, GraduationCap,
-  MessageCircle, Heart,
+  MessageCircle, Heart, Gift, Baby,
 } from "lucide-react";
 
 async function getSiteSettings() {
@@ -33,7 +34,7 @@ export default async function HomePage() {
 
   const title = settings["site.title"] ?? "Алеф · Студия иврита";
   const subtitle = settings["site.subtitle"] ?? "Профессиональное обучение ивриту с индивидуальным подходом";
-  const description = settings["site.description"] ?? "Индивидуальные уроки иврита для русскоязычных взрослых";
+  const description = settings["site.description"] ?? "Индивидуальные уроки иврита для русскоязычных взрослых и детей от 6 лет";
 
   const courses = [
     {
@@ -54,11 +55,19 @@ export default async function HomePage() {
     },
     {
       title: "Подготовка к экзаменам",
-      level: "Гимель — YAEL",
+      level: "Гимель — Хей",
       description: "Целенаправленная подготовка к сдаче YAEL / YAELNET с практикой всех форматов заданий.",
       icon: "ג",
       color: "from-pink-500 to-rose-500",
       features: ["Форматы YAEL/YAELNET", "Тренировочные тесты", "Академическая лексика", "Письменные задания"],
+    },
+    {
+      title: "Иврит для детей",
+      level: "от 6 лет",
+      description: "Игровые уроки с картинками и интерактивными заданиями: ребёнок учит буквы, читает по слогам и начинает говорить.",
+      icon: "ד",
+      color: "from-amber-400 to-orange-500",
+      features: ["Буквы и звуки в игре", "Чтение по слогам", "Короткие фразы и диалоги", "Миссии-приключения для 9–12 лет"],
     },
   ];
 
@@ -71,7 +80,7 @@ export default async function HomePage() {
     {
       icon: Calendar,
       title: "Гибкое расписание",
-      description: "Занятия в удобное время, 2–3 раза в неделю. Онлайн из любой точки мира.",
+      description: "Сколько занятий в неделю и в какое время — решаете вы. Онлайн из любой точки мира.",
     },
     {
       icon: BookOpen,
@@ -95,6 +104,39 @@ export default async function HomePage() {
     },
   ];
 
+  const prices = [
+    {
+      title: "Разовое занятие",
+      subtitle: "Чтобы попробовать или заниматься без обязательств",
+      price: "70",
+      oldPrice: null,
+      perLesson: "за урок 60 минут",
+      badge: null,
+      highlight: false,
+      features: ["Урок 60 минут онлайн", "Материалы и домашнее задание в личном кабинете", "Карточки и упражнения для практики"],
+    },
+    {
+      title: "10 уроков",
+      subtitle: "Для регулярных занятий",
+      price: "630",
+      oldPrice: "700",
+      perLesson: "63 ₪ за урок · 1 урок в подарок",
+      badge: "Популярный",
+      highlight: true,
+      features: ["Экономия 70 ₪", "Индивидуальная программа под ваши цели", "Расписание — как вам удобно", "Действует 3 месяца"],
+    },
+    {
+      title: "Курс уровня — 20 уроков",
+      subtitle: "Полный курс одного уровня: от Алефа до Хея",
+      price: "1190",
+      oldPrice: "1400",
+      perLesson: "59,5 ₪ за урок · 3 урока в подарок",
+      badge: "Выгоднее всего",
+      highlight: false,
+      features: ["Экономия 210 ₪", "Весь уровень от начала до конца", "Упражнения, карточки и тексты по каждому уроку", "Действует 6 месяцев"],
+    },
+  ];
+
   return (
     <div className="min-h-screen">
       {/* Navigation */}
@@ -109,7 +151,9 @@ export default async function HomePage() {
           </div>
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
             <Link href="#courses" className="text-muted-foreground hover:text-foreground transition-colors">Курсы</Link>
+            <Link href="#teacher" className="text-muted-foreground hover:text-foreground transition-colors">О преподавателе</Link>
             <Link href="#about" className="text-muted-foreground hover:text-foreground transition-colors">О студии</Link>
+            <Link href="#prices" className="text-muted-foreground hover:text-foreground transition-colors">Цены</Link>
             <Link href="#contact" className="text-muted-foreground hover:text-foreground transition-colors">Запись</Link>
           </nav>
           <div className="flex items-center gap-2">
@@ -163,6 +207,8 @@ export default async function HomePage() {
                 { icon: Star, text: "Занятия с нуля" },
                 { icon: Clock, text: "60 мин / занятие" },
                 { icon: GraduationCap, text: "Подготовка к YAEL" },
+                { icon: Baby, text: "Дети от 6 лет" },
+                { icon: Gift, text: "Пробное занятие бесплатно" },
               ].map((item) => (
                 <div key={item.text} className="flex items-center gap-2 text-sm text-muted-foreground">
                   <item.icon className="h-4 w-4 text-violet-600" />
@@ -183,7 +229,7 @@ export default async function HomePage() {
               Выберите подходящий курс или мы определим уровень на первом занятии
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {courses.map((course) => (
               <Card key={course.title} className="overflow-hidden hover:shadow-lg transition-shadow group">
                 <div className={`bg-gradient-to-br ${course.color} p-8 text-white relative`}>
@@ -213,6 +259,61 @@ export default async function HomePage() {
                 </CardContent>
               </Card>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Teacher */}
+      <section id="teacher" className="py-20 bg-gradient-to-br from-violet-50 via-white to-indigo-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
+        <div className="max-w-5xl mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-10 items-start">
+            <div className="flex flex-col items-center md:items-start text-center md:text-left">
+              <Image
+                src="/teacher-lisel.jpg"
+                alt="Лисэль — преподаватель иврита"
+                width={200}
+                height={200}
+                className="w-44 h-44 rounded-full object-cover shadow-lg shadow-violet-200 ring-4 ring-white dark:ring-gray-900 dark:shadow-none"
+              />
+              <h3 className="mt-5 text-2xl font-bold">Лисэль</h3>
+              <p className="text-sm text-muted-foreground">можно коротко — Лиса</p>
+            </div>
+            <div>
+              <Badge className="mb-4 bg-violet-100 text-violet-700 border-violet-200">О преподавателе</Badge>
+              <h2 className="text-3xl font-bold leading-tight">
+                Преподаватель иврита, переводчик и создатель студии «Алеф»
+              </h2>
+              <div className="mt-6 space-y-4 text-muted-foreground leading-relaxed">
+                <p>
+                  Меня зовут Лисэль, но можно коротко — Лиса. Я помогаю русскоязычным ученикам освоить иврит,
+                  преодолеть языковой барьер и почувствовать себя увереннее в Израиле.
+                </p>
+                <p>
+                  Я занимаюсь и со взрослыми, и с детьми от 6 лет. Для детей уроки проходят в игровой форме — с картинками,
+                  играми и интерактивными заданиями, чтобы иврит был в радость.
+                </p>
+                <p>
+                  Я верю, что не существует одной универсальной методики, подходящей абсолютно всем. Именно поэтому
+                  для каждого ученика я составляю индивидуальную программу, учитывая его цели, уровень подготовки,
+                  интересы и темп обучения.
+                </p>
+                <p>
+                  На моих занятиях мы не просто учим слова и грамматические правила, а разбираемся в логике языка,
+                  много практикуемся и постепенно учимся использовать иврит в повседневной жизни.
+                </p>
+                <p>
+                  Мне важно, чтобы каждый ученик чувствовал себя комфортно, не боялся ошибаться и видел собственный
+                  прогресс. Ведь изучение языка может быть интересным, понятным и увлекательным — даже если раньше
+                  казалось, что иврит невозможно выучить.
+                </p>
+              </div>
+              <Button asChild size="lg" className="mt-8">
+                <Link href="#contact">
+                  Записаться на пробное занятие
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>
@@ -250,7 +351,7 @@ export default async function HomePage() {
             {[
               { step: "1", title: "Диагностика", desc: "Определяем ваш уровень и цели обучения" },
               { step: "2", title: "Программа", desc: "Составляем индивидуальный план занятий" },
-              { step: "3", title: "Уроки", desc: "60-минутные занятия 2 раза в неделю онлайн" },
+              { step: "3", title: "Уроки", desc: "60-минутные занятия онлайн, сколько раз в неделю — выбираете вы" },
               { step: "4", title: "Практика", desc: "Домашние задания и карточки в личном кабинете" },
             ].map((item) => (
               <div key={item.step} className="text-center">
@@ -265,13 +366,69 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Pricing */}
+      <section id="prices" className="py-20 bg-muted/30">
+        <div className="max-w-6xl mx-auto px-4">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-bold">Стоимость занятий</h2>
+            <p className="mt-4 text-muted-foreground max-w-2xl mx-auto">
+              Занимайтесь в своём темпе: сколько раз в неделю — решаете вы. Чем больше пакет, тем больше уроков в подарок.
+            </p>
+          </div>
+
+          <div className="mb-8 flex flex-col sm:flex-row items-center justify-center gap-3 rounded-2xl border border-violet-200 bg-white dark:bg-gray-950 px-6 py-4 text-center sm:text-left">
+            <Gift className="h-6 w-6 text-violet-600 shrink-0" />
+            <p className="text-sm sm:text-base">
+              <span className="font-semibold">Первое занятие — бесплатно.</span>{" "}
+              <span className="text-muted-foreground">45 минут знакомства: вместе пройдём диагностику уровня, обсудим цели и составим план.</span>
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            {prices.map((p) => (
+              <Card
+                key={p.title}
+                className={`relative flex flex-col p-7 ${p.highlight ? "border-2 border-violet-500 shadow-lg md:-translate-y-2" : ""}`}
+              >
+                {p.badge && (
+                  <Badge className={`absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap ${p.highlight ? "bg-violet-600 text-white border-0" : "bg-violet-100 text-violet-700 border-violet-200"}`}>
+                    {p.badge}
+                  </Badge>
+                )}
+                <h3 className="font-semibold text-lg">{p.title}</h3>
+                <p className="text-sm text-muted-foreground">{p.subtitle}</p>
+                <div className="mt-5 flex items-baseline gap-2">
+                  <span className="text-4xl font-bold">{p.price} ₪</span>
+                  {p.oldPrice && <span className="text-muted-foreground line-through">{p.oldPrice} ₪</span>}
+                </div>
+                <p className="mt-1 text-sm font-medium text-violet-700 dark:text-violet-300">{p.perLesson}</p>
+                <ul className="mt-6 space-y-2 flex-1">
+                  {p.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2 text-sm">
+                      <CheckCircle className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <Button asChild className="w-full mt-6" variant={p.highlight ? "default" : "outline"}>
+                  <Link href="#contact">Записаться</Link>
+                </Button>
+              </Card>
+            ))}
+          </div>
+          <p className="mt-6 text-center text-xs text-muted-foreground">
+            Пакет из 10 уроков действует 3 месяца, курс из 20 уроков — 6 месяцев. Все занятия онлайн, 60 минут.
+          </p>
+        </div>
+      </section>
+
       {/* Contact form */}
       <section id="contact" className="py-20 bg-gradient-to-br from-violet-600 to-indigo-600 text-white">
         <div className="max-w-2xl mx-auto px-4 text-center">
           <MessageCircle className="h-10 w-10 mx-auto mb-4 opacity-80" />
           <h2 className="text-3xl font-bold mb-4">Записаться на занятие</h2>
           <p className="text-violet-100 mb-8">
-            Оставьте заявку, и я свяжусь с вами в течение дня, чтобы назначить пробное занятие
+            Оставьте заявку, и я свяжусь с вами в течение дня, чтобы назначить бесплатное пробное занятие
           </p>
           <InquiryForm />
         </div>
@@ -347,6 +504,7 @@ function InquiryForm() {
             <option value="bet" className="text-gray-900">Понимаю простые тексты</option>
             <option value="gimel" className="text-gray-900">Могу общаться на бытовые темы</option>
             <option value="exam" className="text-gray-900">Готовлюсь к YAEL / YAELNET</option>
+            <option value="ребёнок (от 6 лет)" className="text-gray-900">Записываю ребёнка (от 6 лет)</option>
           </select>
         </div>
         <div>

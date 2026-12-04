@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import type { SentenceBuildContent, SentenceBuildAnswer } from "@/types/exercise"
+import { shuffle, stableShuffle } from "@/lib/shuffle"
 import { cn } from "@/lib/utils"
 import { X, RotateCcw } from "lucide-react"
 
@@ -16,7 +17,7 @@ interface Props {
 
 export default function SentenceBuild({ content, correctAnswer, onAnswer, showResult, userAnswer, disabled }: Props) {
   const [available, setAvailable] = useState<string[]>(
-    userAnswer ? [] : [...content.words].sort(() => Math.random() - 0.5)
+    userAnswer ? [] : stableShuffle(content.words, true)
   )
   const [sentence, setSentence] = useState<string[]>(
     userAnswer?.sentence.split(" ").filter(Boolean) ?? []
@@ -39,7 +40,7 @@ export default function SentenceBuild({ content, correctAnswer, onAnswer, showRe
   }
 
   function reset() {
-    setAvailable([...content.words].sort(() => Math.random() - 0.5))
+    setAvailable(shuffle(content.words))
     setSentence([])
     onAnswer({ sentence: "" })
   }
@@ -51,6 +52,8 @@ export default function SentenceBuild({ content, correctAnswer, onAnswer, showRe
     userSentence.trim() === correctStr.trim() ||
     alts.some((a) => a.trim() === userSentence.trim())
   )
+  // A Hebrew sentence is assembled right to left: its first word sits on the right
+  const sentenceDir = content.words.some((w) => /[א-ת]/.test(w)) ? "rtl" : "ltr"
 
   return (
     <div className="space-y-4">
@@ -59,14 +62,14 @@ export default function SentenceBuild({ content, correctAnswer, onAnswer, showRe
       )}
 
       {/* Sentence area */}
-      <div className={cn(
+      <div dir={sentenceDir} className={cn(
         "min-h-14 p-3 rounded-lg border-2 border-dashed flex flex-wrap gap-2 items-start",
         showResult && isCorrect && "border-green-400 bg-green-50",
         showResult && !isCorrect && "border-red-400 bg-red-50",
         !showResult && "border-primary/30 bg-muted/20"
       )}>
         {sentence.length === 0 && (
-          <p className="text-sm text-muted-foreground">Нажимайте на слова ниже, чтобы составить предложение</p>
+          <p dir="ltr" className="text-sm text-muted-foreground">Нажимайте на слова ниже, чтобы составить предложение</p>
         )}
         {sentence.map((word, idx) => (
           <button

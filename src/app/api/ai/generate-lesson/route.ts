@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "OpenAI API key not configured" }, { status: 503 })
   }
 
-  const { level, topic, durationMinutes = 45, includeExercises = true } = await req.json()
+  const { level, topic, durationMinutes = 60, includeExercises = true } = await req.json()
 
   const prompt = `Создай план урока иврита для уровня ${level} по теме: "${topic}".
 Длительность: ${durationMinutes} минут.

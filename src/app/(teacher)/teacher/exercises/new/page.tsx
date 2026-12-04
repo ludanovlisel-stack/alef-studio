@@ -13,6 +13,7 @@ import type { ExerciseType } from "@/types/exercise"
 import { ArrowLeft, Loader2 } from "lucide-react"
 import Link from "next/link"
 import ExerciseContentEditor from "@/components/exercise/ExerciseContentEditor"
+import { isPracticeTaskSection, PRACTICE_META } from "@/lib/practice"
 
 const EXERCISE_TYPES = Object.entries(EXERCISE_TYPE_LABELS) as [ExerciseType, string][]
 
@@ -20,6 +21,9 @@ export default function NewExercisePage() {
   const router = useRouter()
   const params = useSearchParams()
   const lessonId = params.get("lessonId") ?? undefined
+  const sectionParam = params.get("section")
+  const practiceSection = isPracticeTaskSection(sectionParam) ? sectionParam : undefined
+  const backHref = lessonId ? `/teacher/lessons/${lessonId}` : practiceSection ? `/teacher/practice?section=${practiceSection}` : "/teacher/exercises"
 
   const [step, setStep] = useState<"meta" | "content">("meta")
   const [loading, setLoading] = useState(false)
@@ -51,15 +55,12 @@ export default function NewExercisePage() {
       content,
       correctAnswer,
       sortOrder: 0,
+      practiceSection,
     })
 
     if (result.success) {
       toast.success("Упражнение создано")
-      if (lessonId) {
-        router.push(`/teacher/lessons/${lessonId}`)
-      } else {
-        router.push("/teacher/exercises")
-      }
+      router.push(backHref)
     } else {
       toast.error(result.error ?? "Ошибка")
       setLoading(false)
@@ -69,13 +70,18 @@ export default function NewExercisePage() {
   return (
     <div className="p-6 max-w-3xl mx-auto">
       <div className="mb-6">
-        <Link href={lessonId ? `/teacher/lessons/${lessonId}` : "/teacher/exercises"}>
+        <Link href={backHref}>
           <Button variant="ghost" size="sm" className="mb-3 -ml-2">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Назад
           </Button>
         </Link>
-        <h1 className="text-2xl font-bold text-foreground">Новое упражнение</h1>
+        <h1 className="text-2xl font-bold text-foreground">{practiceSection ? "Новое задание для практики" : "Новое упражнение"}</h1>
+        {practiceSection && (
+          <p className="mt-1 text-sm text-muted-foreground">
+            Раздел «{PRACTICE_META[practiceSection].title}» {PRACTICE_META[practiceSection].emoji} — ученики увидят его в «Практике»
+          </p>
+        )}
       </div>
 
       {step === "meta" && (

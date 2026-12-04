@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import type { VerbFormContent, VerbFormAnswer } from "@/types/exercise"
+import { sameAnswer } from "@/lib/exercise-check"
 import { cn } from "@/lib/utils"
 
 interface Props {
@@ -17,8 +18,8 @@ export default function VerbForm({ content, correctAnswer, onAnswer, showResult,
   const [value, setValue] = useState(userAnswer?.form ?? "")
 
   const isCorrect = showResult && (
-    value.trim() === correctAnswer.form.trim() ||
-    (correctAnswer.alternatives ?? []).some((a) => a.trim() === value.trim())
+    sameAnswer(value, correctAnswer.form) ||
+    (correctAnswer.alternatives ?? []).some((a) => sameAnswer(value, a))
   )
 
   return (

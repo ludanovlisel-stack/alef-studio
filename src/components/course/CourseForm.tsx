@@ -15,7 +15,6 @@ const LEVELS = [
   { value: "GIMEL", label: "Гимель" },
   { value: "DALET", label: "Далет" },
   { value: "HE", label: "Хе" },
-  { value: "YAEL", label: "Яэль" },
 ]
 
 export default function CourseForm() {

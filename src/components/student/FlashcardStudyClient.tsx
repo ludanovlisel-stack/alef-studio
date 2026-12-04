@@ -20,9 +20,11 @@ interface FlashcardWithProgress {
 
 interface Props {
   cards: FlashcardWithProgress[]
+  /** Preview and «Показать ученику»: answers are not saved */
+  noSave?: boolean
 }
 
-export function FlashcardStudyClient({ cards }: Props) {
+export function FlashcardStudyClient({ cards, noSave = false }: Props) {
   const [queue, setQueue] = useState(cards)
   const [current, setCurrent] = useState(0)
   const [flipped, setFlipped] = useState(false)
@@ -38,9 +40,9 @@ export function FlashcardStudyClient({ cards }: Props) {
     if (!card || submitting) return
     setSubmitting(true)
 
-    const res = await reviewFlashcard(card.id, quality)
-    if (!res.success) {
-      toast.error("Не удалось сохранить")
+    if (!noSave) {
+      const res = await reviewFlashcard(card.id, quality)
+      if (!res.success) toast.error("Не удалось сохранить")
     }
 
     setReviewed((r) => r + 1)

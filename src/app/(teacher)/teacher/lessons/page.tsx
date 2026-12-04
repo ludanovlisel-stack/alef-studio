@@ -4,6 +4,7 @@ import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
 import Link from "next/link"
+import DeleteLessonButton from "@/components/lesson/DeleteLessonButton"
 import { Button } from "@/components/ui/button"
 import { getLevelLabel } from "@/lib/utils"
 import { Plus, CheckCircle, FileEdit, Archive, Clock } from "lucide-react"
@@ -133,10 +134,10 @@ export default async function LessonsPage({
             const isArchived = lesson.status === "ARCHIVED"
 
             return (
+              <div key={lesson.id} className="flex items-center gap-1 bg-white border rounded-2xl hover:shadow-sm transition-all pr-2">
               <Link
-                key={lesson.id}
                 href={`/teacher/lessons/${lesson.id}`}
-                className="flex items-center gap-3 p-4 bg-white border rounded-2xl hover:shadow-sm transition-all group"
+                className="flex flex-1 min-w-0 items-center gap-3 p-4 group"
               >
                 {/* Number */}
                 <span className="text-sm font-bold text-muted-foreground/50 w-7 shrink-0 tabular-nums">
@@ -183,6 +184,8 @@ export default async function LessonsPage({
                   {isPublished ? "✓ Пройден" : isArchived ? "Архив" : "Черновик"}
                 </span>
               </Link>
+              {isArchived && <DeleteLessonButton lessonId={lesson.id} title={lesson.titleRu} compact />}
+              </div>
             )
           })}
         </div>

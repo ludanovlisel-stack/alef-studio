@@ -7,6 +7,8 @@ import Link from "next/link"
 import { ChevronLeft, BookOpen, Clock, User, CheckCircle2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { ReviewHomeworkForm } from "@/components/teacher/ReviewHomeworkForm"
+import { HomeworkResults } from "@/components/homework/HomeworkResults"
+import { homeworkExercises, type HomeworkAnswers } from "@/lib/homework-exercises"
 
 interface Props { params: Promise<{ id: string }> }
 
@@ -39,6 +41,7 @@ export default async function HomeworkDetailPage({ params }: Props) {
   if (!hw) redirect("/teacher/homework")
 
   const displayName = hw.student.user.name ?? hw.student.user.email
+  const exercises = homeworkExercises(hw.exercises)
   const submissionText = hw.submission
     ? (hw.submission.answers as { text?: string })?.text ?? ""
     : null
@@ -83,11 +86,18 @@ export default async function HomeworkDetailPage({ params }: Props) {
 
         {hw.instructions && (
           <div className="mt-4 pt-4 border-t border-border">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Инструкция</p>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{exercises.length ? "Письменное задание" : "Инструкция"}</p>
             <p className="text-sm text-foreground whitespace-pre-wrap">{hw.instructions}</p>
           </div>
         )}
+        {exercises.length > 0 && (
+          <p className="text-xs text-muted-foreground mt-3">+ {exercises.length} упражнений с автопроверкой{hw.isAiGenerated ? " (составлены ИИ)" : ""}</p>
+        )}
       </div>
+
+      {exercises.length > 0 && hw.submission && (
+        <HomeworkResults exercises={exercises} answers={hw.submission.answers as HomeworkAnswers | null} showAnswers />
+      )}
 
       {/* Submission */}
       {submissionText !== null ? (

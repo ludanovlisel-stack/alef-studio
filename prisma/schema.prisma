@@ -14,25 +14,25 @@ enum UserRole {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  emailVerified DateTime?
-  name          String?
-  image         String?
+  id             String    @id @default(cuid())
+  email          String    @unique
+  emailVerified  DateTime?
+  name           String?
+  image          String?
   hashedPassword String?
-  role          UserRole  @default(STUDENT)
-  locale        String    @default("ru")
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  deletedAt     DateTime?
+  role           UserRole  @default(STUDENT)
+  locale         String    @default("ru")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
 
-  accounts      Account[]
-  sessions      Session[]
-  studentProfile StudentProfile?
-  teacherProfile TeacherProfile?
-  privateNotes  Note[]    @relation("NoteAuthor")
-  authoredLessons Lesson[] @relation("LessonAuthor")
-  auditLogs     AuditLog[]
+  accounts        Account[]
+  sessions        Session[]
+  studentProfile  StudentProfile?
+  teacherProfile  TeacherProfile?
+  privateNotes    Note[]          @relation("NoteAuthor")
+  authoredLessons Lesson[]        @relation("LessonAuthor")
+  auditLogs       AuditLog[]
 
   @@index([email])
   @@index([role])
@@ -74,14 +74,14 @@ model VerificationToken {
 }
 
 model Invitation {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   email     String
-  token     String   @unique
-  role      UserRole @default(STUDENT)
+  token     String    @unique
+  role      UserRole  @default(STUDENT)
   expiresAt DateTime
   usedAt    DateTime?
   createdBy String
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
 
   @@index([token])
   @@index([email])
@@ -90,62 +90,115 @@ model Invitation {
 // ─── Профили ──────────────────────────────────────────────────────────────────
 
 model TeacherProfile {
-  id          String   @id @default(cuid())
-  userId      String   @unique
-  bio         String?  @db.Text
-  experience  String?  @db.Text
-  education   String?  @db.Text
-  phone       String?
-  telegram    String?
-  whatsapp    String?
-  website     String?
-  pricePerHour Decimal? @db.Decimal(10,2)
-  currency    String   @default("ILS")
-  timezone    String   @default("Asia/Jerusalem")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  bio          String?  @db.Text
+  experience   String?  @db.Text
+  education    String?  @db.Text
+  phone        String?
+  telegram     String?
+  whatsapp     String?
+  website      String?
+  pricePerHour Decimal? @db.Decimal(10, 2)
+  currency     String   @default("ILS")
+  timezone     String   @default("Asia/Jerusalem")
+  /// A test cabinet for checking the site: sees only its own students, cannot change content shared with real students
+  isDemo       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  students StudentProfile[]
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  students     StudentProfile[]
+  availability TeacherAvailability[]
+}
+
+// ─── Запись на уроки ──────────────────────────────────────────────────────────
+
+/**
+ * A weekly window when students may book lessons, in the teacher's timezone
+ */
+model TeacherAvailability {
+  id          String   @id @default(cuid())
+  teacherId   String
+  weekday     Int // 0 = Sunday … 6 = Saturday
+  startMinute Int // minutes from midnight
+  endMinute   Int
+  createdAt   DateTime @default(now())
+
+  teacher TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@index([teacherId])
+}
+
+/**
+ * The teacher's Google Calendar: busy times hide booking slots, booked lessons are written into it
+ */
+model GoogleCalendarConnection {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  accessToken  String   @db.Text
+  refreshToken String   @db.Text
+  expiresAt    DateTime
+  email        String?
+  calendarId   String   @default("primary")
+  isActive     Boolean  @default(true)
+  lastError    String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 model StudentProfile {
-  id               String    @id @default(cuid())
-  userId           String    @unique
-  teacherId        String
-  firstName        String
-  lastName         String
-  phone            String?
-  telegram         String?
-  whatsapp         String?
-  dateOfBirth      DateTime?
-  age              Int?
-  country          String?
-  currentLevel     HebrewLevel @default(ZERO)
-  goals            String?   @db.Text
-  nativeLanguage   String    @default("ru")
-  otherLanguages   String[]
-  isActive         Boolean   @default(true)
-  isMinor          Boolean   @default(false)
-  guardianName     String?
-  guardianContact  String?
-  enrolledAt       DateTime  @default(now())
-  archivedAt       DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  id              String      @id @default(cuid())
+  userId          String      @unique
+  teacherId       String
+  firstName       String
+  lastName        String
+  phone           String?
+  telegram        String?
+  whatsapp        String?
+  dateOfBirth     DateTime?
+  age             Int?
+  country         String?
+  currentLevel    HebrewLevel @default(ZERO)
+  goals           String?     @db.Text
+  nativeLanguage  String      @default("ru")
+  otherLanguages  String[]
+  isActive        Boolean     @default(true)
+  isMinor         Boolean     @default(false)
+  /// Young child (from 6): simple game-like cabinet with picture lessons instead of the adult one
+  /// Preparing for the YAEL/YAELNET exam: sees the practice exams
+  yaelPrep        Boolean     @default(false)
+  isKid           Boolean     @default(false)
+  /// 6–8 "young": pictures and sound; 6–8 "older": reads syllables and phrases; "teen": 9–12, story missions
+  kidAge          String      @default("young")
+  /// Grade in an Israeli school, 1 (א) to 12 (יב); null — not set. Lessons of the school curriculum follow it
+  schoolGrade     Int?
+  /// Preparing for the bagrut in Hebrew (לשון): "syntax" (תחביר) or "forms" (מערכת הצורות); null — not preparing
+  bagrutTrack     String?
+  guardianName    String?
+  guardianContact String?
+  enrolledAt      DateTime    @default(now())
+  archivedAt      DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 
-  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  teacher          TeacherProfile  @relation(fields: [teacherId], references: [id])
-  diagnostics      DiagnosticSession[]
-  enrollments      Enrollment[]
-  studyPrograms    StudyProgram[]
+  user              User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teacher           TeacherProfile       @relation(fields: [teacherId], references: [id])
+  diagnostics       DiagnosticSession[]
+  enrollments       Enrollment[]
+  studyPrograms     StudyProgram[]
   lessonAssignments LessonAssignment[]
-  homeworks        HomeworkAssignment[]
+  homeworks         HomeworkAssignment[]
   flashcardProgress FlashcardProgress[]
-  calendarEvents   CalendarEvent[]
-  notes            Note[]          @relation("StudentNotes")
-  progressRecords  ProgressRecord[]
+  calendarEvents    CalendarEvent[]
+  notes             Note[]               @relation("StudentNotes")
+  progressRecords   ProgressRecord[]
   aiRecommendations AiRecommendation[]
+  kidsProgress      KidsProgress[]
+  missionProgress   MissionProgress[]
+  schoolProgress    SchoolLessonProgress[]
+  yaelAttempts      YaelAttempt[]
+  messages          Message[]
 
   @@index([teacherId])
   @@index([currentLevel])
@@ -161,28 +214,29 @@ enum HebrewLevel {
   GIMEL
   DALET
   HE
+  /// Not a level: YAEL/YAELNET is an exam. Kept so old rows stay valid; the app never offers it
   YAEL
 }
 
 // ─── Диагностика ─────────────────────────────────────────────────────────────
 
 model DiagnosticSession {
-  id              String    @id @default(cuid())
-  studentId       String
-  startedAt       DateTime  @default(now())
-  completedAt     DateTime?
-  currentLevel    HebrewLevel @default(ZERO)
-  finalLevel      HebrewLevel?
-  adjustedLevel   HebrewLevel?
-  adjustedBy      String?
-  adjustedAt      DateTime?
-  adjustmentNote  String?   @db.Text
-  status          DiagnosticStatus @default(IN_PROGRESS)
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id             String           @id @default(cuid())
+  studentId      String
+  startedAt      DateTime         @default(now())
+  completedAt    DateTime?
+  currentLevel   HebrewLevel      @default(ZERO)
+  finalLevel     HebrewLevel?
+  adjustedLevel  HebrewLevel?
+  adjustedBy     String?
+  adjustedAt     DateTime?
+  adjustmentNote String?          @db.Text
+  status         DiagnosticStatus @default(IN_PROGRESS)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
 
-  student   StudentProfile @relation(fields: [studentId], references: [id])
-  attempts  DiagnosticAttempt[]
+  student  StudentProfile      @relation(fields: [studentId], references: [id])
+  attempts DiagnosticAttempt[]
 
   @@index([studentId])
 }
@@ -194,35 +248,35 @@ enum DiagnosticStatus {
 }
 
 model DiagnosticAttempt {
-  id              String    @id @default(cuid())
-  sessionId       String
-  level           HebrewLevel
-  questionOrder   Int
-  score           Int       @default(0)
-  total           Int       @default(10)
-  passed          Boolean   @default(false)
-  completedAt     DateTime?
-  createdAt       DateTime  @default(now())
+  id            String      @id @default(cuid())
+  sessionId     String
+  level         HebrewLevel
+  questionOrder Int
+  score         Int         @default(0)
+  total         Int         @default(10)
+  passed        Boolean     @default(false)
+  completedAt   DateTime?
+  createdAt     DateTime    @default(now())
 
-  session    DiagnosticSession @relation(fields: [sessionId], references: [id])
-  answers    DiagnosticAnswer[]
+  session DiagnosticSession  @relation(fields: [sessionId], references: [id])
+  answers DiagnosticAnswer[]
 
   @@index([sessionId])
 }
 
 model DiagnosticQuestion {
-  id          String      @id @default(cuid())
-  level       HebrewLevel
-  questionNum Int
-  type        ExerciseType
-  textRu      String      @db.Text
-  textHe      String?     @db.Text
-  options     Json?
-  correctAnswer String    @db.Text
-  explanation String?     @db.Text
-  isActive    Boolean     @default(true)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  id            String       @id @default(cuid())
+  level         HebrewLevel
+  questionNum   Int
+  type          ExerciseType
+  textRu        String       @db.Text
+  textHe        String?      @db.Text
+  options       Json?
+  correctAnswer String       @db.Text
+  explanation   String?      @db.Text
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 
   answers DiagnosticAnswer[]
 
@@ -231,12 +285,12 @@ model DiagnosticQuestion {
 }
 
 model DiagnosticAnswer {
-  id         String    @id @default(cuid())
+  id         String   @id @default(cuid())
   attemptId  String
   questionId String
-  answer     String    @db.Text
+  answer     String   @db.Text
   isCorrect  Boolean
-  createdAt  DateTime  @default(now())
+  createdAt  DateTime @default(now())
 
   attempt  DiagnosticAttempt  @relation(fields: [attemptId], references: [id])
   question DiagnosticQuestion @relation(fields: [questionId], references: [id])
@@ -247,20 +301,20 @@ model DiagnosticAnswer {
 // ─── Курсы и программы ────────────────────────────────────────────────────────
 
 model Course {
-  id          String      @id @default(cuid())
-  slug        String      @unique
-  titleRu     String
-  titleHe     String?
-  descriptionRu String?   @db.Text
-  descriptionHe String?   @db.Text
-  level       HebrewLevel
-  isPublished Boolean     @default(false)
-  isPublic    Boolean     @default(false)
-  coverImage  String?
-  sortOrder   Int         @default(0)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  deletedAt   DateTime?
+  id            String      @id @default(cuid())
+  slug          String      @unique
+  titleRu       String
+  titleHe       String?
+  descriptionRu String?     @db.Text
+  descriptionHe String?     @db.Text
+  level         HebrewLevel
+  isPublished   Boolean     @default(false)
+  isPublic      Boolean     @default(false)
+  coverImage    String?
+  sortOrder     Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  deletedAt     DateTime?
 
   lessons     LessonCoursePosition[]
   enrollments Enrollment[]
@@ -283,25 +337,25 @@ model Enrollment {
 }
 
 model StudyProgram {
-  id              String    @id @default(cuid())
-  studentId       String
-  title           String
-  level           HebrewLevel
-  goals           String?   @db.Text
-  lessonsPerWeek  Int       @default(2)
-  minutesPerLesson Int      @default(60)
-  startDate       DateTime?
-  endDate         DateTime?
-  isActive        Boolean   @default(true)
-  isApproved      Boolean   @default(false)
-  approvedAt      DateTime?
-  aiGenerated     Boolean   @default(false)
-  aiContext       Json?
-  notes           String?   @db.Text
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id               String      @id @default(cuid())
+  studentId        String
+  title            String
+  level            HebrewLevel
+  goals            String?     @db.Text
+  lessonsPerWeek   Int         @default(2)
+  minutesPerLesson Int         @default(60)
+  startDate        DateTime?
+  endDate          DateTime?
+  isActive         Boolean     @default(true)
+  isApproved       Boolean     @default(false)
+  approvedAt       DateTime?
+  aiGenerated      Boolean     @default(false)
+  aiContext        Json?
+  notes            String?     @db.Text
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
 
-  student     StudentProfile @relation(fields: [studentId], onDelete: Cascade, references: [id])
+  student     StudentProfile     @relation(fields: [studentId], onDelete: Cascade, references: [id])
   assignments LessonAssignment[]
 
   @@index([studentId])
@@ -310,28 +364,28 @@ model StudyProgram {
 // ─── Уроки ───────────────────────────────────────────────────────────────────
 
 model Lesson {
-  id              String      @id @default(cuid())
-  titleRu         String
-  titleHe         String?
-  descriptionRu   String?     @db.Text
-  level           HebrewLevel
-  durationMinutes Int         @default(60)
-  status          LessonStatus @default(DRAFT)
-  isTemplate      Boolean     @default(false)
-  aiGenerated     Boolean     @default(false)
-  aiContext       Json?
-  content         Json?
-  tags            String[]
-  metadata        Json?
+  id               String       @id @default(cuid())
+  titleRu          String
+  titleHe          String?
+  descriptionRu    String?      @db.Text
+  level            HebrewLevel
+  durationMinutes  Int          @default(60)
+  status           LessonStatus @default(DRAFT)
+  isTemplate       Boolean      @default(false)
+  aiGenerated      Boolean      @default(false)
+  aiContext        Json?
+  content          Json?
+  tags             String[]
+  metadata         Json?
   currentVersionId String?
-  authorId        String?
-  publishedAt     DateTime?
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
-  deletedAt       DateTime?
-  archivedAt      DateTime?
+  authorId         String?
+  publishedAt      DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  deletedAt        DateTime?
+  archivedAt       DateTime?
 
-  author          User?            @relation("LessonAuthor", fields: [authorId], references: [id])
+  author          User?                  @relation("LessonAuthor", fields: [authorId], references: [id])
   versions        LessonVersion[]
   coursePositions LessonCoursePosition[]
   assignments     LessonAssignment[]
@@ -351,13 +405,13 @@ enum LessonStatus {
 }
 
 model LessonVersion {
-  id          String   @id @default(cuid())
-  lessonId    String
-  versionNum  Int
-  blocks      Json
-  metadata    Json?
-  createdAt   DateTime @default(now())
-  createdBy   String?
+  id         String   @id @default(cuid())
+  lessonId   String
+  versionNum Int
+  blocks     Json
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  createdBy  String?
 
   lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
@@ -414,21 +468,21 @@ model LessonCoursePosition {
 }
 
 model LessonAssignment {
-  id          String    @id @default(cuid())
+  id          String           @id @default(cuid())
   lessonId    String
   studentId   String
   programId   String?
-  position    Int       @default(0)
-  assignedAt  DateTime  @default(now())
+  position    Int              @default(0)
+  assignedAt  DateTime         @default(now())
   dueDate     DateTime?
   startedAt   DateTime?
   completedAt DateTime?
   status      AssignmentStatus @default(PENDING)
-  teacherNote String?   @db.Text
+  teacherNote String?          @db.Text
 
-  lesson   Lesson         @relation(fields: [lessonId], references: [id])
-  student  StudentProfile @relation(fields: [studentId], references: [id])
-  program  StudyProgram?  @relation(fields: [programId], references: [id])
+  lesson   Lesson          @relation(fields: [lessonId], references: [id])
+  student  StudentProfile  @relation(fields: [studentId], references: [id])
+  program  StudyProgram?   @relation(fields: [programId], references: [id])
   attempts LessonAttempt[]
 
   @@index([studentId])
@@ -451,7 +505,7 @@ model LessonAttempt {
   isPreview    Boolean   @default(false)
   data         Json?
 
-  assignment LessonAssignment @relation(fields: [assignmentId], references: [id])
+  assignment       LessonAssignment  @relation(fields: [assignmentId], references: [id])
   exerciseAttempts ExerciseAttempt[]
 
   @@index([assignmentId])
@@ -490,27 +544,30 @@ model Exercise {
   durationSeconds Int?
   sortOrder       Int          @default(0)
   isActive        Boolean      @default(true)
+  // Student practice section (words, reading, speaking, grammar, test) for teacher-made practice tasks
+  practiceSection String?
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
-  lesson   Lesson?         @relation(fields: [lessonId], references: [id])
+  lesson   Lesson?           @relation(fields: [lessonId], references: [id])
   attempts ExerciseAttempt[]
 
   @@index([lessonId])
   @@index([level])
+  @@index([practiceSection])
 }
 
 model ExerciseAttempt {
-  id           String    @id @default(cuid())
+  id              String   @id @default(cuid())
   lessonAttemptId String?
-  exerciseId   String
-  studentId    String
-  answer       Json
-  isCorrect    Boolean
-  score        Int       @default(0)
-  timeTaken    Int?
-  isPreview    Boolean   @default(false)
-  createdAt    DateTime  @default(now())
+  exerciseId      String
+  studentId       String
+  answer          Json
+  isCorrect       Boolean
+  score           Int      @default(0)
+  timeTaken       Int?
+  isPreview       Boolean  @default(false)
+  createdAt       DateTime @default(now())
 
   lessonAttempt LessonAttempt? @relation(fields: [lessonAttemptId], references: [id])
   exercise      Exercise       @relation(fields: [exerciseId], references: [id])
@@ -578,14 +635,14 @@ model Material {
 }
 
 model MaterialAssignment {
-  id          String   @id @default(cuid())
-  materialId  String
-  studentId   String
-  assignedAt  DateTime @default(now())
-  assignedBy  String?
-  viewedAt    DateTime?
+  id         String    @id @default(cuid())
+  materialId String
+  studentId  String
+  assignedAt DateTime  @default(now())
+  assignedBy String?
+  viewedAt   DateTime?
 
-  material Material       @relation(fields: [materialId], references: [id])
+  material Material @relation(fields: [materialId], references: [id])
 
   @@unique([materialId, studentId])
   @@index([studentId])
@@ -594,28 +651,28 @@ model MaterialAssignment {
 // ─── Google Drive ─────────────────────────────────────────────────────────────
 
 model DriveConnection {
-  id              String    @id @default(cuid())
-  userId          String    @unique
-  accessToken     String    @db.Text
-  refreshToken    String    @db.Text
-  expiresAt       DateTime
-  scope           String?
-  email           String?
-  startPageToken  String?
-  lastSyncAt      DateTime?
-  isActive        Boolean   @default(true)
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id             String    @id @default(cuid())
+  userId         String    @unique
+  accessToken    String    @db.Text
+  refreshToken   String    @db.Text
+  expiresAt      DateTime
+  scope          String?
+  email          String?
+  startPageToken String?
+  lastSyncAt     DateTime?
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 }
 
 model DriveSync {
-  id          String       @id @default(cuid())
-  materialId  String       @unique
-  driveFileId String       @unique
+  id               String    @id @default(cuid())
+  materialId       String    @unique
+  driveFileId      String    @unique
   driveFileVersion String?
-  lastSyncAt  DateTime?
-  status      String       @default("synced")
-  error       String?
+  lastSyncAt       DateTime?
+  status           String    @default("synced")
+  error            String?
 
   material Material @relation(fields: [materialId], references: [id])
 }
@@ -647,16 +704,16 @@ model Flashcard {
 }
 
 model FlashcardProgress {
-  id            String    @id @default(cuid())
-  studentId     String
-  flashcardId   String
-  easeFactor    Float     @default(2.5)
-  interval      Int       @default(1)
-  repetitions   Int       @default(0)
-  dueDate       DateTime  @default(now())
+  id             String    @id @default(cuid())
+  studentId      String
+  flashcardId    String
+  easeFactor     Float     @default(2.5)
+  interval       Int       @default(1)
+  repetitions    Int       @default(0)
+  dueDate        DateTime  @default(now())
   lastReviewedAt DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   student   StudentProfile @relation(fields: [studentId], references: [id])
   flashcard Flashcard      @relation(fields: [flashcardId], references: [id])
@@ -677,24 +734,24 @@ enum HomeworkStatus {
 }
 
 model HomeworkAssignment {
-  id          String         @id @default(cuid())
-  studentId   String
-  lessonId    String?
-  title       String
-  instructions String?       @db.Text
-  exercises   Json?
-  dueDate     DateTime?
-  status      HomeworkStatus @default(NOT_STARTED)
-  submittedAt DateTime?
-  reviewedAt  DateTime?
-  score       Int?
-  feedback    String?        @db.Text
-  isAiGenerated Boolean      @default(false)
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  id            String         @id @default(cuid())
+  studentId     String
+  lessonId      String?
+  title         String
+  instructions  String?        @db.Text
+  exercises     Json?
+  dueDate       DateTime?
+  status        HomeworkStatus @default(NOT_STARTED)
+  submittedAt   DateTime?
+  reviewedAt    DateTime?
+  score         Int?
+  feedback      String?        @db.Text
+  isAiGenerated Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 
-  student StudentProfile @relation(fields: [studentId], references: [id])
-  lesson  Lesson?        @relation(fields: [lessonId], references: [id])
+  student    StudentProfile      @relation(fields: [studentId], references: [id])
+  lesson     Lesson?             @relation(fields: [lessonId], references: [id])
   submission HomeworkSubmission?
 
   @@index([studentId])
@@ -703,13 +760,13 @@ model HomeworkAssignment {
 }
 
 model HomeworkSubmission {
-  id           String    @id @default(cuid())
-  homeworkId   String    @unique
-  answers      Json
-  submittedAt  DateTime  @default(now())
-  teacherNote  String?   @db.Text
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id          String   @id @default(cuid())
+  homeworkId  String   @unique
+  answers     Json
+  submittedAt DateTime @default(now())
+  teacherNote String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   homework HomeworkAssignment @relation(fields: [homeworkId], references: [id])
 }
@@ -732,22 +789,24 @@ enum EventStatus {
 }
 
 model CalendarEvent {
-  id          String      @id @default(cuid())
-  studentId   String
-  lessonId    String?
-  title       String
-  type        EventType   @default(LESSON)
-  status      EventStatus @default(SCHEDULED)
-  startAt     DateTime
-  endAt       DateTime
-  timezone    String      @default("Asia/Jerusalem")
-  isRecurring Boolean     @default(false)
-  recurRule   String?
-  teacherNote String?     @db.Text
-  studentNote String?     @db.Text
+  id            String      @id @default(cuid())
+  studentId     String
+  lessonId      String?
+  title         String
+  type          EventType   @default(LESSON)
+  status        EventStatus @default(SCHEDULED)
+  startAt       DateTime
+  endAt         DateTime
+  timezone      String      @default("Asia/Jerusalem")
+  isRecurring   Boolean     @default(false)
+  recurRule     String?
+  teacherNote   String?     @db.Text
+  studentNote   String?     @db.Text
   googleEventId String?
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  /// When the Telegram reminder before the lesson went out
+  reminderSentAt DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
 
   student StudentProfile @relation(fields: [studentId], references: [id])
 
@@ -765,24 +824,24 @@ enum NoteType {
 }
 
 model Note {
-  id          String   @id @default(cuid())
-  authorId    String
-  studentId   String?
-  type        NoteType
-  title       String?
-  content     String   @db.Text
-  lessonId    String?
-  tags        String[]
-  isShared    Boolean  @default(false)
-  parentId    String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  deletedAt   DateTime?
+  id        String    @id @default(cuid())
+  authorId  String
+  studentId String?
+  type      NoteType
+  title     String?
+  content   String    @db.Text
+  lessonId  String?
+  tags      String[]
+  isShared  Boolean   @default(false)
+  parentId  String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
 
-  author   User           @relation("NoteAuthor", fields: [authorId], references: [id])
-  student  StudentProfile? @relation("StudentNotes", fields: [studentId], references: [id])
-  parent   Note?          @relation("NoteReplies", fields: [parentId], references: [id])
-  replies  Note[]         @relation("NoteReplies")
+  author  User            @relation("NoteAuthor", fields: [authorId], references: [id])
+  student StudentProfile? @relation("StudentNotes", fields: [studentId], references: [id])
+  parent  Note?           @relation("NoteReplies", fields: [parentId], references: [id])
+  replies Note[]          @relation("NoteReplies")
 
   @@index([studentId])
   @@index([authorId])
@@ -791,13 +850,13 @@ model Note {
 // ─── Аналитика и прогресс ────────────────────────────────────────────────────
 
 model ProgressRecord {
-  id          String    @id @default(cuid())
-  studentId   String
-  skill       String
-  score       Int
-  details     Json?
-  recordedAt  DateTime  @default(now())
-  recordedBy  String?
+  id         String   @id @default(cuid())
+  studentId  String
+  skill      String
+  score      Int
+  details    Json?
+  recordedAt DateTime @default(now())
+  recordedBy String?
 
   student StudentProfile @relation(fields: [studentId], references: [id])
 
@@ -815,16 +874,16 @@ enum RecommendationStatus {
 }
 
 model AiRecommendation {
-  id          String               @id @default(cuid())
-  studentId   String
-  type        String
-  title       String
-  content     Json
-  reasoning   String?              @db.Text
-  status      RecommendationStatus @default(PENDING)
-  reviewedAt  DateTime?
-  reviewedBy  String?
-  createdAt   DateTime             @default(now())
+  id         String               @id @default(cuid())
+  studentId  String
+  type       String
+  title      String
+  content    Json
+  reasoning  String?              @db.Text
+  status     RecommendationStatus @default(PENDING)
+  reviewedAt DateTime?
+  reviewedBy String?
+  createdAt  DateTime             @default(now())
 
   student StudentProfile @relation(fields: [studentId], references: [id])
 
@@ -861,11 +920,11 @@ model Inquiry {
 // ─── Настройки сайта ─────────────────────────────────────────────────────────
 
 model SiteSettings {
-  id          String   @id @default(cuid())
-  key         String   @unique
-  value       Json
-  updatedAt   DateTime @updatedAt
-  updatedBy   String?
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+  updatedBy String?
 }
 
 // ─── Аудит ───────────────────────────────────────────────────────────────────
@@ -887,4 +946,244 @@ model AuditLog {
   @@index([userId])
   @@index([entity, entityId])
   @@index([createdAt])
+}
+
+// Messages from the Telegram chat the feedback bot was added to
+model TelegramMessage {
+  id           String   @id @default(cuid())
+  updateId     BigInt   @unique
+  chatId       String
+  chatTitle    String?
+  messageId    Int
+  fromName     String?
+  fromUsername String?
+  text         String?  @db.Text
+  photoUrl     String?
+  isEdited     Boolean  @default(false)
+  sentAt       DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([chatId, sentAt])
+}
+
+// Reading passages for the student practice "Чтение" section, one per level and topic
+model ReadingText {
+  id            String      @id @default(cuid())
+  level         HebrewLevel
+  title         String
+  topic         String?
+  /// [{ he, translit, ru }] — one sentence per item, so translation can be revealed line by line
+  sentences     Json
+  /// [{ question, options, answer }] — comprehension questions, answered after reading
+  questions     Json
+  isActive      Boolean     @default(true)
+  isAiGenerated Boolean     @default(false)
+  authorId      String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([level])
+}
+
+// Picture lessons for young children: a small set of words, each with an emoji picture.
+// The games (meet the words, find the picture, pairs, balloons) are built from the words.
+model KidsLesson {
+  id        String   @id @default(cuid())
+  title     String
+  emoji     String   @default("⭐")
+  topic     String?
+  sortOrder Int      @default(0)
+  /// "words" — picture words; "letters" — alphabet games for the letters below
+  kind      String   @default("words")
+  /// [{ he, translit, ru, emoji }]
+  words     Json
+  /// Letters of an alphabet lesson, e.g. ["א", "ב"]
+  letters   String[] @default([])
+  /// Short phrases from the lesson words for older children: [{ he, translit, ru, emoji }]
+  phrases   Json     @default("[]")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  progress KidsProgress[]
+
+  @@index([sortOrder])
+}
+
+model KidsProgress {
+  id           String   @id @default(cuid())
+  studentId    String
+  kidsLessonId String
+  /// Best result, 1–3 stars
+  stars        Int      @default(0)
+  playedCount  Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  lesson  KidsLesson     @relation(fields: [kidsLessonId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, kidsLessonId])
+}
+
+// "Missions" for children of 9–12: a story chapter (comic, training, dialog, rule of the day, timed challenge)
+model KidsMission {
+  id        String   @id @default(cuid())
+  title     String
+  place     String?
+  emoji     String   @default("🧭")
+  topic     String?
+  sortOrder Int      @default(0)
+  /// { comic, words, phrases, gaps, dialog, rule } — see src/lib/missions.ts
+  content   Json
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  progress MissionProgress[]
+
+  @@index([sortOrder])
+}
+
+model MissionProgress {
+  id          String   @id @default(cuid())
+  studentId   String
+  missionId   String
+  /// Best experience points for the whole mission
+  bestXp      Int      @default(0)
+  /// Best score of the timed final challenge
+  bestRecord  Int      @default(0)
+  playedCount Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  mission KidsMission    @relation(fields: [missionId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, missionId])
+}
+
+// Practice exams in the YAEL format: three multiple-choice sections (completion, restatement, reading) and a short essay
+model YaelTest {
+  id            String   @id @default(cuid())
+  title         String
+  sortOrder     Int      @default(0)
+  /// { sections: [{ kind, title, minutes, passages, questions }], essay: { topic, minutes } } — see src/lib/yael.ts
+  content       Json
+  isActive      Boolean  @default(true)
+  /// Made by the AI on its own so every student always has a test they have not seen
+  autoGenerated Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  attempts YaelAttempt[]
+
+  @@index([sortOrder])
+}
+
+model YaelAttempt {
+  id            String    @id @default(cuid())
+  studentId     String
+  testId        String
+  /// { [questionId]: chosen option index }
+  answers       Json      @default("{}")
+  /// [{ kind, correct, total }]
+  sectionScores Json      @default("[]")
+  /// Approximate 50–150 estimate from the multiple-choice part; not an official score
+  estimate      Int       @default(0)
+  /// Unfinished exam: phase, timer and answers so far, to continue on any device
+  progress      Json?
+  /// Null while the exam is in progress; a student has at most one unfinished exam
+  finishedAt    DateTime?
+  essayText     String?   @db.Text
+  essayScore    Int?
+  essayFeedback String?   @db.Text
+  reviewedAt    DateTime?
+  createdAt     DateTime  @default(now())
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  test    YaelTest       @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@index([testId])
+}
+
+// ─── Переписка ученика с преподавателем ───────────────────────────────────────
+
+/// One message in the chat between a student and their teacher
+model Message {
+  id          String    @id @default(cuid())
+  studentId   String
+  /// The user who wrote it (the teacher or the student)
+  authorId    String
+  fromTeacher Boolean
+  text        String    @db.Text
+  /// When the other side saw it
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, createdAt])
+  @@index([studentId, fromTeacher, readAt])
+}
+
+// ─── Уведомления в Telegram ───────────────────────────────────────────────────
+
+/// A user's private chat with the site's bot, and which notifications they want there
+model TelegramLink {
+  id                String    @id @default(cuid())
+  userId            String    @unique
+  /// Private chat with the bot; empty until the user presses Start in Telegram
+  chatId            String?
+  username          String?
+  /// One-time code in the t.me link that ties the chat to this user
+  linkCode          String?   @unique
+  linkCodeExpiresAt DateTime?
+  notifyMessages    Boolean   @default(true)
+  notifyHomework    Boolean   @default(true)
+  notifyBookings    Boolean   @default(true)
+  notifyReminders   Boolean   @default(true)
+  linkedAt          DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+/// A lesson of the Israeli school curriculum in Hebrew (לשון / הבנה והבעה) for one grade, or for the bagrut
+model SchoolLesson {
+  id        String   @id @default(cuid())
+  title     String
+  emoji     String   @default("📘")
+  /// 1 (א) … 12 (יב)
+  grade     Int
+  /// A bagrut lesson: shown to students who prepare for the bagrut
+  bagrut    Boolean  @default(false)
+  /// For a bagrut lesson of one system: "syntax" | "forms"; null — for every student
+  track     String?
+  /// Id of the curriculum topic, see src/lib/school-curriculum.ts
+  topicId   String?
+  topic     String
+  sortOrder Int      @default(0)
+  /// { intro, examples, tasks, reading, writing } — see src/lib/school-lessons.ts
+  content   Json
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  progress SchoolLessonProgress[]
+
+  @@index([grade, sortOrder])
+}
+
+model SchoolLessonProgress {
+  id          String   @id @default(cuid())
+  studentId   String
+  lessonId    String
+  /// Best share of right answers, 0–100
+  bestScore   Int      @default(0)
+  playedCount Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  lesson  SchoolLesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, lessonId])
 }

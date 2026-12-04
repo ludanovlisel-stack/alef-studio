@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import type { FillBlankContent, FillBlankAnswer } from "@/types/exercise"
+import { sameAnswer } from "@/lib/exercise-check"
 import { cn } from "@/lib/utils"
 
 interface Props {
@@ -45,7 +46,7 @@ export default function FillBlank({ content, correctAnswer, onAnswer, showResult
                 className={cn(
                   "inline-block w-28 px-2 py-1 border rounded text-center text-base hebrew-text",
                   "focus:outline-none focus:ring-1 focus:ring-ring",
-                  showResult && values[i]?.trim().toLowerCase() === correctAnswer.answers[i]?.trim().toLowerCase()
+                  showResult && sameAnswer(values[i], correctAnswer.answers[i])
                     ? "border-green-500 bg-green-50 text-green-800"
                     : showResult
                     ? "border-red-400 bg-red-50 text-red-800"

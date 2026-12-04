@@ -6,6 +6,7 @@ import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { signImpersonationToken } from "@/lib/impersonation";
+import { currentTeacherId } from "@/server/services/demo";
 
 export async function generateStudentAccessToken(studentId: string) {
   const session = await auth();
@@ -27,12 +28,12 @@ export async function generateStudentAccessToken(studentId: string) {
 const createStudentSchema = z.object({
   firstName: z.string().min(1, "Введите имя"),
   lastName: z.string().min(1, "Введите фамилию"),
-  email: z.string().email("Неверный формат email"),
+  email: z.string().trim().toLowerCase().email("Неверный формат email"),
   password: z.string().min(6, "Минимум 6 символов"),
   phone: z.string().optional(),
   age: z.coerce.number().int().min(1).max(120).optional().nullable(),
   country: z.string().optional().nullable(),
-  currentLevel: z.enum(["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE", "YAEL"]).default("ZERO"),
+  currentLevel: z.enum(["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"]).default("ZERO"),
   goals: z.string().optional(),
   dateOfBirth: z.string().optional(),
   isMinor: z.boolean().default(false),
@@ -63,7 +64,7 @@ export async function createStudent(input: CreateStudentInput) {
 
   const { firstName, lastName, email, password, phone, age, country, currentLevel, goals, isMinor, guardianName, guardianContact } = parsed.data;
 
-  const existing = await db.user.findUnique({ where: { email } });
+  const existing = await db.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } } });
   if (existing) {
     return { success: false, error: "Пользователь с таким email уже существует" };
   }
@@ -142,10 +143,12 @@ export async function updateStudentLevel(studentId: string, level: string) {
     return { success: false, error: "Нет доступа" };
   }
 
-  await db.studentProfile.update({
-    where: { id: studentId },
+  const teacherId = await currentTeacherId();
+  const res = await db.studentProfile.updateMany({
+    where: { id: studentId, teacherId: teacherId ?? "-" },
     data: { currentLevel: level as never, updatedAt: new Date() },
   });
+  if (!res.count) return { success: false, error: "Ученик не найден" };
 
   revalidatePath(`/teacher/students/${studentId}`);
   return { success: true };
@@ -157,10 +160,12 @@ export async function archiveStudent(studentId: string) {
     return { success: false, error: "Нет доступа" };
   }
 
-  await db.studentProfile.update({
-    where: { id: studentId },
+  const teacherId = await currentTeacherId();
+  const res = await db.studentProfile.updateMany({
+    where: { id: studentId, teacherId: teacherId ?? "-" },
     data: { archivedAt: new Date(), isActive: false },
   });
+  if (!res.count) return { success: false, error: "Ученик не найден" };
 
   revalidatePath("/teacher/students");
   return { success: true };

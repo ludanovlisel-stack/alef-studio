@@ -4,6 +4,10 @@ import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
+import { after } from "next/server"
+import { notifyUser, quote, teacherUserIdOf } from "@/server/services/notify"
+import { homeworkDraft, lessonsForHomework } from "@/server/services/homework-gen"
+import { homeworkExercises, type HomeworkAnswers, type HomeworkExerciseResult } from "@/lib/homework-exercises"
 
 // ── Teacher: create ─────────────────────────────────────────────────────────
 
@@ -13,6 +17,11 @@ const createSchema = z.object({
   instructions: z.string().optional(),
   lessonId: z.string().optional(),
   dueDate: z.string().optional(), // ISO string from input[type=date]
+  // Auto-checked exercises from the AI draft, as the teacher left them
+  exercises: z.array(z.object({
+    key: z.string(), type: z.string(), titleRu: z.string(), instructions: z.string(),
+    content: z.unknown(), correctAnswer: z.unknown(), explanation: z.string().nullable(),
+  })).max(30).optional(),
 })
 
 export async function createHomework(input: z.infer<typeof createSchema>) {
@@ -29,7 +38,7 @@ export async function createHomework(input: z.infer<typeof createSchema>) {
     return { success: false as const, error: parsed.error.issues[0]?.message ?? "Ошибка" }
   }
 
-  const { studentId, title, instructions, lessonId, dueDate } = parsed.data
+  const { studentId, title, instructions, lessonId, dueDate, exercises } = parsed.data
 
   // Verify student belongs to this teacher
   const student = await db.studentProfile.findUnique({
@@ -45,11 +54,49 @@ export async function createHomework(input: z.infer<typeof createSchema>) {
       lessonId: lessonId || null,
       dueDate: dueDate ? new Date(dueDate) : null,
       status: "NOT_STARTED",
+      ...(exercises?.length ? { exercises: exercises as object[], isAiGenerated: true } : {}),
     },
+  })
+
+  after(async () => {
+    const who = await teacherUserIdOf(studentId)
+    if (who) await notifyUser(who.studentUserId, "homework", `📚 <b>Новое домашнее задание</b>\n${quote(title, 200)}${dueDate ? `\nСрок: ${new Date(dueDate).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}` : ""}`, { label: "Открыть задание", path: `/student/homework/${hw.id}` })
   })
 
   revalidatePath("/teacher/homework")
   return { success: true as const, data: { id: hw.id } }
+}
+
+// ── Teacher: AI draft from the lessons a student has done ───────────────────
+
+async function teacherStudent(studentId: string) {
+  const session = await auth()
+  if (!session?.user || session.user.role !== "TEACHER") return null
+  const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } })
+  if (!teacher) return null
+  return db.studentProfile.findFirst({ where: { id: studentId, teacherId: teacher.id }, select: { id: true, currentLevel: true } })
+}
+
+export async function getStudentLessonsForHomework(studentId: string) {
+  const student = await teacherStudent(studentId)
+  if (!student) return null
+  return { level: student.currentLevel, lessons: await lessonsForHomework(student.id) }
+}
+
+export async function generateHomeworkDraft(studentId: string, lessonIds: string[]) {
+  const student = await teacherStudent(studentId)
+  if (!student) return { success: false as const, error: "Нет доступа" }
+  const allowed = new Set((await lessonsForHomework(student.id)).map((l) => l.id))
+  const ids = lessonIds.filter((id) => allowed.has(id)).slice(0, 5)
+  if (!ids.length) return { success: false as const, error: "Выберите хотя бы один урок ученика" }
+  try {
+    const draft = await homeworkDraft({ level: student.currentLevel, lessonIds: ids, count: 8 })
+    if (!draft.exercises.length) return { success: false as const, error: "ИИ не смог составить упражнения — попробуйте ещё раз" }
+    return { success: true as const, data: draft }
+  } catch (e) {
+    console.error("[homework] draft", e)
+    return { success: false as const, error: "Не получилось составить задание — попробуйте ещё раз" }
+  }
 }
 
 // ── Teacher: get list ───────────────────────────────────────────────────────
@@ -118,6 +165,11 @@ export async function reviewHomework(input: z.infer<typeof feedbackSchema>) {
     },
   })
 
+  after(async () => {
+    const who = await teacherUserIdOf(hw.studentId)
+    if (who) await notifyUser(who.studentUserId, "homework", `✅ <b>Преподаватель проверил задание</b>\n${quote(hw.title, 200)}${input.score != null ? `\nОценка: ${input.score}/100` : ""}${input.feedback ? `\n\n${quote(input.feedback)}` : ""}`, { label: "Посмотреть", path: `/student/homework/${hw.id}` })
+  })
+
   revalidatePath("/teacher/homework")
   revalidatePath(`/teacher/homework/${input.homeworkId}`)
   return { success: true as const }
@@ -165,7 +217,7 @@ export async function getStudentHomeworks() {
 
 // ── Student: submit ─────────────────────────────────────────────────────────
 
-export async function submitHomework(homeworkId: string, text: string) {
+export async function submitHomework(homeworkId: string, text: string, results?: HomeworkExerciseResult[]) {
   const session = await auth()
   if (!session?.user || session.user.role !== "STUDENT") {
     return { success: false as const, error: "Нет доступа" }
@@ -180,17 +232,26 @@ export async function submitHomework(homeworkId: string, text: string) {
   })
   if (!hw) return { success: false as const, error: "Задание не найдено" }
 
+  // Exercise results only for this homework's own exercises
+  // A text-only change keeps the exercise results sent before
+  const keys = new Set(homeworkExercises(hw.exercises).map((e) => e.key))
+  const before = (hw.submission?.answers as HomeworkAnswers | null)?.results ?? []
+  const checked = (results ?? before).filter((r) => keys.has(r.key)).map((r) => ({ key: r.key, isCorrect: !!r.isCorrect, answer: r.answer ?? null }))
+  const answers = JSON.parse(JSON.stringify(checked.length
+    ? { text, results: checked, correct: checked.filter((r) => r.isCorrect).length, total: keys.size }
+    : { text }))
+
   if (hw.submission) {
     // Update existing submission
     await db.homeworkSubmission.update({
       where: { homeworkId },
-      data: { answers: { text } },
+      data: { answers },
     })
   } else {
     await db.homeworkSubmission.create({
       data: {
         homeworkId,
-        answers: { text },
+        answers,
         submittedAt: new Date(),
       },
     })
@@ -199,6 +260,12 @@ export async function submitHomework(homeworkId: string, text: string) {
   await db.homeworkAssignment.update({
     where: { id: homeworkId },
     data: { status: "SUBMITTED", submittedAt: new Date() },
+  })
+
+  after(async () => {
+    const who = await teacherUserIdOf(student.id)
+    const score = typeof answers.correct === "number" ? `\nУпражнения: ${answers.correct} из ${answers.total} верно` : ""
+    if (who) await notifyUser(who.teacherUserId, "homework", `📝 <b>${quote(who.studentName, 80)}</b> сдал(а) домашнее задание\n${quote(hw.title, 200)}${score}`, { label: "Проверить", path: `/teacher/homework/${hw.id}` })
   })
 
   revalidatePath("/student/homework")

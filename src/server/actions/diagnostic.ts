@@ -4,11 +4,12 @@ import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { revalidatePath } from "next/cache"
 import { getAI } from "@/lib/ai"
+import { shuffle } from "@/lib/shuffle"
+import { LEVEL_DESCRIPTIONS } from "@/lib/diagnostic-levels"
 
 const QUESTIONS_PER_LEVEL = 10
-const PASS_THRESHOLD = 5
 
-const LEVEL_ORDER = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE", "YAEL"] as const
+const LEVEL_ORDER = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"] as const
 type HebrewLevel = (typeof LEVEL_ORDER)[number]
 
 function nextLevel(level: HebrewLevel): HebrewLevel | null {
@@ -16,16 +17,6 @@ function nextLevel(level: HebrewLevel): HebrewLevel | null {
   return idx < LEVEL_ORDER.length - 1 ? LEVEL_ORDER[idx + 1] : null
 }
 
-const LEVEL_DESCRIPTIONS: Record<HebrewLevel, string> = {
-  ZERO: "абсолютный ноль — алфавит (алеф-бет), базовые приветствия (שלום, בוקר טוב, ערב טוב), числа 1–10, «спасибо» (תודה), «да/нет» (כן/לא)",
-  ALEF: "начинающий — семья (אבא, אמא, אח, אחות), профессии, глаголы настоящего времени (הולך/הולכת, אוכל/אוכלת), цвета, дни недели",
-  ALEF_PLUS: "начинающий+ — прошедшее время биньян קל (הלכתי, הלכת, הלך/הלכה), части тела, бытовые глаголы, распорядок дня",
-  BET: "элементарный — прилагательные и согласование (ילד גדול / ילדה גדולה), множественное число существительных (ספרים, ילדות), конструкция נסמך (בית-ספר)",
-  GIMEL: "средний — биньян פיעל (לדבר, לספר), биньян הפעיל (להראות, להכין), прямое дополнение с частицей את, конструкция שֶׁל",
-  DALET: "выше среднего — биньян פועל/נפעל, сложные придаточные предложения (ש/כי/אשר), условные конструкции (אם + будущее время)",
-  HE: "продвинутый — малоупотребительная лексика, отглагольные существительные, стилистика, пассивные конструкции, идиоматические выражения",
-  YAEL: "родной уровень — книжный иврит, архаичные формы, профессиональная/академическая лексика, сложный синтаксис, газетный стиль",
-}
 
 type QuestionSeed = {
   textRu: string
@@ -39,24 +30,24 @@ type QuestionSeed = {
 const FALLBACK_QUESTIONS: Record<HebrewLevel, QuestionSeed[]> = {
   ZERO: [
     { textRu: "Что означает слово שָׁלוֹם?", textHe: "שָׁלוֹם", options: ["Мир, привет, до свидания", "Спасибо", "Доброе утро", "Добрый вечер"], correctAnswer: "Мир, привет, до свидания", explanation: "שָׁלוֹם (шалом) — универсальное слово: мир, привет и до свидания" },
-    { textRu: "Как по-ивритски сказать «да»?", textHe: "כֵּן / לֹא", options: ["כֵּן", "לֹא", "תּוֹדָה", "שָׁלוֹם"], correctAnswer: "כֵּן", explanation: "כֵּן (кен) — да, לֹא (ло) — нет" },
+    { textRu: "Как на иврите сказать «да»?", textHe: "כֵּן / לֹא", options: ["כֵּן", "לֹא", "תּוֹדָה", "שָׁלוֹם"], correctAnswer: "כֵּן", explanation: "כֵּן (кен) — да, לֹא (ло) — нет" },
     { textRu: "Что означает слово תּוֹדָה?", textHe: "תּוֹדָה", options: ["Спасибо", "Пожалуйста", "Извините", "Привет"], correctAnswer: "Спасибо", explanation: "תּוֹדָה (тода) — спасибо" },
-    { textRu: "Как по-ивритски «доброе утро»?", textHe: "בֹּקֶר טוֹב", options: ["בֹּקֶר טוֹב", "עֶרֶב טוֹב", "לַיְלָה טוֹב", "צָהֳרַיִם טוֹבִים"], correctAnswer: "בֹּקֶר טוֹב", explanation: "בֹּקֶר טוֹב (бокер тов) — доброе утро" },
+    { textRu: "Как на иврите «доброе утро»?", textHe: "בֹּקֶר טוֹב", options: ["בֹּקֶר טוֹב", "עֶרֶב טוֹב", "לַיְלָה טוֹב", "צָהֳרַיִם טוֹבִים"], correctAnswer: "בֹּקֶר טוֹב", explanation: "בֹּקֶר טוֹב (бокер тов) — доброе утро" },
     { textRu: "Какая это буква еврейского алфавита: א?", textHe: "א", options: ["Алеф", "Бет", "Гимел", "Далет"], correctAnswer: "Алеф", explanation: "א — алеф, первая буква еврейского алфавита" },
     { textRu: "Что означает числительное אֶחָד?", textHe: "אֶחָד", options: ["Один", "Два", "Три", "Четыре"], correctAnswer: "Один", explanation: "אֶחָד (эхад) — один" },
-    { textRu: "Как по-ивритски сказать «нет»?", textHe: "לֹא", options: ["לֹא", "כֵּן", "גַּם", "רַק"], correctAnswer: "לֹא", explanation: "לֹא (ло) — нет" },
+    { textRu: "Как на иврите сказать «нет»?", textHe: "לֹא", options: ["לֹא", "כֵּן", "גַּם", "רַק"], correctAnswer: "לֹא", explanation: "לֹא (ло) — нет" },
     { textRu: "Что означает שְׁתַּיִם?", textHe: "שְׁתַּיִם", options: ["Два", "Три", "Пять", "Десять"], correctAnswer: "Два", explanation: "שְׁתַּיִם (штаим) — два" },
-    { textRu: "Как по-ивритски «добрый вечер»?", textHe: "עֶרֶב טוֹב", options: ["עֶרֶב טוֹב", "בֹּקֶר טוֹב", "לַיְלָה טוֹב", "צָהֳרַיִם טוֹבִים"], correctAnswer: "עֶרֶב טוֹב", explanation: "עֶרֶב טוֹב (эрев тов) — добрый вечер" },
+    { textRu: "Как на иврите «добрый вечер»?", textHe: "עֶרֶב טוֹב", options: ["עֶרֶב טוֹב", "בֹּקֶר טוֹב", "לַיְלָה טוֹב", "צָהֳרַיִם טוֹבִים"], correctAnswer: "עֶרֶב טוֹב", explanation: "עֶרֶב טוֹב (эрев тов) — добрый вечер" },
     { textRu: "Какая это буква еврейского алфавита: ב?", textHe: "ב", options: ["Бет", "Алеф", "Гимел", "Вав"], correctAnswer: "Бет", explanation: "ב — бет, вторая буква еврейского алфавита" },
   ],
   ALEF: [
     { textRu: "Что означает слово אִמָּא?", textHe: "אִמָּא", options: ["Мама", "Папа", "Брат", "Сестра"], correctAnswer: "Мама", explanation: "אִמָּא (има) — мама" },
-    { textRu: "Как по-ивритски «папа»?", textHe: "אַבָּא", options: ["אַבָּא", "אָח", "אָחוֹת", "סָבָא"], correctAnswer: "אַבָּא", explanation: "אַבָּא (аба) — папа" },
+    { textRu: "Как на иврите «папа»?", textHe: "אַבָּא", options: ["אַבָּא", "אָח", "אָחוֹת", "סָבָא"], correctAnswer: "אַבָּא", explanation: "אַבָּא (аба) — папа" },
     { textRu: "Какого цвета אָדֹם?", textHe: "אָדֹם", options: ["Красный", "Синий", "Зелёный", "Жёлтый"], correctAnswer: "Красный", explanation: "אָדֹם (адом) — красный" },
     { textRu: "Какой это день недели: יוֹם שֵׁנִי?", textHe: "יוֹם שֵׁנִי", options: ["Понедельник", "Вторник", "Среда", "Пятница"], correctAnswer: "Понедельник", explanation: "יוֹם שֵׁנִי (йом шени) — понедельник (буквально: «второй день»)" },
     { textRu: "Как сказать «я иду» (мужской род)?", textHe: "הוֹלֵךְ / הוֹלֶכֶת", options: ["הוֹלֵךְ", "הוֹלֶכֶת", "אוֹכֵל", "אוֹכֶלֶת"], correctAnswer: "הוֹלֵךְ", explanation: "הוֹלֵךְ (holech) — я/он иду/идёт (м.р.)" },
     { textRu: "Что означает אָח?", textHe: "אָח", options: ["Брат", "Сестра", "Дядя", "Дед"], correctAnswer: "Брат", explanation: "אָח (ах) — брат" },
-    { textRu: "Как по-ивритски «белый» (для существительного м.р.)?", textHe: "לָבָן", options: ["לָבָן", "לְבָנָה", "שָׁחֹר", "אָדֹם"], correctAnswer: "לָבָן", explanation: "לָבָן (лаван) — белый (м.р.)" },
+    { textRu: "Как на иврите «белый» (для существительного м.р.)?", textHe: "לָבָן", options: ["לָבָן", "לְבָנָה", "שָׁחֹר", "אָדֹם"], correctAnswer: "לָבָן", explanation: "לָבָן (лаван) — белый (м.р.)" },
     { textRu: "Что такое יוֹם רִאשׁוֹן?", textHe: "יוֹם רִאשׁוֹן", options: ["Воскресенье", "Суббота", "Пятница", "Понедельник"], correctAnswer: "Воскресенье", explanation: "יוֹם רִאשׁוֹן (йом ришон) — воскресенье (первый день недели)" },
     { textRu: "Как сказать «я ем» (женский род)?", textHe: "אוֹכֶלֶת", options: ["אוֹכֶלֶת", "אוֹכֵל", "הוֹלֶכֶת", "הוֹלֵךְ"], correctAnswer: "אוֹכֶלֶת", explanation: "אוֹכֶלֶת (охелет) — я/она ем/ест (ж.р.)" },
     { textRu: "Что означает אָחוֹת?", textHe: "אָחוֹת", options: ["Сестра", "Брат", "Мама", "Тётя"], correctAnswer: "Сестра", explanation: "אָחוֹת (ахот) — сестра" },
@@ -66,11 +57,11 @@ const FALLBACK_QUESTIONS: Record<HebrewLevel, QuestionSeed[]> = {
     { textRu: "Что означает слово רֹאשׁ?", textHe: "רֹאשׁ", options: ["Голова", "Рука", "Нога", "Глаз"], correctAnswer: "Голова", explanation: "רֹאשׁ (рош) — голова" },
     { textRu: "Как сказать «я поела» (женский род)?", textHe: "אָכַלְתִּי", options: ["אָכַלְתִּי", "אָכַל", "אָכְלָה", "תֹּאכְלִי"], correctAnswer: "אָכַלְתִּי", explanation: "אָכַלְתִּי (ахалти) — я поел/поела (общая форма для м. и ж.р. 1 л. ед.ч.)" },
     { textRu: "Что означает יָד?", textHe: "יָד", options: ["Рука", "Нога", "Голова", "Глаз"], correctAnswer: "Рука", explanation: "יָד (яд) — рука" },
-    { textRu: "Как по-ивритски «вчера»?", textHe: "אֶתְמוֹל", options: ["אֶתְמוֹל", "הַיּוֹם", "מָחָר", "עַכְשָׁו"], correctAnswer: "אֶתְמוֹל", explanation: "אֶתְמוֹל (этмоль) — вчера" },
+    { textRu: "Как на иврите «вчера»?", textHe: "אֶתְמוֹל", options: ["אֶתְמוֹל", "הַיּוֹם", "מָחָר", "עַכְשָׁו"], correctAnswer: "אֶתְמוֹל", explanation: "אֶתְמוֹל (этмоль) — вчера" },
     { textRu: "Что означает עַיִן?", textHe: "עַיִן", options: ["Глаз", "Ухо", "Нос", "Рот"], correctAnswer: "Глаз", explanation: "עַיִן (айин) — глаз" },
     { textRu: "Как сказать «я работал/а»?", textHe: "עָבַדְתִּי", options: ["עָבַדְתִּי", "עוֹבֵד", "עָבַד", "יַעֲבֹד"], correctAnswer: "עָבַדְתִּי", explanation: "עָבַדְתִּי (авадти) — я работал/а (прошедшее время)" },
     { textRu: "Что означает רֶגֶל?", textHe: "רֶגֶל", options: ["Нога", "Рука", "Голова", "Спина"], correctAnswer: "Нога", explanation: "רֶגֶל (рэгэль) — нога" },
-    { textRu: "Как по-ивритски «утром» (по утрам)?", textHe: "בַּבֹּקֶר", options: ["בַּבֹּקֶר", "בָּעֶרֶב", "בַּלַּיְלָה", "בַּצָּהֳרַיִם"], correctAnswer: "בַּבֹּקֶר", explanation: "בַּבֹּקֶר (ба-бокер) — по утрам/утром" },
+    { textRu: "Как на иврите «утром» (по утрам)?", textHe: "בַּבֹּקֶר", options: ["בַּבֹּקֶר", "בָּעֶרֶב", "בַּלַּיְלָה", "בַּצָּהֳרַיִם"], correctAnswer: "בַּבֹּקֶר", explanation: "בַּבֹּקֶר (ба-бокер) — по утрам/утром" },
     { textRu: "Как сказать «я спал/а»?", textHe: "יָשַׁנְתִּי", options: ["יָשַׁנְתִּי", "יָשֵׁן", "יְשֵׁנָה", "אִישַׁן"], correctAnswer: "יָשַׁנְתִּי", explanation: "יָשַׁנְתִּי (яшанти) — я спал/а (прошедшее время)" },
   ],
   BET: [
@@ -121,25 +112,14 @@ const FALLBACK_QUESTIONS: Record<HebrewLevel, QuestionSeed[]> = {
     { textRu: "Что означает зАт омэрэт (זאת אוֹמֶרֶת)?", textHe: "זֹאת אוֹמֶרֶת", options: ["То есть/это значит", "Несмотря на это", "После этого", "Поэтому"], correctAnswer: "То есть/это значит", explanation: "זֹאת אוֹמֶרֶת (зот омэрет) — то есть, иными словами; буквально «это говорит»" },
     { textRu: "Что означает слово הִתְמוֹדְדוּת?", textHe: "הִתְמוֹדְדוּת", options: ["Противостояние/борьба", "Сотрудничество", "Образование", "Строительство"], correctAnswer: "Противостояние/борьба", explanation: "הִתְמוֹדְדוּת (ѓитмодедут) — противостояние, борьба; отглагольное существительное от הִתְפַּעֵל" },
   ],
-  YAEL: [
-    { textRu: "Что такое форма וַיְהִי (вайхи)?", textHe: "וַיְהִי", options: ["Библейская форма прошедшего времени (И было...)", "Настоящее время", "Будущее время", "Инфинитив"], correctAnswer: "Библейская форма прошедшего времени (И было...)", explanation: "וַיְהִי — ваv-консекутивное прошедшее; архаичная форма, встречается в Библии и высоком стиле" },
-    { textRu: "Что означает слово מִינוּחַ?", textHe: "מִינוּחַ", options: ["Терминология/номенклатура", "Молчание", "Отдых", "Соглашение"], correctAnswer: "Терминология/номенклатура", explanation: "מִינוּחַ (минуах) — терминология, термин; академическое слово" },
-    { textRu: "Что такое «גּוּף שְׁלִישִׁי רַבִּים» в грамматике?", textHe: "גּוּף שְׁלִישִׁי רַבִּים", options: ["Третье лицо множественного числа", "Первое лицо единственного числа", "Второе лицо женского рода", "Множественное число среднего рода"], correctAnswer: "Третье лицо множественного числа", explanation: "גּוּף שְׁלִישִׁי רַבִּים — 3-е лицо мн.ч. (הֵם/הֵן — они)" },
-    { textRu: "Что означает слово מַדִינַאי?", textHe: "מַדִינַאי", options: ["Государственный деятель/политик", "Военный", "Учёный", "Судья"], correctAnswer: "Государственный деятель/политик", explanation: "מַדִינַאי (мадинаи) — государственный деятель, политик; академическое слово" },
-    { textRu: "В чём разница между לוּ и אִלּוּ в условных предложениях?", textHe: "לוּ / אִלּוּ", options: ["Оба означают «если бы», לוּ — библейское", "לוּ — реальное условие, אִלּוּ — нереальное", "לוּ — разговорное, אִלּוּ — формальное", "Разницы нет"], correctAnswer: "Оба означают «если бы», לוּ — библейское", explanation: "לוּ и אִלּוּ — ирреальные условные союзы; לוּ чаще в библейском/поэтическом стиле" },
-    { textRu: "Что означает газетная фраза יֵשׁ הַצְדָּקָה?", textHe: "יֵשׁ הַצְדָּקָה", options: ["Есть основания/оправдание", "Существует справедливость", "Имеется соглашение", "Нет оправдания"], correctAnswer: "Есть основания/оправдание", explanation: "יֵשׁ הַצְדָּקָה (еш hацдака) — есть основания, есть оправдание; газетный стиль" },
-    { textRu: "Что такое «מִשְׁקָל» (мишкаль) в грамматике иврита?", textHe: "מִשְׁקָל", options: ["Лексический шаблон (корень в определённой форме)", "Ударение в слове", "Вес слога", "Порядок слов в предложении"], correctAnswer: "Лексический шаблон (корень в определённой форме)", explanation: "מִשְׁקָל — шаблон образования слов; например, מִשְׁקָל קַטְּלָן даёт имена профессий" },
-    { textRu: "Что означает редкий глагол לְאַיֵּן?", textHe: "לְאַיֵּן", options: ["Уничтожать/ликвидировать", "Создавать", "Объединять", "Обнаруживать"], correctAnswer: "Уничтожать/ликвидировать", explanation: "לְאַיֵּן (леайен) — уничтожать, аннулировать; от אַיִן (ничто); редкое слово" },
-    { textRu: "Что означает форма מַהוּ в формальном иврите?", textHe: "מַהוּ", options: ["Что он? (формальное «что такое»)", "Кто он?", "Как он?", "Где он?"], correctAnswer: "Что он? (формальное «что такое»)", explanation: "מַהוּ (маhу) — что он/это такое?; слияние מָה (что) + הוּא (он); книжный стиль" },
-    { textRu: "Что означает בִּבְחִינַת в официальном письме?", textHe: "בִּבְחִינַת", options: ["В роли/в качестве/как (формальная конструкция)", "В результате", "Вместо", "По поводу"], correctAnswer: "В роли/в качестве/как (формальная конструкция)", explanation: "בִּבְחִינַת (би-вхинат) — в роли, в качестве; очень формальный канцелярский оборот" },
-  ],
 }
 
 async function ensureDiagnosticQuestions(level: HebrewLevel): Promise<boolean> {
   const count = await db.diagnosticQuestion.count({
     where: { level: level as never, isActive: true },
   })
-  if (count >= QUESTIONS_PER_LEVEL) return true
+  // The teacher's own set stands as it is (she may keep more or fewer than 10); questions are made only for an empty level
+  if (count > 0) return true
 
   // Try AI generation first; fall back to hardcoded questions if unavailable
   let questions: QuestionSeed[] | null = null
@@ -160,7 +140,7 @@ async function ensureDiagnosticQuestions(level: HebrewLevel): Promise<boolean> {
 Требования:
 - Каждый вопрос — с 4 вариантами ответа на русском языке
 - Только один правильный ответ
-- Вопрос на русском языке, тестируемое ивритское слово/фраза — в поле textHe
+- Вопрос на русском языке, тестируемое слово или фраза на иврите — в поле textHe
 - Вопросы разного типа: перевод слова, перевод фразы, выбор правильной формы глагола, грамматика
 - Уровень сложности строго соответствует уровню
 
@@ -285,7 +265,8 @@ export async function getDiagnosticQuestion(sessionId: string) {
   if (!currentAttempt) return null
 
   const answeredCount = currentAttempt.answers.length
-  if (answeredCount >= QUESTIONS_PER_LEVEL) return null
+  const levelTotal = await levelSize(currentAttempt.level as HebrewLevel)
+  if (answeredCount >= levelTotal) return null
 
   const answeredQuestionIds = currentAttempt.answers.map((a) => a.questionId)
 
@@ -305,13 +286,13 @@ export async function getDiagnosticQuestion(sessionId: string) {
     attemptId: currentAttempt.id,
     level: currentAttempt.level,
     questionNumber: answeredCount + 1,
-    totalQuestions: QUESTIONS_PER_LEVEL,
+    totalQuestions: levelTotal,
     question: {
       id: question.id,
       type: question.type,
       textRu: question.textRu,
       textHe: question.textHe,
-      options: Array.isArray(question.options) ? question.options as string[] : null,
+      options: Array.isArray(question.options) ? shuffle(question.options as string[]) : null,
     },
   }
 }
@@ -360,14 +341,16 @@ export async function submitDiagnosticAnswer(
   const totalAnswered = attempt.answers.length
   const correctCount = attempt.answers.filter((a) => a.isCorrect).length
 
-  if (totalAnswered >= QUESTIONS_PER_LEVEL) {
-    // Level complete
-    const passed = correctCount >= PASS_THRESHOLD
+  const levelTotal = await levelSize(attempt.level as HebrewLevel)
+  if (totalAnswered >= levelTotal) {
+    // Level complete: half the questions right moves on (5 of 10)
+    const passed = correctCount * 2 >= levelTotal
 
     await db.diagnosticAttempt.update({
       where: { id: attemptId },
       data: {
         score: correctCount,
+        total: levelTotal,
         passed,
         completedAt: new Date(),
       },
@@ -479,4 +462,9 @@ async function finalizeDiagnostic(
 
   revalidatePath("/student")
   revalidatePath("/student/diagnostic")
+}
+
+/** How many questions a level asks: all its active questions (normally 10) */
+async function levelSize(level: HebrewLevel) {
+  return db.diagnosticQuestion.count({ where: { level: level as never, isActive: true } })
 }

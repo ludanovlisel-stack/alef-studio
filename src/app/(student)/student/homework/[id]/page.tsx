@@ -7,6 +7,9 @@ import Link from "next/link"
 import { ChevronLeft, BookOpen, Clock, CheckCircle2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { SubmitHomeworkForm } from "@/components/student/SubmitHomeworkForm"
+import { HomeworkExercisesForm } from "@/components/student/HomeworkExercisesForm"
+import { HomeworkResults } from "@/components/homework/HomeworkResults"
+import { homeworkExercises, type HomeworkAnswers } from "@/lib/homework-exercises"
 
 interface Props { params: Promise<{ id: string }> }
 
@@ -32,6 +35,9 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
   const submissionText = hw.submission
     ? (hw.submission.answers as { text?: string })?.text ?? ""
     : null
+
+  const exercises = homeworkExercises(hw.exercises)
+  const answers = (hw.submission?.answers ?? null) as HomeworkAnswers | null
 
   const isReviewed = hw.status === "REVIEWED"
   const isSubmitted = hw.status === "SUBMITTED"
@@ -67,7 +73,7 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
 
         {hw.instructions && (
           <div className="mt-4 pt-4 border-t border-border">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Задание</p>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{exercises.length ? "Письменное задание" : "Задание"}</p>
             <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">{hw.instructions}</p>
           </div>
         )}
@@ -89,8 +95,12 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
         </div>
       )}
 
+      {exercises.length > 0 && hw.submission && <HomeworkResults exercises={exercises} answers={answers} showAnswers />}
+
       {/* Submission or submit form */}
-      {submissionText !== null ? (
+      {exercises.length > 0 && !hw.submission ? (
+        <HomeworkExercisesForm homeworkId={hw.id} exercises={exercises} level={student.currentLevel} hasWritingTask={!!hw.instructions} />
+      ) : submissionText !== null ? (
         <div className="bg-card border rounded-xl p-5">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">
             Ваш ответ

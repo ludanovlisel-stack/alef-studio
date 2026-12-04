@@ -525,17 +525,20 @@ function LetterExerciseEditor({ initial, onChange }: { initial: { content?: unkn
 // ── 10. Vowel Exercise ────────────────────────────────────────────────────────
 
 function VowelExerciseEditor({ initial, onChange }: { initial: { content?: unknown; answer?: unknown }; onChange: (o: EditorOutput) => void }) {
-  const ic = initial.content as { word?: string; wordWithoutVowels?: string; instruction?: string } | undefined
-  const ia = initial.answer as { answer?: string } | undefined
+  const ic = initial.content as { word?: string; wordWithoutVowels?: string; instruction?: string; options?: string[] } | undefined
 
   const [word, setWord] = useState(ic?.word ?? "")
   const [wordWithoutVowels, setWordWithoutVowels] = useState(ic?.wordWithoutVowels ?? "")
   const [instruction, setInstruction] = useState(ic?.instruction ?? "Добавьте огласовки к слову")
+  const [wrong, setWrong] = useState((ic?.options ?? []).filter((o) => o !== ic?.word).join("\n"))
 
   useEffect(() => {
     if (!word || !wordWithoutVowels || !instruction) return
-    onChange({ content: { word, wordWithoutVowels, instruction }, correctAnswer: { answer: word } })
-  }, [word, wordWithoutVowels, instruction])
+    const others = wrong.split("\n").map((w) => w.trim()).filter((w) => w && w !== word)
+    // With wrong variants the student picks one; the right one is mixed in among them
+    const options = others.length ? [word, ...others].sort(() => Math.random() - 0.5) : undefined
+    onChange({ content: { word, wordWithoutVowels, instruction, options }, correctAnswer: { answer: word } })
+  }, [word, wordWithoutVowels, instruction, wrong])
 
   return (
     <div className="space-y-4">
@@ -548,6 +551,17 @@ function VowelExerciseEditor({ initial, onChange }: { initial: { content?: unkno
       <FieldRow label="Инструкция">
         <Input value={instruction} onChange={(e) => setInstruction(e.target.value)} placeholder="Добавьте огласовки к слову" />
       </FieldRow>
+      <FieldRow label="Неверные варианты (необязательно, по одному в строке)">
+        <textarea
+          value={wrong}
+          onChange={(e) => setWrong(e.target.value)}
+          dir="rtl"
+          rows={3}
+          className="w-full px-3 py-2 border border-input bg-background rounded-md text-lg text-right"
+          placeholder="שַׁלוֹם"
+        />
+      </FieldRow>
+      <HintText>Если указать неверные варианты, ученик будет выбирать из них, а не печатать огласовки сам</HintText>
     </div>
   )
 }
@@ -557,9 +571,9 @@ function VowelExerciseEditor({ initial, onChange }: { initial: { content?: unkno
 function DialogueEditor({ initial, onChange }: { initial: { content?: unknown; answer?: unknown }; onChange: (o: EditorOutput) => void }) {
   const ic = initial.content as { lines?: { speaker: string; text: string; isBlank: boolean; blankIndex?: number }[]; context?: string } | undefined
 
-  type Line = { speaker: string; text: string; isBlank: boolean }
+  type Line = { speaker: string; text: string; isBlank: boolean; hint?: string }
   const [context, setContext] = useState(ic?.context ?? "")
-  const [lines, setLines] = useState<Line[]>(ic?.lines?.map((l) => ({ speaker: l.speaker, text: l.text, isBlank: l.isBlank })) ?? [
+  const [lines, setLines] = useState<Line[]>(ic?.lines?.map((l) => ({ speaker: l.speaker, text: l.text, isBlank: l.isBlank, hint: (l as Line).hint })) ?? [
     { speaker: "א", text: "", isBlank: false },
     { speaker: "ב", text: "", isBlank: true },
   ])
@@ -585,7 +599,8 @@ function DialogueEditor({ initial, onChange }: { initial: { content?: unknown; a
       <div className="space-y-2">
         <Label className="text-sm">Реплики диалога</Label>
         {lines.map((line, i) => (
-          <div key={i} className="flex gap-2 items-start">
+          <div key={i} className="space-y-1">
+          <div className="flex gap-2 items-start">
             <Input value={line.speaker} onChange={(e) => { const n = [...lines]; n[i] = { ...n[i], speaker: e.target.value }; setLines(n) }} className="w-16 shrink-0 text-center" placeholder="א" />
             <Input
               value={line.text}
@@ -603,6 +618,15 @@ function DialogueEditor({ initial, onChange }: { initial: { content?: unknown; a
                 <Trash2 className="w-3.5 h-3.5" />
               </Button>
             )}
+          </div>
+          {line.isBlank && (
+            <Input
+              value={line.hint ?? ""}
+              onChange={(e) => { const n = [...lines]; n[i] = { ...n[i], hint: e.target.value || undefined }; setLines(n) }}
+              className="ml-[4.5rem] w-[calc(100%-4.5rem)] h-8 text-xs"
+              placeholder="Подсказка ученику по-русски (необязательно)"
+            />
+          )}
           </div>
         ))}
         <Button size="sm" variant="outline" onClick={() => setLines([...lines, { speaker: "", text: "", isBlank: false }])}>

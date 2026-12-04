@@ -25,6 +25,8 @@ import {
   GripVertical,
   Clock,
   Edit3,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react"
 import Link from "next/link"
 import { toast } from "sonner"
@@ -37,7 +39,6 @@ const LEVELS = [
   { value: "GIMEL", label: "Гимель" },
   { value: "DALET", label: "Далет" },
   { value: "HE", label: "Хе" },
-  { value: "YAEL", label: "Яэль" },
 ]
 
 interface CourseLesson {
@@ -140,12 +141,30 @@ export default function CourseEditor({ course, courseLessons, availableLessons }
     setLocalLessons(updated)
   }
 
+  function saveOrder(next: CourseLesson[], before: CourseLesson[]) {
+    startTransition(async () => {
+      const result = await reorderCourseLessons(course.id, next.map((lp) => lp.lesson.id))
+      if (!result.success) {
+        setLocalLessons(before)
+        toast.error("Не удалось сохранить порядок уроков")
+      }
+    })
+  }
+
   function handleDragEnd() {
     dragIndexRef.current = null
-    startTransition(async () => {
-      const ids = localLessons.map((lp) => lp.lesson.id)
-      await reorderCourseLessons(course.id, ids)
-    })
+    saveOrder(localLessons, courseLessons)
+  }
+
+  // ── Arrows: work on phones too, where dragging does not ──────────────────────
+  function moveLesson(idx: number, dir: -1 | 1) {
+    const to = idx + dir
+    if (to < 0 || to >= localLessons.length) return
+    const before = localLessons
+    const next = [...localLessons]
+    ;[next[idx], next[to]] = [next[to], next[idx]]
+    setLocalLessons(next)
+    saveOrder(next, before)
   }
 
   // ── Add lesson ────────────────────────────────────────────────────────────────
@@ -248,11 +267,16 @@ export default function CourseEditor({ course, courseLessons, availableLessons }
 
       {/* ── Lessons in course ────────────────────────────────────────────────── */}
       <section>
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <div>
           <h2 className="text-base font-semibold">
             Уроки курса
             <span className="ml-2 text-sm font-normal text-muted-foreground">({courseLessons.length})</span>
           </h2>
+          {localLessons.length > 1 && (
+            <p className="text-xs text-muted-foreground mt-0.5">Порядок меняется стрелками ↑↓ или перетаскиванием и сохраняется сразу</p>
+          )}
+          </div>
           <Button
             size="sm"
             variant="outline"
@@ -320,9 +344,31 @@ export default function CourseEditor({ course, courseLessons, availableLessons }
                 onDragEnd={handleDragEnd}
                 className="flex items-center gap-3 p-3 bg-card border border-border rounded-xl group hover:border-primary/40 transition-colors cursor-default"
               >
-                <span className="text-muted-foreground/50 cursor-grab active:cursor-grabbing">
+                <span className="hidden sm:inline text-muted-foreground/50 cursor-grab active:cursor-grabbing">
                   <GripVertical className="w-4 h-4" />
                 </span>
+                <div className="flex flex-col shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => moveLesson(idx, -1)}
+                    disabled={idx === 0}
+                    aria-label="Поднять урок выше"
+                    title="Выше"
+                    className="p-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-25 disabled:hover:bg-transparent"
+                  >
+                    <ArrowUp className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveLesson(idx, 1)}
+                    disabled={idx === localLessons.length - 1}
+                    aria-label="Опустить урок ниже"
+                    title="Ниже"
+                    className="p-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-25 disabled:hover:bg-transparent"
+                  >
+                    <ArrowDown className="w-4 h-4" />
+                  </button>
+                </div>
                 <span className="text-xs text-muted-foreground w-6 shrink-0 text-center font-mono">
                   {idx + 1}
                 </span>
@@ -340,11 +386,11 @@ export default function CourseEditor({ course, courseLessons, availableLessons }
                     <p className="text-xs text-muted-foreground hebrew-text" dir="rtl">{lp.lesson.titleHe}</p>
                   )}
                 </div>
-                <span className="flex items-center gap-1 text-xs text-muted-foreground shrink-0">
+                <span className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground shrink-0">
                   <Clock className="w-3.5 h-3.5" />
                   {lp.lesson.durationMinutes} мин
                 </span>
-                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                   <Link href={`/teacher/lessons/${lp.lesson.id}`}>
                     <Button size="icon" variant="ghost" className="h-7 w-7" title="Редактировать урок">
                       <Edit3 className="w-3.5 h-3.5" />

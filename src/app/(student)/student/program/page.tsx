@@ -7,6 +7,7 @@ import Link from "next/link"
 import { getLevelLabel } from "@/lib/utils"
 import { BookOpen, ChevronRight, CheckCircle2, Clock, Lock } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { closedLabel, studentLessonAccess } from "@/server/services/lesson-access"
 
 export const metadata = { title: "Моя программа" }
 
@@ -31,6 +32,7 @@ export default async function StudentProgramPage() {
 
   if (!student) redirect("/login")
 
+  const access = await studentLessonAccess(student.id)
   const program = student.studyPrograms[0]
   const assignments = student.lessonAssignments.filter((a) => a.lesson.status !== "ARCHIVED" && a.status !== "SKIPPED")
 
@@ -93,10 +95,13 @@ export default async function StudentProgramPage() {
             const lesson = assignment.lesson
             const done = assignment.status === "COMPLETED"
             const inProgress = assignment.status === "IN_PROGRESS"
-            const isNext = !done && idx === assignments.findIndex((a) => a.status !== "COMPLETED")
+            const open = access.open.has(lesson.id)
+            const isNext = open && !done && idx === assignments.findIndex((a) => a.status !== "COMPLETED")
+            // A lesson that is not open yet is the same row without the link
+            const Row = open ? Link : ClosedRow
 
             return (
-              <Link
+              <Row
                 key={assignment.id}
                 href={`/student/lessons/${lesson.id}`}
                 className={`flex items-center gap-4 p-4 bg-card border rounded-xl hover:border-primary/40 transition-colors group ${
@@ -127,17 +132,23 @@ export default async function StudentProgramPage() {
                     )}
                   </div>
                   <p className="font-medium text-sm text-foreground truncate">{lesson.titleRu}</p>
-                  {lesson.descriptionRu && (
+                  {open ? lesson.descriptionRu && (
                     <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{lesson.descriptionRu}</p>
+                  ) : (
+                    <p className="text-xs text-muted-foreground mt-0.5">{closedLabel(access, lesson.id)}</p>
                   )}
                 </div>
 
                 <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 group-hover:text-primary transition-colors" />
-              </Link>
+              </Row>
             )
           })}
         </div>
       )}
     </div>
   )
+}
+
+function ClosedRow({ className, children }: { href: string; className?: string; children: React.ReactNode }) {
+  return <div className={`${className ?? ""} opacity-60 pointer-events-none`} aria-disabled="true">{children}</div>
 }

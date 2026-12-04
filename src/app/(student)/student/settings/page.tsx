@@ -6,6 +6,7 @@ import { db } from "@/server/db"
 import { User, GraduationCap, Shield, Phone, MessageCircle, Globe, Mail } from "lucide-react"
 import { getLevelLabel } from "@/lib/utils"
 import { ChangePasswordForm } from "@/components/student/ChangePasswordForm"
+import { TelegramNotifications } from "@/components/settings/TelegramNotifications"
 
 export const metadata = { title: "Настройки" }
 
@@ -165,6 +166,11 @@ export default async function StudentSettingsPage() {
           </div>
         </div>
       )}
+
+      {/* Notifications */}
+      <div className="mb-4">
+        <TelegramNotifications role="student" />
+      </div>
 
       {/* Account security card */}
       <div className="bg-card border border-border rounded-xl p-5">

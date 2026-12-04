@@ -5,12 +5,18 @@ import { redirect } from "next/navigation"
 import { db } from "@/server/db"
 import Link from "next/link"
 import { ChevronRight, Cloud, User, Bell } from "lucide-react"
+import { TesterAccess } from "@/components/settings/TesterAccess"
+import { getTesterAccess } from "@/server/actions/tester"
+import { isDemoTeacherUser } from "@/server/services/demo"
 
 export default async function TeacherSettingsPage() {
   const session = await auth()
   if (!session?.user || session.user.role !== "TEACHER") redirect("/login")
 
   const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } })
+  // The tester's own cabinet does not manage testers
+  const isDemo = await isDemoTeacherUser(session.user.id)
+  const tester = isDemo ? null : await getTesterAccess()
 
   const sections = [
     {
@@ -58,6 +64,8 @@ export default async function TeacherSettingsPage() {
           </Link>
         ))}
       </div>
+
+      {!isDemo && <TesterAccess current={tester} />}
     </div>
   )
 }

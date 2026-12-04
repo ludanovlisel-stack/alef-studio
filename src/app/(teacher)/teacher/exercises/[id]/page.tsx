@@ -21,7 +21,7 @@ export default function EditExercisePage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [exercise, setExercise] = useState<ExerciseData | null>(null)
-  const [form, setForm] = useState<{ titleRu: string; instructions: string; explanation: string; level: "ZERO" | "ALEF" | "ALEF_PLUS" | "BET" | "GIMEL" | "DALET" | "HE" | "YAEL"; durationSeconds: number }>({ titleRu: "", instructions: "", explanation: "", level: "ZERO", durationSeconds: 60 })
+  const [form, setForm] = useState<{ titleRu: string; instructions: string; explanation: string; level: "ZERO" | "ALEF" | "ALEF_PLUS" | "BET" | "GIMEL" | "DALET" | "HE"; durationSeconds: number }>({ titleRu: "", instructions: "", explanation: "", level: "ZERO", durationSeconds: 60 })
   const [content, setContent] = useState<unknown>(null)
   const [correctAnswer, setCorrectAnswer] = useState<unknown>(null)
 
@@ -36,7 +36,7 @@ export default function EditExercisePage() {
             titleRu: ex.titleRu ?? "",
             instructions: ex.instructions ?? "",
             explanation: ex.explanation ?? "",
-            level: ex.level as "ZERO" | "ALEF" | "ALEF_PLUS" | "BET" | "GIMEL" | "DALET" | "HE" | "YAEL",
+            level: ex.level as "ZERO" | "ALEF" | "ALEF_PLUS" | "BET" | "GIMEL" | "DALET" | "HE",
             durationSeconds: ex.durationSeconds ?? 60,
           })
           setContent(ex.content)
@@ -66,12 +66,16 @@ export default function EditExercisePage() {
     setSaving(false)
   }
 
+  const backHref = exercise?.lessonId
+    ? `/teacher/lessons/${exercise.lessonId}`
+    : exercise?.practiceSection ? `/teacher/practice?section=${exercise.practiceSection}` : "/teacher/exercises"
+
   async function handleDelete() {
     if (!confirm("Удалить упражнение? Это действие необратимо.")) return
     const result = await deleteExercise(id)
     if (result.success) {
       toast.success("Удалено")
-      router.push(exercise?.lessonId ? `/teacher/lessons/${exercise.lessonId}` : "/teacher/exercises")
+      router.push(backHref)
     } else {
       toast.error(result.error ?? "Ошибка")
     }
@@ -83,7 +87,7 @@ export default function EditExercisePage() {
   return (
     <div className="p-6 max-w-3xl mx-auto">
       <div className="mb-6">
-        <Link href={exercise.lessonId ? `/teacher/lessons/${exercise.lessonId}` : "/teacher/exercises"}>
+        <Link href={backHref}>
           <Button variant="ghost" size="sm" className="mb-3 -ml-2">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Назад

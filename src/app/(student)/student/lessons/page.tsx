@@ -6,7 +6,8 @@ import { db } from "@/server/db"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import { getLevelLabel } from "@/lib/utils"
-import { BookOpen, Clock, ChevronRight, CheckCircle2 } from "lucide-react"
+import { BookOpen, Clock, ChevronRight, CheckCircle2, Lock } from "lucide-react"
+import { closedLabel, studentLessonAccess } from "@/server/services/lesson-access"
 
 export default async function StudentLessonsPage() {
   const session = await auth()
@@ -15,27 +16,26 @@ export default async function StudentLessonsPage() {
   const studentProfile = await db.studentProfile.findUnique({ where: { userId: session.user.id } })
   if (!studentProfile) redirect("/student/setup")
 
-  const assignments = await db.lessonAssignment.findMany({
-    where: { studentId: studentProfile.id, status: { not: "SKIPPED" } },
-    include: { lesson: true },
-    orderBy: { position: "asc" },
+  // The student's programme in order; lessons open on the days of the classes
+  const access = await studentLessonAccess(studentProfile.id)
+  const [lessonRows, assignments] = await Promise.all([
+    db.lesson.findMany({ where: { id: { in: access.order }, status: "PUBLISHED", deletedAt: null } }),
+    db.lessonAssignment.findMany({ where: { studentId: studentProfile.id, status: "COMPLETED" }, select: { lessonId: true } }),
+  ])
+  const byId = new Map(lessonRows.map((l) => [l.id, l]))
+  const completed = new Set(assignments.map((a) => a.lessonId))
+  const publishedAssignments = access.order.flatMap((id) => {
+    const lesson = byId.get(id)
+    return lesson ? [{ id, lesson }] : []
   })
-
-  // Get completed attempts grouped by assignment
-  const completedAssignmentIds = new Set(
-    assignments
-      .filter((a) => a.status === "COMPLETED")
-      .map((a) => a.id)
-  )
-
-  const publishedAssignments = assignments.filter((a) => a.lesson.status === "PUBLISHED")
+  const openCount = publishedAssignments.filter((a) => access.open.has(a.id)).length
 
   return (
     <div className="p-4 sm:p-6 max-w-3xl mx-auto">
       <div className="mb-5 sm:mb-6">
         <h1 className="text-xl sm:text-2xl font-bold text-foreground">Мои уроки</h1>
         <p className="text-muted-foreground text-sm mt-1">
-          {publishedAssignments.length} уроков доступно
+          Открыто уроков: {openCount} из {publishedAssignments.length}. Новый урок открывается в день занятия
         </p>
       </div>
 
@@ -49,7 +49,20 @@ export default async function StudentLessonsPage() {
         <div className="space-y-3">
           {publishedAssignments.map((assignment, idx) => {
             const lesson = assignment.lesson
-            const done = completedAssignmentIds.has(assignment.id)
+            const done = completed.has(lesson.id)
+            if (!access.open.has(lesson.id)) {
+              return (
+                <div key={assignment.id} className="flex items-center gap-4 p-4 bg-card border border-border rounded-xl opacity-60" aria-disabled="true">
+                  <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-muted text-muted-foreground">
+                    <Lock className="w-4 h-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-foreground text-sm truncate">{idx + 1}. {lesson.titleRu}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{closedLabel(access, lesson.id)}</p>
+                  </div>
+                </div>
+              )
+            }
             return (
               <Link key={assignment.id} href={`/student/lessons/${lesson.id}`} className="block">
                 <div className={`flex items-center gap-4 p-4 bg-card border rounded-xl hover:border-primary/40 transition-colors ${done ? "border-green-200 dark:border-green-900" : "border-border"}`}>

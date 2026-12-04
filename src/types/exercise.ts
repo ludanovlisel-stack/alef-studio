@@ -73,6 +73,8 @@ export interface VowelExerciseContent {
   word: string
   wordWithoutVowels: string
   instruction: string
+  /** When set, the student picks the correctly pointed spelling instead of typing it */
+  options?: string[]
 }
 
 export interface DialogueContent {
@@ -81,6 +83,8 @@ export interface DialogueContent {
     text: string
     isBlank: boolean
     blankIndex?: number
+    /** For a blank line: what the student should say, in Russian */
+    hint?: string
   }>
   context?: string
 }
@@ -113,7 +117,7 @@ export interface FillBlankAnswer { answers: string[] }
 export interface MatchingAnswer { pairs: Array<{ left: string; right: string }> }
 export interface DragOrderAnswer { order: string[] }
 export interface TranslateAnswer { answer: string; alternatives?: string[] }
-export interface ErrorCorrectionAnswer { correction: string }
+export interface ErrorCorrectionAnswer { correction: string; alternatives?: string[] }
 export interface VerbFormAnswer { form: string; alternatives?: string[] }
 export interface LetterExerciseAnswer { answer: string }
 export interface VowelExerciseAnswer { answer: string }
@@ -169,6 +173,7 @@ export interface ExerciseData {
   explanation?: string | null
   durationSeconds?: number | null
   sortOrder: number
+  practiceSection?: string | null
 }
 
 export interface ExerciseResult {

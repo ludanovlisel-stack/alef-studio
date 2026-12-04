@@ -3,13 +3,14 @@
 import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { revalidatePath } from "next/cache"
+import { removeLessonForever } from "@/server/services/lesson-delete"
 import { z } from "zod"
 
 const createLessonSchema = z.object({
   titleRu: z.string().min(1, "Введите название урока"),
   titleHe: z.string().optional(),
   descriptionRu: z.string().optional(),
-  level: z.enum(["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE", "YAEL"]).default("ZERO"),
+  level: z.enum(["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"]).default("ZERO"),
   durationMinutes: z.number().int().min(1).default(45),
   tags: z.array(z.string()).default([]),
 })
@@ -50,7 +51,7 @@ const saveLessonSchema = z.object({
   titleRu: z.string().min(1),
   titleHe: z.string().optional(),
   descriptionRu: z.string().optional(),
-  level: z.enum(["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE", "YAEL"]),
+  level: z.enum(["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"]),
   durationMinutes: z.number().int().min(1),
   tags: z.array(z.string()),
   content: z.any(),
@@ -71,6 +72,8 @@ export async function saveLesson(input: SaveLessonInput) {
 
   const data = parsed.data
 
+  const own = await db.lesson.count({ where: { id: data.lessonId, authorId: session.user.id } })
+  if (!own) return { success: false, error: "Урок не найден" }
   await db.lesson.update({
     where: { id: data.lessonId },
     data: {
@@ -96,10 +99,11 @@ export async function publishLesson(lessonId: string) {
     return { success: false, error: "Нет доступа" }
   }
 
-  await db.lesson.update({
-    where: { id: lessonId },
+  const res = await db.lesson.updateMany({
+    where: { id: lessonId, authorId: session.user.id },
     data: { status: "PUBLISHED", publishedAt: new Date() },
   })
+  if (!res.count) return { success: false, error: "Урок не найден" }
 
   revalidatePath(`/teacher/lessons/${lessonId}`)
   revalidatePath("/teacher/lessons")
@@ -112,10 +116,11 @@ export async function archiveLesson(lessonId: string) {
     return { success: false, error: "Нет доступа" }
   }
 
-  await db.lesson.update({
-    where: { id: lessonId },
+  const res = await db.lesson.updateMany({
+    where: { id: lessonId, authorId: session.user.id },
     data: { status: "ARCHIVED", archivedAt: new Date() },
   })
+  if (!res.count) return { success: false, error: "Урок не найден" }
 
   revalidatePath("/teacher/lessons")
   return { success: true }
@@ -125,14 +130,28 @@ export async function completeLessonAttempt(attemptId: string, correctAnswers: n
   const session = await auth()
   if (!session?.user) return { success: false, error: "Нет доступа" }
 
-  await db.lessonAttempt.update({
-    where: { id: attemptId },
-    data: {
-      completedAt: new Date(),
-      score: totalAnswers > 0 ? Math.round((correctAnswers / totalAnswers) * 100) : null,
-    },
+  // Only the student's own attempt; finishing it marks the assigned lesson as passed in the program
+  const attempt = await db.lessonAttempt.findFirst({
+    where: { id: attemptId, assignment: { student: { userId: session.user.id } } },
+    select: { id: true, assignmentId: true },
   })
+  if (!attempt) return { success: false, error: "Нет доступа" }
 
+  const now = new Date()
+  await db.$transaction([
+    db.lessonAttempt.update({
+      where: { id: attempt.id },
+      data: {
+        completedAt: now,
+        score: totalAnswers > 0 ? Math.round((correctAnswers / totalAnswers) * 100) : null,
+      },
+    }),
+    ...(attempt.assignmentId
+      ? [db.lessonAssignment.update({ where: { id: attempt.assignmentId }, data: { status: "COMPLETED", completedAt: now } })]
+      : []),
+  ])
+
+  revalidatePath("/student", "layout")
   return { success: true }
 }
 
@@ -309,8 +328,34 @@ export async function unassignLessonFromStudent(studentId: string, lessonId: str
   const session = await auth()
   if (!session?.user || session.user.role !== "TEACHER") return { success: false, error: "Нет доступа" }
 
-  await db.lessonAssignment.deleteMany({ where: { lessonId, studentId } })
+  const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } })
+  if (!teacher) return { success: false, error: "Профиль не найден" }
+  await db.lessonAssignment.deleteMany({ where: { lessonId, studentId, student: { teacherId: teacher.id } } })
   revalidatePath(`/teacher/students/${studentId}`)
+  return { success: true as const }
+}
+
+/** The order in which the student sees the assigned lessons (first = position 1) */
+export async function reorderStudentLessons(studentId: string, orderedLessonIds: string[]) {
+  const session = await auth()
+  if (!session?.user || session.user.role !== "TEACHER") return { success: false, error: "Нет доступа" }
+
+  const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } })
+  if (!teacher) return { success: false, error: "Профиль не найден" }
+  const student = await db.studentProfile.findFirst({ where: { id: studentId, teacherId: teacher.id } })
+  if (!student) return { success: false, error: "Ученик не найден" }
+
+  try {
+    await db.$transaction(async (tx) => {
+      for (const [idx, lessonId] of orderedLessonIds.entries()) {
+        await tx.lessonAssignment.updateMany({ where: { studentId, lessonId }, data: { position: idx + 1 } })
+      }
+    }, { maxWait: 20_000, timeout: 60_000 })
+  } catch {
+    return { success: false, error: "Не удалось сохранить порядок" }
+  }
+  revalidatePath(`/teacher/students/${studentId}`)
+  revalidatePath("/student", "layout")
   return { success: true as const }
 }
 
@@ -326,4 +371,25 @@ export async function getStudentLessonAssignments(studentId: string) {
     include: { lesson: { select: { id: true, titleRu: true, level: true, status: true } } },
     orderBy: { position: "asc" },
   })
+}
+
+/**
+ * Removes a lesson for good, with its exercises, flashcards, assignments and the students' results in it.
+ * Homework, notes and calendar events that pointed at it stay, just without the link. Cannot be undone.
+ */
+export async function deleteLessonForever(lessonId: string) {
+  const session = await auth()
+  if (!session?.user || session.user.role !== "TEACHER") {
+    return { success: false, error: "Нет доступа" }
+  }
+  const lesson = await db.lesson.findUnique({ where: { id: lessonId }, select: { authorId: true } })
+  if (!lesson || lesson.authorId !== session.user.id) {
+    return { success: false, error: "Урок не найден" }
+  }
+
+  await removeLessonForever(lessonId)
+
+  revalidatePath("/teacher/lessons")
+  revalidatePath("/student", "layout")
+  return { success: true }
 }

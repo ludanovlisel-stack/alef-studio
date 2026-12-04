@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { toast } from "sonner"
-import { ChevronLeft, ChevronRight, Plus, X, Check, Trash2 } from "lucide-react"
+import { ChevronLeft, ChevronRight, Plus, X, Check, Trash2, Video, ExternalLink } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 
@@ -18,6 +18,19 @@ type CalendarEvent = {
   teacherNote: string | null
   student: { firstName: string; lastName: string }
   studentId: string
+}
+
+/** An event from the teacher's Google Calendar: shown here, changed only in Google */
+type GoogleItem = {
+  id: string
+  title: string
+  start: string
+  end: string
+  meetLink: string | null
+  htmlLink: string | null
+  studentName: string | null
+  /** A class; otherwise one of her own plans, shown only as busy time */
+  isClass: boolean
 }
 
 type Props = {
@@ -41,7 +54,8 @@ const STATUS_COLORS: Record<string, string> = {
   RESCHEDULED: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
 }
 
-const DAY_NAMES = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+// The week starts on Sunday, as in Israel
+const DAY_NAMES = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"]
 const MONTH_NAMES = [
   "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
   "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь",
@@ -50,8 +64,8 @@ const MONTH_NAMES = [
 function getMonthDays(year: number, month: number) {
   const firstDay = new Date(year, month, 1)
   const lastDay = new Date(year, month + 1, 0)
-  // Monday-based week
-  const startDow = (firstDay.getDay() + 6) % 7
+  // Sunday-based week, as in Israel
+  const startDow = firstDay.getDay()
   const days: (number | null)[] = Array(startDow).fill(null)
   for (let d = 1; d <= lastDay.getDate(); d++) days.push(d)
   while (days.length % 7 !== 0) days.push(null)
@@ -67,6 +81,8 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
   const [year, setYear] = useState(initialYear)
   const [month, setMonth] = useState(initialMonth)
   const [events, setEvents] = useState<CalendarEvent[]>([])
+  const [google, setGoogle] = useState<GoogleItem[]>([])
+  const [googleState, setGoogleState] = useState<{ connected: boolean; error: string | null }>({ connected: false, error: null })
   const [loading, setLoading] = useState(false)
   const [selectedDay, setSelectedDay] = useState<number | null>(null)
   const [showForm, setShowForm] = useState(false)
@@ -87,6 +103,8 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
       const res = await fetch(`/api/events?year=${year}&month=${month}`)
       const data = await res.json()
       setEvents(data.events ?? [])
+      setGoogle(data.google ?? [])
+      setGoogleState({ connected: !!data.googleConnected, error: data.googleError ?? null })
     } catch {
       toast.error("Ошибка загрузки событий")
     } finally {
@@ -114,6 +132,16 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
       return d.getFullYear() === year && d.getMonth() === month && d.getDate() === day
     })
   }
+
+  function getGoogleForDay(day: number) {
+    return google.filter((g) => {
+      const d = new Date(g.start)
+      return d.getFullYear() === year && d.getMonth() === month && d.getDate() === day
+    })
+  }
+
+  const time = (iso: string) => new Date(iso).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })
+  const monthGoogle = google.filter((g) => new Date(g.start).getMonth() === month)
 
   function openNewForDay(day: number) {
     setSelectedDay(day)
@@ -206,6 +234,14 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
         <div>
           <h1 className="page-title">Календарь</h1>
           <p className="text-muted-foreground text-sm mt-1">Расписание занятий</p>
+          {googleState.error ? (
+            <p className="text-xs text-destructive mt-1">{googleState.error}</p>
+          ) : googleState.connected ? (
+            <p className="text-xs text-muted-foreground mt-1">
+              <span className="inline-block w-2 h-2 rounded-full bg-sky-400 mr-1.5 align-middle" />
+              Голубым — занятия из вашего Google Календаря, серым — другие ваши дела оттуда (в это время вы заняты). Менять их можно в самом Google Календаре.
+            </p>
+          ) : null}
         </div>
         {students.length > 0 && (
           <button
@@ -327,7 +363,10 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
               <div className="grid grid-cols-7 gap-0.5">
                 {days.map((day, i) => {
                   if (!day) return <div key={i} />
-                  const dayEvts = getEventsForDay(day)
+                  const dayEvts = [
+                    ...getEventsForDay(day).map((e) => ({ id: e.id, label: e.student.firstName, google: false, personal: false, at: e.startAt })),
+                    ...getGoogleForDay(day).map((g) => ({ id: `g-${g.id}`, label: g.studentName?.split(" ")[0] ?? g.title, google: true, personal: !g.isClass, at: g.start })),
+                  ].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime())
                   const isSelected = selectedDay === day
                   const isTod = isToday(day)
                   return (
@@ -345,8 +384,12 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
                         {day}
                       </span>
                       {dayEvts.slice(0, 2).map((e) => (
-                        <span key={e.id} className="w-full text-[10px] leading-tight truncate px-1 rounded bg-violet-200 dark:bg-violet-800 text-violet-900 dark:text-violet-100">
-                          {e.student.firstName}
+                        <span key={e.id} className={`w-full text-[10px] leading-tight truncate px-1 rounded ${e.personal
+                          ? "bg-muted text-muted-foreground"
+                          : e.google
+                          ? "bg-sky-100 dark:bg-sky-900 text-sky-900 dark:text-sky-100"
+                          : "bg-violet-200 dark:bg-violet-800 text-violet-900 dark:text-violet-100"}`}>
+                          {e.label}
                         </span>
                       ))}
                       {dayEvts.length > 2 && (
@@ -381,8 +424,11 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
                       </button>
                     )}
                   </div>
+                  {getGoogleForDay(selectedDay).map((g) => (
+                    <GoogleCard key={g.id} item={g} time={time} />
+                  ))}
                   {dayEvents.length === 0 ? (
-                    <p className="text-sm text-muted-foreground text-center py-4">Нет событий</p>
+                    getGoogleForDay(selectedDay).length === 0 && <p className="text-sm text-muted-foreground text-center py-4">Нет событий</p>
                   ) : (
                     dayEvents.map((event) => (
                       <div key={event.id} className="border rounded-lg p-3 space-y-2">
@@ -447,14 +493,35 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
           <h3 className="font-semibold mb-3">Все события месяца</h3>
           {loading ? (
             <p className="text-sm text-muted-foreground">Загрузка...</p>
-          ) : events.length === 0 ? (
+          ) : events.length === 0 && monthGoogle.length === 0 ? (
             <p className="text-sm text-muted-foreground">Нет событий в этом месяце</p>
           ) : (
-            <div className="space-y-1">
+            // Google and site events mixed in time order
+            <div className="flex flex-col gap-1">
+              {monthGoogle.map((g) => (
+                <div
+                  key={`g-${g.id}`}
+                  className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted/30 cursor-pointer"
+                  style={{ order: Math.floor(new Date(g.start).getTime() / 60000) }}
+                  onClick={() => setSelectedDay(new Date(g.start).getDate())}
+                >
+                  <div className="text-xs text-muted-foreground w-14 shrink-0 text-right">
+                    {new Date(g.start).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium truncate">{g.title}</p>
+                    <p className="text-xs text-muted-foreground">{g.studentName ? `${g.studentName} · ` : ""}{time(g.start)}</p>
+                  </div>
+                  <span className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${g.isClass ? "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200" : "bg-muted text-muted-foreground"}`}>
+                    {g.isClass ? "Google" : "Занято"}
+                  </span>
+                </div>
+              ))}
               {events.map((event) => (
                 <div
                   key={event.id}
                   className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted/30 cursor-pointer"
+                  style={{ order: Math.floor(new Date(event.startAt).getTime() / 60000) }}
                   onClick={() => setSelectedDay(new Date(event.startAt).getDate())}
                 >
                   <div className="text-xs text-muted-foreground w-14 shrink-0 text-right">
@@ -481,6 +548,36 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
           )}
         </CardContent>
       </Card>
+    </div>
+  )
+}
+
+/** An event from Google Calendar in the day panel: what, when, who, and the Meet link */
+function GoogleCard({ item, time }: { item: GoogleItem; time: (iso: string) => string }) {
+  return (
+    <div className={`border rounded-lg p-3 space-y-2 ${item.isClass ? "border-sky-200 dark:border-sky-900 bg-sky-50/60 dark:bg-sky-950/30" : "bg-muted/40"}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-sm font-medium break-words">{item.title}</p>
+          {item.studentName && <p className="text-xs text-muted-foreground">{item.studentName}</p>}
+          <p className="text-xs text-muted-foreground">{time(item.start)} – {time(item.end)}</p>
+        </div>
+        <span className={`text-xs px-2 py-0.5 rounded-full whitespace-nowrap ${item.isClass ? "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200" : "bg-muted text-muted-foreground"}`}>
+          {item.isClass ? "Google" : "Занято"}
+        </span>
+      </div>
+      <div className="flex gap-2 flex-wrap">
+        {item.meetLink && (
+          <a href={item.meetLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200 hover:opacity-80">
+            <Video className="h-3 w-3" /> Открыть Meet
+          </a>
+        )}
+        {item.htmlLink && (
+          <a href={item.htmlLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded hover:bg-muted text-muted-foreground">
+            <ExternalLink className="h-3 w-3" /> В Google Календаре
+          </a>
+        )}
+      </div>
     </div>
   )
 }

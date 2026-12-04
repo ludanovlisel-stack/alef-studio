@@ -7,7 +7,7 @@ import { getLevelLabel } from "@/lib/utils"
 import { Edit2, Check, X } from "lucide-react"
 import { toast } from "sonner"
 
-const LEVELS = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE", "YAEL"] as const
+const LEVELS = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"] as const
 
 interface DiagnosticAdjustProps {
   diagSessionId: string

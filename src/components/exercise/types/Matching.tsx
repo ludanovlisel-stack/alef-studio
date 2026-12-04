@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react"
 import type { MatchingContent, MatchingAnswer } from "@/types/exercise"
+import { stableShuffle } from "@/lib/shuffle"
 import { cn } from "@/lib/utils"
 import { CheckCircle2, XCircle } from "lucide-react"
 
@@ -20,8 +21,7 @@ export default function Matching({ content, correctAnswer, onAnswer, showResult,
     new Map((userAnswer?.pairs ?? []).map((p) => [p.left, p.right]))
   )
 
-  const rights = [...content.pairs.map((p) => p.right)].sort(() => Math.random() - 0.5)
-  const [shuffledRights] = useState(rights)
+  const [shuffledRights] = useState(() => stableShuffle(content.pairs.map((p) => p.right), true))
 
   const handleLeft = useCallback((left: string) => {
     if (disabled || showResult) return

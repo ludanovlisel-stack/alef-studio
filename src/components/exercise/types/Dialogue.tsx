@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import type { DialogueContent, DialogueAnswer } from "@/types/exercise"
+import { sameAnswer } from "@/lib/exercise-check"
 import { cn } from "@/lib/utils"
 
 interface Props {
@@ -36,7 +37,7 @@ export default function Dialogue({ content, correctAnswer, onAnswer, showResult,
         {content.lines.map((line, lineIdx) => {
           const currentBlankIdx = line.isBlank ? blankIdx++ : -1
           const isCorrect = showResult && line.isBlank &&
-            answers[currentBlankIdx]?.trim().toLowerCase() === correctAnswer.answers[currentBlankIdx]?.trim().toLowerCase()
+            sameAnswer(answers[currentBlankIdx], correctAnswer.answers[currentBlankIdx])
           const isWrong = showResult && line.isBlank && !isCorrect
 
           return (
@@ -45,6 +46,7 @@ export default function Dialogue({ content, correctAnswer, onAnswer, showResult,
                 {line.speaker}:
               </span>
               {line.isBlank ? (
+                <div className="flex-1 space-y-1">
                 <input
                   type="text"
                   value={answers[currentBlankIdx] ?? ""}
@@ -56,9 +58,12 @@ export default function Dialogue({ content, correctAnswer, onAnswer, showResult,
                     "focus:outline-none focus:ring-1 focus:ring-ring",
                     isCorrect && "border-green-500 bg-green-50 text-green-800",
                     isWrong && "border-red-400 bg-red-50 text-red-800",
-                    !showResult && "border-input bg-background"
+                    !showResult && "border-input bg-background",
+                    "w-full"
                   )}
                 />
+                {line.hint && <p className="text-xs text-muted-foreground italic">{line.hint}</p>}
+                </div>
               ) : (
                 <p className="flex-1 text-sm hebrew-text pt-1" dir="rtl">{line.text}</p>
               )}

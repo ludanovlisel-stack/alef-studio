@@ -46,7 +46,7 @@ export default function NewStudentPage() {
         ...form,
         age: form.age ? Number(form.age) : null,
         country: form.country || null,
-        currentLevel: form.currentLevel as "ZERO" | "ALEF" | "ALEF_PLUS" | "BET" | "GIMEL" | "DALET" | "HE" | "YAEL",
+        currentLevel: form.currentLevel as "ZERO" | "ALEF" | "ALEF_PLUS" | "BET" | "GIMEL" | "DALET" | "HE",
         isMinor: form.isMinor,
       });
 

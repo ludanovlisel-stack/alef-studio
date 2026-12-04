@@ -1,0 +1,33 @@
+export const dynamic = "force-dynamic"
+
+import { redirect } from "next/navigation"
+import { auth } from "@/auth"
+import { db } from "@/server/db"
+import { HEBREW_LEVELS, getLevelLabel } from "@/lib/utils"
+import { ShowDiagnostic } from "@/components/diagnostic/ShowDiagnostic"
+
+export const metadata = { title: "Диагностика уровня" }
+
+// «Провести с учеником»: the level test on the shared screen of a trial lesson. Only the teacher opens it;
+// the person does not need an account, and nothing is saved.
+export default async function ShowDiagnosticPage() {
+  const session = await auth()
+  if (session?.user?.role !== "TEACHER") redirect("/login")
+
+  const rows = await db.diagnosticQuestion.findMany({
+    where: { isActive: true, level: { in: [...HEBREW_LEVELS] } },
+    orderBy: [{ questionNum: "asc" }, { createdAt: "asc" }],
+    select: { id: true, level: true, textRu: true, textHe: true, options: true, correctAnswer: true, explanation: true },
+  })
+
+  const levels = HEBREW_LEVELS.map((l) => ({
+    value: l,
+    label: getLevelLabel(l, "ru"),
+    questions: rows.filter((q) => q.level === l).map((q) => ({
+      id: q.id, textRu: q.textRu, textHe: q.textHe, correctAnswer: q.correctAnswer, explanation: q.explanation,
+      options: Array.isArray(q.options) ? (q.options as string[]) : [],
+    })),
+  })).filter((l) => l.questions.length > 0)
+
+  return <ShowDiagnostic levels={levels} />
+}

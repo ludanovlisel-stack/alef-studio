@@ -99,7 +99,7 @@ export default async function StudentProgressPage() {
         </div>
         <div className="flex justify-between text-xs text-muted-foreground mt-1">
           <span>Ноль</span>
-          <span>YAEL</span>
+          <span>Хей</span>
         </div>
       </div>
 

@@ -5,6 +5,14 @@ import { db } from "@/server/db"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { MaterialType, MaterialStatus, HebrewLevel } from "@prisma/client"
+import { currentTeacherId } from "@/server/services/demo"
+
+/** The student belongs to the signed-in teacher */
+async function ownStudent(studentId: string) {
+  const teacherId = await currentTeacherId()
+  if (!teacherId) return false
+  return !!(await db.studentProfile.findFirst({ where: { id: studentId, teacherId }, select: { id: true } }))
+}
 
 const updateSchema = z.object({
   id: z.string(),
@@ -58,6 +66,7 @@ export async function setMaterialFolder(id: string, folder: string | null) {
 export async function assignMaterial(materialId: string, studentId: string) {
   const session = await auth()
   if (session?.user?.role !== "TEACHER") throw new Error("Forbidden")
+  if (!(await ownStudent(studentId))) throw new Error("Ученик не найден")
 
   await db.materialAssignment.upsert({
     where: { materialId_studentId: { materialId, studentId } },
@@ -71,6 +80,7 @@ export async function assignMaterial(materialId: string, studentId: string) {
 export async function unassignMaterial(materialId: string, studentId: string) {
   const session = await auth()
   if (session?.user?.role !== "TEACHER") throw new Error("Forbidden")
+  if (!(await ownStudent(studentId))) throw new Error("Ученик не найден")
 
   await db.materialAssignment.deleteMany({ where: { materialId, studentId } })
   revalidatePath(`/teacher/materials/${materialId}`)

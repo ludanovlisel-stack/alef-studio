@@ -29,7 +29,7 @@ export default async function StudentCoursesPage() {
     orderBy: [{ sortOrder: "asc" }, { level: "asc" }],
   })
 
-  const LEVEL_ORDER = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE", "YAEL"]
+  const LEVEL_ORDER = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"]
 
   return (
     <div className="p-6 max-w-3xl mx-auto">

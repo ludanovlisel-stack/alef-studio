@@ -2,8 +2,10 @@
 
 import { useState } from "react"
 import type { ListeningContent, ListeningAnswer } from "@/types/exercise"
+import { sameAnswer } from "@/lib/exercise-check"
 import { cn } from "@/lib/utils"
 import { Volume2, CheckCircle2, XCircle } from "lucide-react"
+import { nikud } from "@/components/ui/nikud-text"
 
 interface Props {
   content: ListeningContent
@@ -18,7 +20,7 @@ export default function Listening({ content, correctAnswer, onAnswer, showResult
   const [value, setValue] = useState(userAnswer?.answer ?? "")
   const [selected, setSelected] = useState<string | null>(userAnswer?.answer ?? null)
 
-  const isCorrectInput = showResult && value.trim().toLowerCase() === correctAnswer.answer.trim().toLowerCase()
+  const isCorrectInput = showResult && sameAnswer(value, correctAnswer.answer)
   const hasOptions = content.options && content.options.length > 0
 
   return (
@@ -40,7 +42,7 @@ export default function Listening({ content, correctAnswer, onAnswer, showResult
         </div>
       )}
 
-      <p className="font-medium text-foreground">{content.question}</p>
+      <p className="font-medium text-foreground">{nikud(content.question)}</p>
 
       {hasOptions ? (
         <div className="space-y-2">
@@ -65,7 +67,7 @@ export default function Listening({ content, correctAnswer, onAnswer, showResult
                   "w-full text-left px-4 py-3 rounded-lg border text-sm transition-all",
                   isCorrectShown && "border-green-500 bg-green-50 text-green-800",
                   isWrong && "border-red-400 bg-red-50 text-red-800",
-                  isSelected && !showResult && "border-primary bg-primary/5",
+                  isSelected && !showResult && "border-primary bg-primary text-primary-foreground font-semibold shadow-sm",
                   !isSelected && !showResult && "border-border hover:border-primary/50 hover:bg-muted/50",
                   (disabled || showResult) && "cursor-default"
                 )}
@@ -73,7 +75,7 @@ export default function Listening({ content, correctAnswer, onAnswer, showResult
                 <span className="flex items-center gap-2">
                   {isCorrectShown && <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />}
                   {isWrong && <XCircle className="w-4 h-4 text-red-500 shrink-0" />}
-                  {opt}
+                  {nikud(opt)}
                 </span>
               </button>
             )

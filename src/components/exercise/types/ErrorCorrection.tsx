@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import type { ErrorCorrectionContent, ErrorCorrectionAnswer } from "@/types/exercise"
+import { sameAnswer } from "@/lib/exercise-check"
 import { cn } from "@/lib/utils"
 
 interface Props {
@@ -17,7 +18,7 @@ export default function ErrorCorrection({ content, correctAnswer, onAnswer, show
   const [value, setValue] = useState(userAnswer?.correction ?? "")
 
   const isCorrect = showResult &&
-    value.trim().toLowerCase() === correctAnswer.correction.trim().toLowerCase()
+    [correctAnswer.correction, ...(correctAnswer.alternatives ?? [])].some((a) => sameAnswer(value, a))
 
   return (
     <div className="space-y-4">

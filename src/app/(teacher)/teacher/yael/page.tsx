@@ -1,63 +1,113 @@
 export const dynamic = "force-dynamic"
+// Generating a test runs inside a server action on this page
+export const maxDuration = 300
 
-import { ExternalLink, Play } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import Link from "next/link"
+import { redirect } from "next/navigation"
+import { ExternalLink, Presentation } from "lucide-react"
+import { auth } from "@/auth"
+import { db } from "@/server/db"
+import { currentTeacherId } from "@/server/services/demo"
+import { cn } from "@/lib/utils"
+import { listYaelTests } from "@/server/services/yael"
+import { GenerateYaelTest } from "@/components/yael/YaelTeacherControls"
 
-export const metadata = { title: "YAEL / YAELNET" };
+export const metadata = { title: "YAEL / YAELNET" }
 
-export default function YaelPage() {
+const dateFmt = (d: Date) => d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" })
+
+export default async function TeacherYaelPage() {
+  const session = await auth()
+  if (!session?.user || session.user.role !== "TEACHER") redirect("/login")
+  const teacherId = (await currentTeacherId()) ?? "-"
+  const [tests, students, attempts] = await Promise.all([
+    listYaelTests(),
+    db.studentProfile.findMany({ where: { teacherId, yaelPrep: true, archivedAt: null }, select: { id: true, firstName: true, lastName: true } }),
+    db.yaelAttempt.findMany({
+      where: { student: { teacherId } },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      select: {
+        id: true, estimate: true, createdAt: true, finishedAt: true, essayText: true, reviewedAt: true, essayScore: true,
+        student: { select: { firstName: true, lastName: true } }, test: { select: { title: true } },
+      },
+    }),
+  ])
+
   return (
-    <div className="p-5 max-w-2xl mx-auto space-y-6 pb-10">
-      <div className="pt-1">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">
-          YAEL / YAELNET
-        </h1>
+    <div className="mx-auto max-w-4xl px-5 py-6 sm:px-8 sm:py-8">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h1 className="text-[28px] font-normal tracking-[-0.035em] text-ink">YAEL / YAELNET</h1>
+        <a href="/show/yael" target="_blank" rel="noopener"
+          className="ds-press inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-hover">
+          <Presentation className="h-4 w-4" /> Провести урок онлайн
+        </a>
+      </div>
+      <p className="mt-1 max-w-2xl text-sm text-ink-2">
+        Тренировочные экзамены как настоящий YAEL: три раздела по 22 вопроса за 20 минут — в каждом השלמת משפטים, два текста הבנת הנקרא
+        и ניסוח מחדש в том же порядке, что в официальных пробных тестах, — и сочинение 12–15 строк за 15 минут. Тесты пишет ChatGPT.
+        Ученик видит их, если на его странице включено «Готовится к YAEL». Каждый раз ученик получает тест, который ещё не проходил;
+        когда непройденные заканчиваются, сайт сам заказывает у ChatGPT новый (он помечен «создан автоматически» — его можно проверить и поправить).
+      </p>
+      <p className="mt-2 max-w-2xl text-sm text-ink-2">
+        «Провести урок онлайн» открывает отдельную вкладку для демонстрации экрана в Google Meet: объяснения по каждому типу заданий,
+        стратегии и разбор вопросов из теста вместе с учеником. Ничего не сохраняется.
+      </p>
+      <div className="mt-2 flex flex-wrap gap-4 text-sm">
+        <a href="https://www.nite.org.il/other-tests/yael/format/?lang=en" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-ink underline underline-offset-2">
+          <ExternalLink className="h-3.5 w-3.5" /> Формат экзамена на сайте NITE
+        </a>
+        <a href="https://nite.org.il/other-tests/yaelnet/preparation/?lang=en" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-ink underline underline-offset-2">
+          <ExternalLink className="h-3.5 w-3.5" /> Официальные пробные тесты YAELNET
+        </a>
       </div>
 
-      {/* Trainer card */}
-      <div className="bg-white border rounded-2xl p-6 shadow-sm space-y-4">
-        <h2 className="text-xl font-bold">Тренажёр YAEL / YAELNET</h2>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          Авторский мини-тест. 6 вопросов и письменное задание на 12 минут.
-          Попытка сохраняется в браузере.
-        </p>
+      <p className="mt-5 text-sm text-ink-2">
+        {students.length
+          ? <>Готовятся к YAEL: {students.map((s, i) => <span key={s.id}>{i ? ", " : ""}<Link href={`/teacher/students/${s.id}`} className="font-medium text-ink underline underline-offset-2">{s.firstName} {s.lastName}</Link></span>)}</>
+          : "Пока никто: включите «Готовится к YAEL» на странице ученика."}
+      </p>
 
-        <div className="space-y-2">
-          <a
-            href="https://www.nite.org.il/he/languages/yael/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-sm text-violet-600 hover:text-violet-700 font-medium transition-colors"
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            Официальные образцы NITE
-          </a>
-          <a
-            href="https://www.nite.org.il/he/languages/yaelnet/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-sm text-violet-600 hover:text-violet-700 font-medium transition-colors"
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            Инструкция YAELNET
-          </a>
-        </div>
+      <h2 className="mt-8 text-[20px] font-normal text-ink">Тесты</h2>
+      <ul className="mt-3 divide-y divide-neutral-soft rounded-[20px] border border-line px-4">
+        {tests.length === 0 && <li className="py-5 text-center text-sm text-ink-2">Тестов пока нет.</li>}
+        {tests.map((t) => {
+          const n = t.content.sections.reduce((k, s) => k + s.questions.length, 0)
+          return (
+            <li key={t.id} className={cn("flex flex-wrap items-center justify-between gap-3 py-3", !t.isActive && "opacity-60")}>
+              <div>
+                <p className="text-sm font-medium text-ink">{t.title}{!t.isActive && " · скрыт"}{t.autoGenerated && " · создан автоматически"}</p>
+                <p className="text-xs text-ink-2">{t.content.sections.map((s) => s.questions.length).join(" + ")} = {n} вопросов · сочинение</p>
+              </div>
+              <Link href={`/teacher/yael/tests/${t.id}`} className="ds-press inline-flex h-9 items-center rounded-full border border-line px-4 text-sm font-medium text-ink hover:bg-neutral-soft">
+                Открыть и проверить
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="mt-4"><GenerateYaelTest /></div>
 
-        <Button className="bg-gray-900 hover:bg-gray-800 text-white rounded-xl font-semibold mt-2">
-          <Play className="h-4 w-4" />
-          Начать тренировку
-        </Button>
-      </div>
-
-      {/* Info block */}
-      <div className="bg-amber-50 border border-amber-100 rounded-2xl p-5 space-y-2">
-        <h3 className="font-semibold text-amber-900 text-sm">О тесте YAEL</h3>
-        <p className="text-sm text-amber-800 leading-relaxed">
-          YAEL — языковой экзамен по ивриту для репатриантов уровня YAEL (соответствует B1–B2).
-          YAELNET — его онлайн-версия. Тест проверяет чтение, аудирование и письмо.
-        </p>
-      </div>
+      <h2 className="mt-8 text-[20px] font-normal text-ink">Попытки учеников</h2>
+      <ul className="mt-3 divide-y divide-neutral-soft rounded-[20px] border border-line px-4">
+        {attempts.length === 0 && <li className="py-5 text-center text-sm text-ink-2">Попыток пока нет.</li>}
+        {attempts.map((a) => (
+          <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div>
+              <p className="text-sm font-medium text-ink">{a.student.firstName} {a.student.lastName} · {a.test.title}</p>
+              <p className="text-xs text-ink-2">
+                {dateFmt(a.createdAt)}
+                {!a.finishedAt ? " · в процессе, ещё не сдан" : <> · ≈{a.estimate}{a.essayText ? (a.reviewedAt ? ` · сочинение ${a.essayScore}/10` : " · сочинение ждёт проверки") : " · без сочинения"}</>}
+              </p>
+            </div>
+            <Link href={`/teacher/yael/attempts/${a.id}`}
+              className={cn("ds-press inline-flex h-9 items-center rounded-full px-4 text-sm font-medium",
+                a.essayText && !a.reviewedAt ? "bg-ink text-white hover:bg-ink-hover" : "border border-line text-ink hover:bg-neutral-soft")}>
+              {a.essayText && !a.reviewedAt ? "Проверить сочинение" : "Разбор"}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
-  );
+  )
 }

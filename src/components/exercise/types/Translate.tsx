@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import type { TranslateContent, TranslateAnswer } from "@/types/exercise"
+import { sameAnswer } from "@/lib/exercise-check"
 import { cn } from "@/lib/utils"
 import { ArrowRight } from "lucide-react"
 
@@ -19,9 +20,9 @@ export default function Translate({ content, correctAnswer, onAnswer, showResult
 
   const isHe = content.sourceLang === "he"
   const isCorrect = showResult && (
-    value.trim().toLowerCase() === correctAnswer.answer.trim().toLowerCase() ||
+    sameAnswer(value, correctAnswer.answer) ||
     (correctAnswer.alternatives ?? []).some(
-      (a) => a.trim().toLowerCase() === value.trim().toLowerCase()
+      (a) => sameAnswer(value, a)
     )
   )
 

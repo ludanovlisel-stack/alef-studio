@@ -13,6 +13,7 @@ import { ArrowLeft, Eye, Globe, Archive } from "lucide-react"
 import LessonActions from "@/components/lesson/LessonActions"
 import LessonExercisesList from "@/components/lesson/LessonExercisesList"
 import LessonFlashcardsList from "@/components/lesson/LessonFlashcardsList"
+import { ProofreadPanel } from "@/components/teacher/ProofreadPanel"
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -85,8 +86,12 @@ export default async function LessonEditorPage({ params }: PageProps) {
         <LessonActions
           lessonId={lesson.id}
           status={lesson.status}
+          title={lesson.titleRu}
         />
       </div>
+
+      {/* Hebrew check: the AI lists mistakes, the teacher fixes them with a click */}
+      <div className="mb-5"><ProofreadPanel lessonId={lesson.id} /></div>
 
       {/* Editor */}
       <LessonEditor

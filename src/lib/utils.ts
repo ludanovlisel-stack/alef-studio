@@ -51,7 +51,7 @@ export function getLevelLabel(level: string, locale: string = "ru"): string {
   return labels[locale]?.[level] ?? level;
 }
 
-export const HEBREW_LEVELS = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE", "YAEL"] as const;
+export const HEBREW_LEVELS = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"] as const;
 
 export function minutesToHoursMinutes(minutes: number): string {
   const h = Math.floor(minutes / 60);

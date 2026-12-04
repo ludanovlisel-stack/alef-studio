@@ -7,6 +7,7 @@ import { getLevelLabel } from "@/lib/utils"
 import { toast } from "sonner"
 import { CheckCircle2, XCircle, Loader2, ChevronRight } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { nikud } from "@/components/ui/nikud-text"
 
 interface QuestionData {
   sessionId: string
@@ -193,10 +194,10 @@ export default function DiagnosticSession({ sessionId }: DiagnosticSessionProps)
 
       {/* Question */}
       <div className="bg-card border border-border rounded-lg p-5">
-        <p className="text-base font-medium text-foreground leading-relaxed">{question.textRu}</p>
+        <p className="text-base font-medium text-foreground leading-relaxed">{nikud(question.textRu)}</p>
         {question.textHe && (
           <p className="text-muted-foreground hebrew-text text-lg mt-3" dir="rtl">
-            {question.textHe}
+            {nikud(question.textHe)}
           </p>
         )}
       </div>
@@ -222,14 +223,14 @@ export default function DiagnosticSession({ sessionId }: DiagnosticSessionProps)
                     : isWrong
                     ? "border-red-400 bg-red-50 text-red-800"
                     : isSelected
-                    ? "border-primary bg-primary/5"
+                    ? "border-primary bg-primary text-primary-foreground font-semibold shadow-sm"
                     : "border-border hover:border-primary/50 hover:bg-muted/50"
                 }`}
               >
                 <span className="flex items-center gap-2">
                   {isCorrectShown && <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />}
                   {isWrong && <XCircle className="w-4 h-4 text-red-500 shrink-0" />}
-                  {option}
+                  {nikud(option)}
                 </span>
               </button>
             )
@@ -272,7 +273,7 @@ export default function DiagnosticSession({ sessionId }: DiagnosticSessionProps)
             )}
           </div>
           {showResult.explanation && (
-            <p className="text-xs opacity-80 mt-1">{showResult.explanation}</p>
+            <p className="text-xs opacity-80 mt-1">{nikud(showResult.explanation)}</p>
           )}
         </div>
       )}

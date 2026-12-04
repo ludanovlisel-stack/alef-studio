@@ -7,6 +7,7 @@ import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import { getLevelLabel } from "@/lib/utils"
 import { BookOpen, CheckCircle2, Clock, ChevronLeft, ChevronRight, Lock } from "lucide-react"
+import { studentLessonAccess } from "@/server/services/lesson-access"
 
 interface Props { params: Promise<{ slug: string }> }
 
@@ -50,6 +51,7 @@ export default async function CourseDetailPage({ params }: Props) {
     assignments.filter((a) => a.status === "IN_PROGRESS").map((a) => a.lessonId)
   )
 
+  const access = await studentLessonAccess(student.id)
   const publishedLessons = course.lessons.filter((lp) => lp.lesson.status === "PUBLISHED")
   const completedCount = publishedLessons.filter((lp) => completedLessonIds.has(lp.lessonId)).length
   const progress = publishedLessons.length > 0 ? Math.round((completedCount / publishedLessons.length) * 100) : 0
@@ -99,9 +101,8 @@ export default async function CourseDetailPage({ params }: Props) {
           const lesson = lp.lesson
           const done = completedLessonIds.has(lesson.id)
           const inProgress = inProgressLessonIds.has(lesson.id)
-          // Allow sequential access: first lesson always unlocked, rest unlock after prev completed
-          const prevDone = idx === 0 || completedLessonIds.has(publishedLessons[idx - 1]?.lessonId ?? "")
-          const unlocked = prevDone || done || inProgress
+          // Lessons open on the days of the classes (see lesson-access)
+          const unlocked = access.open.has(lesson.id)
 
           return (
             <div key={lp.id}>

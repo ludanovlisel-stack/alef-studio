@@ -7,7 +7,7 @@ import { toast } from "sonner"
 import { adjustStudentLevel } from "@/server/actions/diagnostic-teacher"
 import { ChevronDown, Save } from "lucide-react"
 
-const LEVELS = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE", "YAEL"]
+const LEVELS = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"]
 
 interface Props {
   diagSessionId: string
