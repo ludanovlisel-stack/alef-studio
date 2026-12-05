@@ -23,18 +23,27 @@ export function sameAnswer(given: string | null | undefined, expected: string | 
   return e !== "" && normAnswer(given, keepNikud) === e
 }
 
+/** pending: a written answer waits for the teacher — it is neither right nor wrong yet and is not counted */
+export interface CheckResult { isCorrect: boolean; score: number; pending?: boolean }
+
+/** Share of hits in percent; nothing to check counts as not done (never NaN, never «all right») */
+function share(hits: number, of: number) {
+  return of > 0 ? Math.round((hits / of) * 100) : 0
+}
+
 export function checkAnswer(
   type: ExerciseType,
   content: ExerciseContent,
   correctAnswer: ExerciseCorrectAnswer,
   userAnswer: unknown
-): { isCorrect: boolean; score: number } {
+): CheckResult {
   try {
     switch (type) {
       case "SINGLE_CHOICE": {
         const ca = correctAnswer as { answer: string }
         const ua = userAnswer as { answer: string }
-        const correct = ua?.answer?.trim() === ca.answer?.trim()
+        const expected = ca?.answer?.trim()
+        const correct = !!expected && ua?.answer?.trim() === expected
         return { isCorrect: correct, score: correct ? 100 : 0 }
       }
 
@@ -44,8 +53,7 @@ export function checkAnswer(
         const correct = new Set(ca.answers)
         const given = new Set(ua?.answers ?? [])
         const hits = [...correct].filter((x) => given.has(x)).length
-        const score = Math.round((hits / correct.size) * 100)
-        return { isCorrect: hits === correct.size && given.size === correct.size, score }
+        return { isCorrect: correct.size > 0 && hits === correct.size && given.size === correct.size, score: share(hits, correct.size) }
       }
 
       case "FILL_BLANK": {
@@ -56,8 +64,7 @@ export function checkAnswer(
         ca.answers.forEach((ans, i) => {
           if (sameAnswer(given[i], ans)) hits++
         })
-        const score = Math.round((hits / ca.answers.length) * 100)
-        return { isCorrect: hits === ca.answers.length, score }
+        return { isCorrect: ca.answers.length > 0 && hits === ca.answers.length, score: share(hits, ca.answers.length) }
       }
 
       case "MATCHING": {
@@ -68,8 +75,7 @@ export function checkAnswer(
         ca.pairs.forEach((p) => {
           if (givenMap.get(p.left) === p.right) hits++
         })
-        const score = Math.round((hits / ca.pairs.length) * 100)
-        return { isCorrect: hits === ca.pairs.length, score }
+        return { isCorrect: ca.pairs.length > 0 && hits === ca.pairs.length, score: share(hits, ca.pairs.length) }
       }
 
       case "DRAG_ORDER":
@@ -113,13 +119,14 @@ export function checkAnswer(
         ca.answers.forEach((ans, i) => {
           if (sameAnswer(given[i], ans)) hits++
         })
-        const score = Math.round((hits / ca.answers.length) * 100)
-        return { isCorrect: hits === ca.answers.length, score }
+        return { isCorrect: ca.answers.length > 0 && hits === ca.answers.length, score: share(hits, ca.answers.length) }
       }
 
-      case "WRITTEN":
-        // Teacher reviews manually — always pass with 50% score
-        return { isCorrect: true, score: 50 }
+      case "WRITTEN": {
+        // The teacher reads it: not right or wrong automatically, no points until she checks
+        const ua = userAnswer as { text?: string }
+        return { isCorrect: false, score: 0, pending: !!ua?.text?.trim() }
+      }
 
       case "LISTENING": {
         const ca = correctAnswer as { answer: string }

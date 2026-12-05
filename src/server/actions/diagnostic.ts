@@ -55,7 +55,7 @@ const FALLBACK_QUESTIONS: Record<HebrewLevel, QuestionSeed[]> = {
     { textRu: "Что означает אָחוֹת?", textHe: "אָחוֹת", options: ["Сестра", "Брат", "Мама", "Тётя"], correctAnswer: "Сестра", explanation: "אָחוֹת (ахот) — сестра" },
   ],
   ALEF_PLUS: [
-    { textRu: "Как сказать «я пошёл» (мужской род, прошедшее время)?", textHe: "הָלַכְתִּי", options: ["הָלַכְתִּי", "הָלַכְתְּ", "הָלַךְ", "הָלְכָה"], correctAnswer: "הָלַכְתִּי", explanation: "הָלַכְתִּי (халахти) — я пошёл/пошла (биньян קל, прошедшее)" },
+    { textRu: "Как сказать «я пошёл / я пошла» (прошедшее время)?", textHe: "הָלַכְתִּי", options: ["הָלַכְתִּי", "הָלַכְתְּ", "הָלַךְ", "הָלְכָה"], correctAnswer: "הָלַכְתִּי", explanation: "הָלַכְתִּי (халахти) — я пошёл/пошла (биньян קל, прошедшее)" },
     { textRu: "Что означает слово רֹאשׁ?", textHe: "רֹאשׁ", options: ["Голова", "Рука", "Нога", "Глаз"], correctAnswer: "Голова", explanation: "רֹאשׁ (рош) — голова" },
     { textRu: "Как сказать «я поела» (женский род)?", textHe: "אָכַלְתִּי", options: ["אָכַלְתִּי", "אָכַל", "אָכְלָה", "תֹּאכְלִי"], correctAnswer: "אָכַלְתִּי", explanation: "אָכַלְתִּי (ахалти) — я поел/поела (общая форма для м. и ж.р. 1 л. ед.ч.)" },
     { textRu: "Что означает יָד?", textHe: "יָד", options: ["Рука", "Нога", "Голова", "Глаз"], correctAnswer: "Рука", explanation: "יָד (яд) — рука" },
@@ -67,7 +67,7 @@ const FALLBACK_QUESTIONS: Record<HebrewLevel, QuestionSeed[]> = {
     { textRu: "Как сказать «я спал/а»?", textHe: "יָשַׁנְתִּי", options: ["יָשַׁנְתִּי", "יָשֵׁן", "יְשֵׁנָה", "אִישַׁן"], correctAnswer: "יָשַׁנְתִּי", explanation: "יָשַׁנְתִּי (яшанти) — я спал/а (прошедшее время)" },
   ],
   BET: [
-    { textRu: "Как правильно сказать «большая книга» (ж.р.)?", textHe: "סֵפֶר גָּדוֹל / סִפְרִיָּה גְּדוֹלָה", options: ["סִפְרִיָּה גְּדוֹלָה", "סִפְרִיָּה גָּדוֹל", "סֵפֶר גְּדוֹלָה", "סֵפֶר גָּדוֹל"], correctAnswer: "סִפְרִיָּה גְּדוֹלָה", explanation: "Прилагательные согласуются в роде и числе: גְּדוֹלָה — ж.р. к слову סִפְרִיָּה (библиотека, ж.р.)" },
+    { textRu: "Как правильно сказать «большая библиотека»?", textHe: "סֵפֶר גָּדוֹל / סִפְרִיָּה גְּדוֹלָה", options: ["סִפְרִיָּה גְּדוֹלָה", "סִפְרִיָּה גָּדוֹל", "סֵפֶר גְּדוֹלָה", "סֵפֶר גָּדוֹל"], correctAnswer: "סִפְרִיָּה גְּדוֹלָה", explanation: "Прилагательные согласуются в роде и числе: גְּדוֹלָה — ж.р. к слову סִפְרִיָּה (библиотека, ж.р.)" },
     { textRu: "Как образуется мн.ч. слова סֵפֶר (книга, м.р.)?", textHe: "סֵפֶר", options: ["סְפָרִים", "סְפָרוֹת", "סְפָרִין", "סֵפֶרִים"], correctAnswer: "סְפָרִים", explanation: "סְפָרִים (сфарим) — книги; мужской род обычно принимает окончание -ים" },
     { textRu: "Как образуется мн.ч. слова יַלְדָּה (девочка)?", textHe: "יַלְדָּה", options: ["יְלָדוֹת", "יְלָדִים", "יַלְדּוֹת", "יְלָדִין"], correctAnswer: "יְלָדוֹת", explanation: "יְלָדוֹת (йладот) — девочки; женский род принимает окончание -וֹת" },
     { textRu: "Что означает конструкция בֵּית-סֵפֶר?", textHe: "בֵּית-סֵפֶר", options: ["Школа", "Библиотека", "Книжный магазин", "Университет"], correctAnswer: "Школа", explanation: "בֵּית-סֵפֶר — буквально «дом книги», школа; это конструкция נסמך (смихут)" },
@@ -114,6 +114,15 @@ const FALLBACK_QUESTIONS: Record<HebrewLevel, QuestionSeed[]> = {
     { textRu: "Что означает зАт омэрэт (זאת אוֹמֶרֶת)?", textHe: "זֹאת אוֹמֶרֶת", options: ["То есть/это значит", "Несмотря на это", "После этого", "Поэтому"], correctAnswer: "То есть/это значит", explanation: "זֹאת אוֹמֶרֶת (зот омэрет) — то есть, иными словами; буквально «это говорит»" },
     { textRu: "Что означает слово הִתְמוֹדְדוּת?", textHe: "הִתְמוֹדְדוּת", options: ["Противостояние/борьба", "Сотрудничество", "Образование", "Строительство"], correctAnswer: "Противостояние/борьба", explanation: "הִתְמוֹדְדוּת (ѓитмодедут) — противостояние, борьба; отглагольное существительное от הִתְפַּעֵל" },
   ],
+}
+
+function isGoodSeed(q: unknown): q is QuestionSeed {
+  if (!q || typeof q !== "object") return false
+  const s = q as Record<string, unknown>
+  const options = Array.isArray(s.options) ? s.options.filter((o): o is string => typeof o === "string" && o.trim() !== "") : []
+  return typeof s.textRu === "string" && s.textRu.trim() !== ""
+    && options.length === 4 && new Set(options).size === 4
+    && typeof s.correctAnswer === "string" && options.includes(s.correctAnswer)
 }
 
 async function ensureDiagnosticQuestions(level: HebrewLevel): Promise<boolean> {
@@ -165,10 +174,10 @@ async function ensureDiagnosticQuestions(level: HebrewLevel): Promise<boolean> {
     const text = response.content[0].type === "text" ? response.content[0].text : ""
     const jsonMatch = text.match(/\{[\s\S]*\}/)
     if (jsonMatch) {
-      const data = JSON.parse(jsonMatch[0]) as { questions: QuestionSeed[] }
-      if (Array.isArray(data.questions) && data.questions.length > 0) {
-        questions = data.questions.slice(0, QUESTIONS_PER_LEVEL)
-      }
+      const data = JSON.parse(jsonMatch[0]) as { questions?: unknown }
+      // Only well-formed questions: four different options, the right answer among them
+      const good = (Array.isArray(data.questions) ? data.questions : []).filter(isGoodSeed)
+      if (good.length >= QUESTIONS_PER_LEVEL / 2) questions = good.slice(0, QUESTIONS_PER_LEVEL)
     }
   } catch {
     // AI unavailable — use fallback below

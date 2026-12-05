@@ -633,7 +633,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   {submitted ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-lx-success" /> : <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-lx-coral" />}
                   {submitted
                     ? "Спасибо! Заявка отправлена — я свяжусь с вами в течение дня."
-                    : error === "validation" ? "Укажите имя и способ связи, чтобы отправить заявку." : "Не получилось отправить заявку. Попробуйте ещё раз или напишите в мессенджер."}
+                    : error === "validation" ? "Укажите имя и способ связи, чтобы отправить заявку."
+                    : error === "rate" ? "С этого устройства уже отправлено несколько заявок. Если нужно что-то добавить — напишите, пожалуйста, в мессенджер." : "Не получилось отправить заявку. Попробуйте ещё раз или напишите в мессенджер."}
                 </p>
               )}
               <InquiryForm />

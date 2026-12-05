@@ -1,10 +1,9 @@
 import { db } from "@/server/db"
+import { openToken, sealToken } from "@/lib/token-crypto"
 
 // The teacher's Google Calendar, connected through the same Google OAuth client as Drive.
 // The Drive callback URL is the one registered in Google Cloud, so the calendar flow reuses it
-// and is told apart by the `state` prefix.
-
-export const CALENDAR_STATE_PREFIX = "calendar:"
+// and is told apart by the `state` (see oauth-state: one-time, kept in the browser's cookie).
 
 const SCOPES = [
   "https://www.googleapis.com/auth/calendar.freebusy", // busy times only, never event details
@@ -15,7 +14,8 @@ const SCOPES = [
 const baseUrl = () => process.env.NEXTAUTH_URL ?? "http://localhost:3000"
 export const oauthRedirectUri = () => `${baseUrl()}/api/drive/callback`
 
-export function calendarAuthUrl(userId: string) {
+/** The Google sign-in address; `state` is a fresh one from newOAuthState("calendar") */
+export function calendarAuthUrl(state: string) {
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth")
   url.searchParams.set("client_id", process.env.GOOGLE_CLIENT_ID ?? "")
   url.searchParams.set("redirect_uri", oauthRedirectUri())
@@ -23,7 +23,7 @@ export function calendarAuthUrl(userId: string) {
   url.searchParams.set("scope", SCOPES)
   url.searchParams.set("access_type", "offline")
   url.searchParams.set("prompt", "consent")
-  url.searchParams.set("state", CALENDAR_STATE_PREFIX + userId)
+  url.searchParams.set("state", state)
   return url.toString()
 }
 
@@ -52,10 +52,10 @@ export async function saveCalendarTokens(userId: string, code: string) {
 
   await db.googleCalendarConnection.upsert({
     where: { userId },
-    create: { userId, accessToken: tokens.access_token, refreshToken: tokens.refresh_token ?? "", expiresAt, email, isActive: true },
+    create: { userId, accessToken: sealToken(tokens.access_token), refreshToken: sealToken(tokens.refresh_token ?? ""), expiresAt, email, isActive: true },
     update: {
-      accessToken: tokens.access_token,
-      ...(tokens.refresh_token ? { refreshToken: tokens.refresh_token } : {}),
+      accessToken: sealToken(tokens.access_token),
+      ...(tokens.refresh_token ? { refreshToken: sealToken(tokens.refresh_token) } : {}),
       expiresAt, email, isActive: true, lastError: null,
     },
   })
@@ -64,14 +64,14 @@ export async function saveCalendarTokens(userId: string, code: string) {
 type Conn = NonNullable<Awaited<ReturnType<typeof db.googleCalendarConnection.findUnique>>>
 
 async function accessToken(conn: Conn) {
-  if (conn.expiresAt > new Date(Date.now() + 60_000)) return conn.accessToken
+  if (conn.expiresAt > new Date(Date.now() + 60_000)) return openToken(conn.accessToken)
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       client_id: process.env.GOOGLE_CLIENT_ID ?? "",
       client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "",
-      refresh_token: conn.refreshToken,
+      refresh_token: openToken(conn.refreshToken),
       grant_type: "refresh_token",
     }),
   })
@@ -86,7 +86,7 @@ async function accessToken(conn: Conn) {
   const tokens = await res.json() as { access_token: string; expires_in?: number }
   await db.googleCalendarConnection.update({
     where: { id: conn.id },
-    data: { accessToken: tokens.access_token, expiresAt: new Date(Date.now() + (tokens.expires_in ?? 3600) * 1000) },
+    data: { accessToken: sealToken(tokens.access_token), expiresAt: new Date(Date.now() + (tokens.expires_in ?? 3600) * 1000) },
   })
   return tokens.access_token
 }

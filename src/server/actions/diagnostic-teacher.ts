@@ -19,6 +19,9 @@ export async function adjustStudentLevel(input: {
     return { success: false, error: "Нет доступа" }
   }
 
+  if (!asLevel(input.adjustedLevel)) return { success: false, error: "Неизвестный уровень" }
+  const note = typeof input.note === "string" ? input.note.trim().slice(0, 2000) : ""
+
   // Verify this student belongs to this teacher (teacherId is her teacher profile, not her sign-in)
   const teacherId = await currentTeacherId()
   const student = teacherId ? await db.studentProfile.findUnique({
@@ -39,7 +42,7 @@ export async function adjustStudentLevel(input: {
         adjustedLevel: input.adjustedLevel as never,
         adjustedBy: session.user.id,
         adjustedAt: new Date(),
-        adjustmentNote: input.note ?? null,
+        adjustmentNote: note || null,
       },
     }),
     db.studentProfile.update({

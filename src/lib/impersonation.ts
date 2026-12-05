@@ -1,7 +1,9 @@
 import { SignJWT, jwtVerify } from "jose"
+import { appSecret } from "@/lib/app-secret"
 
+/** Separate key for these tokens, derived from the app secret: a session token can never pass for one of them */
 function getSecret() {
-  return new TextEncoder().encode(process.env.NEXTAUTH_SECRET ?? "fallback-dev-secret")
+  return new TextEncoder().encode(`impersonation:${appSecret()}`)
 }
 
 export async function signImpersonationToken(userId: string): Promise<string> {

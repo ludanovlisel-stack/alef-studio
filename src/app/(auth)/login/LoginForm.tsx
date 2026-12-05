@@ -37,7 +37,9 @@ export function LoginForm({ contacts, next }: { contacts: TeacherContacts; next?
       });
 
       if (result?.error) {
-        toast.error("Неверный email или пароль");
+        toast.error(result.code === "too_many"
+          ? "Слишком много неудачных попыток. Подождите 15 минут или восстановите пароль."
+          : "Неверный email или пароль");
       } else {
         const res = await fetch("/api/auth/session");
         const session = await res.json();

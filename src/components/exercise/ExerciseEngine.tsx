@@ -7,7 +7,7 @@ import { checkAnswer } from "@/lib/exercise-check"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { EXERCISE_TYPE_LABELS } from "@/types/exercise"
-import { CheckCircle2, XCircle, Loader2, ChevronRight } from "lucide-react"
+import { CheckCircle2, XCircle, Loader2, ChevronRight, Send } from "lucide-react"
 import { cn } from "@/lib/utils"
 import SingleChoice from "./types/SingleChoice"
 import MultipleChoice from "./types/MultipleChoice"
@@ -30,7 +30,8 @@ interface ExerciseEngineProps {
   exercise: ExerciseData
   isPreview?: boolean
   lessonAttemptId?: string
-  onComplete?: (result: { isCorrect: boolean; score: number; answer?: unknown }) => void
+  /** pending: a written answer that waits for the teacher (not right or wrong yet) */
+  onComplete?: (result: { isCorrect: boolean; score: number; pending?: boolean; answer?: unknown }) => void
   showNext?: boolean
   onNext?: () => void
   /** Generated practice tasks are not stored in the DB: check them in the browser */
@@ -47,7 +48,7 @@ export default function ExerciseEngine({
   localCheck = false,
 }: ExerciseEngineProps) {
   const [userAnswer, setUserAnswer] = useState<unknown>(null)
-  const [result, setResult] = useState<{ isCorrect: boolean; score: number; explanation?: string | null } | null>(null)
+  const [result, setResult] = useState<{ isCorrect: boolean; score: number; pending?: boolean; explanation?: string | null } | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   const handleAnswer = useCallback((ans: unknown) => {
@@ -79,9 +80,10 @@ export default function ExerciseEngine({
       setResult({
         isCorrect: res.data.isCorrect,
         score: res.data.score,
+        pending: res.data.pending,
         explanation: res.data.explanation,
       })
-      onComplete?.({ isCorrect: res.data.isCorrect, score: res.data.score })
+      onComplete?.({ isCorrect: res.data.isCorrect, score: res.data.score, pending: res.data.pending })
     } else {
       toast.error(res.error ?? "Ошибка при сохранении ответа")
     }
@@ -160,11 +162,15 @@ export default function ExerciseEngine({
           <div className="space-y-3">
             <div role="status" className={cn(
               "flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-[15px] font-semibold text-lx-text",
-              result.isCorrect
+              result.pending
+                ? "border-[rgba(223,189,145,0.5)] bg-[rgba(223,189,145,0.12)]"
+                : result.isCorrect
                 ? "border-[rgba(131,198,190,0.55)] bg-[rgba(40,124,121,0.35)]"
                 : "border-[rgba(216,148,137,0.6)] bg-[rgba(216,148,137,0.14)]"
             )}>
-              {result.isCorrect ? (
+              {result.pending ? (
+                <><Send className="h-5 w-5 text-lx-sand" /> Ответ сохранён — его проверит преподаватель</>
+              ) : result.isCorrect ? (
                 <><CheckCircle2 className="h-5 w-5 text-lx-glow" /> Верно! +{result.score} очков</>
               ) : (
                 <><XCircle className="h-5 w-5 text-lx-coral" /> {exercise.type === "SPEAK" ? `Узнано ${result.score}% фразы — потренируйтесь ещё` : "Неправильно"}</>

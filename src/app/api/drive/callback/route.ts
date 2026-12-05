@@ -1,36 +1,46 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/server/db"
+import { sealToken } from "@/lib/token-crypto"
 import { auth } from "@/auth"
-import { CALENDAR_STATE_PREFIX, saveCalendarTokens } from "@/lib/google-calendar"
+import { saveCalendarTokens } from "@/lib/google-calendar"
+import { OAUTH_STATE_COOKIE, checkOAuthState } from "@/lib/oauth-state"
+
+/** A redirect that also forgets the one-time state cookie */
+function go(url: string) {
+  const res = NextResponse.redirect(url)
+  res.cookies.set({ name: OAUTH_STATE_COOKIE, value: "", path: "/api/drive/callback", maxAge: 0 })
+  return res
+}
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl
   const code = searchParams.get("code")
-  const userId = searchParams.get("state")
   const error = searchParams.get("error")
 
   const baseUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000"
 
+  // The answer counts only for the browser that started the sign-in (one-time state in its cookie),
+  // and the connection is saved for the teacher signed in there — never for an id taken from the address
+  const kind = checkOAuthState(searchParams.get("state"), req.cookies.get(OAUTH_STATE_COOKIE)?.value)
+  const session = await auth()
+  const teacherId = session?.user?.role === "TEACHER" ? session.user.id : null
+
   // The Google Calendar connection comes back through this same registered URL
-  if (userId?.startsWith(CALENDAR_STATE_PREFIX)) {
+  if (kind === "calendar") {
     const back = `${baseUrl}/teacher/calendar`
-    const session = await auth()
-    const calendarUser = userId.slice(CALENDAR_STATE_PREFIX.length)
-    // Only the signed-in teacher may attach a calendar to her own account
-    if (error || !code || session?.user?.id !== calendarUser || session.user.role !== "TEACHER") {
-      return NextResponse.redirect(`${back}?google=denied`)
-    }
+    if (error || !code || !teacherId) return go(`${back}?google=denied`)
     try {
-      await saveCalendarTokens(calendarUser, code)
-      return NextResponse.redirect(`${back}?google=connected`)
+      await saveCalendarTokens(teacherId, code)
+      return go(`${back}?google=connected`)
     } catch (e) {
-      return NextResponse.redirect(`${back}?google=${e instanceof Error && e.message === "no_calendar_access" ? "no_access" : "failed"}`)
+      return go(`${back}?google=${e instanceof Error && e.message === "no_calendar_access" ? "no_access" : "failed"}`)
     }
   }
 
-  if (error || !code || !userId) {
-    return NextResponse.redirect(`${baseUrl}/teacher/settings/drive?error=access_denied`)
+  if (kind !== "drive" || error || !code || !teacherId) {
+    return go(`${baseUrl}/teacher/settings/drive?error=access_denied`)
   }
+  const userId = teacherId
 
   const clientId = process.env.GOOGLE_CLIENT_ID!
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET!
@@ -50,7 +60,7 @@ export async function GET(req: NextRequest) {
   })
 
   if (!tokenRes.ok) {
-    return NextResponse.redirect(`${baseUrl}/teacher/settings/drive?error=token_failed`)
+    return go(`${baseUrl}/teacher/settings/drive?error=token_failed`)
   }
 
   const tokens = await tokenRes.json()
@@ -72,8 +82,8 @@ export async function GET(req: NextRequest) {
     where: { userId },
     create: {
       userId,
-      accessToken: tokens.access_token,
-      refreshToken: tokens.refresh_token ?? "",
+      accessToken: sealToken(tokens.access_token),
+      refreshToken: sealToken(tokens.refresh_token ?? ""),
       expiresAt: new Date(Date.now() + (tokens.expires_in ?? 3600) * 1000),
       scope: tokens.scope,
       email: userInfo.email,
@@ -81,8 +91,8 @@ export async function GET(req: NextRequest) {
       isActive: true,
     },
     update: {
-      accessToken: tokens.access_token,
-      ...(tokens.refresh_token ? { refreshToken: tokens.refresh_token } : {}),
+      accessToken: sealToken(tokens.access_token),
+      ...(tokens.refresh_token ? { refreshToken: sealToken(tokens.refresh_token) } : {}),
       expiresAt: new Date(Date.now() + (tokens.expires_in ?? 3600) * 1000),
       scope: tokens.scope,
       email: userInfo.email,
@@ -91,5 +101,5 @@ export async function GET(req: NextRequest) {
     },
   })
 
-  return NextResponse.redirect(`${baseUrl}/teacher/settings/drive?connected=1`)
+  return go(`${baseUrl}/teacher/settings/drive?connected=1`)
 }

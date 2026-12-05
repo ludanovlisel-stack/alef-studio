@@ -7,6 +7,7 @@ import { z } from "zod"
 import type { ExerciseType, ExerciseContent, ExerciseCorrectAnswer } from "@/types/exercise"
 import { checkAnswer } from "@/lib/exercise-check"
 import { demoBlocked } from "@/server/services/demo"
+import { studentHasLesson } from "@/server/services/student-access"
 
 /** May this teacher change an exercise of this lesson (or, without a lesson, a shared practice task)? */
 async function canEditExercise(userId: string, lessonId: string | null | undefined): Promise<string | null> {
@@ -114,12 +115,13 @@ export async function deleteExercise(exerciseId: string) {
   return { success: true }
 }
 
+/** All exercises of a lesson with their answers: only for the teacher who wrote the lesson */
 export async function getLessonExercises(lessonId: string) {
   const session = await auth()
-  if (!session?.user) return []
+  if (!session?.user || session.user.role !== "TEACHER") return []
 
   return db.exercise.findMany({
-    where: { lessonId, isActive: true },
+    where: { lessonId, isActive: true, lesson: { authorId: session.user.id } },
     orderBy: { sortOrder: "asc" },
   })
 }
@@ -141,12 +143,28 @@ export async function submitExerciseAttempt(input: {
   })
   if (!student) return { success: false, error: "Профиль не найден" }
 
+  if (typeof input.exerciseId !== "string") return { success: false, error: "Упражнение не найдено" }
   const exercise = await db.exercise.findUnique({
     where: { id: input.exerciseId },
   })
-  if (!exercise) return { success: false, error: "Упражнение не найдено" }
+  // Only an exercise of a lesson this student studies: assigned to them or in a course they take
+  if (!exercise || !exercise.isActive || !exercise.lessonId || !(await studentHasLesson(student.id, exercise.lessonId))) {
+    return { success: false, error: "Упражнение не найдено" }
+  }
 
-  const { isCorrect, score } = checkAnswer(
+  // The answer joins the lesson attempt only when the attempt is this student's own, of this very lesson
+  let lessonAttemptId: string | null = null
+  if (input.lessonAttemptId) {
+    const own = await db.lessonAttempt.findFirst({
+      where: { id: input.lessonAttemptId, completedAt: null, assignment: { studentId: student.id, lessonId: exercise.lessonId } },
+      select: { id: true },
+    })
+    // A finished or someone else's attempt: the answer is still saved, just not counted in a lesson result
+    lessonAttemptId = own?.id ?? null
+  }
+  const timeTaken = Number.isInteger(input.timeTaken) && input.timeTaken! >= 0 && input.timeTaken! < 86_400 ? input.timeTaken : undefined
+
+  const { isCorrect, score, pending } = checkAnswer(
     exercise.type as ExerciseType,
     exercise.content as unknown as ExerciseContent,
     exercise.correctAnswer as unknown as ExerciseCorrectAnswer,
@@ -158,11 +176,11 @@ export async function submitExerciseAttempt(input: {
       data: {
         exerciseId: input.exerciseId,
         studentId: student.id,
-        lessonAttemptId: input.lessonAttemptId,
+        lessonAttemptId,
         answer: input.answer as never,
         isCorrect,
         score,
-        timeTaken: input.timeTaken,
+        timeTaken,
         isPreview: false,
       },
     })
@@ -173,6 +191,7 @@ export async function submitExerciseAttempt(input: {
     data: {
       isCorrect,
       score,
+      pending: !!pending,
       explanation: exercise.explanation,
       correctAnswer: exercise.correctAnswer,
     },

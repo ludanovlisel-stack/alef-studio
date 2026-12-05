@@ -82,9 +82,11 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
     return () => document.removeEventListener("keydown", onKey)
   }, [sheetOpen])
 
-  const handleExerciseComplete = useCallback((idx: number, result: { isCorrect: boolean; score: number }) => {
+  const handleExerciseComplete = useCallback((idx: number, result: { isCorrect: boolean; score: number; pending?: boolean }) => {
     if (result.isCorrect) foxReact("success")
     setCompletedExercises((prev) => new Set([...prev, idx]))
+    // A written answer waits for the teacher: it is not counted as right or wrong
+    if (result.pending) return
     setScores((prev) => ({
       correct: prev.correct + (result.isCorrect ? 1 : 0),
       total: prev.total + 1,
@@ -93,7 +95,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
 
   async function handleFinishLesson() {
     if (!isPreview && lessonAttemptId) {
-      const result = await completeLessonAttempt(lessonAttemptId, scores.correct, scores.total)
+      const result = await completeLessonAttempt(lessonAttemptId)
       if (!result.success) {
         toast.error("Не удалось сохранить результат")
         return
@@ -226,8 +228,8 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
               key={exercises[currentExIdx].id}
               exercise={exercises[currentExIdx]}
               isPreview={isPreview && !show}
-              // The teacher's screen checks answers right in the browser: nothing goes to the student's results
-              localCheck={!!show}
+              // The teacher's screen and preview check answers right in the browser: nothing goes to the student's results
+              localCheck={!!show || isPreview}
               lessonAttemptId={lessonAttemptId}
               onComplete={(result) => handleExerciseComplete(currentExIdx, result)}
               showNext={currentExIdx < exercises.length - 1}

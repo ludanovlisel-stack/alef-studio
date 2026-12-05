@@ -7,6 +7,7 @@ import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { signImpersonationToken } from "@/lib/impersonation";
 import { currentTeacherId } from "@/server/services/demo";
+import { HEBREW_LEVELS } from "@/lib/utils";
 
 export async function generateStudentAccessToken(studentId: string) {
   const session = await auth();
@@ -142,6 +143,7 @@ export async function updateStudentLevel(studentId: string, level: string) {
   if (!session?.user || session.user.role !== "TEACHER") {
     return { success: false, error: "Нет доступа" };
   }
+  if (!(HEBREW_LEVELS as readonly string[]).includes(level)) return { success: false, error: "Неизвестный уровень" };
 
   const teacherId = await currentTeacherId();
   const res = await db.studentProfile.updateMany({

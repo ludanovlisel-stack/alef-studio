@@ -5,13 +5,29 @@ import { db } from "@/server/db"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { MaterialType, MaterialStatus, HebrewLevel } from "@prisma/client"
-import { currentTeacherId } from "@/server/services/demo"
+import { currentTeacherId, isDemoTeacherUser } from "@/server/services/demo"
 
 /** The student belongs to the signed-in teacher */
 async function ownStudent(studentId: string) {
   const teacherId = await currentTeacherId()
   if (!teacherId) return false
   return !!(await db.studentProfile.findFirst({ where: { id: studentId, teacherId }, select: { id: true } }))
+}
+
+/**
+ * May the signed-in teacher change this material? The library is shared by the studio, so any teacher may;
+ * the test (demo) teacher only the files she uploaded herself — the rest are seen by real students.
+ */
+async function editableMaterial(id: string) {
+  const session = await auth()
+  if (session?.user?.role !== "TEACHER") throw new Error("Forbidden")
+  if (typeof id !== "string" || !id) throw new Error("Материал не найден")
+  const material = await db.material.findFirst({ where: { id, deletedAt: null }, select: { id: true, uploadedBy: true } })
+  if (!material) throw new Error("Материал не найден")
+  if ((await isDemoTeacherUser(session.user.id)) && material.uploadedBy !== session.user.id) {
+    throw new Error("В демо-кабинете это нельзя менять: эти материалы видят настоящие ученики.")
+  }
+  return session.user
 }
 
 const updateSchema = z.object({
@@ -26,11 +42,9 @@ const updateSchema = z.object({
 })
 
 export async function updateMaterial(input: z.infer<typeof updateSchema>) {
-  const session = await auth()
-  if (session?.user?.role !== "TEACHER") throw new Error("Forbidden")
-
   const data = updateSchema.parse(input)
   const { id, ...rest } = data
+  await editableMaterial(id)
 
   await db.material.update({
     where: { id },
@@ -42,8 +56,7 @@ export async function updateMaterial(input: z.infer<typeof updateSchema>) {
 }
 
 export async function deleteMaterial(id: string) {
-  const session = await auth()
-  if (session?.user?.role !== "TEACHER") throw new Error("Forbidden")
+  await editableMaterial(id)
 
   await db.material.update({
     where: { id },
@@ -54,8 +67,8 @@ export async function deleteMaterial(id: string) {
 }
 
 export async function setMaterialFolder(id: string, folder: string | null) {
-  const session = await auth()
-  if (session?.user?.role !== "TEACHER") throw new Error("Forbidden")
+  await editableMaterial(id)
+  if (folder !== null && (typeof folder !== "string" || folder.length > 200)) throw new Error("Неверная папка")
 
   await db.material.update({ where: { id }, data: { folder } })
 
@@ -67,6 +80,7 @@ export async function assignMaterial(materialId: string, studentId: string) {
   const session = await auth()
   if (session?.user?.role !== "TEACHER") throw new Error("Forbidden")
   if (!(await ownStudent(studentId))) throw new Error("Ученик не найден")
+  if (!(await db.material.count({ where: { id: materialId, deletedAt: null } }))) throw new Error("Материал не найден")
 
   await db.materialAssignment.upsert({
     where: { materialId_studentId: { materialId, studentId } },
@@ -92,10 +106,12 @@ export async function getMaterials(opts?: {
   type?: MaterialType
   page?: number
 }) {
+  // The whole library (with the extracted text) is the teacher's; students see their materials on their own pages
   const session = await auth()
-  if (!session?.user) throw new Error("Unauthorized")
+  if (session?.user?.role !== "TEACHER") throw new Error("Forbidden")
 
-  const { search, level, type, page = 1 } = opts ?? {}
+  const { search, level, type } = opts ?? {}
+  const page = Math.max(1, Math.floor(Number(opts?.page) || 1))
   const pageSize = 20
   const skip = (page - 1) * pageSize
 

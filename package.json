@@ -18,7 +18,8 @@
     "db:fix:exercises": "dotenv run -f .env.local -- tsx prisma/fix-exercise-formats.ts",
     "db:studio": "prisma studio",
     "tg:read": "dotenv run -f .env.local -- tsx scripts/telegram-messages.ts",
-    "setup": "npm run db:push && npm run db:seed"
+    "setup": "npm run db:push && npm run db:seed",
+    "test": "vitest run"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -95,7 +96,8 @@
     "prisma": "^7.10.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   },
   "allowScripts": {
     "prisma@7.10.1": true,

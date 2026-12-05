@@ -23,8 +23,8 @@ export function homeworkExerciseData(ex: HomeworkDraftExercise, level = "ALEF"):
   }
 }
 
-/** What the student sent in an exercise of the homework */
-export interface HomeworkExerciseResult { key: string; isCorrect: boolean; answer: unknown }
+/** What the student sent in an exercise of the homework; pending — a written answer the teacher checks herself */
+export interface HomeworkExerciseResult { key: string; isCorrect: boolean; pending?: boolean; answer: unknown }
 
 export interface HomeworkAnswers { text?: string; results?: HomeworkExerciseResult[]; correct?: number; total?: number }
 

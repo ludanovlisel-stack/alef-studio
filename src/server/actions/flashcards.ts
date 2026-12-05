@@ -79,12 +79,18 @@ function sm2(easeFactor: number, interval: number, repetitions: number, quality:
   return { easeFactor: newEF, interval: newInterval, repetitions: newReps, dueDate }
 }
 
-export async function reviewFlashcard(flashcardId: string, quality: number) {
+export async function reviewFlashcard(flashcardId: string, rawQuality: number) {
   const session = await auth()
   if (!session?.user) return { success: false, error: "Unauthorized" }
+  // The page sends 0 = wrong … 3 = easy; anything else is refused, so the schedule cannot be pushed off by hand
+  const quality = Number(rawQuality)
+  if (!Number.isInteger(quality) || quality < 0 || quality > 3) return { success: false, error: "Неверная оценка" }
+  if (typeof flashcardId !== "string" || !flashcardId) return { success: false, error: "Карточка не найдена" }
 
   const student = await db.studentProfile.findUnique({ where: { userId: session.user.id } })
   if (!student) return { success: false, error: "No profile" }
+  const card = await db.flashcard.count({ where: { id: flashcardId, isActive: true } })
+  if (!card) return { success: false, error: "Карточка не найдена" }
 
   const existing = await db.flashcardProgress.findUnique({
     where: { studentId_flashcardId: { studentId: student.id, flashcardId } },

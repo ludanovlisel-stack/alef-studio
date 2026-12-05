@@ -252,8 +252,8 @@ export async function createLessonFromChat(input: {
 
   let studentContext = ""
   if (input.studentId) {
-    const student = await db.studentProfile.findUnique({
-      where: { id: input.studentId },
+    const student = await db.studentProfile.findFirst({
+      where: { id: input.studentId, teacher: { userId: session.user.id } },
       select: { firstName: true, lastName: true, currentLevel: true, goals: true },
     })
     if (student) {

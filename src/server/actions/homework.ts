@@ -1,5 +1,7 @@
 "use server"
 
+import { checkAnswer } from "@/lib/exercise-check"
+import type { ExerciseType } from "@/types/exercise"
 import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { revalidatePath } from "next/cache"
@@ -235,9 +237,17 @@ export async function submitHomework(homeworkId: string, text: string, results?:
 
   // Exercise results only for this homework's own exercises
   // A text-only change keeps the exercise results sent before
-  const keys = new Set(homeworkExercises(hw.exercises).map((e) => e.key))
+  const byKey = new Map(homeworkExercises(hw.exercises).map((e) => [e.key, e]))
+  const keys = new Set(byKey.keys())
   const before = (hw.submission?.answers as HomeworkAnswers | null)?.results ?? []
-  const checked = (results ?? before).filter((r) => keys.has(r.key)).map((r) => ({ key: r.key, isCorrect: !!r.isCorrect, answer: r.answer ?? null }))
+  // Right or wrong is decided here again from the homework's own answer key, not taken from the page
+  const fresh = (results ?? []).filter((r) => r && keys.has(r.key)).map((r) => {
+    const ex = byKey.get(r.key)!
+    const answer = r.answer ?? null
+    const res = checkAnswer(ex.type as ExerciseType, ex.content as never, ex.correctAnswer as never, answer)
+    return { key: r.key, isCorrect: res.isCorrect, ...(res.pending ? { pending: true } : {}), answer }
+  })
+  const checked = results ? fresh : before.filter((r) => keys.has(r.key))
   const answers = JSON.parse(JSON.stringify(checked.length
     ? { text, results: checked, correct: checked.filter((r) => r.isCorrect).length, total: keys.size }
     : { text }))

@@ -1,5 +1,7 @@
 import type { NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import { CredentialsSignin } from "next-auth";
+import { recordLoginFailure, requestIp, tooManyLoginFailures } from "@/server/services/login-guard";
 import { db } from "@/server/db";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
@@ -7,9 +9,15 @@ import { verifyImpersonationToken, verifyTesterSwitchToken } from "@/lib/imperso
 import { testerSandbox } from "@/server/services/tester-access";
 
 const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
+  email: z.string().email().max(200),
+  // Any length here: old accounts may have short passwords; the length rule is for new passwords
+  password: z.string().min(1).max(200),
 });
+
+/** Shown on the sign-in page as «слишком много попыток» */
+class TooManyAttempts extends CredentialsSignin {
+  code = "too_many";
+}
 
 export const authConfig: NextAuthConfig = {
   pages: {
@@ -90,19 +98,25 @@ export const authConfig: NextAuthConfig = {
       },
     }),
     Credentials({
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
 
+        // Too many wrong passwords lately (for this email or from this address): wait, then try again
+        const email = parsed.data.email.trim();
+        const ip = requestIp(request);
+        if (await tooManyLoginFailures(email, ip)) throw new TooManyAttempts();
+
         // Case-insensitive: older accounts may have been saved with capital letters
         const user = await db.user.findFirst({
-          where: { email: { equals: parsed.data.email.trim(), mode: "insensitive" }, deletedAt: null },
+          where: { email: { equals: email, mode: "insensitive" }, deletedAt: null },
         });
 
-        if (!user || !user.hashedPassword) return null;
-
-        const isValid = await bcrypt.compare(parsed.data.password, user.hashedPassword);
-        if (!isValid) return null;
+        const isValid = !!user?.hashedPassword && (await bcrypt.compare(parsed.data.password, user.hashedPassword));
+        if (!user || !isValid) {
+          await recordLoginFailure(email, ip, request?.headers?.get?.("user-agent") ?? null);
+          return null;
+        }
 
         return {
           id: user.id,

@@ -4,7 +4,8 @@ import { db } from "@/server/db"
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth()
-  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  // With its answer key: the teacher's editor only, never a student
+  if (session?.user?.role !== "TEACHER") return NextResponse.json({ error: "Forbidden" }, { status: 403 })
 
   const { id } = await params
   const exercise = await db.exercise.findUnique({ where: { id } })

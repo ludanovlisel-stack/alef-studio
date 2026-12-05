@@ -5,6 +5,7 @@ import { db } from "@/server/db"
 import { revalidatePath } from "next/cache"
 import { removeLessonForever } from "@/server/services/lesson-delete"
 import { z } from "zod"
+import { lessonScore } from "@/lib/lesson-score"
 
 const createLessonSchema = z.object({
   titleRu: z.string().min(1, "Введите название урока"),
@@ -126,29 +127,38 @@ export async function archiveLesson(lessonId: string) {
   return { success: true }
 }
 
-export async function completeLessonAttempt(attemptId: string, correctAnswers: number, totalAnswers: number) {
+/**
+ * The student finishes a lesson. The score comes from the answers saved on the server for this attempt
+ * (the last answer to each exercise); the page sends no numbers, so a result cannot be made up.
+ */
+export async function completeLessonAttempt(attemptId: string) {
   const session = await auth()
-  if (!session?.user) return { success: false, error: "Нет доступа" }
+  if (!session?.user || session.user.role !== "STUDENT") return { success: false, error: "Нет доступа" }
+  if (typeof attemptId !== "string" || !attemptId) return { success: false, error: "Нет доступа" }
 
   // Only the student's own attempt; finishing it marks the assigned lesson as passed in the program
   const attempt = await db.lessonAttempt.findFirst({
-    where: { id: attemptId, assignment: { student: { userId: session.user.id } } },
-    select: { id: true, assignmentId: true },
+    where: { id: attemptId, isPreview: false, assignment: { student: { userId: session.user.id } } },
+    select: { id: true, assignmentId: true, completedAt: true },
   })
   if (!attempt) return { success: false, error: "Нет доступа" }
+  // Already finished: the saved result stays as it was
+  if (attempt.completedAt) return { success: true }
+
+  const answers = await db.exerciseAttempt.findMany({
+    where: { lessonAttemptId: attempt.id, isPreview: false },
+    orderBy: { createdAt: "asc" },
+    select: { exerciseId: true, isCorrect: true, exercise: { select: { type: true } } },
+  })
+  const score = lessonScore(answers.map((a) => ({ exerciseId: a.exerciseId, isCorrect: a.isCorrect, written: a.exercise.type === "WRITTEN" })))
 
   const now = new Date()
   await db.$transaction([
-    db.lessonAttempt.update({
-      where: { id: attempt.id },
-      data: {
-        completedAt: now,
-        score: totalAnswers > 0 ? Math.round((correctAnswers / totalAnswers) * 100) : null,
-      },
+    db.lessonAttempt.updateMany({
+      where: { id: attempt.id, completedAt: null },
+      data: { completedAt: now, score },
     }),
-    ...(attempt.assignmentId
-      ? [db.lessonAssignment.update({ where: { id: attempt.assignmentId }, data: { status: "COMPLETED", completedAt: now } })]
-      : []),
+    db.lessonAssignment.update({ where: { id: attempt.assignmentId }, data: { status: "COMPLETED", completedAt: now } }),
   ])
 
   revalidatePath("/student", "layout")

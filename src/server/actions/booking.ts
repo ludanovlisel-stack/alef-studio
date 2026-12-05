@@ -7,6 +7,8 @@ import { z } from "zod"
 import { BOOKING, bookingSlots } from "@/server/services/booking"
 import { calendarAuthUrl, createGoogleEvent, deleteGoogleEvent } from "@/lib/google-calendar"
 import { after } from "next/server"
+import { cookies } from "next/headers"
+import { newOAuthState, oauthStateCookie } from "@/lib/oauth-state"
 import { notifyUser, quote } from "@/server/services/notify"
 
 const ilTime = new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Jerusalem", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
@@ -66,7 +68,9 @@ export async function saveAvailability(windows: Array<z.infer<typeof windowSchem
 export async function googleCalendarConnectUrl() {
   const teacher = await currentTeacher()
   if (!teacher) return null
-  return calendarAuthUrl(teacher.userId)
+  const state = newOAuthState("calendar")
+  ;(await cookies()).set(oauthStateCookie(state))
+  return calendarAuthUrl(state)
 }
 
 export async function disconnectGoogleCalendar() {

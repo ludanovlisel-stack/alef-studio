@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/auth"
+import { newOAuthState, oauthStateCookie } from "@/lib/oauth-state"
 
 const SCOPES = [
   "https://www.googleapis.com/auth/drive.readonly",
@@ -26,7 +27,10 @@ export async function GET(_req: NextRequest) {
   url.searchParams.set("scope", SCOPES)
   url.searchParams.set("access_type", "offline")
   url.searchParams.set("prompt", "consent")
-  url.searchParams.set("state", session.user.id)
+  const state = newOAuthState("drive")
+  url.searchParams.set("state", state)
 
-  return NextResponse.redirect(url)
+  const res = NextResponse.redirect(url)
+  res.cookies.set(oauthStateCookie(state))
+  return res
 }

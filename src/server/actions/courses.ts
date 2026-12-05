@@ -178,6 +178,7 @@ export async function removeLessonFromCourse(courseId: string, lessonId: string)
 // ─── Reorder lessons in course ───────────────────────────────────────────────
 
 export async function reorderCourseLessons(courseId: string, orderedLessonIds: string[]) {
+  { const blocked = await demoBlocked(); if (blocked) return { success: false as const, error: blocked } }
   const session = await auth()
   if (!session?.user || session.user.role !== "TEACHER") {
     return { success: false as const, error: "Нет доступа" }

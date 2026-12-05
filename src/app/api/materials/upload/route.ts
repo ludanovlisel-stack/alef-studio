@@ -20,6 +20,11 @@ const MIME_TO_TYPE: Record<string, MaterialType> = {
   "video/webm": "VIDEO",
 }
 
+/** Pages and scripts are never stored: opened from the storage they could run code */
+const BLOCKED_TYPES = /^(text\/html|application\/xhtml|image\/svg|application\/(x-)?javascript|text\/javascript)/i
+const BLOCKED_EXT = /\.(html?|xhtml|svg|js|mjs)$/i
+const MAX_MATERIAL_BYTES = 50 * 1024 * 1024
+
 export async function POST(req: NextRequest) {
   const session = await auth()
   if (session?.user?.role !== "TEACHER") {
@@ -29,6 +34,10 @@ export async function POST(req: NextRequest) {
   const formData = await req.formData()
   const file = formData.get("file") as File | null
   if (!file) return NextResponse.json({ error: "No file" }, { status: 400 })
+  if (file.size > MAX_MATERIAL_BYTES) return NextResponse.json({ error: "Файл больше 50 МБ" }, { status: 413 })
+  if (BLOCKED_TYPES.test(file.type) || BLOCKED_EXT.test(file.name)) {
+    return NextResponse.json({ error: "Такой тип файла загрузить нельзя" }, { status: 415 })
+  }
 
   const materialType: MaterialType = MIME_TO_TYPE[file.type] ?? "OTHER"
 

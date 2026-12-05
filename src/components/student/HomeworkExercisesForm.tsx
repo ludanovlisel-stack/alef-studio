@@ -60,7 +60,7 @@ export function HomeworkExercisesForm({ homeworkId, exercises, level, hasWriting
             <ExerciseEngine
               exercise={homeworkExerciseData(ex, level)}
               localCheck
-              onComplete={(r) => setResults((prev) => ({ ...prev, [ex.key]: { key: ex.key, isCorrect: r.isCorrect, answer: r.answer ?? null } }))}
+              onComplete={(r) => setResults((prev) => ({ ...prev, [ex.key]: { key: ex.key, isCorrect: r.isCorrect, ...(r.pending ? { pending: true } : {}), answer: r.answer ?? null } }))}
             />
           </div>
         ))}

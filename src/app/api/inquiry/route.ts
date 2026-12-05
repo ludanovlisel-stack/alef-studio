@@ -2,6 +2,8 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { db } from "@/server/db";
 import { inquiryMessage, notifyTeachers } from "@/server/services/notify";
 import { cleanContact, isContactMethod, type ContactMethod } from "@/lib/inquiry-contact";
+import { inquiryLevel, inquiryRateLimited, recordInquiry } from "@/server/services/inquiry-guard";
+import { requestIp } from "@/server/services/login-guard";
 
 /** Back to the form on the home page, with the outcome shown next to it */
 function back(req: NextRequest, query: string) {
@@ -18,7 +20,7 @@ export async function POST(req: NextRequest) {
     if (text(formData.get("website"), 200)) return back(req, "submitted=true");
 
     const name = text(formData.get("name"), 100);
-    const level = text(formData.get("level"), 100);
+    const level = inquiryLevel(text(formData.get("level"), 100));
     const goals = text(formData.get("goals"), 2000);
 
     // New form: one way to reach the visitor. The old form (a cached page) sent e-mail plus an optional phone.
@@ -34,6 +36,9 @@ export async function POST(req: NextRequest) {
     }
     if (!name || !contact) return back(req, "error=validation");
 
+    const ip = requestIp(req);
+    if (await inquiryRateLimited(ip)) return back(req, "error=rate");
+
     const legacyPhone = text(formData.get("phone"), 40);
     const inquiry = await db.inquiry.create({
       data: {
@@ -46,6 +51,7 @@ export async function POST(req: NextRequest) {
         status: "NEW",
       },
     });
+    await recordInquiry(ip, inquiry.id);
     // The teacher hears about a new trial-lesson request right away, in Telegram
     after(() => notifyTeachers("bookings", inquiryMessage(inquiry)));
 

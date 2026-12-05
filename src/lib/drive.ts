@@ -1,4 +1,5 @@
 import { db } from "@/server/db"
+import { openToken, sealToken } from "@/lib/token-crypto"
 
 export type DriveFile = {
   id: string
@@ -14,7 +15,7 @@ export type DriveFile = {
 const MIME_FOLDER = "application/vnd.google-apps.folder"
 
 async function refreshIfNeeded(conn: { userId: string; accessToken: string; refreshToken: string; expiresAt: Date }) {
-  if (conn.expiresAt > new Date(Date.now() + 60_000)) return conn.accessToken
+  if (conn.expiresAt > new Date(Date.now() + 60_000)) return openToken(conn.accessToken)
 
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
@@ -22,7 +23,7 @@ async function refreshIfNeeded(conn: { userId: string; accessToken: string; refr
     body: new URLSearchParams({
       client_id: process.env.GOOGLE_CLIENT_ID!,
       client_secret: process.env.GOOGLE_CLIENT_SECRET!,
-      refresh_token: conn.refreshToken,
+      refresh_token: openToken(conn.refreshToken),
       grant_type: "refresh_token",
     }),
   })
@@ -33,7 +34,7 @@ async function refreshIfNeeded(conn: { userId: string; accessToken: string; refr
   await db.driveConnection.update({
     where: { userId: conn.userId },
     data: {
-      accessToken: tokens.access_token,
+      accessToken: sealToken(tokens.access_token),
       expiresAt: new Date(Date.now() + (tokens.expires_in ?? 3600) * 1000),
     },
   })
