@@ -1368,8 +1368,36 @@ model PromoVenue {
   rules         String?   @db.Text
   /// FREE | UNCONFIRMED | PAID
   cost          String    @default("UNCONFIRMED")
-  /// Not more often than once in N days
-  minDaysApart  Int       @default(14)
+  /// Not more often than once in N days — only from the venue's own rules; null = unknown (never guessed)
+  minDaysApart  Int?
+  /// Who reads it (olim, parents, a city…)
+  audience      String?
+  /// Where the ad is submitted, when it differs from the venue's main page
+  postUrl       String?
+  /// From the venue's rules; null = the rules say nothing
+  linksAllowed  Boolean?
+  adsAllowed    Boolean?
+  needsApproval Boolean?
+  /// CONFIRMED — rules read on the venue itself; NEEDS_CHECK — «Требуется проверка»
+  rulesStatus   String    @default("NEEDS_CHECK")
+  /// Where the rules were read (a link or «описание группы»)
+  rulesSource   String?
+  rulesCheckedAt DateTime?
+  /// A profile or a catalogue entry: placed once, then only updated
+  oneTime       Boolean   @default(false)
+  /// Days of the week when ads are allowed (0 = Sunday); empty = any day
+  allowedWeekdays Int[]   @default([])
+  postponedUntil DateTime?
+  /// 1 — high, 2 — medium, 3 — low
+  priority      Int       @default(2)
+  excludedReason String?
+  /// utm_source of the link in the ad: requests from this venue are counted by it
+  utmKey        String?   @unique
+  /// OK | BROKEN | SKIPPED, from the weekly link check
+  linkStatus    String?
+  linkCheckedAt DateTime?
+  /// Where the system found this venue (the catalogue page), for venues added automatically
+  discoveredFrom String?
   lastCheckedAt DateTime?
   lastPostedAt  DateTime?
   leads         Int       @default(0)

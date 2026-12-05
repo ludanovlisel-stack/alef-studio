@@ -11,7 +11,7 @@ import { auth } from "@/auth"
 import { db as realDb } from "@/server/db"
 import {
   DEFAULT_MARKETING_SETTINGS, fenceExternal, normalizeMarketingSettings, parseProspectsCsv, redactPersonal, stageOf,
-  venueWaitDays, mayAutoPublish,
+  mayAutoPublish,
 } from "@/lib/marketing"
 import { marketingAiJson } from "@/server/services/marketing"
 import {
@@ -261,7 +261,7 @@ describe("запросы и площадки", () => {
 
   it("площадка: раньше срока — сначала предупреждение", async () => {
     asTeacher()
-    db.promoVenue.findUnique.mockResolvedValue({ id: "v1", lastPostedAt: new Date(Date.now() - 2 * 86_400_000), minDaysApart: 14 })
+    db.promoVenue.findUnique.mockResolvedValue({ id: "v1", active: true, cost: "FREE", rulesStatus: "CONFIRMED", oneTime: false, allowedWeekdays: [], postponedUntil: null, lastPostedAt: new Date(Date.now() - 2 * 86_400_000), minDaysApart: 14 })
     const r = await markVenuePosted("v1")
     expect(r.success).toBe(false)
     expect(db.promoVenue.update).not.toHaveBeenCalled()
@@ -269,12 +269,6 @@ describe("запросы и площадки", () => {
     expect(db.promoVenue.update).toHaveBeenCalled()
   })
 
-  it("сколько ждать до следующей публикации", () => {
-    const now = new Date("2026-12-05T12:00:00Z")
-    expect(venueWaitDays(null, 14, now)).toBe(0)
-    expect(venueWaitDays(new Date("2026-12-01T12:00:00Z"), 14, now)).toBe(10)
-    expect(venueWaitDays(new Date("2026-11-01T12:00:00Z"), 14, now)).toBe(0)
-  })
 })
 
 describe("воронка заявок", () => {

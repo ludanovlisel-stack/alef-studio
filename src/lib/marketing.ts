@@ -39,10 +39,10 @@ export const DEFAULT_MARKETING_SETTINGS: MarketingSettings = {
   auto: { publishApproved: false, generateDrafts: true, weeklyReport: true },
   brand: {
     about: "Studio Lex Ivrit — студия иврита преподавателя Лисэль: индивидуальные и групповые онлайн-занятия, свой учебный кабинет с уроками, упражнениями и карточками.",
-    offer: "Бесплатное пробное занятие: знакомство, определение уровня и план обучения.",
+    offer: "Индивидуальные онлайн-уроки иврита для взрослых и детей. 70 ₪ за 60 минут. Первый пробный урок бесплатно. Собственная интерактивная образовательная платформа. Запись через https://www.studiolexivrit.com/",
     tone: "Тёплый, спокойный, экспертный. Без давления и громких обещаний.",
   },
-  ctaLink: "https://www.studiolexivrit.com/#contact",
+  ctaLink: "https://www.studiolexivrit.com/",
 }
 
 const clampInt = (v: unknown, min: number, max: number, dflt: number) => {
@@ -207,13 +207,6 @@ export const VENUE_CATEGORIES = [
 export const isVenueCategory = (v: unknown) => VENUE_CATEGORIES.some((c) => c.key === v)
 
 export const VENUE_COST_LABEL: Record<string, string> = { FREE: "Бесплатно", UNCONFIRMED: "Не проверено", PAID: "Платно — не используем" }
-
-/** Days left before the venue may get the next post (0 = may post now) */
-export function venueWaitDays(lastPostedAt: Date | null, minDaysApart: number, now = new Date()) {
-  if (!lastPostedAt) return 0
-  const passed = (now.getTime() - lastPostedAt.getTime()) / 86_400_000
-  return Math.max(0, Math.ceil(minDaysApart - passed))
-}
 
 /** Only real web addresses: http(s), with a host */
 export function cleanUrl(raw: string): string | null {
