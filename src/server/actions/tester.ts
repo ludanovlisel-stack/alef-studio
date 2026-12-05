@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { auth } from "@/auth"
 import { isDemoTeacherUser } from "@/server/services/demo"
-import { disableTester, setupTester, testerAccount } from "@/server/services/tester-access"
+import { disableTester, setupTester, testerAccount, testerSandbox } from "@/server/services/tester-access"
+import { signTesterSwitchToken } from "@/lib/impersonation"
 
 /** Only the real teacher manages the tester's access, never the tester themselves */
 async function realTeacher() {
@@ -49,4 +50,18 @@ export async function closeTesterAccess() {
   await disableTester()
   revalidatePath("/teacher/settings")
   return { success: true as const }
+}
+
+/**
+ * The tester moves between the test teacher and the test students without a password:
+ * a short one-time token for the chosen cabinet, which the browser then signs in with.
+ */
+export async function switchTesterCabinet(targetUserId: string) {
+  const session = await auth()
+  const sandbox = await testerSandbox(session?.user?.id)
+  if (!sandbox) return { success: false as const, error: "Нет доступа" }
+  const target = sandbox.cabinets.find((c) => c.userId === targetUserId)
+  if (!target) return { success: false as const, error: "Такого кабинета нет" }
+  const token = await signTesterSwitchToken(target.userId)
+  return { success: true as const, token, path: target.role === "TEACHER" ? "/teacher" : "/student" }
 }

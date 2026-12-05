@@ -5,12 +5,14 @@ import { toast } from "sonner"
 import { Mail, Phone, MessageCircle, Inbox } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { setInquiryNote, setInquiryStatus, type InquiryStatusValue } from "@/server/actions/inquiries"
+import { contactMethodLabel, telegramLink } from "@/lib/inquiry-contact"
 
 export interface InquiryItem {
   id: string
   name: string
-  email: string
+  email: string | null
   phone: string | null
+  contactMethod: string | null
   message: string | null
   goals: string | null
   status: InquiryStatusValue
@@ -120,10 +122,20 @@ function InquiryCard({ inquiry }: { inquiry: InquiryItem }) {
         </div>
 
         <div className="space-y-1 text-sm">
-          <a href={`mailto:${inquiry.email}`} className="flex items-center gap-2 text-primary hover:underline break-all">
-            <Mail className="h-4 w-4 shrink-0" /> {inquiry.email}
-          </a>
-          {inquiry.phone && (
+          {contactMethodLabel(inquiry.contactMethod) && (
+            <div className="text-xs text-muted-foreground">Удобный способ связи: <b className="text-foreground">{contactMethodLabel(inquiry.contactMethod)}</b></div>
+          )}
+          {inquiry.email && (
+            <a href={`mailto:${inquiry.email}`} className="flex items-center gap-2 text-primary hover:underline break-all">
+              <Mail className="h-4 w-4 shrink-0" /> {inquiry.email}
+            </a>
+          )}
+          {inquiry.phone && inquiry.contactMethod === "telegram" && telegramLink(inquiry.phone) && (
+            <a href={telegramLink(inquiry.phone)!} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline">
+              <MessageCircle className="h-4 w-4 shrink-0" /> Telegram {inquiry.phone}
+            </a>
+          )}
+          {inquiry.phone && !(inquiry.contactMethod === "telegram" && telegramLink(inquiry.phone)) && (
             <div className="flex items-center gap-3 flex-wrap">
               <a href={`tel:${inquiry.phone}`} className="flex items-center gap-2 text-primary hover:underline">
                 <Phone className="h-4 w-4 shrink-0" /> {inquiry.phone}

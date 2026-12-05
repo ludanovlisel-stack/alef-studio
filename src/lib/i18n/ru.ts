@@ -205,6 +205,7 @@ export const ru = {
       SMICHUT: "Смехут",
       DIALOGUES: "Диалоги",
       LISTENING: "Аудирование",
+      SPEAK: "Произношение",
       CONVERSATION: "Разговорная практика",
       EXAM_PREP: "Подготовка к экзаменам",
     },

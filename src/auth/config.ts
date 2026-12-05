@@ -3,7 +3,8 @@ import Credentials from "next-auth/providers/credentials";
 import { db } from "@/server/db";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { verifyImpersonationToken } from "@/lib/impersonation";
+import { verifyImpersonationToken, verifyTesterSwitchToken } from "@/lib/impersonation";
+import { testerSandbox } from "@/server/services/tester-access";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -73,6 +74,19 @@ export const authConfig: NextAuthConfig = {
         const user = await db.user.findUnique({ where: { id: userId, role: "STUDENT" } });
         if (!user) return null;
         return { id: user.id, email: user.email!, name: user.name, role: user.role, locale: user.locale ?? "ru" };
+      },
+    }),
+    // The tester's cabinet switch: only between the test teacher and its own students, while the tester's sign-in is open
+    Credentials({
+      id: "tester-switch",
+      credentials: { token: {} },
+      async authorize(credentials) {
+        if (!credentials?.token || typeof credentials.token !== "string") return null;
+        const userId = await verifyTesterSwitchToken(credentials.token);
+        if (!userId || !(await testerSandbox(userId))) return null;
+        const user = await db.user.findUnique({ where: { id: userId, deletedAt: null } });
+        if (!user) return null;
+        return { id: user.id, email: user.email, name: user.name, role: user.role, locale: user.locale ?? "ru" };
       },
     }),
     Credentials({

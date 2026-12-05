@@ -1,6 +1,7 @@
 import { db } from "@/server/db"
 import { closedLabel, studentLessonAccess } from "@/server/services/lesson-access"
 import type { StudentHomeData } from "@/components/dashboard/StudentHome"
+import { getBotToken } from "@/lib/telegram"
 
 const dateFmt = (d: Date) => d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" })
 
@@ -98,6 +99,8 @@ export async function loadStudentHome(userId: string): Promise<{ redirect: strin
   const currentIdx = Math.max(0, inProgress >= 0 ? inProgress : pending >= 0 ? pending : lastOpen)
   const current = lessons[currentIdx]
   const completed = lessons.filter((a) => a.status === "COMPLETED").length
+  // Lesson reminders come only through the Telegram bot: ask to connect it until it is
+  const askTelegram = !!getBotToken() && !(await db.telegramLink.findUnique({ where: { userId }, select: { chatId: true } }))?.chatId
   const nextEvent = student.calendarEvents[0]
   const levelIdx = Math.max(0, LEVELS.indexOf(student.currentLevel as (typeof LEVELS)[number]))
 
@@ -127,6 +130,7 @@ export async function loadStudentHome(userId: string): Promise<{ redirect: strin
       completedLessons: completed,
       totalLessons: lessons.length,
       nextEvent: nextEvent ? { iso: nextEvent.startAt.toISOString(), title: nextEvent.title } : null,
+      askTelegram,
       homeworkOpen: student.homeworks.length,
       homeworkNextDue: student.homeworks.find((h) => h.dueDate)?.dueDate?.toISOString() ?? null,
       homeworkDone,

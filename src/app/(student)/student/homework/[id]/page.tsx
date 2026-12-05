@@ -6,6 +6,8 @@ import { db } from "@/server/db"
 import Link from "next/link"
 import { ChevronLeft, BookOpen, Clock, CheckCircle2 } from "lucide-react"
 import { SubmitHomeworkForm } from "@/components/student/SubmitHomeworkForm"
+import { AttachmentList } from "@/components/attachments/Attachments"
+import { toAttachmentView } from "@/server/services/attachments"
 import { HomeworkExercisesForm } from "@/components/student/HomeworkExercisesForm"
 import { HomeworkResults } from "@/components/homework/HomeworkResults"
 import { homeworkExercises, type HomeworkAnswers } from "@/lib/homework-exercises"
@@ -26,6 +28,7 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
     include: {
       lesson: { select: { id: true, titleRu: true } },
       submission: true,
+      attachments: { orderBy: { createdAt: "asc" } },
     },
   })
 
@@ -110,8 +113,9 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
             )}
           </p>
           <p className="text-[15px] text-lx-text whitespace-pre-wrap leading-relaxed rounded-[16px] border border-[rgba(246,230,204,0.14)] bg-[rgba(4,31,36,0.45)] p-4">
-            {submissionText || <span className="text-muted-foreground italic">Ответ без текста</span>}
+            {submissionText || <span className="text-muted-foreground italic">{hw.attachments.length ? "Ответ — во вложениях" : "Ответ без текста"}</span>}
           </p>
+          <AttachmentList items={hw.attachments.map(toAttachmentView)} className="mt-3" />
           {!isReviewed && (
             <div className="mt-4 pt-4 border-t border-[rgba(246,230,204,0.14)]">
               <p className="text-xs text-lx-muted mb-3">Хотите изменить ответ?</p>

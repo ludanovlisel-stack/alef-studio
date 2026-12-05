@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { after } from "next/server"
 import { notifyUser, quote, teacherUserIdOf } from "@/server/services/notify"
+import { linkAttachments } from "@/server/services/attachments"
 import { homeworkDraft, lessonsForHomework } from "@/server/services/homework-gen"
 import { homeworkExercises, type HomeworkAnswers, type HomeworkExerciseResult } from "@/lib/homework-exercises"
 
@@ -217,7 +218,7 @@ export async function getStudentHomeworks() {
 
 // ── Student: submit ─────────────────────────────────────────────────────────
 
-export async function submitHomework(homeworkId: string, text: string, results?: HomeworkExerciseResult[]) {
+export async function submitHomework(homeworkId: string, text: string, results?: HomeworkExerciseResult[], attachmentIds?: string[]) {
   const session = await auth()
   if (!session?.user || session.user.role !== "STUDENT") {
     return { success: false as const, error: "Нет доступа" }
@@ -261,11 +262,14 @@ export async function submitHomework(homeworkId: string, text: string, results?:
     where: { id: homeworkId },
     data: { status: "SUBMITTED", submittedAt: new Date() },
   })
+  // Photos of the notebook, files, voice recordings sent with the answer
+  const attached = await linkAttachments(attachmentIds, { userId: session.user.id, studentId: student.id }, { homeworkId })
 
   after(async () => {
     const who = await teacherUserIdOf(student.id)
     const score = typeof answers.correct === "number" ? `\nУпражнения: ${answers.correct} из ${answers.total} верно` : ""
-    if (who) await notifyUser(who.teacherUserId, "homework", `📝 <b>${quote(who.studentName, 80)}</b> сдал(а) домашнее задание\n${quote(hw.title, 200)}${score}`, { label: "Проверить", path: `/teacher/homework/${hw.id}` })
+    const files = attached.length ? `\nВложения: ${attached.length}` : ""
+    if (who) await notifyUser(who.teacherUserId, "homework", `📝 <b>${quote(who.studentName, 80)}</b> сдал(а) домашнее задание\n${quote(hw.title, 200)}${score}${files}`, { label: "Проверить", path: `/teacher/homework/${hw.id}` })
   })
 
   revalidatePath("/student/homework")

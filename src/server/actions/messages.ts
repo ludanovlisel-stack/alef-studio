@@ -5,12 +5,15 @@ import { db } from "@/server/db"
 import { z } from "zod"
 import { after } from "next/server"
 import { notifyUser, quote, teacherUserIdOf } from "@/server/services/notify"
+import { attachmentLabel, type AttachmentView } from "@/lib/attachments"
+import { freeAttachmentCount, linkAttachments, toAttachmentView } from "@/server/services/attachments"
 
 // The chat between a student and their teacher. Each side sees only its own threads.
 
-export interface ChatMessage { id: string; text: string; fromTeacher: boolean; createdAt: string }
+export interface ChatMessage { id: string; text: string; fromTeacher: boolean; createdAt: string; attachments: AttachmentView[] }
 
-const textSchema = z.string().trim().min(1, "Напишите сообщение").max(4000, "Слишком длинное сообщение")
+// Empty text is allowed when the message carries a photo, file or voice recording
+const textSchema = z.string().trim().max(4000, "Слишком длинное сообщение")
 const THREAD_SIZE = 200
 
 async function viewer() {
@@ -38,9 +41,9 @@ async function thread(studentId: string, readerIsTeacher: boolean): Promise<Chat
     where: { studentId },
     orderBy: { createdAt: "desc" },
     take: THREAD_SIZE,
-    select: { id: true, text: true, fromTeacher: true, createdAt: true },
+    select: { id: true, text: true, fromTeacher: true, createdAt: true, attachments: { orderBy: { createdAt: "asc" } } },
   })
-  return rows.reverse().map((m) => ({ ...m, createdAt: m.createdAt.toISOString() }))
+  return rows.reverse().map((m) => ({ ...m, createdAt: m.createdAt.toISOString(), attachments: m.attachments.map(toAttachmentView) }))
 }
 
 /** Who the messages are to; null means the teacher has no such student */
@@ -59,7 +62,7 @@ export async function getThread(studentId?: string) {
   return thread(studentId, true)
 }
 
-export async function sendMessage(text: string, studentId?: string) {
+export async function sendMessage(text: string, studentId?: string, attachmentIds?: string[]) {
   const v = await viewer()
   if (!v) return { success: false as const, error: "Нет доступа" }
   const parsed = textSchema.safeParse(text)
@@ -71,6 +74,8 @@ export async function sendMessage(text: string, studentId?: string) {
     if (!studentId || !(await teacherStudent(v.teacherId, studentId))) return { success: false as const, error: "Ученик не найден" }
     target = studentId
   }
+  const by = { userId: v.userId, studentId: target }
+  if (!parsed.data && !(await freeAttachmentCount(attachmentIds, by))) return { success: false as const, error: "Напишите сообщение" }
   // One notification per burst: none while an earlier message of this side is still unread (10 minutes)
   const fromTeacher = v.role === "teacher"
   const recentUnread = await db.message.count({
@@ -80,18 +85,21 @@ export async function sendMessage(text: string, studentId?: string) {
     data: { studentId: target, authorId: v.userId, fromTeacher: v.role === "teacher", text: parsed.data },
     select: { id: true, text: true, fromTeacher: true, createdAt: true },
   })
+  const attachments = await linkAttachments(attachmentIds, by, { messageId: m.id })
+  // What the notification quotes: the text, or what was attached
+  const preview = parsed.data ? quote(parsed.data) : quote(attachments.map(attachmentLabel).join(", ") || "Вложение")
   if (!recentUnread) {
     after(async () => {
       const who = await teacherUserIdOf(target)
       if (!who) return
       if (fromTeacher) {
-        await notifyUser(who.studentUserId, "messages", `💬 <b>Сообщение от преподавателя</b>\n\n${quote(parsed.data)}`, { label: "Ответить на сайте", path: "/student/messages" })
+        await notifyUser(who.studentUserId, "messages", `💬 <b>Сообщение от преподавателя</b>\n\n${preview}`, { label: "Ответить на сайте", path: "/student/messages" })
       } else {
-        await notifyUser(who.teacherUserId, "messages", `💬 <b>${quote(who.studentName, 80)}</b> написал(а):\n\n${quote(parsed.data)}`, { label: "Ответить на сайте", path: `/teacher/messages?s=${target}` })
+        await notifyUser(who.teacherUserId, "messages", `💬 <b>${quote(who.studentName, 80)}</b> написал(а):\n\n${preview}`, { label: "Ответить на сайте", path: `/teacher/messages?s=${target}` })
       }
     })
   }
-  return { success: true as const, message: { ...m, createdAt: m.createdAt.toISOString() } satisfies ChatMessage }
+  return { success: true as const, message: { ...m, createdAt: m.createdAt.toISOString(), attachments } satisfies ChatMessage }
 }
 
 /** Messages the other side wrote that this user has not opened yet */
@@ -121,7 +129,7 @@ export async function getConversations(): Promise<Conversation[]> {
     where: { teacherId: v.teacherId, archivedAt: null },
     select: {
       id: true, firstName: true, lastName: true,
-      messages: { orderBy: { createdAt: "desc" }, take: 1, select: { text: true, fromTeacher: true, createdAt: true } },
+      messages: { orderBy: { createdAt: "desc" }, take: 1, select: { text: true, fromTeacher: true, createdAt: true, _count: { select: { attachments: true } } } },
       _count: { select: { messages: { where: { fromTeacher: false, readAt: null } } } },
     },
   })
@@ -131,7 +139,7 @@ export async function getConversations(): Promise<Conversation[]> {
       return {
         studentId: s.id,
         name: `${s.firstName} ${s.lastName}`.trim(),
-        lastText: last ? last.text.slice(0, 120) : null,
+        lastText: last ? (last.text || (last._count.attachments ? "📎 Вложение" : "")).slice(0, 120) : null,
         lastFromTeacher: last?.fromTeacher ?? false,
         lastAt: last ? last.createdAt.toISOString() : null,
         unread: s._count.messages,

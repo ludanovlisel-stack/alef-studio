@@ -99,6 +99,8 @@ model TeacherProfile {
   telegram     String?
   whatsapp     String?
   website      String?
+  /// Not used: the lesson-link button was removed (the teacher sends links herself). Kept so the column is not dropped
+  meetLink     String?
   pricePerHour Decimal? @db.Decimal(10, 2)
   currency     String   @default("ILS")
   timezone     String   @default("Asia/Jerusalem")
@@ -156,6 +158,8 @@ model StudentProfile {
   phone           String?
   telegram        String?
   whatsapp        String?
+  /// Not used: the lesson-link button was removed. Kept so the column is not dropped
+  meetLink        String?
   dateOfBirth     DateTime?
   age             Int?
   country         String?
@@ -199,6 +203,7 @@ model StudentProfile {
   schoolProgress    SchoolLessonProgress[]
   yaelAttempts      YaelAttempt[]
   messages          Message[]
+  attachments       Attachment[]
 
   @@index([teacherId])
   @@index([currentLevel])
@@ -274,6 +279,10 @@ model DiagnosticQuestion {
   options       Json?
   correctAnswer String       @db.Text
   explanation   String?      @db.Text
+  /// Part of the level test, as in the end-of-ulpan exam: LANGUAGE (null), READING or WRITING
+  section       String?
+  /// READING: the text the question is about; questions on one text share it word for word
+  passage       String?      @db.Text
   isActive      Boolean      @default(true)
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
@@ -290,6 +299,10 @@ model DiagnosticAnswer {
   questionId String
   answer     String   @db.Text
   isCorrect  Boolean
+  /// WRITING: the grade 0–100 from ChatGPT (null — not graded); the teacher sees it with the text
+  points     Int?
+  /// WRITING: ChatGPT’s short comment for the teacher
+  feedback   String?  @db.Text
   createdAt  DateTime @default(now())
 
   attempt  DiagnosticAttempt  @relation(fields: [attemptId], references: [id])
@@ -753,6 +766,8 @@ model HomeworkAssignment {
   student    StudentProfile      @relation(fields: [studentId], references: [id])
   lesson     Lesson?             @relation(fields: [lessonId], references: [id])
   submission HomeworkSubmission?
+  /// Photos, files and voice recordings the student sent with the answer
+  attachments Attachment[]
 
   @@index([studentId])
   @@index([status])
@@ -803,6 +818,8 @@ model CalendarEvent {
   teacherNote   String?     @db.Text
   studentNote   String?     @db.Text
   googleEventId String?
+  /// Not used: the lesson-link button was removed. Kept so the column is not dropped
+  meetLink      String?
   /// When the Telegram reminder before the lesson went out
   reminderSentAt DateTime?
   createdAt     DateTime    @default(now())
@@ -903,8 +920,12 @@ enum InquiryStatus {
 model Inquiry {
   id        String        @id @default(cuid())
   name      String
-  email     String
+  /// Only when the visitor chose e-mail as the way to reach them (older requests always have it)
+  email     String?
+  /// WhatsApp / Telegram / phone: the number or the @name, see contactMethod
   phone     String?
+  /// "whatsapp" | "telegram" | "email" | "phone"; empty on requests from the old form
+  contactMethod String?
   message   String?       @db.Text
   level     String?
   goals     String?       @db.Text
@@ -1121,6 +1142,7 @@ model Message {
   createdAt   DateTime  @default(now())
 
   student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  attachments Attachment[]
 
   @@index([studentId, createdAt])
   @@index([studentId, fromTeacher, readAt])
@@ -1186,4 +1208,57 @@ model SchoolLessonProgress {
   lesson  SchoolLesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@unique([studentId, lessonId])
+}
+
+/// A lesson reminder already sent, so the five-minute timer never sends it twice.
+/// key: "<eve|soon>:<site|google>:<event id>:<start ISO>" (a moved lesson is reminded again)
+model ReminderLog {
+  key    String   @id
+  sentAt DateTime @default(now())
+
+  @@index([sentAt])
+}
+
+/// «Забыли пароль?»: a one-time link sent to the user's Telegram. Only the SHA-256 of the token is kept
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+enum AttachmentKind {
+  IMAGE
+  AUDIO
+  FILE
+}
+
+/// A photo, file or voice recording in a chat message or a homework answer.
+/// Seen only by the student it belongs to and their teacher: the stored blob URL never reaches a page,
+/// /api/attachments/<id> checks who asks first. Not tied to a message or homework yet = being written (removed after a day)
+model Attachment {
+  id          String         @id @default(cuid())
+  studentId   String
+  uploaderId  String
+  kind        AttachmentKind
+  url         String
+  name        String
+  mimeType    String
+  size        Int
+  durationSec Int?
+  messageId   String?
+  homeworkId  String?
+  createdAt   DateTime       @default(now())
+
+  student  StudentProfile      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  message  Message?            @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  homework HomeworkAssignment? @relation(fields: [homeworkId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@index([messageId])
+  @@index([homeworkId])
 }

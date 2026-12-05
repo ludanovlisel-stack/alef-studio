@@ -18,6 +18,8 @@ interface QuestionData {
   question: {
     id: string
     type: string
+    section: string
+    passage: string | null
     textRu: string
     textHe: string | null
     options: string[] | null
@@ -36,7 +38,9 @@ export default function DiagnosticSession({ sessionId }: DiagnosticSessionProps)
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null)
   const [showResult, setShowResult] = useState<{
     isCorrect: boolean
+    isWriting?: boolean
     explanation?: string | null
+    correctAnswer?: string | null
   } | null>(null)
   const [finished, setFinished] = useState(false)
   const [finalLevel, setFinalLevel] = useState<string | null>(null)
@@ -106,7 +110,9 @@ export default function DiagnosticSession({ sessionId }: DiagnosticSessionProps)
     if (!result.data?.levelCompleted) {
       setShowResult({
         isCorrect: result.data?.isCorrect ?? false,
+        isWriting: result.data?.isWriting ?? false,
         explanation: result.data?.explanation,
+        correctAnswer: result.data?.correctAnswer,
       })
     }
 
@@ -173,13 +179,15 @@ export default function DiagnosticSession({ sessionId }: DiagnosticSessionProps)
   const { question, questionNumber, totalQuestions, level } = questionData
   const progress = ((questionNumber - 1) / totalQuestions) * 100
   const hasOptions = question.options && question.options.length > 0
+  const isWriting = question.type === "WRITTEN"
+  const sectionLabel = question.section === "READING" ? "Понимание текста" : question.section === "WRITING" ? "Письмо" : "Язык"
 
   return (
     <div className="space-y-6">
       {/* Progress */}
       <div>
         <div className="flex justify-between text-sm text-muted-foreground mb-2">
-          <span>Уровень {getLevelLabel(level, "ru")}</span>
+          <span>Уровень {getLevelLabel(level, "ru")} · {sectionLabel}</span>
           <span>
             {questionNumber} / {totalQuestions}
           </span>
@@ -191,6 +199,14 @@ export default function DiagnosticSession({ sessionId }: DiagnosticSessionProps)
           />
         </div>
       </div>
+
+      {/* Reading text */}
+      {question.passage && (
+        <div className="bg-muted/40 border border-border rounded-lg p-5">
+          <p className="text-xs text-muted-foreground mb-2">Прочитайте текст</p>
+          <p className="hebrew-text text-lg leading-relaxed whitespace-pre-line" dir="rtl">{nikud(question.passage)}</p>
+        </div>
+      )}
 
       {/* Question */}
       <div className="bg-card border border-border rounded-lg p-5">
@@ -236,22 +252,42 @@ export default function DiagnosticSession({ sessionId }: DiagnosticSessionProps)
             )
           })}
         </div>
+      ) : isWriting ? (
+        <div className="space-y-1.5">
+          <textarea
+            value={inputAnswer}
+            onChange={(e) => setInputAnswer(e.target.value)}
+            disabled={!!showResult || submitting}
+            rows={7}
+            dir="rtl"
+            maxLength={3000}
+            placeholder="Напишите текст на иврите"
+            className="hebrew-text w-full px-4 py-3 border border-input bg-background rounded-lg text-base focus:outline-none focus:ring-1 focus:ring-ring"
+          />
+          <p className="text-xs text-muted-foreground">Пишите как умеете — огласовки не нужны. Текст проверит ChatGPT, а потом посмотрит преподаватель.</p>
+        </div>
       ) : (
         <div>
           <input
             type="text"
+            dir="rtl"
             value={inputAnswer}
             onChange={(e) => setInputAnswer(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && !showResult && handleSubmit()}
             disabled={!!showResult || submitting}
-            placeholder="Введите ответ..."
-            className="w-full px-4 py-3 border border-input bg-background rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+            placeholder="Впишите ответ на иврите"
+            className="hebrew-text w-full px-4 py-3 border border-input bg-background rounded-lg text-base focus:outline-none focus:ring-1 focus:ring-ring"
           />
         </div>
       )}
 
       {/* Explanation */}
-      {showResult && question.textHe && (
+      {showResult && showResult.isWriting && (
+        <div className="rounded-lg p-4 text-sm bg-muted/50 border border-border flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-primary" /> Текст принят
+        </div>
+      )}
+      {showResult && !showResult.isWriting && (
         <div
           className={`rounded-lg p-4 text-sm ${
             showResult.isCorrect
@@ -272,6 +308,9 @@ export default function DiagnosticSession({ sessionId }: DiagnosticSessionProps)
               </>
             )}
           </div>
+          {showResult.correctAnswer && (
+            <p className="mt-1" dir="auto">Правильный ответ: {nikud(showResult.correctAnswer)}</p>
+          )}
           {showResult.explanation && (
             <p className="text-xs opacity-80 mt-1">{nikud(showResult.explanation)}</p>
           )}
@@ -288,11 +327,11 @@ export default function DiagnosticSession({ sessionId }: DiagnosticSessionProps)
           {submitting ? (
             <Loader2 className="w-4 h-4 mr-2 animate-spin" />
           ) : null}
-          Ответить
+          {submitting && isWriting ? "Проверяем текст…" : "Ответить"}
         </Button>
       ) : (
         <Button onClick={loadQuestion} className="w-full">
-          Следующий вопрос
+          Следующее задание
           <ChevronRight className="w-4 h-4 ml-2" />
         </Button>
       )}

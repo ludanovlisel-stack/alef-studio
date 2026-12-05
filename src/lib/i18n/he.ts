@@ -157,6 +157,7 @@ export const he = {
       SMICHUT: "סמיכות",
       DIALOGUES: "שיחות",
       LISTENING: "הקשבה",
+      SPEAK: "הגייה",
       CONVERSATION: "שיחה",
       EXAM_PREP: "הכנה לבחינות",
     },

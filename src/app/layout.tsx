@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Manrope, Noto_Sans_Hebrew } from "next/font/google"
 import "./globals.css";
 import { Toaster } from "sonner";
 import { PawTrail } from "@/components/brand/PawTrail";
+import { SITE_URL } from "@/lib/site";
 
 const manrope = Manrope({
   subsets: ["latin", "cyrillic"],
@@ -27,13 +28,26 @@ const hebrew = Noto_Sans_Hebrew({
   display: "swap",
 });
 
+const siteDescription = "Индивидуальные уроки иврита онлайн для взрослых и детей от 6 лет: для жизни, учёбы и работы в Израиле.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "LexIvrit · Студия иврита",
     template: "%s | LexIvrit",
   },
-  description: "LexIvrit — студия иврита: индивидуальное обучение ивриту для жизни, учёбы и работы в Израиле.",
-  keywords: ["LexIvrit", "иврит", "изучение иврита", "уроки иврита", "Hebrew", "עברית"],
+  description: siteDescription,
+  keywords: ["LexIvrit", "иврит", "изучение иврита", "уроки иврита", "иврит онлайн", "репетитор иврита", "Hebrew", "עברית"],
+  // The card a link to the site shows in WhatsApp, Telegram, Facebook; the picture is opengraph-image.jpg next to this file
+  openGraph: {
+    type: "website",
+    locale: "ru_RU",
+    siteName: "LexIvrit · Студия иврита",
+    title: "LexIvrit · Студия иврита",
+    description: siteDescription,
+    url: "/",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#041F24", colorScheme: "dark" };

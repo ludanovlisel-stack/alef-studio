@@ -1,6 +1,6 @@
 import Link from "next/link"
 import {
-  ArrowRight, BarChart3, BookOpen, CalendarDays, CheckCircle2, ClipboardCheck, Info, Layers, Map as MapIcon,
+  ArrowRight, BarChart3, Bell, BookOpen, CalendarDays, CheckCircle2, ClipboardCheck, Info, Layers, Map as MapIcon,
   Sparkles, Star, Target,
 } from "lucide-react"
 import { cn, getLevelLabel } from "@/lib/utils"
@@ -27,6 +27,8 @@ export interface StudentHomeData {
   completedLessons: number
   totalLessons: number
   nextEvent: { iso: string; title: string } | null
+  /** Telegram is not connected: lesson reminders would reach nobody */
+  askTelegram: boolean
   homeworkOpen: number
   homeworkNextDue: string | null
   homeworkDone: number
@@ -125,6 +127,21 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
           <span className="text-xs text-lx-muted group-hover:text-lx-cream">Подробнее о прогрессе</span>
         </Link>
       </div>
+
+      {data.askTelegram && (
+        <div className="lx-glass lx-rim mt-4 flex flex-col gap-3 rounded-3xl p-5 sm:flex-row sm:items-center">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-lx-sand/15 text-lx-sand">
+            <Bell className="h-5 w-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-lx-text">Напоминания об уроках в Telegram</p>
+            <p className="text-sm text-lx-muted">Подключите Telegram — пришлём напоминание вечером накануне урока и за 15 минут до начала.</p>
+          </div>
+          <Link href="/student/settings#telegram" data-paw className="lx-btn-sand inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold">
+            Подключить
+          </Link>
+        </div>
+      )}
 
       {/* Four quick panels */}
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

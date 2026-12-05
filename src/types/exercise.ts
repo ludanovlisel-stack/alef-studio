@@ -13,6 +13,8 @@ export type ExerciseType =
   | "WRITTEN"
   | "SENTENCE_BUILD"
   | "LISTENING"
+  /** Say a phrase aloud; checked by speech recognition. Built only for practice, not stored in the DB */
+  | "SPEAK"
 
 // ── Content schemas per type ──────────────────────────────────────────────────
 
@@ -109,6 +111,12 @@ export interface ListeningContent {
   options?: string[]
 }
 
+export interface SpeakContent {
+  /** The phrase to say, with vowel points */
+  phrase: string
+  ru?: string
+}
+
 // ── Answer schemas per type ───────────────────────────────────────────────────
 
 export interface SingleChoiceAnswer { answer: string }
@@ -125,6 +133,7 @@ export interface DialogueAnswer { answers: string[] }
 export interface WrittenAnswer { sampleAnswer: string }
 export interface SentenceBuildAnswer { sentence: string; alternatives?: string[] }
 export interface ListeningAnswer { answer: string }
+export interface SpeakAnswer { phrase: string }
 
 // ── Union types ───────────────────────────────────────────────────────────────
 
@@ -143,6 +152,7 @@ export type ExerciseContent =
   | WrittenContent
   | SentenceBuildContent
   | ListeningContent
+  | SpeakContent
 
 export type ExerciseCorrectAnswer =
   | SingleChoiceAnswer
@@ -159,6 +169,7 @@ export type ExerciseCorrectAnswer =
   | WrittenAnswer
   | SentenceBuildAnswer
   | ListeningAnswer
+  | SpeakAnswer
 
 export interface ExerciseData {
   id: string
@@ -198,4 +209,5 @@ export const EXERCISE_TYPE_LABELS: Record<ExerciseType, string> = {
   WRITTEN: "Письменный ответ",
   SENTENCE_BUILD: "Составь предложение",
   LISTENING: "Аудирование",
+  SPEAK: "Произношение",
 }

@@ -1,5 +1,6 @@
 // Pure answer checking, shared by the server action and client-only practice tasks
 import type { ExerciseType, ExerciseContent, ExerciseCorrectAnswer } from "@/types/exercise"
+import { compareSpoken, SPOKEN_PASS } from "@/lib/speech-check"
 
 /**
  * A typed answer reduced to what matters: students type Hebrew without vowel points,
@@ -72,6 +73,14 @@ export function checkAnswer(
       }
 
       case "DRAG_ORDER":
+      case "SPEAK": {
+        // The answer is what the recogniser heard; the share of the phrase's words in it is the score
+        const ca = correctAnswer as { phrase?: string }
+        const ua = userAnswer as { heard?: string }
+        const { score } = compareSpoken(ca?.phrase ?? "", ua?.heard ?? "")
+        return { isCorrect: score >= SPOKEN_PASS, score }
+      }
+
       case "SENTENCE_BUILD": {
         const ca = correctAnswer as { sentence?: string; order?: string[]; alternatives?: string[] }
         const ua = userAnswer as { sentence?: string; order?: string[] }

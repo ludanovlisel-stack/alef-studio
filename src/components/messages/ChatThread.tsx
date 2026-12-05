@@ -5,6 +5,8 @@ import { toast } from "sonner"
 import { Loader2, MessageCircle, Send } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { getThread, sendMessage, type ChatMessage } from "@/server/actions/messages"
+import { useAttachments } from "@/components/attachments/useAttachments"
+import { AttachButtons, AttachmentList, AttachTray } from "@/components/attachments/Attachments"
 
 interface Props {
   /** The teacher's view of one student's thread; a student's own thread needs none */
@@ -35,6 +37,7 @@ export function ChatThread({ studentId, viewerIsTeacher, myInitial, otherInitial
   const [sending, setSending] = useState(false)
   const listRef = useRef<HTMLDivElement>(null)
   const lastId = useRef<string | null>(null)
+  const att = useAttachments(studentId)
 
   const load = useCallback(() => {
     getThread(studentId).then((res) => setMessages(res ?? [])).catch(() => {})
@@ -55,15 +58,21 @@ export function ChatThread({ studentId, viewerIsTeacher, myInitial, otherInitial
 
   async function send() {
     const value = text.trim()
-    if (!value || sending) return
+    if (sending) return
+    if (att.uploading || att.recording) {
+      toast.error("Подождите, файл ещё загружается")
+      return
+    }
+    if (!value && !att.readyIds.length) return
     setSending(true)
-    const res = await sendMessage(value, studentId)
+    const res = await sendMessage(value, studentId, att.readyIds)
     setSending(false)
     if (!res.success) {
       toast.error(res.error)
       return
     }
     setText("")
+    att.clear()
     setMessages((prev) => [...(prev ?? []), res.message])
   }
 
@@ -89,13 +98,14 @@ export function ChatThread({ studentId, viewerIsTeacher, myInitial, otherInitial
                   <div
                     dir="auto"
                     className={cn(
-                      "whitespace-pre-wrap break-words rounded-[18px] border px-3.5 py-2.5 text-start text-[14px] leading-snug",
+                      "inline-block max-w-full whitespace-pre-wrap break-words rounded-[18px] border px-3.5 py-2.5 text-start text-[14px] leading-snug",
                       mine
                         ? "rounded-se-[6px] border-[rgba(246,230,204,0.5)] bg-[linear-gradient(160deg,#fbf0dc,#e9d1a8)] text-[#173c3a]"
                         : "rounded-ss-[6px] border-[rgba(131,198,190,0.28)] bg-[linear-gradient(135deg,rgba(131,198,190,0.18),rgba(8,52,55,0.7))] text-lx-text",
                     )}
                   >
                     {m.text}
+                    {m.attachments?.length > 0 && <AttachmentList items={m.attachments} className={cn("whitespace-normal", m.text && "mt-2")} />}
                   </div>
                   <p className="mt-1 text-[11px] text-lx-muted">{stamp(m.createdAt)}</p>
                 </div>
@@ -105,10 +115,12 @@ export function ChatThread({ studentId, viewerIsTeacher, myInitial, otherInitial
         )}
       </div>
 
+      <AttachTray draft={att} className="mt-3" />
       <form
         onSubmit={(e) => { e.preventDefault(); send() }}
-        className="mt-3 flex items-end gap-2 rounded-[22px] border border-[rgba(246,230,204,0.22)] bg-[rgba(4,31,36,0.55)] ps-4 pe-1 py-1 focus-within:border-[rgba(246,230,204,0.5)]"
+        className="mt-3 flex items-end gap-1 rounded-[22px] border border-[rgba(246,230,204,0.22)] bg-[rgba(4,31,36,0.55)] ps-1 pe-1 py-1 focus-within:border-[rgba(246,230,204,0.5)]"
       >
+        <AttachButtons draft={att} className="mb-0.5" />
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -127,7 +139,7 @@ export function ChatThread({ studentId, viewerIsTeacher, myInitial, otherInitial
         />
         <button
           type="submit"
-          disabled={sending || !text.trim()}
+          disabled={sending || att.uploading || (!text.trim() && !att.readyIds.length)}
           aria-label="Отправить"
           className="lx-btn-sand mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full disabled:opacity-40"
         >

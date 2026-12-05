@@ -169,3 +169,35 @@ async function assignStarterLessons(teacherId: string, testerUserId: string) {
     data: lessons.map((l, i) => ({ studentId: adult.id, lessonId: l.id, position: i })),
   })
 }
+
+export interface SandboxCabinet {
+  userId: string
+  label: string
+  hint: string
+  role: "TEACHER" | "STUDENT"
+}
+
+/**
+ * The tester's sandbox as seen from a signed-in user: the test teacher and all its students.
+ * Null for everyone outside it, and while the tester's sign-in is closed.
+ */
+export async function testerSandbox(userId: string | null | undefined): Promise<{ cabinets: SandboxCabinet[] } | null> {
+  if (!userId) return null
+  const t = await testerAccount()
+  if (!t || !t.active) return null
+  const students = await db.studentProfile.findMany({
+    where: { teacherId: t.teacherId, archivedAt: null, user: { deletedAt: null } },
+    orderBy: { createdAt: "asc" },
+    select: { userId: true, firstName: true, lastName: true, isKid: true, kidAge: true, user: { select: { email: true } } },
+  })
+  const seeded = new Map<string, number>(TEST_STUDENTS.map((s, i) => [`${s.key}@${STUDENT_DOMAIN}`, i]))
+  const hintFor = (s: (typeof students)[number]) =>
+    !s.isKid ? "взрослый" : s.kidAge === "teen" ? "ребёнок 9–12" : s.kidAge === "older" ? "ребёнок 6–8, читает" : "ребёнок 6–8, не читает"
+  // The four made-up students first, in their usual order; students the tester added later after them
+  const ordered = [...students].sort((a, b) => (seeded.get(a.user.email) ?? 99) - (seeded.get(b.user.email) ?? 99))
+  const cabinets: SandboxCabinet[] = [
+    { userId: t.userId, label: "Учитель", hint: "кабинет преподавателя", role: "TEACHER" },
+    ...ordered.map((s) => ({ userId: s.userId, label: s.firstName, hint: hintFor(s), role: "STUDENT" as const })),
+  ]
+  return cabinets.some((c) => c.userId === userId) ? { cabinets } : null
+}

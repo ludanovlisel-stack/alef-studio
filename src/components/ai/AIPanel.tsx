@@ -259,7 +259,8 @@ export function AIPanel() {
       ZERO: "A0", ALEF: "Алеф", ALEF_PLUS: "Алеф+",
       BET: "Бет", GIMEL: "Гимель", DALET: "Далет", HE: "Хей", YAEL: "YAEL",
     }
-    return `Контекст ученика: ${selectedStudent.firstName} ${selectedStudent.lastName}, уровень ${levelLabel[selectedStudent.currentLevel] ?? selectedStudent.currentLevel}${selectedStudent.goals ? `, цели: ${selectedStudent.goals}` : ""}. Адаптируй ответы к уровню и целям этого ученика.`
+    // Only what the assistant needs: level and goals, no name or contacts (see the privacy policy)
+    return `Контекст ученика: уровень ${levelLabel[selectedStudent.currentLevel] ?? selectedStudent.currentLevel}${selectedStudent.goals ? `, цели: ${selectedStudent.goals}` : ""}. Адаптируй ответы к уровню и целям этого ученика.`
   }, [selectedStudent])
 
   async function sendChat(text?: string) {

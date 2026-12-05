@@ -26,7 +26,8 @@ export default async function PracticeSectionPage({ params }: Props) {
   const data = await getPracticeData(session.user.id)
   if (!data) redirect("/student/setup")
 
-  const tasks = buildPracticeSession(section, data.words, data.exercises, data.own[section], data.auto[section])
+  const pool = section === "grammar" ? data.grammarExercises : data.exercises
+  const tasks = buildPracticeSession(section, data.words, pool, data.own[section], data.auto[section])
   // A new key remounts the session when "Ещё раз" asks the server for a new set
   const seed = newSessionId()
 

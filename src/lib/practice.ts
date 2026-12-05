@@ -9,7 +9,7 @@ export type PracticeSection = (typeof PRACTICE_SECTIONS)[number]
 export const PRACTICE_META: Record<PracticeSection, { title: string; he: string; emoji: string; hint: string }> = {
   words: { title: "Карточки слов", he: "כרטיסיות מילים", emoji: "🃏", hint: "Узнай слово и вспомни перевод" },
   reading: { title: "Чтение", he: "קריאה", emoji: "📖", hint: "Читай фразы и слова без огласовок" },
-  speaking: { title: "Разговор", he: "שיחה", emoji: "💬", hint: "Собирай фразы для разговора" },
+  speaking: { title: "Разговор", he: "שיחה", emoji: "💬", hint: "Говори фразы вслух и собирай их" },
   grammar: { title: "Грамматика", he: "דקדוק", emoji: "📝", hint: "Правила на примерах из уроков" },
   test: { title: "Мини-тесты", he: "בחנים", emoji: "⭐", hint: "10 вопросов вперемешку" },
   homework: { title: "Домашние задания", he: "שיעורי בית", emoji: "🏠", hint: "Задания от преподавателя" },
@@ -27,8 +27,8 @@ export function isPracticeTaskSection(v: string | null | undefined): v is Practi
 export const PRACTICE_AUTO_SOURCE: Record<PracticeTaskSection, string> = {
   words: "слова из карточек уроков ученика: «что означает слово», «вспомни слово», «соедини пары»",
   reading: "фразы-примеры из карточек и слова без огласовок",
-  speaking: "«собери фразу» из примеров в карточках и диалоги из упражнений уроков",
-  grammar: "упражнения уроков на правила: артикль, род, число, формы, дагеш",
+  speaking: "«скажи вслух» — фразы из карточек с проверкой голоса, «собери фразу» и диалоги из упражнений уроков",
+  grammar: "упражнения уроков на правила: артикль, род, число, формы глаголов, «найди ошибку», дагеш; если в уроках ученика их мало — из опубликованных уроков его уровня",
   test: "10 вопросов вперемешку из всех разделов",
 }
 
@@ -47,7 +47,17 @@ export interface PracticeWord {
   exRu: string | null
 }
 
-const GRAMMAR_RE = /артикл|род[аеу]?\b|женск|мужск|множеств|единствен|мн\.\s?ч|местоим|согласов|глагол|форм[аыу]|дагеш|бегадкефат|предлог|быть|у меня есть|нету|признак|спряж|время|прилагат/i
+const GRAMMAR_RE = /артикл|род[аеу]?\b|женск|мужск|множеств|единствен|мн\.\s?ч|местоим|согласов|глагол|форм[аыу]|дагеш|бегадкефат|предлог|быть|у меня есть|нету|признак|спряж|время|времен|прилагат|биньян|смихут|окончани|числительн|притяжат|суффикс|корн[яеи]|повелит|инфинитив|будущ|прошедш|отрицани|порядок слов/i
+
+/**
+ * A rule exercise: verb forms and «найди ошибку» always, others by a grammar word in the title or the task.
+ * Free writing and listening are left out: they need a teacher or an audio file.
+ */
+export function isGrammarExercise(e: Pick<ExerciseData, "type" | "titleRu" | "instructions">) {
+  if (e.type === "VERB_FORM" || e.type === "ERROR_CORRECTION") return true
+  if (e.type === "WRITTEN" || e.type === "LISTENING" || e.type === "SPEAK") return false
+  return GRAMMAR_RE.test(`${e.titleRu ?? ""} ${e.instructions ?? ""}`)
+}
 const DIALOGUE_RE = /диалог|как спросить|ответ|откуда|приветств|благодар|доброе утро|знакомств|как дела|разговор/i
 
 
@@ -143,6 +153,17 @@ function buildPhrase(w: PracticeWord, id: string) {
   })
 }
 
+/** Say the phrase aloud; the recognised words are checked against it */
+function speakPhrase(he: string, ru: string | null, id: string) {
+  return task(id, {
+    type: "SPEAK",
+    titleRu: "Скажи вслух",
+    content: { phrase: he, ru: ru ?? undefined },
+    correctAnswer: { phrase: he },
+    explanation: ru ? `${he} — ${ru}` : null,
+  })
+}
+
 /* ---------- Sessions ---------- */
 
 const wordCount = (w: PracticeWord) => w.exHe?.trim().split(/\s+/).length ?? 0
@@ -175,24 +196,37 @@ function readingSession(words: PracticeWord[], count = 8): ExerciseData[] {
   return shuffle(out)
 }
 
-function speakingSession(words: PracticeWord[], exercises: ExerciseData[], count = 8): ExerciseData[] {
-  const dialogues = shuffle(exercises.filter((e) => DIALOGUE_RE.test(e.titleRu ?? ""))).slice(0, 3)
+const SPOKEN_TASKS = 5
+
+function speakingSession(words: PracticeWord[], exercises: ExerciseData[], count = 10, voice = true): ExerciseData[] {
   const phrases = uniqueBy(words.filter(usablePhrase), (w) => w.exHe!)
-  // Two-word phrases are too easy to assemble: use them only when longer ones run out
-  const longFirst = [...shuffle(phrases.filter((w) => wordCount(w) >= 3)), ...shuffle(phrases.filter((w) => wordCount(w) < 3))]
-  const builds = longFirst.slice(0, count - dialogues.length).map((w, i) => buildPhrase(w, `build-${i}`))
-  return shuffle([...dialogues, ...builds])
+  // Half the set is said aloud: phrases first, single words (with their vowel points) when phrases run out
+  const spoken: ExerciseData[] = []
+  if (voice) {
+    const sayPhrases = shuffle(phrases).slice(0, SPOKEN_TASKS)
+    sayPhrases.forEach((w, i) => spoken.push(speakPhrase(w.exHe!, w.exRu, `say-${i}`)))
+    const sayWords = shuffle(uniqueBy(words.filter((w) => w.he && w.ru), (w) => w.he)).slice(0, SPOKEN_TASKS - spoken.length)
+    sayWords.forEach((w, i) => spoken.push(speakPhrase(w.he, w.ru, `say-word-${i}`)))
+  }
+  const said = new Set(spoken.map((t) => (t.correctAnswer as { phrase: string }).phrase))
+  const dialogues = shuffle(exercises.filter((e) => DIALOGUE_RE.test(e.titleRu ?? ""))).slice(0, 2)
+  // Two-word phrases are too easy to assemble: use them only when longer ones run out;
+  // phrases just said aloud are assembled only when the others run out too
+  const byLength = (list: PracticeWord[]) => [...shuffle(list.filter((w) => wordCount(w) >= 3)), ...shuffle(list.filter((w) => wordCount(w) < 3))]
+  const longFirst = [...byLength(phrases.filter((w) => !said.has(w.exHe!))), ...byLength(phrases.filter((w) => said.has(w.exHe!)))]
+  const builds = longFirst.slice(0, Math.max(0, count - spoken.length - dialogues.length)).map((w, i) => buildPhrase(w, `build-${i}`))
+  return shuffle([...spoken, ...dialogues, ...builds])
 }
 
 function grammarSession(exercises: ExerciseData[], count = 10): ExerciseData[] {
-  return shuffle(exercises.filter((e) => GRAMMAR_RE.test(e.titleRu ?? ""))).slice(0, count)
+  return shuffle(exercises.filter(isGrammarExercise)).slice(0, count)
 }
 
 function testSession(words: PracticeWord[], exercises: ExerciseData[]): ExerciseData[] {
   const fromLessons = shuffle(exercises).slice(0, 4)
   const vocab = wordsSession(words, 4).filter((t) => t.type !== "MATCHING").slice(0, 3)
   const reading = readingSession(words, 2)
-  const build = speakingSession(words, [], 1)
+  const build = speakingSession(words, [], 1, false)
   return shuffle([...fromLessons, ...vocab, ...reading, ...build]).slice(0, 10)
 }
 

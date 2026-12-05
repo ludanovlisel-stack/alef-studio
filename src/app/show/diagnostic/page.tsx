@@ -17,14 +17,14 @@ export default async function ShowDiagnosticPage() {
   const rows = await db.diagnosticQuestion.findMany({
     where: { isActive: true, level: { in: [...HEBREW_LEVELS] } },
     orderBy: [{ questionNum: "asc" }, { createdAt: "asc" }],
-    select: { id: true, level: true, textRu: true, textHe: true, options: true, correctAnswer: true, explanation: true },
+    select: { id: true, level: true, type: true, section: true, passage: true, textRu: true, textHe: true, options: true, correctAnswer: true, explanation: true },
   })
 
   const levels = HEBREW_LEVELS.map((l) => ({
     value: l,
     label: getLevelLabel(l, "ru"),
     questions: rows.filter((q) => q.level === l).map((q) => ({
-      id: q.id, textRu: q.textRu, textHe: q.textHe, correctAnswer: q.correctAnswer, explanation: q.explanation,
+      id: q.id, type: q.type, section: q.section, passage: q.passage, textRu: q.textRu, textHe: q.textHe, correctAnswer: q.correctAnswer, explanation: q.explanation,
       options: Array.isArray(q.options) ? (q.options as string[]) : [],
     })),
   })).filter((l) => l.questions.length > 0)

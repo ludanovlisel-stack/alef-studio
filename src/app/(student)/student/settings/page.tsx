@@ -7,6 +7,7 @@ import { User, GraduationCap, Shield, Phone, MessageCircle, Globe, Mail, Setting
 import { getLevelLabel } from "@/lib/utils"
 import { ChangePasswordForm } from "@/components/student/ChangePasswordForm"
 import { TelegramNotifications } from "@/components/settings/TelegramNotifications"
+import { StudentProfileEditor } from "@/components/student/StudentProfileEditor"
 
 export const metadata = { title: "Настройки" }
 
@@ -47,27 +48,14 @@ export default async function StudentSettingsPage() {
           </div>
           <h2 className="text-[24px] font-normal leading-tight text-lx-text">Мой профиль</h2>
         </div>
-        <div className="space-y-3 text-sm">
-          <div className="flex justify-between py-2 border-b border-[rgba(246,230,204,0.1)]">
-            <span className="text-lx-muted">Имя</span>
-            <span className="font-medium text-lx-text text-end">{student.firstName} {student.lastName}</span>
-          </div>
-          <div className="flex justify-between py-2 border-b border-[rgba(246,230,204,0.1)]">
-            <span className="text-lx-muted">Email</span>
-            <span className="font-medium text-lx-text text-end">{student.user.email}</span>
-          </div>
-          {student.phone && (
-            <div className="flex justify-between py-2 border-b border-[rgba(246,230,204,0.1)]">
-              <span className="text-lx-muted">Телефон</span>
-              <span className="font-medium text-lx-text text-end">{student.phone}</span>
-            </div>
-          )}
-          {student.telegram && (
-            <div className="flex justify-between py-2 border-b border-[rgba(246,230,204,0.1)]">
-              <span className="text-lx-muted">Telegram</span>
-              <span className="font-medium text-lx-text text-end">{student.telegram}</span>
-            </div>
-          )}
+        <StudentProfileEditor
+          email={student.user.email}
+          initial={{
+            firstName: student.firstName, lastName: student.lastName, phone: student.phone ?? "",
+            telegram: student.telegram ?? "", whatsapp: student.whatsapp ?? "", goals: student.goals ?? "",
+          }}
+        />
+        <div className="mt-3 space-y-3 text-sm">
           <div className="flex justify-between py-2 border-b border-[rgba(246,230,204,0.1)]">
             <span className="text-lx-muted">Родной язык</span>
             <span className="font-medium text-lx-text text-end">{student.nativeLanguage === "ru" ? "Русский" : student.nativeLanguage}</span>
@@ -173,7 +161,7 @@ export default async function StudentSettingsPage() {
       )}
 
       {/* Notifications */}
-      <div className="mb-4">
+      <div id="telegram" className="mb-4 scroll-mt-24">
         <TelegramNotifications role="student" />
       </div>
 

@@ -1,3 +1,4 @@
+import { contactMethodLabel } from "@/lib/inquiry-contact"
 import { db } from "@/server/db"
 import { getBotToken, telegramApi } from "@/lib/telegram"
 
@@ -50,11 +51,21 @@ export async function sendTelegram(chatId: string, html: string, link?: { label:
  * Tell a user about something on the site, if they linked Telegram and want this kind.
  * Never throws: a notification must not break what the user was doing.
  */
-export async function notifyUser(userId: string, kind: NotifyKind, html: string, link?: { label: string; path: string }) {
+export async function notifyUser(
+  userId: string, kind: NotifyKind, html: string, link?: { label: string; path: string },
+  /** Instead of the one site button: rows of buttons with any links (e.g. WhatsApp chats) */
+  buttons?: Array<Array<{ text: string; url: string }>>,
+) {
   try {
     const tg = await db.telegramLink.findUnique({ where: { userId } })
     if (!tg?.chatId || !tg[PREF[kind]]) return
-    await sendTelegram(tg.chatId, html, link)
+    if (buttons?.length) {
+      const token = getBotToken()
+      if (token) await telegramApi(token, "sendMessage", {
+        chat_id: tg.chatId, text: html, parse_mode: "HTML", disable_web_page_preview: true,
+        reply_markup: { inline_keyboard: buttons },
+      })
+    } else await sendTelegram(tg.chatId, html, link)
   } catch (e) {
     const msg = String(e)
     // The user blocked the bot or deleted the chat: stop trying until they link it again
@@ -81,12 +92,13 @@ export async function notifyTeachers(kind: NotifyKind, html: string, link?: { la
 }
 
 /** A request for a free trial lesson from the site's form, as a Telegram message */
-export function inquiryMessage(i: { name: string; email: string; phone: string | null; message: string | null; goals: string | null }) {
+export function inquiryMessage(i: { name: string; email: string | null; phone: string | null; contactMethod?: string | null; message: string | null; goals: string | null }) {
+  const via = contactMethodLabel(i.contactMethod)
   return [
     `🆕 <b>Заявка на пробный урок</b>`,
     `Имя: ${quote(i.name, 100)}`,
-    `Почта: ${quote(i.email, 100)}`,
-    i.phone ? `Телефон: ${quote(i.phone, 40)}` : null,
+    i.email ? `Почта: ${quote(i.email, 100)}` : null,
+    i.phone ? `${via && via !== "Email" ? `Связаться: ${via}` : "Телефон"}: ${quote(i.phone, 60)}` : null,
     i.message ? quote(i.message, 200) : null,
     i.goals ? `Цели: ${quote(i.goals, 400)}` : null,
   ].filter(Boolean).join("\n")

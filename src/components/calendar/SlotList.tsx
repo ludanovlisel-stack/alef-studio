@@ -7,7 +7,25 @@ export interface SlotDayView { date: string; slots: SlotView[] }
 
 const dayLabel = new Intl.DateTimeFormat("ru-RU", { weekday: "long", day: "numeric", month: "long" })
 const timeLabel = new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit" })
-const localKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
+const pad = (n: number) => String(n).padStart(2, "0")
+/** The viewer's own calendar day as YYYY-MM-DD */
+export const localDayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+
+export interface LocalSlotDay { key: string; first: Date; slots: SlotView[]; free: number }
+
+/** Slots regrouped by the viewer's own calendar day, in time order */
+export function groupSlotsByLocalDay(days: SlotDayView[]): LocalSlotDay[] {
+  const groups = new Map<string, LocalSlotDay>()
+  for (const s of days.flatMap((d) => d.slots)) {
+    const d = new Date(s.start)
+    const key = localDayKey(d)
+    if (!groups.has(key)) groups.set(key, { key, first: d, slots: [], free: 0 })
+    const g = groups.get(key)!
+    g.slots.push(s)
+    if (s.status === "free") g.free++
+  }
+  return [...groups.values()]
+}
 
 /**
  * Lesson start times grouped by the viewer's own calendar day (a student abroad sees her local clock).
@@ -16,23 +34,17 @@ const localKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}
 export function SlotList({
   days, onPick, selected,
 }: { days: SlotDayView[]; onPick?: (slot: SlotView) => void; selected?: string | null }) {
-  const groups = new Map<string, { label: string; slots: SlotView[] }>()
-  for (const s of days.flatMap((d) => d.slots)) {
-    const d = new Date(s.start)
-    const key = localKey(d)
-    if (!groups.has(key)) groups.set(key, { label: dayLabel.format(d), slots: [] })
-    groups.get(key)!.slots.push(s)
-  }
+  const groups = groupSlotsByLocalDay(days)
 
-  if (!groups.size) {
+  if (!groups.length) {
     return <p className="text-sm text-muted-foreground">Свободного времени для записи пока нет.</p>
   }
 
   return (
     <div className="space-y-4">
-      {[...groups.entries()].map(([key, g]) => (
-        <div key={key}>
-          <p className="text-sm font-medium capitalize mb-2">{g.label}</p>
+      {groups.map((g) => (
+        <div key={g.key}>
+          <p className="text-sm font-medium capitalize mb-2">{dayLabel.format(g.first)}</p>
           <div className="flex flex-wrap gap-2">
             {g.slots.map((s) => {
               const time = timeLabel.format(new Date(s.start))

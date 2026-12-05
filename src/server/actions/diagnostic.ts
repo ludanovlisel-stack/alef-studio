@@ -6,6 +6,8 @@ import { revalidatePath } from "next/cache"
 import { getAI } from "@/lib/ai"
 import { shuffle } from "@/lib/shuffle"
 import { LEVEL_DESCRIPTIONS } from "@/lib/diagnostic-levels"
+import { DIAG_PASS, fillIsCorrect, sectionOf, weightedScore, type SectionResult } from "@/lib/diagnostic-format"
+import { gradeWriting } from "@/server/services/diagnostic-ai"
 
 const QUESTIONS_PER_LEVEL = 10
 
@@ -264,35 +266,29 @@ export async function getDiagnosticQuestion(sessionId: string) {
   const currentAttempt = diagSession.attempts[0]
   if (!currentAttempt) return null
 
-  const answeredCount = currentAttempt.answers.length
-  const levelTotal = await levelSize(currentAttempt.level as HebrewLevel)
-  if (answeredCount >= levelTotal) return null
-
-  const answeredQuestionIds = currentAttempt.answers.map((a) => a.questionId)
-
-  const question = await db.diagnosticQuestion.findFirst({
-    where: {
-      level: currentAttempt.level as never,
-      isActive: true,
-      id: { notIn: answeredQuestionIds.length > 0 ? answeredQuestionIds : undefined },
-    },
-    orderBy: { questionNum: "asc" },
-  })
-
-  if (!question) return null
+  const questions = await levelQuestions(currentAttempt.level as HebrewLevel)
+  const answered = new Set(currentAttempt.answers.map((a) => a.questionId))
+  const index = questions.findIndex((q) => !answered.has(q.id))
+  if (index < 0) return null
+  const question = questions[index]
+  const section = sectionOf(question.section)
 
   return {
     sessionId: diagSession.id,
     attemptId: currentAttempt.id,
     level: currentAttempt.level,
-    questionNumber: answeredCount + 1,
-    totalQuestions: levelTotal,
+    questionNumber: index + 1,
+    totalQuestions: questions.length,
     question: {
       id: question.id,
       type: question.type,
+      section,
+      passage: section === "READING" ? question.passage : null,
       textRu: question.textRu,
       textHe: question.textHe,
-      options: Array.isArray(question.options) ? shuffle(question.options as string[]) : null,
+      // Only the choices of a choice question: a fill-in keeps its accepted answers in options, they stay on the server
+      options: question.type !== "FILL_BLANK" && question.type !== "WRITTEN" && Array.isArray(question.options)
+        ? shuffle(question.options as string[]) : null,
     },
   }
 }
@@ -313,120 +309,97 @@ export async function submitDiagnosticAnswer(
   })
   if (!student) return { success: false, error: "Профиль не найден" }
 
+  // The attempt must be the current one of this student's own test
+  const current = await db.diagnosticAttempt.findFirst({
+    where: { id: attemptId, sessionId, completedAt: null, session: { studentId: student.id, status: "IN_PROGRESS" } },
+    include: { answers: { select: { questionId: true } } },
+  })
+  if (!current) return { success: false, error: "Тест уже завершён — обновите страницу" }
+  if (current.answers.some((a) => a.questionId === questionId)) return { success: false, error: "Ответ на этот вопрос уже принят" }
+
   const question = await db.diagnosticQuestion.findUnique({
     where: { id: questionId },
   })
-  if (!question) return { success: false, error: "Вопрос не найден" }
+  if (!question || question.level !== current.level) return { success: false, error: "Вопрос не найден" }
 
-  const isCorrect =
-    answer.trim().toLowerCase() === question.correctAnswer.trim().toLowerCase()
+  const isWriting = question.type === "WRITTEN"
+  const text = answer.trim().slice(0, isWriting ? 3000 : 300)
+  if (!text) return { success: false, error: "Напишите ответ" }
+
+  let isCorrect = false
+  let points: number | null = null
+  let feedback: string | null = null
+  if (isWriting) {
+    // ChatGPT grades the text for this level; the teacher sees the text, the grade and the note, and can change the level
+    try {
+      const graded = await gradeWriting(current.level as HebrewLevel, {
+        textRu: question.textRu, textHe: question.textHe, criteria: question.correctAnswer,
+      }, text)
+      points = graded.score
+      feedback = graded.comment
+      isCorrect = graded.score >= DIAG_PASS
+    } catch (e) {
+      console.error("[diagnostic] writing not graded", e instanceof Error ? e.message : e)
+      feedback = "ChatGPT не проверил этот текст — оцените его сами."
+    }
+  } else if (question.type === "FILL_BLANK") {
+    isCorrect = fillIsCorrect(text, question.correctAnswer, Array.isArray(question.options) ? (question.options as string[]) : [])
+  } else {
+    isCorrect = text.toLowerCase() === question.correctAnswer.trim().toLowerCase()
+  }
 
   await db.diagnosticAnswer.create({
-    data: {
-      attemptId,
-      questionId,
-      answer,
-      isCorrect,
-    },
+    data: { attemptId, questionId, answer: text, isCorrect, points, feedback },
   })
 
-  // Count answers in this attempt
   const attempt = await db.diagnosticAttempt.findUnique({
     where: { id: attemptId },
-    include: { answers: true },
+    include: { answers: { include: { question: { select: { section: true, type: true } } } } },
   })
-
   if (!attempt) return { success: false, error: "Попытка не найдена" }
 
-  const totalAnswered = attempt.answers.length
-  const correctCount = attempt.answers.filter((a) => a.isCorrect).length
-
   const levelTotal = await levelSize(attempt.level as HebrewLevel)
-  if (totalAnswered >= levelTotal) {
-    // Level complete: half the questions right moves on (5 of 10)
-    const passed = correctCount * 2 >= levelTotal
+  if (attempt.answers.length >= levelTotal) {
+    // Level complete: points out of 100 by the weights of the exam parts; from 50 the student moves on
+    const parts: SectionResult[] = attempt.answers.map((a) => {
+      const sec = sectionOf(a.question.section)
+      if (a.question.type === "WRITTEN") return { section: sec, got: (a.points ?? 0) / 100, max: a.points === null ? 0 : 1 }
+      return { section: sec, got: a.isCorrect ? 1 : 0, max: 1 }
+    })
+    const score = weightedScore(parts)
+    const passed = score >= DIAG_PASS
 
     await db.diagnosticAttempt.update({
       where: { id: attemptId },
-      data: {
-        score: correctCount,
-        total: levelTotal,
-        passed,
-        completedAt: new Date(),
-      },
+      data: { score, total: 100, passed, completedAt: new Date() },
     })
 
+    const diagSession = await db.diagnosticSession.findUnique({ where: { id: sessionId } })
+    if (!diagSession) return { success: false, error: "Сессия не найдена" }
+
     if (passed) {
-      // Try next level
-      const diagSession = await db.diagnosticSession.findUnique({
-        where: { id: sessionId },
-      })
-      if (!diagSession) return { success: false, error: "Сессия не найдена" }
-
       const next = nextLevel(diagSession.currentLevel as HebrewLevel)
-      if (next) {
-        // Ensure questions exist for the next level (generates if needed)
-        const hasNextQuestions = await ensureDiagnosticQuestions(next)
-
-        if (hasNextQuestions) {
-          // Move to next level
-          await db.diagnosticSession.update({
-            where: { id: sessionId },
-            data: { currentLevel: next as never },
-          })
-
-          const newAttempt = await db.diagnosticAttempt.create({
-            data: {
-              sessionId,
-              level: next as never,
-              questionOrder: attempt.questionOrder + 1,
-              total: QUESTIONS_PER_LEVEL,
-            },
-          })
-
-          return {
-            success: true,
-            data: {
-              levelCompleted: true,
-              passed: true,
-              score: correctCount,
-              nextLevel: next,
-              nextAttemptId: newAttempt.id,
-              isFinished: false,
-            },
-          }
+      if (next && (await ensureDiagnosticQuestions(next))) {
+        await db.diagnosticSession.update({
+          where: { id: sessionId },
+          data: { currentLevel: next as never },
+        })
+        const newAttempt = await db.diagnosticAttempt.create({
+          data: { sessionId, level: next as never, questionOrder: attempt.questionOrder + 1, total: 100 },
+        })
+        return {
+          success: true,
+          data: { levelCompleted: true, passed: true, score, nextLevel: next, nextAttemptId: newAttempt.id, isFinished: false },
         }
       }
+    }
 
-      // No more levels or no questions — finish
-      await finalizeDiagnostic(sessionId, student.id, diagSession.currentLevel as HebrewLevel)
-      return {
-        success: true,
-        data: {
-          levelCompleted: true,
-          passed: true,
-          score: correctCount,
-          isFinished: true,
-          finalLevel: diagSession.currentLevel,
-        },
-      }
-    } else {
-      // Failed this level — finish
-      const diagSession = await db.diagnosticSession.findUnique({
-        where: { id: sessionId },
-      })
-      const finalLevel = diagSession?.currentLevel ?? "ZERO"
-      await finalizeDiagnostic(sessionId, student.id, finalLevel as HebrewLevel)
-      return {
-        success: true,
-        data: {
-          levelCompleted: true,
-          passed: false,
-          score: correctCount,
-          isFinished: true,
-          finalLevel,
-        },
-      }
+    // Failed this level, or there is no level above: the test ends here
+    const finalLevel = diagSession.currentLevel
+    await finalizeDiagnostic(sessionId, student.id, finalLevel as HebrewLevel)
+    return {
+      success: true,
+      data: { levelCompleted: true, passed, score, isFinished: true, finalLevel },
     }
   }
 
@@ -434,7 +407,9 @@ export async function submitDiagnosticAnswer(
     success: true,
     data: {
       isCorrect,
-      explanation: question.explanation,
+      isWriting,
+      explanation: isWriting ? null : question.explanation,
+      correctAnswer: isWriting || isCorrect ? null : question.correctAnswer,
       levelCompleted: false,
       isFinished: false,
     },
@@ -464,7 +439,20 @@ async function finalizeDiagnostic(
   revalidatePath("/student/diagnostic")
 }
 
-/** How many questions a level asks: all its active questions (normally 10) */
+/** How many questions a level asks: all its active questions */
 async function levelSize(level: HebrewLevel) {
   return db.diagnosticQuestion.count({ where: { level: level as never, isActive: true } })
+}
+
+/** The level's active questions in the order of the exam: language, reading, writing */
+async function levelQuestions(level: HebrewLevel) {
+  const rows = await db.diagnosticQuestion.findMany({
+    where: { level: level as never, isActive: true },
+    orderBy: [{ questionNum: "asc" }, { createdAt: "asc" }],
+  })
+  const order = { LANGUAGE: 0, READING: 1, WRITING: 2 }
+  return rows
+    .map((q, i) => ({ q, i }))
+    .sort((a, b) => order[sectionOf(a.q.section)] - order[sectionOf(b.q.section)] || a.i - b.i)
+    .map((x) => x.q)
 }

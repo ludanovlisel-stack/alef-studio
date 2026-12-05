@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { currentTeacherId, demoBlocked } from "@/server/services/demo"
 import { HEBREW_LEVELS } from "@/lib/utils"
-import { rewriteQuestion, writeLevelQuestions } from "@/server/services/diagnostic-ai"
+import { gradeWriting, rewriteQuestion, writeLevelQuestions } from "@/server/services/diagnostic-ai"
 
 export async function adjustStudentLevel(input: {
   diagSessionId: string
@@ -56,13 +56,24 @@ export async function adjustStudentLevel(input: {
 // ─── The diagnostic questions themselves: the teacher sees and edits them ────────────
 
 const questionInput = z.object({
-  textRu: z.string().trim().min(1, "Напишите вопрос"),
+  kind: z.enum(["choice", "fill", "writing"]).default("choice"),
+  section: z.enum(["LANGUAGE", "READING", "WRITING"]).optional(),
+  textRu: z.string().trim().min(1, "Напишите задание"),
   textHe: z.string().trim().optional(),
-  options: z.array(z.string().trim()).transform((o) => o.filter(Boolean)).pipe(z.array(z.string()).min(2, "Нужно хотя бы два варианта ответа")),
-  correctAnswer: z.string().trim().min(1, "Отметьте правильный ответ"),
+  passage: z.string().trim().optional(),
+  options: z.array(z.string().trim()).default([]).transform((o) => o.filter(Boolean)),
+  correctAnswer: z.string().trim().min(1, "Укажите правильный ответ"),
+  accepted: z.array(z.string().trim()).default([]).transform((o) => o.filter(Boolean)),
   explanation: z.string().trim().optional(),
-}).refine((q) => q.options.includes(q.correctAnswer), { message: "Правильный ответ должен быть одним из вариантов" })
-  .refine((q) => new Set(q.options).size === q.options.length, { message: "Варианты ответа не должны повторяться" })
+}).superRefine((q, ctx) => {
+  const fail = (message: string) => ctx.addIssue({ code: "custom", message })
+  if (q.kind === "choice") {
+    if (q.options.length < 2) fail("Нужно хотя бы два варианта ответа")
+    else if (!q.options.includes(q.correctAnswer)) fail("Правильный ответ должен быть одним из вариантов")
+    else if (new Set(q.options).size !== q.options.length) fail("Варианты ответа не должны повторяться")
+  }
+  if (q.section === "READING" && q.kind !== "writing" && !q.passage) fail("Вставьте текст для чтения")
+})
 
 type QuestionInput = z.input<typeof questionInput>
 
@@ -76,6 +87,21 @@ function refreshQuestions() {
   revalidatePath("/teacher/diagnostics/questions")
 }
 
+/** The form of the editor as the columns of a question: a fill-in keeps its other accepted spellings in options */
+function questionData(q: z.output<typeof questionInput>) {
+  const section = q.kind === "writing" ? "WRITING" : q.section === "READING" ? "READING" : "LANGUAGE"
+  return {
+    type: (q.kind === "writing" ? "WRITTEN" : q.kind === "fill" ? "FILL_BLANK" : "SINGLE_CHOICE") as "WRITTEN" | "FILL_BLANK" | "SINGLE_CHOICE",
+    section,
+    passage: section === "READING" ? q.passage || null : null,
+    textRu: q.textRu,
+    textHe: q.textHe || null,
+    options: q.kind === "choice" ? q.options : q.kind === "fill" ? q.accepted.filter((a) => a !== q.correctAnswer) : [],
+    correctAnswer: q.correctAnswer,
+    explanation: q.kind === "writing" ? null : q.explanation || null,
+  }
+}
+
 export async function saveDiagnosticQuestion(id: string, input: QuestionInput) {
   const denied = await canEditQuestions()
   if (denied) return { success: false as const, error: denied }
@@ -84,7 +110,7 @@ export async function saveDiagnosticQuestion(id: string, input: QuestionInput) {
   const q = parsed.data
   await db.diagnosticQuestion.update({
     where: { id },
-    data: { textRu: q.textRu, textHe: q.textHe || null, options: q.options, correctAnswer: q.correctAnswer, explanation: q.explanation || null },
+    data: questionData(q),
   })
   refreshQuestions()
   return { success: true as const }
@@ -100,8 +126,7 @@ export async function addDiagnosticQuestion(level: string, input: QuestionInput)
   const last = await db.diagnosticQuestion.findFirst({ where: { level: level as never }, orderBy: { questionNum: "desc" }, select: { questionNum: true } })
   await db.diagnosticQuestion.create({
     data: {
-      level: level as never, questionNum: (last?.questionNum ?? 0) + 1, type: "SINGLE_CHOICE",
-      textRu: q.textRu, textHe: q.textHe || null, options: q.options, correctAnswer: q.correctAnswer, explanation: q.explanation || null,
+      level: level as never, questionNum: (last?.questionNum ?? 0) + 1, ...questionData(q),
     },
   })
   refreshQuestions()
@@ -129,13 +154,13 @@ function asLevel(level: string) {
 }
 
 /** A new set of questions for a level, shown to the teacher first */
-export async function draftLevelWithChatGPT(level: string, wish: string, count = 10) {
+export async function draftLevelWithChatGPT(level: string, wish: string) {
   const denied = await canEditQuestions()
   if (denied) return { success: false as const, error: denied }
   const lv = asLevel(level)
   if (!lv) return { success: false as const, error: "Неизвестный уровень" }
   try {
-    const questions = await writeLevelQuestions(lv, Math.min(15, Math.max(1, count)), wish.trim().slice(0, 1000))
+    const questions = await writeLevelQuestions(lv, wish.trim().slice(0, 1000))
     return { success: true as const, questions }
   } catch (e) {
     return { success: false as const, error: e instanceof Error ? e.message : "ChatGPT не ответил" }
@@ -161,8 +186,7 @@ export async function saveDraftedQuestions(level: string, questions: QuestionInp
       const q = p.data!
       return db.diagnosticQuestion.create({
         data: {
-          level: lv as never, questionNum: ++n, type: "SINGLE_CHOICE",
-          textRu: q.textRu, textHe: q.textHe || null, options: q.options, correctAnswer: q.correctAnswer, explanation: q.explanation || null,
+          level: lv as never, questionNum: ++n, ...questionData(q),
         },
       })
     }),
@@ -183,11 +207,32 @@ export async function redoQuestionWithChatGPT(level: string, current: QuestionIn
     select: { textRu: true, textHe: true },
   })
   try {
+    const kind = current.kind ?? "choice"
     const question = await rewriteQuestion(lv, {
-      textRu: current.textRu ?? "", textHe: current.textHe ?? "", options: (current.options ?? []).filter(Boolean),
+      kind,
+      section: kind === "writing" ? "WRITING" : current.section === "READING" ? "READING" : "LANGUAGE",
+      textRu: current.textRu ?? "", textHe: current.textHe ?? "", passage: current.passage ?? "",
+      options: (current.options ?? []).filter(Boolean), accepted: (current.accepted ?? []).filter(Boolean),
       correctAnswer: current.correctAnswer ?? "", explanation: current.explanation ?? "",
     }, others.map((o) => [o.textRu, o.textHe].filter(Boolean).join(" — ")), wish.trim().slice(0, 1000))
     return { success: true as const, question }
+  } catch (e) {
+    return { success: false as const, error: e instanceof Error ? e.message : "ChatGPT не ответил" }
+  }
+}
+
+/** «Провести с учеником»: the writing task of the on-screen test graded by ChatGPT; nothing is saved */
+export async function gradeShowWriting(questionId: string, text: string) {
+  const session = await auth()
+  if (session?.user?.role !== "TEACHER") return { success: false as const, error: "Нет доступа" }
+  const body = text.trim()
+  if (!body) return { success: false as const, error: "Текст пустой" }
+  const q = await db.diagnosticQuestion.findUnique({ where: { id: questionId }, select: { level: true, textRu: true, textHe: true, correctAnswer: true, type: true } })
+  const lv = q ? asLevel(q.level) : null
+  if (!q || !lv || q.type !== "WRITTEN") return { success: false as const, error: "Задание не найдено" }
+  try {
+    const graded = await gradeWriting(lv, { textRu: q.textRu, textHe: q.textHe, criteria: q.correctAnswer }, body)
+    return { success: true as const, ...graded }
   } catch (e) {
     return { success: false as const, error: e instanceof Error ? e.message : "ChatGPT не ответил" }
   }

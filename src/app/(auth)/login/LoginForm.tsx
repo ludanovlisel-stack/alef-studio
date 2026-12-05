@@ -18,7 +18,8 @@ export interface TeacherContacts { whatsapp: string | null; telegram: string | n
 
 const HELLO = "Здравствуйте! Я хочу заниматься ивритом, но у меня нет аккаунта на сайте.";
 
-export function LoginForm({ contacts }: { contacts: TeacherContacts }) {
+/** `next`: where a student returns after signing in (only the payment page, checked by the page) */
+export function LoginForm({ contacts, next }: { contacts: TeacherContacts; next?: string | null }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -43,7 +44,7 @@ export function LoginForm({ contacts }: { contacts: TeacherContacts }) {
         if (session?.user?.role === "TEACHER") {
           router.push("/teacher");
         } else {
-          router.push("/student");
+          router.push(next || "/student");
         }
         router.refresh();
       }
@@ -98,6 +99,11 @@ export function LoginForm({ contacts }: { contacts: TeacherContacts }) {
                   autoComplete="current-password"
                   className="h-12 text-[15px]"
                 />
+                <div className="text-end">
+                  <Link href="/forgot-password" className="text-sm text-lx-muted underline-offset-4 hover:text-lx-sand hover:underline">
+                    Забыли пароль?
+                  </Link>
+                </div>
               </div>
               <Button type="submit" size="xl" className="w-full" loading={loading} paw>
                 Войти <ArrowRight className="h-4 w-4" />

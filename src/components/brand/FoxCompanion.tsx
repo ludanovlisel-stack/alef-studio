@@ -37,7 +37,8 @@ export function FoxCompanion({
   const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)", false)
   const actor = useFoxActor()
   const glowTimer = useRef<number | null>(null)
-  const scale = Math.min(1.15, width / NATIVE_W)
+  // The frames are drawn at about twice the native size, so up to 1.6 stays sharp (only the home page goes past 1.15)
+  const scale = Math.min(1.6, width / NATIVE_W)
 
   const react = useCallback((next: FoxState) => {
     if (next === "hint" || next === "curious" || next === "loading" || reduceMotion) {

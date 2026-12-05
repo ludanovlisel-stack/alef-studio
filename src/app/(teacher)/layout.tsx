@@ -6,6 +6,7 @@ import { db } from "@/server/db";
 import { AppShell } from "@/components/layout/AppShell";
 import { TeacherProgramSidebar } from "@/components/shell/TeacherProgramSidebar";
 import { getLevelLabel } from "@/lib/utils";
+import { TesterSwitcherSlot } from "@/components/tester/TesterSwitcherSlot";
 
 export default async function TeacherLayout({
   children,
@@ -54,6 +55,7 @@ export default async function TeacherLayout({
   const displayName = user?.name ?? session.user.email ?? undefined;
 
   return (
+    <>
     <AppShell
       role="teacher"
       displayName={displayName}
@@ -77,5 +79,7 @@ export default async function TeacherLayout({
     >
       {children}
     </AppShell>
+    <TesterSwitcherSlot />
+    </>
   );
 }

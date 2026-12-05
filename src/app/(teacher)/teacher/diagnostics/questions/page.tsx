@@ -20,7 +20,7 @@ export default async function DiagnosticQuestionsPage() {
     db.diagnosticQuestion.findMany({
       where: { level: { in: [...HEBREW_LEVELS] } },
       orderBy: [{ questionNum: "asc" }, { createdAt: "asc" }],
-      select: { id: true, level: true, textRu: true, textHe: true, options: true, correctAnswer: true, explanation: true, isActive: true },
+      select: { id: true, level: true, type: true, section: true, passage: true, textRu: true, textHe: true, options: true, correctAnswer: true, explanation: true, isActive: true },
     }),
     isDemoTeacherUser(session.user.id),
   ])
@@ -34,7 +34,7 @@ export default async function DiagnosticQuestionsPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Вопросы диагностики</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Тест идёт по уровням от нулевого. Здесь видны все вопросы и правильные ответы, их можно поправить, добавить свои или выключить ненужные.
+            Тест идёт по уровням от нулевого и устроен как экзамен окончания ульпана: язык, понимание текста и письмо. Здесь видны все задания и правильные ответы, их можно поправить, добавить свои или выключить ненужные.
           </p>
           {readOnly && <p className="text-sm text-amber-700 mt-2">В демо-кабинете вопросы только для просмотра.</p>}
         </div>

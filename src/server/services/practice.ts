@@ -2,7 +2,7 @@ import { db } from "@/server/db"
 import type { Prisma } from "@prisma/client"
 import { HEBREW_LEVELS } from "@/lib/utils"
 import {
-  DEFAULT_PRACTICE_AUTO, isPracticeTaskSection, uniqueBy,
+  DEFAULT_PRACTICE_AUTO, isGrammarExercise, isPracticeTaskSection, uniqueBy,
   type PracticeAutoSettings, type PracticeTaskSection, type PracticeWord,
 } from "@/lib/practice"
 import { withShuffledOptions } from "@/lib/shuffle"
@@ -10,6 +10,7 @@ import type { ExerciseData } from "@/types/exercise"
 
 const MIN_WORDS = 8
 const MIN_EXERCISES = 10
+const MIN_GRAMMAR = 20
 
 // AI flashcards append the reading in brackets to the example translation: keep only the translation
 const cleanRu = (s: string | null) => s?.replace(/\s*\([^)]*\)\s*$/, "").trim() || null
@@ -125,5 +126,17 @@ export async function getPracticeData(userId: string, { withExercises = true } =
     if (isPracticeTaskSection(r.practiceSection)) (own[r.practiceSection] ??= []).push(toExerciseData(r))
   }
 
-  return { words, exercises, own, auto, homeworkOpen }
+  // Grammar draws on the student's own lessons first; when they hold few rule exercises,
+  // published lessons of the student's level (and the one below) add more, so each set differs
+  let grammarExercises = exercises.filter(isGrammarExercise)
+  if (withExercises && grammarExercises.length < MIN_GRAMMAR) {
+    const extra = await db.exercise.findMany({
+      where: { isActive: true, lesson: { deletedAt: null, status: "PUBLISHED", level: { in: levels.slice(-2) } } },
+      select: exSelect,
+      take: 800,
+    })
+    grammarExercises = uniqueBy([...grammarExercises, ...extra.map(toExerciseData).filter(isGrammarExercise)], (e) => e.id)
+  }
+
+  return { words, exercises, grammarExercises, own, auto, homeworkOpen }
 }

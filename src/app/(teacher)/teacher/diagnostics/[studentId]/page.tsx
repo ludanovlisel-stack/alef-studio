@@ -41,7 +41,7 @@ export default async function StudentDiagnosticPage({ params }: Props) {
             orderBy: { createdAt: "asc" },
             include: {
               answers: {
-                include: { question: { select: { textRu: true, textHe: true, correctAnswer: true } } },
+                include: { question: { select: { textRu: true, textHe: true, correctAnswer: true, type: true, section: true } } },
                 orderBy: { createdAt: "asc" },
               },
             },
@@ -198,13 +198,25 @@ export default async function StudentDiagnosticPage({ params }: Props) {
                       )}
                       <span className="font-medium text-sm">{getLevelLabel(attempt.level, "ru")}</span>
                       <span className="text-xs text-muted-foreground">
-                        {attempt.score}/{attempt.total} правильных
+                        {attempt.total === 100 ? `${attempt.score} баллов из 100` : `${attempt.score}/${attempt.total} правильных`}
                       </span>
                     </div>
                     <ChevronLeft className="w-4 h-4 text-muted-foreground rotate-[-90deg]" />
                   </summary>
                   <div className="border-t divide-y">
-                    {attempt.answers.map((ans, i) => (
+                    {attempt.answers.map((ans, i) => ans.question.type === "WRITTEN" ? (
+                      <div key={ans.id} className="px-4 py-3 space-y-2">
+                        <div className="flex items-start gap-3">
+                          <span className="text-xs text-muted-foreground w-5 shrink-0 mt-0.5">{i + 1}.</span>
+                          <p className="flex-1 text-sm text-foreground">Письмо: {ans.question.textRu}</p>
+                          <span className={`text-sm font-medium tabular-nums ${ans.points === null ? "text-muted-foreground" : ans.isCorrect ? "text-green-600" : "text-red-500"}`}>
+                            {ans.points === null ? "без оценки" : `${ans.points} из 100`}
+                          </span>
+                        </div>
+                        <p className="hebrew-text whitespace-pre-line rounded-lg bg-muted/50 px-3 py-2 text-base" dir="rtl">{ans.answer}</p>
+                        {ans.feedback && <p className="text-xs text-muted-foreground">ChatGPT: {ans.feedback}</p>}
+                      </div>
+                    ) : (
                       <div key={ans.id} className="px-4 py-3 flex items-start gap-3">
                         <span className="text-xs text-muted-foreground w-5 shrink-0 mt-0.5">{i + 1}.</span>
                         <div className="flex-1 min-w-0">

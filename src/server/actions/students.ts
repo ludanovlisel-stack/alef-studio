@@ -301,3 +301,42 @@ export async function changeOwnPassword(currentPassword: string, newPassword: st
   await db.user.update({ where: { id: session.user.id }, data: { hashedPassword: hashed } });
   return { success: true };
 }
+
+// ── Student: their own details (Settings → «Мой профиль») ───────────────────
+
+const ownProfileSchema = z.object({
+  firstName: z.string().trim().min(1, "Укажите имя").max(60, "Слишком длинное имя"),
+  lastName: z.string().trim().max(60, "Слишком длинная фамилия"),
+  phone: z.string().trim().max(40, "Слишком длинный телефон").refine((v) => !v || /^[+\d\s()\-]{5,}$/.test(v), "Телефон — только цифры, +, пробелы и скобки"),
+  telegram: z.string().trim().max(60, "Слишком длинный Telegram"),
+  whatsapp: z.string().trim().max(40, "Слишком длинный WhatsApp"),
+  goals: z.string().trim().max(1000, "Слишком длинный текст целей"),
+});
+
+export async function updateOwnProfile(input: z.input<typeof ownProfileSchema>) {
+  const session = await auth();
+  if (!session?.user || session.user.role !== "STUDENT") return { success: false, error: "Нет доступа" };
+  const parsed = ownProfileSchema.safeParse(input);
+  if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? "Проверьте данные" };
+  const d = parsed.data;
+  const student = await db.studentProfile.findUnique({ where: { userId: session.user.id }, select: { id: true } });
+  if (!student) return { success: false, error: "Профиль не найден" };
+
+  await db.$transaction([
+    db.studentProfile.update({
+      where: { id: student.id },
+      data: {
+        firstName: d.firstName,
+        lastName: d.lastName,
+        phone: d.phone || null,
+        telegram: d.telegram ? d.telegram.replace(/^https?:\/\/t\.me\//i, "").replace(/^@?/, "@") : null,
+        whatsapp: d.whatsapp || null,
+        goals: d.goals || null,
+      },
+    }),
+    db.user.update({ where: { id: session.user.id }, data: { name: `${d.firstName} ${d.lastName}`.trim() } }),
+  ]);
+  revalidatePath("/student/settings");
+  revalidatePath("/student");
+  return { success: true };
+}

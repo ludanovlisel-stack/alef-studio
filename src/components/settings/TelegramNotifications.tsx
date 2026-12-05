@@ -21,7 +21,7 @@ const KINDS: Record<"teacher" | "student", Array<{ kind: NotifyKind; label: stri
   student: [
     { kind: "messages", label: "Сообщения преподавателя", hint: "Преподаватель ответил вам в переписке" },
     { kind: "homework", label: "Домашние задания", hint: "Новое задание и проверенное задание" },
-    { kind: "reminders", label: "Напоминание об уроке", hint: "Примерно за 15 минут до урока" },
+    { kind: "reminders", label: "Напоминания об уроке", hint: "Вечером накануне и примерно за 15 минут до урока" },
   ],
 }
 

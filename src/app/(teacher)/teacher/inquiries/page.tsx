@@ -22,6 +22,7 @@ export default async function InquiriesPage() {
         name: i.name,
         email: i.email,
         phone: i.phone,
+        contactMethod: i.contactMethod,
         message: i.message,
         goals: i.goals,
         status: i.status,

@@ -6,6 +6,7 @@ import { db } from "@/server/db"
 import { Calendar, Clock, ChevronLeft, ChevronRight } from "lucide-react"
 import { BookingPicker } from "@/components/calendar/BookingPicker"
 import { LocalTime } from "@/components/calendar/LocalTime"
+import { BOOKING } from "@/server/services/booking"
 
 export const metadata = { title: "Мой календарь" }
 
@@ -26,7 +27,7 @@ const MONTH_NAMES = [
 const DAY_NAMES = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"]
 
 interface Props {
-  searchParams: Promise<{ y?: string; m?: string }>
+  searchParams: Promise<{ y?: string; m?: string; day?: string }>
 }
 
 export default async function StudentCalendarPage({ searchParams }: Props) {
@@ -43,6 +44,12 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
   const m = parseInt(sp.m ?? "", 10)
   const year = y >= 2000 && y <= 2100 ? y : now.getFullYear()
   const month = m >= 0 && m <= 11 ? m : now.getMonth()   // 0-based
+
+  // A date clicked in the month grid opens that day in the booking block
+  const pickedDay = /^d{4}-d{2}-d{2}$/.test(sp.day ?? "") ? sp.day : undefined
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const lastBookable = new Date(todayStart.getTime() + BOOKING.horizonDays * 86_400_000)
+  const pad = (n: number) => String(n).padStart(2, "0")
 
   const startOfMonth = new Date(year, month, 1)
   const endOfMonth = new Date(year, month + 1, 0, 23, 59, 59)
@@ -83,7 +90,7 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
       </div>
 
       <div className="mb-8">
-        <BookingPicker />
+        <BookingPicker initialDay={pickedDay} />
       </div>
 
       {/* Month nav */}
@@ -104,6 +111,8 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
           <ChevronRight className="w-5 h-5" />
         </a>
       </div>
+
+      <p className="text-xs text-muted-foreground mb-2">Нажмите на число, чтобы записаться на урок в этот день.</p>
 
       {/* Grid header */}
       <div className="grid grid-cols-7 mb-1">
@@ -126,11 +135,15 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
           const dayEvents = eventsByDay.get(day) ?? []
           const isToday =
             day === now.getDate() && month === now.getMonth() && year === now.getFullYear()
+          const date = new Date(year, month, day)
+          const bookable = date >= todayStart && date <= lastBookable
+          const Cell = bookable ? "a" : "div"
 
           return (
-            <div
+            <Cell
               key={day}
-              className={`min-h-[60px] p-1.5 rounded-lg border transition-colors ${
+              {...(bookable ? { href: `?y=${year}&m=${month}&day=${year}-${pad(month + 1)}-${pad(day)}#book`, title: "Записаться на этот день" } : {})}
+              className={`block min-h-[60px] p-1.5 rounded-lg border transition-colors ${bookable ? "cursor-pointer hover:border-primary/60 hover:bg-primary/5 " : ""}${
                 isToday
                   ? "border-primary bg-primary/5"
                   : dayEvents.length > 0
@@ -160,7 +173,7 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
               {dayEvents.length > 2 && (
                 <div className="text-[10px] text-muted-foreground px-1">+{dayEvents.length - 2}</div>
               )}
-            </div>
+            </Cell>
           )
         })}
       </div>

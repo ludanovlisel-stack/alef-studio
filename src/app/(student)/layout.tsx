@@ -6,6 +6,7 @@ import { db } from "@/server/db";
 import { AppShell } from "@/components/layout/AppShell";
 import { StudentProgramSidebar, type StudentProgramData } from "@/components/shell/StudentProgramSidebar";
 import { getLevelLabel } from "@/lib/utils";
+import { TesterSwitcherSlot } from "@/components/tester/TesterSwitcherSlot";
 import { KidsShell } from "@/components/kids/KidsShell";
 import { MissionsShell } from "@/components/missions/MissionsShell";
 import { closedLabel, studentLessonAccess } from "@/server/services/lesson-access";
@@ -63,10 +64,10 @@ export default async function StudentLayout({
 
   // Young children get their own simple cabinet with picture lessons
   if (profile?.isKid && profile.kidAge === "teen") {
-    return <MissionsShell firstName={profile.firstName}>{children}</MissionsShell>;
+    return <><MissionsShell firstName={profile.firstName}>{children}</MissionsShell><TesterSwitcherSlot /></>;
   }
   if (profile?.isKid) {
-    return <KidsShell firstName={profile.firstName}>{children}</KidsShell>;
+    return <><KidsShell firstName={profile.firstName}>{children}</KidsShell><TesterSwitcherSlot /></>;
   }
 
   const displayName = profile
@@ -118,8 +119,11 @@ export default async function StudentLayout({
   }
 
   return (
+    <>
     <AppShell role="student" displayName={displayName} sidebar={sidebar} yaelPrep={profile?.yaelPrep} school={!!(profile?.schoolGrade || profile?.bagrutTrack)}>
       {children}
     </AppShell>
+    <TesterSwitcherSlot />
+    </>
   );
 }

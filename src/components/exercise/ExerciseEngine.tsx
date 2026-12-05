@@ -23,6 +23,7 @@ import Dialogue from "./types/Dialogue"
 import Written from "./types/Written"
 import SentenceBuild from "./types/SentenceBuild"
 import Listening from "./types/Listening"
+import Speak from "./types/Speak"
 import { nikud } from "@/components/ui/nikud-text"
 
 interface ExerciseEngineProps {
@@ -113,6 +114,7 @@ export default function ExerciseEngine({
       case "WRITTEN":          return <Written          key={key} {...sharedProps} />
       case "SENTENCE_BUILD":   return <SentenceBuild    key={key} {...sharedProps} />
       case "LISTENING":        return <Listening        key={key} {...sharedProps} />
+      case "SPEAK":            return <Speak            key={key} {...sharedProps} />
       default:                 return null
     }
   }
@@ -165,7 +167,7 @@ export default function ExerciseEngine({
               {result.isCorrect ? (
                 <><CheckCircle2 className="h-5 w-5 text-lx-glow" /> Верно! +{result.score} очков</>
               ) : (
-                <><XCircle className="h-5 w-5 text-lx-coral" /> Неправильно</>
+                <><XCircle className="h-5 w-5 text-lx-coral" /> {exercise.type === "SPEAK" ? `Узнано ${result.score}% фразы — потренируйтесь ещё` : "Неправильно"}</>
               )}
             </div>
             {result.explanation && (

@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge"
 import { ReviewHomeworkForm } from "@/components/teacher/ReviewHomeworkForm"
 import { HomeworkResults } from "@/components/homework/HomeworkResults"
 import { homeworkExercises, type HomeworkAnswers } from "@/lib/homework-exercises"
+import { AttachmentList } from "@/components/attachments/Attachments"
+import { toAttachmentView } from "@/server/services/attachments"
 
 interface Props { params: Promise<{ id: string }> }
 
@@ -35,6 +37,7 @@ export default async function HomeworkDetailPage({ params }: Props) {
       student: { include: { user: { select: { name: true, email: true } } } },
       lesson: { select: { id: true, titleRu: true } },
       submission: true,
+      attachments: { orderBy: { createdAt: "asc" } },
     },
   })
 
@@ -111,8 +114,9 @@ export default async function HomeworkDetailPage({ params }: Props) {
             )}
           </p>
           <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed bg-muted/40 rounded-lg p-4">
-            {submissionText || <span className="text-muted-foreground italic">Ученик не написал текст</span>}
+            {submissionText || <span className="text-muted-foreground italic">{hw.attachments.length ? "Ответ — во вложениях" : "Ученик не написал текст"}</span>}
           </p>
+          <AttachmentList items={hw.attachments.map(toAttachmentView)} tone="light" className="mt-3" />
         </div>
       ) : (
         <div className="bg-muted/30 border border-dashed rounded-xl p-6 text-center text-sm text-muted-foreground mb-5">

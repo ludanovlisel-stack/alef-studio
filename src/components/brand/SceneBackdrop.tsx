@@ -78,18 +78,24 @@ export function SceneBackdrop({ variant = "app", className }: { variant?: SceneV
         style={{
           background:
             variant === "home"
-              ? "linear-gradient(90deg, rgba(4,31,36,0.5) 0%, rgba(4,31,36,0.12) 42%, rgba(4,31,36,0) 65%), linear-gradient(180deg, rgba(4,31,36,0) 60%, rgba(4,31,36,0.5) 100%)"
+              ? "radial-gradient(ellipse 30% 40% at 81% 46%, rgba(255,206,140,0.24), rgba(255,206,140,0) 70%), linear-gradient(90deg, rgba(9,36,34,0.6) 0%, rgba(9,36,34,0.28) 38%, rgba(9,36,34,0.04) 62%, rgba(9,36,34,0) 75%), linear-gradient(180deg, rgba(9,36,34,0.05) 0%, rgba(9,36,34,0) 30%, rgba(14,40,33,0.5) 100%)"
               : variant === "app"
                 ? "linear-gradient(180deg, rgba(4,31,36,0.05) 0%, rgba(4,31,36,0.35) 100%), linear-gradient(90deg, rgba(4,31,36,0.42), rgba(4,31,36,0.05) 60%)"
                 : "rgba(4,31,36,0.38)",
         }}
       />
-      <div className="absolute inset-0 shadow-[inset_0_0_140px_rgba(2,16,19,0.7)]" />
+      {/* Home only: a warm evening tint over the whole painting, so it reads golden rather than cold teal */}
+      {variant === "home" && (
+        <div className="absolute inset-0 mix-blend-soft-light" style={{ background: "linear-gradient(180deg, rgba(255,186,112,0.22) 0%, rgba(229,195,138,0.16) 55%, rgba(120,146,123,0.2) 100%)" }} />
+      )}
+      <div className={cn("absolute inset-0", variant === "home" ? "shadow-[inset_0_0_140px_rgba(10,26,20,0.55)]" : "shadow-[inset_0_0_140px_rgba(2,16,19,0.7)]")} />
     </div>
   )
 }
 
 const LETTERS = ["א", "ב", "ל", "ש", "מ", "ע"]
+/** Vines on the arch of the home scene: x, y, length */
+const VINES: Array<[number, number, number]> = [[1150, 330, 120], [1186, 280, 90], [1470, 320, 150], [1440, 270, 80]]
 
 function SceneDrawing({ live }: { live: boolean }) {
   const anim = live ? "lx-anim" : ""
@@ -279,6 +285,24 @@ function SceneDrawing({ live }: { live: boolean }) {
             <ellipse key={i} cx={x} cy={y} rx="14" ry="7" transform={`rotate(${i * 37} ${x} ${y})`} />
           ))}
         </g>
+        {/* Home only: vines hanging from the arch, a few leaves catching the light */}
+        {live && (
+          <g>
+            {VINES.map(([x, y, h], i) => (
+              <path key={i} d={`M${x} ${y} C${x + (i % 2 ? 10 : -10)} ${y + h * 0.4} ${x + (i % 2 ? -8 : 8)} ${y + h * 0.7} ${x + 3} ${y + h}`} fill="none" stroke="#2c5a3e" strokeWidth="2" opacity="0.85" />
+            ))}
+            {Array.from({ length: 22 }, (_, i) => {
+              const [vx, vy, vh] = VINES[i % 4]
+              const t = ((i * 37) % 100) / 100
+              const x = (vx + (i % 2 ? 7 : -7) * Math.sin(t * 6)).toFixed(1)
+              const y = (vy + vh * t).toFixed(1)
+              return <ellipse key={i} cx={x} cy={y} rx="9" ry="4.5" fill={i % 3 ? "#3f6e48" : "#78927b"} opacity="0.9" transform={`rotate(${(i * 47) % 180} ${x} ${y})`} />
+            })}
+            {[[1160, 300], [1462, 300], [1200, 262]].map(([x, y], i) => (
+              <ellipse key={`l${i}`} cx={x} cy={y} rx="10" ry="5" fill="#e5c38a" opacity="0.55" transform={`rotate(${i * 50 + 20} ${x} ${y})`} />
+            ))}
+          </g>
+        )}
         {/* Stairs into the water */}
         <path d="M1110 650 L1510 650 L1530 672 L1090 672 Z" fill="#5d6a5e" />
         <path d="M1090 672 L1530 672 L1550 694 L1070 694 Z" fill="#43534c" />
@@ -329,18 +353,18 @@ function SceneDrawing({ live }: { live: boolean }) {
         <Foliage x={-10} y={-20} flip={false} />
         <Foliage x={-30} y={520} flip={false} small />
         <Foliage x={1610} y={-40} flip small />
-        {/* Soft blossoms by the rocks */}
-        {[[70, 770], [128, 742], [40, 720], [160, 790]].map(([x, y], i) => <Blossom key={i} x={x} y={y} r={i % 2 ? 11 : 14} />)}
+        {/* Soft blossoms by the rocks: in the cabinets only; the public page keeps a quieter, more grown-up scene */}
+        {!live && [[70, 770], [128, 742], [40, 720], [160, 790]].map(([x, y], i) => <Blossom key={i} x={x} y={y} r={i % 2 ? 11 : 14} />)}
       </g>
 
-      {/* Rare drifting motes, only on the public page */}
+      {/* Drifting motes of warm light, only on the public page; most of them near the glowing portal */}
       {live && (
         <g>
-          {Array.from({ length: 14 }, (_, i) => (
+          {Array.from({ length: 12 }, (_, i) => (
             <circle
               key={i}
-              cx={200 + ((i * 211) % 1250)}
-              cy={520 + ((i * 97) % 380)}
+              cx={i < 7 ? 1080 + ((i * 131) % 480) : 200 + ((i * 211) % 900)}
+              cy={i < 7 ? 300 + ((i * 89) % 380) : 560 + ((i * 97) % 340)}
               r={i % 3 === 0 ? 2.2 : 1.4}
               fill="#ffe5b8"
               className="lx-anim"
@@ -351,7 +375,7 @@ function SceneDrawing({ live }: { live: boolean }) {
       )}
 
       {/* Floating letters, faint, in the sky */}
-      <g opacity="0.16" fontFamily="var(--font-noto-hebrew), serif" fill="#f6e6cc">
+      <g opacity={live ? 0.09 : 0.16} fontFamily="var(--font-noto-hebrew), serif" fill="#f6e6cc">
         {LETTERS.map((l, i) => (
           <text key={l} x={140 + i * 230} y={120 + ((i * 71) % 180)} fontSize={28 + (i % 3) * 10}>{l}</text>
         ))}

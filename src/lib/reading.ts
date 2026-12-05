@@ -46,14 +46,15 @@ export const READING_TEXT_SCHEMA = {
 }
 
 /** Length, grammar and vowel marks of a passage for each level */
-const TEXT_PLAN: Record<string, { sentences: string; words: string; grammar: string; questions: number }> = {
+// Upper levels read real passages: about 60–80 words at Bet, up to 250–320 at He
+const TEXT_PLAN: Record<string, { sentences: string; words: string; total?: string; grammar: string; questions: number }> = {
   ZERO: { sentences: "3–4", words: "2–4", grammar: "только существительные, «это», «и», артикль ה; без глаголов или с одним глаголом настоящего времени", questions: 3 },
   ALEF: { sentences: "4–6", words: "3–5", grammar: "настоящее время, местоимения, «у меня есть», простые прилагательные", questions: 3 },
   ALEF_PLUS: { sentences: "5–7", words: "4–7", grammar: "настоящее время, предлоги ב/ל/מ, числа, вопросы", questions: 4 },
-  BET: { sentences: "6–8", words: "5–8", grammar: "прошедшее время биньяна пааль, связки «потому что», «но»", questions: 4 },
-  GIMEL: { sentences: "7–9", words: "6–10", grammar: "прошедшее и будущее время, разные биньяны", questions: 4 },
-  DALET: { sentences: "8–10", words: "7–12", grammar: "сложные предложения, смихут, пассивные формы", questions: 5 },
-  HE: { sentences: "8–10", words: "8–14", grammar: "газетный стиль, абстрактная лексика", questions: 5 },
+  BET: { sentences: "8–10", words: "6–9", total: "60–80", grammar: "прошедшее время биньяна пааль, связки «потому что», «но»", questions: 4 },
+  GIMEL: { sentences: "11–14", words: "8–11", total: "100–130", grammar: "прошедшее и будущее время, разные биньяны", questions: 5 },
+  DALET: { sentences: "15–19", words: "10–14", total: "180–230", grammar: "сложные предложения, смихут, пассивные формы", questions: 6 },
+  HE: { sentences: "18–23", words: "11–16", total: "250–320", grammar: "газетный стиль, абстрактная лексика", questions: 6 },
 }
 
 export function readingTextPrompt(opts: { level: string; levelDesc: string; topic: string }) {
@@ -62,7 +63,7 @@ export function readingTextPrompt(opts: { level: string; levelDesc: string; topi
   return `Ты методист по ивриту для русскоязычных учеников. Напиши текст для чтения уровня ${opts.levelDesc} на тему «${opts.topic}».
 
 Текст:
-- связный маленький рассказ или описание (не список слов), ${t.sentences} предложений по ${t.words} слов;
+- связный ${t.total ? "рассказ, статья или описание" : "маленький рассказ или описание"} (не список слов), ${t.sentences} предложений по ${t.words} слов${t.total ? `, всего ${t.total} слов на иврите — не короче` : ""};
 - грамматика: ${t.grammar}; лексика — самая частотная для этого уровня;
 - иврит: ${p.nikud};
 - каждое предложение — отдельный элемент sentences: he — предложение на иврите, ${NO_TRANSLIT_LEVELS.includes(opts.level)
@@ -71,7 +72,7 @@ export function readingTextPrompt(opts: { level: string; levelDesc: string; topi
 
 title — короткое название текста на русском (2–4 слова).
 
-Вопросы (questions): ровно ${t.questions} вопроса на понимание текста, на русском языке.
+Вопросы (questions): ровно ${t.questions} ${t.questions >= 5 ? "вопросов" : "вопроса"} на понимание текста, на русском языке.
 - options — ровно ${p.options} коротких варианта на русском, answer — дословно один из них;
 - ответ должен находиться в тексте, но вопрос не повторяет предложение дословно;
 - неверные варианты правдоподобны и связаны с темой текста.
