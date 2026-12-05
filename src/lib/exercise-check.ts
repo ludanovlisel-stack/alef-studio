@@ -78,7 +78,20 @@ export function checkAnswer(
         return { isCorrect: ca.pairs.length > 0 && hits === ca.pairs.length, score: share(hits, ca.pairs.length) }
       }
 
-      case "DRAG_ORDER":
+      case "DRAG_ORDER": {
+        // Every item must stand in its place; the score is the share of items in the right place
+        const ca = correctAnswer as { order: string[] }
+        const ua = userAnswer as { order?: string[] }
+        const expected = ca?.order ?? []
+        const given = ua?.order ?? []
+        let hits = 0
+        expected.forEach((item, i) => {
+          if (given[i] === item || sameAnswer(given[i], item, true)) hits++
+        })
+        const correct = expected.length > 0 && hits === expected.length && given.length === expected.length
+        return { isCorrect: correct, score: share(hits, expected.length) }
+      }
+
       case "SPEAK": {
         // The answer is what the recogniser heard; the share of the phrase's words in it is the score
         const ca = correctAnswer as { phrase?: string }

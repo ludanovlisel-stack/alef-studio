@@ -15,9 +15,20 @@ interface Props {
   disabled?: boolean
 }
 
+/** A start order that does not already show the solution (a shuffle can land on it by chance) */
+function notSolved(order: string[], solution: readonly string[] | undefined): string[] {
+  const same = (a: readonly string[]) => !!solution && a.length === solution.length && a.every((x, i) => x === solution[i])
+  if (order.length < 2 || !same(order)) return order
+  for (let k = 1; k < order.length; k++) {
+    const turned = [...order.slice(k), ...order.slice(0, k)]
+    if (!same(turned)) return turned
+  }
+  return order
+}
+
 export default function DragOrder({ content, correctAnswer, onAnswer, showResult, userAnswer, disabled }: Props) {
   const [order, setOrder] = useState<string[]>(
-    userAnswer?.order ?? stableShuffle(content.words, true)
+    () => userAnswer?.order ?? notSolved(stableShuffle(content.words, true), correctAnswer?.order)
   )
   const [dragging, setDragging] = useState<number | null>(null)
 
@@ -42,7 +53,7 @@ export default function DragOrder({ content, correctAnswer, onAnswer, showResult
   }
 
   function reset() {
-    const shuffled = shuffle(content.words)
+    const shuffled = notSolved(shuffle(content.words), correctAnswer?.order)
     setOrder(shuffled)
     onAnswer({ order: shuffled })
   }
