@@ -9,7 +9,6 @@ const TABS = [
   { href: "/teacher/marketing/calendar", label: "Календарь" },
   { href: "/teacher/marketing/chat", label: "ИИ-маркетолог" },
   { href: "/teacher/marketing/prospects", label: "Запросы" },
-  { href: "/teacher/marketing/venues", label: "Площадки" },
   { href: "/teacher/marketing/log", label: "Журнал" },
   { href: "/teacher/marketing/settings", label: "Настройки" },
 ]

@@ -4,7 +4,6 @@ import { notifyUser, quote, siteUrl } from "@/server/services/notify"
 import { eventStudent, isClassEvent, listGoogleEvents } from "@/lib/google-calendar"
 import { waLink, waNumber } from "@/lib/whatsapp"
 import { del } from "@vercel/blob"
-import { runMarketingDaily } from "@/server/services/marketing-daily"
 
 // Called every 5 minutes (a pg_cron job in the database). Telegram reminders about lessons:
 // • the evening before (from 19:00 Israel time) — to the student: «Завтра в 18:00 урок иврита»;
@@ -252,7 +251,6 @@ export async function GET(req: NextRequest) {
   }
 
   // Marketing: once a day after 08:00 — the venue queue and a short note (never publishes anything)
-  const marketing = await runMarketingDaily(now).catch((e) => { console.error("[cron] marketing", String(e).slice(0, 300)); return { error: true } })
 
-  return NextResponse.json({ ok: true, lessons: lessons.length, soon, evening, digests, marketing })
+  return NextResponse.json({ ok: true, lessons: lessons.length, soon, evening, digests })
 }

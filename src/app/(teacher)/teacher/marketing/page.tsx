@@ -3,7 +3,6 @@ import { AlertCircle, CheckCircle2, Circle } from "lucide-react"
 import { db } from "@/server/db"
 import { aiUsageToday, geminiConfigured, getMarketingSettings, marketingOwner } from "@/server/services/marketing"
 import { FUNNEL_LABEL, FUNNEL_STAGES, POST_STATUS_LABEL, stageOf, type PostStatus } from "@/lib/marketing"
-import { dailyQueue } from "@/lib/marketing-venues"
 
 // The control centre: only real numbers from the database. Where there is no data yet, it says so.
 
@@ -14,13 +13,12 @@ const requestTime = () => Date.now()
 export default async function MarketingOverview() {
   if (!(await marketingOwner())) return null
   const now = requestTime()
-  const [s, usage, inquiries, postGroups, published7, venues, newProspects, settingsRow] = await Promise.all([
+  const [s, usage, inquiries, postGroups, published7, newProspects, settingsRow] = await Promise.all([
     getMarketingSettings(),
     aiUsageToday(),
     db.inquiry.findMany({ select: { stage: true, status: true, createdAt: true, source: true, trialAt: true } }),
     db.marketingPost.groupBy({ by: ["status"], where: { deletedAt: null }, _count: true }),
     db.marketingPost.count({ where: { status: "PUBLISHED", publishedAt: { gte: new Date(now - 7 * DAY) } } }),
-    db.promoVenue.findMany({ where: { active: true } }),
     db.prospect.count({ where: { status: "NEW" } }),
     db.siteSettings.findUnique({ where: { key: "marketing.settings" }, select: { updatedAt: true } }),
   ])
@@ -34,7 +32,6 @@ export default async function MarketingOverview() {
   const bySource = new Map<string, number>()
   for (const i of last30) bySource.set(i.source || "не указан", (bySource.get(i.source || "не указан") ?? 0) + 1)
   const posts = Object.fromEntries(postGroups.map((g) => [g.status, g._count])) as Partial<Record<PostStatus, number>>
-  const queue = dailyQueue(venues, new Date(now))
 
   const attention = [
     !geminiConfigured() && { text: "ИИ не подключён: нужен бесплатный ключ Gemini (инструкция в «Настройках»). Пока всё работает по шаблонам.", href: "/teacher/marketing/settings" },
@@ -43,14 +40,11 @@ export default async function MarketingOverview() {
     needReview > 0 && { text: `Публикации ждут вашей проверки: ${needReview}`, href: "/teacher/marketing/posts" },
     (posts.FAILED ?? 0) > 0 && { text: `Публикации с ошибкой: ${posts.FAILED}`, href: "/teacher/marketing/posts" },
     newProspects > 0 && { text: `Новые найденные запросы: ${newProspects}`, href: "/teacher/marketing/prospects" },
-    queue.post.length > 0 && { text: `Очередь на сегодня: разместить на площадках — ${queue.post.length}`, href: "/teacher/marketing/venues" },
-    queue.check.length > 0 && { text: `Проверить правила площадок — ${queue.check.length}`, href: "/teacher/marketing/venues" },
   ].filter(Boolean) as Array<{ text: string; href: string }>
 
   const setup = [
     { done: geminiConfigured(), text: "Подключить бесплатный ИИ (Gemini)", href: "/teacher/marketing/settings" },
     { done: !!settingsRow, text: "Проверить текст «О студии» и предложение в настройках", href: "/teacher/marketing/settings" },
-    { done: venues.length > 0, text: "Добавить первые бесплатные площадки", href: "/teacher/marketing/venues" },
     { done: (posts.PUBLISHED ?? 0) > 0, text: "Утвердить и разместить первую публикацию", href: "/teacher/marketing/posts" },
     { done: false, text: "Подключить страницу Facebook (следующий этап)", href: null },
     { done: false, text: "Счётчик посещений сайта без cookies (следующий этап)", href: null },

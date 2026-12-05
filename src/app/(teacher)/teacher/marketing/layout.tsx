@@ -9,7 +9,12 @@ export const metadata = { title: "Маркетинг и продвижение" 
 
 const MODE_LABEL = { manual: "ручной", semi: "полуавтоматический", auto: "автоматический" } as const
 
+// Turned off at the owner's request (6 Dec 2026): the section is hidden, its data is kept.
+// Set to true to turn it back on (and return the menu link in nav-config.ts).
+const MARKETING_ON = false
+
 export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
+  if (!MARKETING_ON) redirect("/teacher")
   const owner = await marketingOwner()
   if (!owner) {
     const session = await auth()

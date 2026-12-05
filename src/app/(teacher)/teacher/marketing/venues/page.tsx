@@ -1,10 +1,15 @@
+import { redirect } from "next/navigation"
 import { db } from "@/server/db"
 import { marketingOwner } from "@/server/services/marketing"
 import { dailyQueue, nextAllowedAt, venueLink, venueState } from "@/lib/marketing-venues"
 import { VenuesBoard } from "@/components/marketing/VenuesBoard"
 
+const VENUES_ON = false
+
 export default async function MarketingVenuesPage() {
   if (!(await marketingOwner())) return null
+  // Turned off at the owner's request (6 Dec 2026). The data is kept; delete this line to turn it back on.
+  if (!VENUES_ON) redirect("/teacher/marketing")
   const now = new Date()
   const list = await db.promoVenue.findMany({ orderBy: [{ priority: "asc" }, { name: "asc" }] })
   // Requests from each venue: the ad link carries the venue's tag, and the request form keeps it
