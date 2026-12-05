@@ -1,10 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { CONTACT_METHODS, cleanContact, type ContactMethod } from "@/lib/inquiry-contact"
+
+const ORIGIN_FIELDS = ["utm_source", "utm_medium", "utm_campaign", "ref"] as const
 
 const field =
   "w-full rounded-xl border border-[rgba(245,233,213,0.22)] bg-[rgba(4,28,33,0.6)] px-4 py-3 text-[16px] text-lx-text placeholder:text-[#8fb0aa] focus:border-[rgba(229,195,138,0.75)] focus:outline-none focus:ring-2 focus:ring-[rgba(229,195,138,0.28)]"
@@ -18,12 +20,29 @@ export function InquiryForm() {
   const [contact, setContact] = useState("")
   const [touched, setTouched] = useState(false)
   const [sending, setSending] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
+  // Where the visitor came from (the first page of the visit): utm_* from the link and the referring site. No cookies.
+  useEffect(() => {
+    try {
+      let o = JSON.parse(sessionStorage.getItem("lx_origin") ?? "null") as Record<string, string> | null
+      if (!o) {
+        const q = new URLSearchParams(window.location.search)
+        o = { utm_source: q.get("utm_source") ?? "", utm_medium: q.get("utm_medium") ?? "", utm_campaign: q.get("utm_campaign") ?? "", ref: document.referrer ?? "" }
+        sessionStorage.setItem("lx_origin", JSON.stringify(o))
+      }
+      for (const k of ORIGIN_FIELDS) {
+        const input = formRef.current?.elements.namedItem(k)
+        if (input instanceof HTMLInputElement) input.value = (o[k] ?? "").slice(0, 500)
+      }
+    } catch {}
+  }, [])
   const m = CONTACT_METHODS.find((x) => x.key === method)!
   const contactOk = !!cleanContact(method, contact)
   const showError = touched && contact.trim() !== "" && !contactOk
 
   return (
     <form
+      ref={formRef}
       action="/api/inquiry"
       method="POST"
       className="space-y-5 text-start"
@@ -37,6 +56,7 @@ export function InquiryForm() {
         <label htmlFor="inq-website">Сайт</label>
         <input id="inq-website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
+      {ORIGIN_FIELDS.map((k) => <input key={k} type="hidden" name={k} defaultValue="" />)}
 
       <div>
         <label htmlFor="inq-name" className="mb-1.5 block text-[14px] font-medium text-lx-cream">Как к вам обращаться <span className="text-[#E5C38A]">*</span></label>

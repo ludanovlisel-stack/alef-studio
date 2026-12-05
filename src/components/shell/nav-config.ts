@@ -1,7 +1,7 @@
 import {
   LayoutGrid, Users, BookOpen, Library, ClipboardList, BarChart3, Sparkles, Settings,
   Home, Target, Layers, TrendingUp, NotebookPen, FlaskConical, GraduationCap,
-  FileText, CalendarDays, RefreshCw, BookMarked, Bell, Dumbbell, Baby, Award, MessagesSquare, Inbox, School,
+  FileText, CalendarDays, RefreshCw, BookMarked, Bell, Dumbbell, Baby, Award, MessagesSquare, Inbox, School, Megaphone,
 } from "lucide-react"
 
 export type Role = "teacher" | "student"
@@ -27,6 +27,7 @@ export const NAV: Record<Role, { primary: NavItem[]; secondary: NavItem[]; setti
     ],
     secondary: [
       { href: "/teacher/inquiries", label: "Заявки на пробный урок", labelHe: "פניות לשיעור ניסיון", icon: Inbox },
+      { href: "/teacher/marketing", label: "Маркетинг", labelHe: "שיווק", icon: Megaphone },
       { href: "/teacher/analytics", label: "Аналитика", labelHe: "ניתוח", icon: BarChart3 },
       { href: "/teacher/course-list", label: "Курсы", labelHe: "קורסים", icon: Library },
       { href: "/teacher/courses", label: "Программы учеников", labelHe: "תוכניות", icon: GraduationCap },

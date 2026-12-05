@@ -4,6 +4,7 @@ import { inquiryMessage, notifyTeachers } from "@/server/services/notify";
 import { cleanContact, isContactMethod, type ContactMethod } from "@/lib/inquiry-contact";
 import { inquiryLevel, inquiryRateLimited, recordInquiry } from "@/server/services/inquiry-guard";
 import { requestIp } from "@/server/services/login-guard";
+import { cleanUtm } from "@/lib/marketing";
 
 /** Back to the form on the home page, with the outcome shown next to it */
 function back(req: NextRequest, query: string) {
@@ -40,6 +41,14 @@ export async function POST(req: NextRequest) {
     if (await inquiryRateLimited(ip)) return back(req, "error=rate");
 
     const legacyPhone = text(formData.get("phone"), 40);
+    // Where the visitor came from: utm_* of the first page they opened, or the site that linked here
+    const utmSource = cleanUtm(text(formData.get("utm_source"), 120));
+    let refHost: string | null = null;
+    try {
+      const ref = text(formData.get("ref"), 500);
+      if (ref) refHost = cleanUtm(new URL(ref).hostname.replace(/^www\./, ""));
+    } catch {}
+    if (refHost && refHost.endsWith("studiolexivrit.com")) refHost = null;
     const inquiry = await db.inquiry.create({
       data: {
         name,
@@ -49,6 +58,10 @@ export async function POST(req: NextRequest) {
         message: level ? `Уровень: ${level}` : null,
         goals: goals || null,
         status: "NEW",
+        stage: "NEW",
+        source: utmSource ?? refHost,
+        utmMedium: cleanUtm(text(formData.get("utm_medium"), 120)),
+        utmCampaign: cleanUtm(text(formData.get("utm_campaign"), 120)),
       },
     });
     await recordInquiry(ip, inquiry.id);

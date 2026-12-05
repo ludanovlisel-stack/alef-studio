@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { db } from "@/server/db"
 import { isDemoTeacherUser } from "@/server/services/demo"
 import { InquiryList } from "@/components/teacher/InquiryList"
+import { stageOf } from "@/lib/marketing"
 
 export const metadata = { title: "Заявки на пробный урок" }
 
@@ -28,6 +29,10 @@ export default async function InquiriesPage() {
         status: i.status,
         note: i.note,
         createdAt: i.createdAt.toISOString(),
+        stage: stageOf(i),
+        source: i.source,
+        utmCampaign: i.utmCampaign,
+        trialAt: i.trialAt?.toISOString() ?? null,
       }))}
     />
   )

@@ -4,7 +4,9 @@ import { useState, useTransition } from "react"
 import { toast } from "sonner"
 import { Mail, Phone, MessageCircle, Inbox } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
-import { setInquiryNote, setInquiryStatus, type InquiryStatusValue } from "@/server/actions/inquiries"
+import { setInquiryNote, setInquiryStage, type InquiryStatusValue } from "@/server/actions/inquiries"
+import { israelIso, israelLocalInput } from "@/lib/israel-time"
+import { FUNNEL_LABEL, FUNNEL_STAGES, type FunnelStage } from "@/lib/marketing"
 import { contactMethodLabel, telegramLink } from "@/lib/inquiry-contact"
 
 export interface InquiryItem {
@@ -18,13 +20,19 @@ export interface InquiryItem {
   status: InquiryStatusValue
   note: string | null
   createdAt: string
+  stage: FunnelStage
+  source: string | null
+  utmCampaign: string | null
+  trialAt: string | null
 }
 
-const STATUS: Record<InquiryStatusValue, { label: string; className: string }> = {
-  NEW: { label: "Новая", className: "bg-amber-100 text-amber-800 border-amber-200" },
-  CONTACTED: { label: "Я связалась", className: "bg-sky-100 text-sky-800 border-sky-200" },
-  ENROLLED: { label: "Стал(а) учеником", className: "bg-emerald-100 text-emerald-800 border-emerald-200" },
-  DECLINED: { label: "Отказ", className: "bg-gray-100 text-gray-600 border-gray-200" },
+const STAGE_CLASS: Record<FunnelStage, string> = {
+  NEW: "bg-amber-100 text-amber-800 border-amber-200",
+  CONTACTED: "bg-sky-100 text-sky-800 border-sky-200",
+  TRIAL_BOOKED: "bg-violet-100 text-violet-800 border-violet-200",
+  TRIAL_DONE: "bg-indigo-100 text-indigo-800 border-indigo-200",
+  STUDENT: "bg-emerald-100 text-emerald-800 border-emerald-200",
+  LOST: "bg-gray-100 text-gray-600 border-gray-200",
 }
 
 const FILTERS: Array<{ key: "open" | "all"; label: string }> = [
@@ -43,7 +51,7 @@ function whatsappNumber(phone: string) {
 
 export function InquiryList({ inquiries }: { inquiries: InquiryItem[] }) {
   const [filter, setFilter] = useState<"open" | "all">("open")
-  const open = inquiries.filter((i) => i.status === "NEW")
+  const open = inquiries.filter((i) => i.stage === "NEW")
   const shown = filter === "open" ? open : inquiries
 
   return (
@@ -52,7 +60,7 @@ export function InquiryList({ inquiries }: { inquiries: InquiryItem[] }) {
         <div>
           <h1 className="page-title">Заявки на пробный урок</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Заявки из формы «Записаться на занятие» на главной странице сайта. Новые также приходят в Telegram.
+            Заявки из формы «Записаться на занятие» на главной странице сайта. Новые также приходят в Telegram. Этап заявки (связалась, пробное, ученик) отмечайте кнопками внизу карточки.
           </p>
         </div>
       </div>
@@ -85,17 +93,29 @@ export function InquiryList({ inquiries }: { inquiries: InquiryItem[] }) {
 }
 
 function InquiryCard({ inquiry }: { inquiry: InquiryItem }) {
-  const [status, setStatus] = useState(inquiry.status)
+  const [stage, setStage] = useState<FunnelStage>(inquiry.stage)
+  const [trialAt, setTrialAt] = useState(israelLocalInput(inquiry.trialAt))
+  const [savedTrial, setSavedTrial] = useState(israelLocalInput(inquiry.trialAt))
   const [note, setNote] = useState(inquiry.note ?? "")
   const [savedNote, setSavedNote] = useState(inquiry.note ?? "")
   const [pending, startTransition] = useTransition()
 
-  function changeStatus(next: InquiryStatusValue) {
-    const prev = status
-    setStatus(next)
+  function changeStage(next: FunnelStage) {
+    const prev = stage
+    setStage(next)
     startTransition(async () => {
-      const res = await setInquiryStatus(inquiry.id, next)
-      if (!res.success) { setStatus(prev); toast.error(res.error) }
+      const res = await setInquiryStage(inquiry.id, next)
+      if (!res.success) { setStage(prev); toast.error(res.error) }
+    })
+  }
+
+  function saveTrial(value: string) {
+    if (value === savedTrial) return
+    startTransition(async () => {
+      // The field shows Israel time; the browser's own zone may differ, so the offset is added explicitly
+      const res = await setInquiryStage(inquiry.id, stage, value ? israelIso(value) : null)
+      if (res.success) { setSavedTrial(value); toast.success(value ? "Дата пробного занятия сохранена" : "Дата снята") }
+      else toast.error(res.error)
     })
   }
 
@@ -116,12 +136,15 @@ function InquiryCard({ inquiry }: { inquiry: InquiryItem }) {
             <div className="font-semibold text-base">{inquiry.name}</div>
             <div className="text-xs text-muted-foreground">{dateFmt.format(new Date(inquiry.createdAt))}</div>
           </div>
-          <span className={`text-xs px-2 py-1 rounded-full border whitespace-nowrap ${STATUS[status].className}`}>
-            {STATUS[status].label}
+          <span className={`text-xs px-2 py-1 rounded-full border whitespace-nowrap ${STAGE_CLASS[stage]}`}>
+            {FUNNEL_LABEL[stage]}
           </span>
         </div>
 
         <div className="space-y-1 text-sm">
+          {(inquiry.source || inquiry.utmCampaign) && (
+            <div className="text-xs text-muted-foreground">Откуда: <b className="text-foreground">{[inquiry.source, inquiry.utmCampaign].filter(Boolean).join(" · ")}</b></div>
+          )}
           {contactMethodLabel(inquiry.contactMethod) && (
             <div className="text-xs text-muted-foreground">Удобный способ связи: <b className="text-foreground">{contactMethodLabel(inquiry.contactMethod)}</b></div>
           )}
@@ -168,17 +191,31 @@ function InquiryCard({ inquiry }: { inquiry: InquiryItem }) {
         />
 
         <div className="flex flex-wrap gap-2">
-          {(Object.keys(STATUS) as InquiryStatusValue[]).map((s) => (
+          {FUNNEL_STAGES.map((s) => (
             <button
               key={s}
-              disabled={pending || s === status}
-              onClick={() => changeStatus(s)}
-              className={`text-xs px-3 py-1.5 rounded-lg border ${s === status ? STATUS[s].className + " font-semibold" : "bg-background hover:bg-muted"} disabled:cursor-default`}
+              disabled={pending || s === stage}
+              onClick={() => changeStage(s)}
+              className={`text-xs px-3 py-1.5 rounded-lg border ${s === stage ? STAGE_CLASS[s] + " font-semibold" : "bg-background hover:bg-muted"} disabled:cursor-default`}
             >
-              {STATUS[s].label}
+              {FUNNEL_LABEL[s]}
             </button>
           ))}
         </div>
+
+        {(stage === "TRIAL_BOOKED" || trialAt) && (
+          <label className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+            Пробное занятие (время Израиля):
+            <input
+              type="datetime-local"
+              className="border rounded-lg px-2 py-1 text-sm bg-background text-foreground"
+              value={trialAt}
+              disabled={pending}
+              onChange={(e) => setTrialAt(e.target.value)}
+              onBlur={(e) => saveTrial(e.target.value)}
+            />
+          </label>
+        )}
       </CardContent>
     </Card>
   )
