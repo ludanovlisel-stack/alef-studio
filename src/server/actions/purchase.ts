@@ -1,5 +1,6 @@
 "use server"
 
+import { PASSWORD_MIN } from "@/lib/password"
 // The step before card payment: the student agrees to the purchase terms and, if new, gets a cabinet right away;
 // the teacher hears about it in Telegram and checks the payment itself in Morning. Then the student goes to
 // Morning's payment page. The site does not learn whether the payment went through.
@@ -38,7 +39,7 @@ const newStudentSchema = z.object({
   lastName: z.string().trim().min(1, "Введите фамилию").max(60),
   email: z.string().trim().toLowerCase().email("Проверьте email").max(120),
   phone: z.string().trim().max(40).optional(),
-  password: z.string().min(6, "Пароль — минимум 6 символов").max(100),
+  password: z.string().min(PASSWORD_MIN, `Пароль — минимум ${PASSWORD_MIN} символов`).max(100),
   level: z.string().optional(),
 })
 

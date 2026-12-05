@@ -1,5 +1,6 @@
 "use server";
 
+import { PASSWORD_MIN } from "@/lib/password";
 import { auth } from "@/auth";
 import { db } from "@/server/db";
 import { z } from "zod";
@@ -30,7 +31,7 @@ const createStudentSchema = z.object({
   firstName: z.string().min(1, "Введите имя"),
   lastName: z.string().min(1, "Введите фамилию"),
   email: z.string().trim().toLowerCase().email("Неверный формат email"),
-  password: z.string().min(6, "Минимум 6 символов"),
+  password: z.string().min(PASSWORD_MIN, `Минимум ${PASSWORD_MIN} символов`),
   phone: z.string().optional(),
   age: z.coerce.number().int().min(1).max(120).optional().nullable(),
   country: z.string().optional().nullable(),
@@ -254,8 +255,8 @@ export async function resetStudentPassword(studentId: string, newPassword: strin
   if (!session?.user || session.user.role !== "TEACHER") {
     return { success: false, error: "Нет доступа" };
   }
-  if (newPassword.length < 6) {
-    return { success: false, error: "Минимум 6 символов" };
+  if (newPassword.length < PASSWORD_MIN) {
+    return { success: false, error: `Минимум ${PASSWORD_MIN} символов` };
   }
 
   const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } });
@@ -282,8 +283,8 @@ export async function changeOwnPassword(currentPassword: string, newPassword: st
   if (!session?.user || session.user.role !== "STUDENT") {
     return { success: false, error: "Нет доступа" };
   }
-  if (newPassword.length < 6) {
-    return { success: false, error: "Новый пароль — минимум 6 символов" };
+  if (newPassword.length < PASSWORD_MIN) {
+    return { success: false, error: `Новый пароль — минимум ${PASSWORD_MIN} символов` };
   }
 
   const user = await db.user.findUnique({

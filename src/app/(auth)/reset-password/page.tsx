@@ -19,7 +19,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
     )
   }
   return (
-    <AuthShell eyebrow="Новый пароль" title="Придумайте новый пароль" subtitle="Не меньше 6 символов. Потом войдите с ним на сайт.">
+    <AuthShell eyebrow="Новый пароль" title="Придумайте новый пароль" subtitle="Не меньше 8 символов. Потом войдите с ним на сайт.">
       <ResetForm token={token} />
     </AuthShell>
   )

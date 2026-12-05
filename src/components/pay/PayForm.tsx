@@ -1,5 +1,6 @@
 "use client"
 
+import { PASSWORD_MIN } from "@/lib/password"
 import { useActionState, useState } from "react"
 import Link from "next/link"
 import { ArrowRight, Eye, EyeOff } from "lucide-react"
@@ -48,9 +49,9 @@ export function PayForm({ plan, signedIn }: { plan: PayPlanKey; signedIn: { name
             <input id="pay-email" name="email" type="email" required maxLength={120} className={field} autoComplete="email" />
           </div>
           <div>
-            <label htmlFor="pay-password" className={label}>Придумайте пароль {star} <span className="font-normal text-lx-muted">— минимум 6 символов</span></label>
+            <label htmlFor="pay-password" className={label}>Придумайте пароль {star} <span className="font-normal text-lx-muted">— минимум {PASSWORD_MIN} символов</span></label>
             <div className="relative">
-              <input id="pay-password" name="password" type={show ? "text" : "password"} required minLength={6} maxLength={100} className={`${field} pe-12`} autoComplete="new-password" />
+              <input id="pay-password" name="password" type={show ? "text" : "password"} required minLength={PASSWORD_MIN} maxLength={100} className={`${field} pe-12`} autoComplete="new-password" />
               <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? "Скрыть пароль" : "Показать пароль"}
                 className="absolute inset-y-0 end-0 flex w-12 items-center justify-center text-lx-muted hover:text-lx-text">
                 {show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}

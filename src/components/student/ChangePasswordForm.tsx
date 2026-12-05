@@ -1,5 +1,6 @@
 "use client"
 
+import { PASSWORD_MIN } from "@/lib/password"
 import { useState, useTransition } from "react"
 import { changeOwnPassword } from "@/server/actions/students"
 import { toast } from "sonner"
@@ -54,7 +55,7 @@ export function ChangePasswordForm() {
         </div>
       </div>
       <div className="space-y-2">
-        <label className="text-xs text-muted-foreground">Новый пароль (минимум 6 символов)</label>
+        <label className="text-xs text-muted-foreground">Новый пароль (минимум {PASSWORD_MIN} символов)</label>
         <div className="relative">
           <input
             type={showNext ? "text" : "password"}
@@ -71,7 +72,7 @@ export function ChangePasswordForm() {
       <div className="flex gap-2">
         <button
           onClick={handleSave}
-          disabled={isPending || !current || next.length < 6}
+          disabled={isPending || !current || next.length < PASSWORD_MIN}
           className="flex items-center gap-1.5 px-4 py-2 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
         >
           {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}

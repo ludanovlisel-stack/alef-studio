@@ -179,9 +179,9 @@ export default function NewStudentPage() {
                   type={showPassword ? "text" : "password"}
                   value={form.password}
                   onChange={(e) => handleChange("password", e.target.value)}
-                  placeholder="Минимум 6 символов"
+                  placeholder="Минимум 8 символов"
                   required
-                  minLength={6}
+                  minLength={8}
                 />
                 <Button
                   type="button"

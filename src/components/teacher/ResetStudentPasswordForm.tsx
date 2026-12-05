@@ -1,5 +1,6 @@
 "use client"
 
+import { PASSWORD_MIN } from "@/lib/password"
 import { useState, useTransition } from "react"
 import { resetStudentPassword } from "@/server/actions/students"
 import { toast } from "sonner"
@@ -38,7 +39,7 @@ export function ResetStudentPasswordForm({ studentId }: { studentId: string }) {
 
   return (
     <div className="mt-3 space-y-3 border-t pt-3">
-      <p className="text-xs text-muted-foreground">Введите новый пароль — не менее 6 символов</p>
+      <p className="text-xs text-muted-foreground">Введите новый пароль — не менее {PASSWORD_MIN} символов</p>
       <div className="flex gap-2">
         <div className="relative flex-1">
           <input
@@ -58,7 +59,7 @@ export function ResetStudentPasswordForm({ studentId }: { studentId: string }) {
         </div>
         <button
           onClick={handleSave}
-          disabled={isPending || password.length < 6}
+          disabled={isPending || password.length < PASSWORD_MIN}
           className="flex items-center gap-1 px-3 py-1.5 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
         >
           {isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}

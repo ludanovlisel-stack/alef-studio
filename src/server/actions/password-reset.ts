@@ -1,5 +1,6 @@
 "use server"
 
+import { PASSWORD_MIN } from "@/lib/password"
 import { createHash, randomBytes } from "crypto"
 import bcrypt from "bcryptjs"
 import { db } from "@/server/db"
@@ -74,7 +75,7 @@ export async function checkResetToken(token: string) {
 
 export async function resetPasswordWithToken(token: string, password: string) {
   const pwd = password.trim()
-  if (pwd.length < 6) return { success: false as const, error: "Пароль — минимум 6 символов" }
+  if (pwd.length < PASSWORD_MIN) return { success: false as const, error: `Пароль — минимум ${PASSWORD_MIN} символов` }
   const row = await findValid(token)
   if (!row) return { success: false as const, error: "Ссылка устарела или уже использована. Попросите новую на странице входа." }
   // Claim the link first, so it works only once
