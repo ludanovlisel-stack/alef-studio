@@ -241,7 +241,7 @@ export async function generateJsonList<T>(opts: GenerateJsonOptions & { key: str
   const items = parsed?.[opts.key]
   const list = Array.isArray(items) ? (items as T[]) : []
   // Flashcards sometimes come back without the reading; students need it on every card
-  return opts.key === "flashcards" ? (await withTransliteration(list as GeneratedFlashcard[])) as T[] : list
+  return opts.key === "flashcards" ? (await withTransliteration(list as GeneratedFlashcard[], opts.writer)) as T[] : list
 }
 
 const READINGS_SCHEMA = {
@@ -258,12 +258,12 @@ const READINGS_SCHEMA = {
 }
 
 /** Fills in the Russian-letter reading of words (and their examples) where it is missing */
-export async function withTransliteration<C extends { wordHe: string; wordHeVowels?: string | null; exampleHe?: string | null; transliteration?: string; exampleTranslit?: string }>(cards: C[]): Promise<C[]> {
+export async function withTransliteration<C extends { wordHe: string; wordHeVowels?: string | null; exampleHe?: string | null; transliteration?: string; exampleTranslit?: string }>(cards: C[], writer?: LessonWriter): Promise<C[]> {
   const missing = cards.map((c, n) => ({ c, n })).filter(({ c }) => c.wordHe && !c.transliteration?.trim())
   if (!missing.length) return cards
   try {
     const res = await generateJson<{ items: Array<{ n: number; transliteration: string; exampleTranslit: string }> }>({
-      model: "claude-sonnet-5-5", maxTokens: 12000, effort: "high", schema: READINGS_SCHEMA, label: "readings",
+      model: "claude-sonnet-5-5", writer, maxTokens: 12000, effort: "high", schema: READINGS_SCHEMA, label: "readings",
       prompt: `Для каждого слова на иврите напиши, как его произносят в современном израильском иврите, русскими буквами с ударением (знак ́ над ударной гласной).
 
 Правила:

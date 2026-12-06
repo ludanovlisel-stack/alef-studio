@@ -1,6 +1,7 @@
 import {
   exercisesSchemaFor, generateJsonList, isCompleteExercise, repairExercise, type GeneratedExercise,
 } from "@/lib/ai-json"
+import type { LessonWriter } from "@/lib/openai"
 import { exerciseMix, exercisesPrompt, isLetterLesson, type Kind, type LessonMaterial } from "@/lib/lesson-method"
 
 export const EXERCISE_MODEL = { model: "claude-sonnet-5-5", effort: "medium" as const }
@@ -14,6 +15,8 @@ export async function generateLessonExercises(opts: {
   material?: LessonMaterial | null; context?: string; onProgress?: () => void; exclude?: Kind[]
   /** Exercises the lesson already has («title: question»): a new batch must not ask the same again */
   existing?: string[]
+  /** Who writes them: Claude (default) or ChatGPT */
+  writer?: LessonWriter
 }): Promise<GeneratedExercise[]> {
   const existing = (opts.existing ?? []).slice(-60)
   const context = (opts.context ?? "") + (existing.length
@@ -25,6 +28,7 @@ export async function generateLessonExercises(opts: {
   const chunks = Array.from({ length: parts }, (_, i) => mix.slice(i * size, (i + 1) * size)).filter((c) => c.length)
   const results = await Promise.all(chunks.map((kinds) => generateJsonList<GeneratedExercise>({
     ...EXERCISE_MODEL,
+    writer: opts.writer,
     maxTokens: 10000,
     schema: exercisesSchemaFor([...new Set(kinds)]),
     key: "exercises",

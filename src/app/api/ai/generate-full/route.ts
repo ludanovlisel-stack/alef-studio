@@ -87,7 +87,7 @@ export async function POST(req: NextRequest) {
           const blocks = await generateJsonList<LessonBlock>({
             model: MODEL,
             writer,
-            maxTokens: 32000,
+            maxTokens: 64000,
             effort: asWriterEffort(rawEffort),
             schema: LESSON_BLOCKS_SCHEMA,
             key: "blocks",
@@ -113,7 +113,7 @@ export async function POST(req: NextRequest) {
           if (replace) await db.exercise.updateMany({ where: { lessonId, isActive: true }, data: { isActive: false } })
           const exercises = await generateLessonExercises({
             count: exCount, title: lesson.titleRu, level, topic, material: asLessonMaterial(lesson.aiContext), context: contextBlock,
-            existing: await existingExercises(lesson.id),
+            existing: await existingExercises(lesson.id), writer,
             onProgress: () => send({ type: "progress", step: 2 }),
           })
 
@@ -145,6 +145,7 @@ export async function POST(req: NextRequest) {
 
           const cards = (await generateJsonList<GeneratedFlashcard>({
             model: MODEL_FAST,
+            writer,
             maxTokens: 8000,
             schema: FLASHCARDS_SCHEMA,
             key: "flashcards",

@@ -4,10 +4,11 @@ import {
   isCompleteFlashcard, LESSON_BLOCKS_SCHEMA,
   type GeneratedFlashcard, type LessonBlock,
 } from "@/lib/ai-json"
-import { flashcardsPrompt, lessonContentPrompt, materialFromBlocks } from "@/lib/lesson-method"
+import { courseLessonPlan, flashcardsPrompt, lessonContentPrompt, materialFromBlocks, type LessonKind } from "@/lib/lesson-method"
 import { generateLessonExercises } from "@/lib/exercise-gen"
 import { earlierLessonWords } from "@/server/services/lesson-context"
 import { getLevelLabel } from "@/lib/utils"
+import { chatgptAvailable, type LessonWriter } from "@/lib/openai"
 
 // Whole 60-minute lessons and course plans from the AI, shared by the teacher's "create a course" tool and scripts.
 
@@ -22,19 +23,21 @@ export const LEVEL_DESC: Record<string, string> = {
 }
 
 /** Content, exercises and flashcards of one lesson, written into the lesson (old ones are hidden, not deleted) */
-export async function buildLesson(lessonId: string, opts: { level: string; topic: string; context?: string; minutes?: number }) {
+export async function buildLesson(lessonId: string, opts: { level: string; topic: string; context?: string; minutes?: number; kind?: LessonKind; writer?: LessonWriter }) {
   const lesson = await db.lesson.findUnique({ where: { id: lessonId }, select: { titleRu: true } })
   if (!lesson) throw new Error("Урок не найден")
   const levelDesc = LEVEL_DESC[opts.level] ?? getLevelLabel(opts.level)
   const blocks = await generateJsonList<LessonBlock>({
-    model: "claude-sonnet-5-5", maxTokens: 32000, effort: "high", schema: LESSON_BLOCKS_SCHEMA, key: "blocks",
-    prompt: lessonContentPrompt({ levelDesc, level: opts.level, title: lesson.titleRu, topic: opts.topic, durationMinutes: opts.minutes ?? 60, context: opts.context ?? "", earlierWords: await earlierLessonWords(lessonId) }),
+    model: "claude-sonnet-5-5", writer: opts.writer, maxTokens: 64000, effort: "high", schema: LESSON_BLOCKS_SCHEMA, key: "blocks",
+    prompt: lessonContentPrompt({ levelDesc, level: opts.level, title: lesson.titleRu, topic: opts.topic, durationMinutes: opts.minutes ?? 60, context: opts.context ?? "", earlierWords: await earlierLessonWords(lessonId), kind: opts.kind }),
   })
   if (blocks.length < 5) throw new Error(`ИИ вернул слишком короткий урок (${blocks.length} блоков)`)
+  // Every kind of lesson ends with «Итог и домашнее задание»: without it the answer broke off half-way
+  if (!blocks.some((b) => b.type === "heading" && /итог/i.test(b.text ?? ""))) throw new Error(`ИИ вернул неполный урок (${blocks.length} блоков, нет итога)`)
   const material = materialFromBlocks(blocks as Array<Record<string, unknown>>)
   const [exercises, cards] = await Promise.all([
-    generateLessonExercises({ count: 10, title: lesson.titleRu, level: opts.level, topic: opts.topic, material }),
-    generateJsonList<GeneratedFlashcard>({ model: "claude-haiku-5-5", maxTokens: 8000, schema: FLASHCARDS_SCHEMA, key: "flashcards",
+    generateLessonExercises({ count: 10, title: lesson.titleRu, level: opts.level, topic: opts.topic, material, writer: opts.writer }),
+    generateJsonList<GeneratedFlashcard>({ model: "claude-haiku-5-5", writer: opts.writer, maxTokens: 8000, schema: FLASHCARDS_SCHEMA, key: "flashcards",
       prompt: flashcardsPrompt({ count: 12, title: lesson.titleRu, level: opts.level, topic: opts.topic, material, context: "" }) }),
   ])
   const exOk = exercises
@@ -118,6 +121,10 @@ export async function buildNextCourseLesson(courseId: string) {
     where: { courseId }, orderBy: { position: "asc" },
     include: { lesson: { select: { id: true, titleRu: true, level: true, metadata: true } } },
   })
+  // The kind of every lesson comes from its place in the course (grammar → practice → … → review)
+  const plan = courseLessonPlan(positions[0]?.lesson.level ?? "ALEF", positions.map((p) => ({
+    title: p.lesson.titleRu, topic: ((p.lesson.metadata ?? {}) as GenMeta).topic || p.lesson.titleRu,
+  })))
   const waiting = positions.map((p) => p.lesson).find((l) => {
     const m = (l.metadata ?? {}) as GenMeta
     return m.genStatus === "pending" || (m.genStatus === "running" && Date.now() - (m.startedAt ?? 0) > 10 * 60_000)
@@ -127,9 +134,12 @@ export async function buildNextCourseLesson(courseId: string) {
   await db.lesson.update({ where: { id: waiting.id }, data: { metadata: { ...meta, genStatus: "running", startedAt: Date.now() } as never } })
   const prev = positions[(meta.position ?? 1) - 2]?.lesson.titleRu
   const next = positions[meta.position ?? 0]?.lesson.titleRu
+  const at = positions.findIndex((p) => p.lesson.id === waiting.id)
   const context = `\n\nЭто урок ${meta.position} из ${meta.total} курса.` + (prev ? ` Предыдущий урок: «${prev}».` : "") + (next ? ` Следующий урок: «${next}».` : "")
+    + (plan[at]?.context ?? "")
   try {
-    await buildLesson(waiting.id, { level: waiting.level, topic: meta.topic || waiting.titleRu, context })
+    // The school writes its lessons with ChatGPT (the owner's choice); Claude only when no OpenAI key is set
+    await buildLesson(waiting.id, { level: waiting.level, topic: meta.topic || waiting.titleRu, context, kind: plan[at]?.kind, writer: chatgptAvailable() ? "chatgpt" : "claude" })
     await db.lesson.update({ where: { id: waiting.id }, data: { status: "PUBLISHED", publishedAt: new Date(), metadata: { ...meta, genStatus: "done", error: undefined } as never } })
   } catch (err) {
     // One retry later; after that the lesson stays a draft for the teacher to fill in
