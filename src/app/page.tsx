@@ -208,6 +208,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </div>
       </header>
 
+      <main>
       {/* Hero: the evening landscape, the glowing arch with א, and the fox keeping its books */}
       <section className="relative z-10 mx-auto grid max-w-[1320px] gap-4 px-5 pb-8 pt-4 sm:gap-8 sm:px-8 sm:pb-14 sm:pt-6 lg:min-h-[calc(100svh-104px)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:pb-16">
         <div className="lx-reveal relative max-w-[640px]">
@@ -642,8 +643,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
         </section>
 
-        {/* Footer */}
-        <footer className="border-t border-[rgba(229,195,138,0.14)] bg-[#0c2420] py-10 sm:py-12">
+      </div>
+      </main>
+
+      {/* Footer: outside <main>, over its own solid background */}
+      <footer className="relative z-10 border-t border-[rgba(229,195,138,0.14)] bg-[#0c2420] py-10 sm:py-12">
           <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-between gap-6 px-5 sm:px-8 md:flex-row md:items-start">
             <div className="flex flex-col items-center gap-1 md:items-start">
               <Logo />
@@ -662,7 +666,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
           <p className="mt-8 text-center text-[13px] text-lx-muted/80 sm:mt-10">© {new Date().getFullYear()} LexIvrit · Студия иврита. Израиль.</p>
         </footer>
-      </div>
     </div>
   );
 }

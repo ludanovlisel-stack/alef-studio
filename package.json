@@ -19,7 +19,8 @@
     "db:studio": "prisma studio",
     "tg:read": "dotenv run -f .env.local -- tsx scripts/telegram-messages.ts",
     "setup": "npm run db:push && npm run db:seed",
-    "test": "vitest run"
+    "test": "vitest run",
+    "tg:send": "dotenv run -f .env.local -- tsx scripts/telegram-send.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

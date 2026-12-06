@@ -4,6 +4,7 @@ import { notifyUser, quote, siteUrl } from "@/server/services/notify"
 import { eventStudent, isClassEvent, listGoogleEvents } from "@/lib/google-calendar"
 import { waLink, waNumber } from "@/lib/whatsapp"
 import { del } from "@vercel/blob"
+import { sendProjectChatOutbox } from "@/server/services/project-chat"
 
 // Called every 5 minutes (a pg_cron job in the database). Telegram reminders about lessons:
 // • the evening before (from 19:00 Israel time) — to the student: «Завтра в 18:00 урок иврита»;
@@ -250,7 +251,8 @@ export async function GET(req: NextRequest) {
     await dropUnsentAttachments(now).catch((e) => console.error("[cron] attachments", String(e).slice(0, 200)))
   }
 
-  // Marketing: once a day after 08:00 — the venue queue and a short note (never publishes anything)
+  // Notes about fixes for the project's feedback chat, queued from the developer's computer
+  const notes = await sendProjectChatOutbox().catch((e) => { console.error("[cron] project chat", String(e).slice(0, 200)); return 0 })
 
-  return NextResponse.json({ ok: true, lessons: lessons.length, soon, evening, digests })
+  return NextResponse.json({ ok: true, lessons: lessons.length, soon, evening, digests, notes })
 }
