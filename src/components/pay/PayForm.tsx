@@ -5,7 +5,7 @@ import { useActionState, useState } from "react"
 import Link from "next/link"
 import { ArrowRight, Eye, EyeOff } from "lucide-react"
 import { startPurchase, type PurchaseState } from "@/server/actions/purchase"
-import { PAY_LEVELS, type PayPlanKey } from "@/lib/payments"
+import { PAY_COUNTRIES, PAY_LEVELS, type PayPlanKey } from "@/lib/payments"
 
 const field =
   "w-full rounded-xl border border-[rgba(245,233,213,0.22)] bg-[rgba(4,28,33,0.6)] px-4 py-3 text-[16px] text-lx-text placeholder:text-[#8fb0aa] focus:border-[rgba(229,195,138,0.75)] focus:outline-none focus:ring-2 focus:ring-[rgba(229,195,138,0.28)]"
@@ -58,9 +58,17 @@ export function PayForm({ plan, signedIn }: { plan: PayPlanKey; signedIn: { name
               </button>
             </div>
           </div>
-          <div>
-            <label htmlFor="pay-phone" className={label}>Телефон или WhatsApp <span className="font-normal text-lx-muted">— по желанию</span></label>
-            <input id="pay-phone" name="phone" type="tel" maxLength={40} className={field} autoComplete="tel" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="pay-phone" className={label}>Телефон {star}</label>
+              <input id="pay-phone" name="phone" type="tel" required maxLength={40} className={field} autoComplete="tel" placeholder="050 000 0000" />
+            </div>
+            <div>
+              <label htmlFor="pay-country" className={label}>Страна {star}</label>
+              <select id="pay-country" name="country" required className={field} defaultValue={PAY_COUNTRIES[0]} autoComplete="country-name">
+                {PAY_COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
           </div>
           <div>
             <label htmlFor="pay-level" className={label}>Уровень иврита <span className="font-normal text-lx-muted">— по желанию</span></label>
@@ -79,9 +87,9 @@ export function PayForm({ plan, signedIn }: { plan: PayPlanKey; signedIn: { name
         <input type="checkbox" name="terms" required className="mt-1 h-4 w-4 shrink-0 accent-[#E5C38A]" />
         <span>
           Я прочитал(а) и принимаю{" "}
-          <Link href="/terms" target="_blank" className="text-lx-sand underline underline-offset-2">условия покупки</Link>
-          {isNew && <> и <Link href="/privacy" target="_blank" className="text-lx-sand underline underline-offset-2">политику конфиденциальности</Link></>}
-          {" "}{star}
+          <Link href="/terms" target="_blank" className="text-lx-sand underline underline-offset-2">условия покупки (תקנון)</Link>
+          {isNew && <> и <Link href="/privacy" target="_blank" className="text-lx-sand underline underline-offset-2">политику конфиденциальности</Link></>}.
+          {" "}Мне исполнилось 18 лет; за ребёнка оплачивает родитель. {star}
         </span>
       </label>
 

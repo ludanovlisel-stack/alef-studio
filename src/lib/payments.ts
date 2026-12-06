@@ -28,6 +28,9 @@ export function payPlan(key: string): PayPlan | null {
 /** Whether any card payment is set up: the FAQ and the price cards follow it */
 export const CARD_PAYMENT_ON = Object.values(PAY_PLANS).some((p) => /^https:\/\//.test(p.link))
 
+/** The buyer's country on the payment form (Grow asks for it before payment) */
+export const PAY_COUNTRIES = ["Израиль", "Россия", "Украина", "Беларусь", "Казахстан", "Другая страна"] as const
+
 /** Hebrew level the student picks on the form, as the level of the new cabinet */
 export const PAY_LEVELS = [
   { value: "", label: "Не знаю / определим на занятии", level: "ZERO" },

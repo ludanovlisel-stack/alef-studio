@@ -6,6 +6,8 @@ import { ArrowRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { CONTACT_METHODS, cleanContact, type ContactMethod } from "@/lib/inquiry-contact"
 
+const PHONE_METHODS = new Set<ContactMethod>(["whatsapp", "phone"])
+
 const ORIGIN_FIELDS = ["utm_source", "utm_medium", "utm_campaign", "ref"] as const
 
 const field =
@@ -73,7 +75,14 @@ export function InquiryForm() {
               type="button"
               role="radio"
               aria-checked={method === x.key}
-              onClick={() => { setMethod(x.key); setTouched(false) }}
+              onClick={() => {
+                // A value that does not fit the new way of contact is cleared (an e-mail is not a Telegram name);
+                // a phone number stays between WhatsApp and Телефон, even half-typed
+                const bothPhones = PHONE_METHODS.has(method) && PHONE_METHODS.has(x.key)
+                if (x.key !== method && !bothPhones && !cleanContact(x.key, contact)) setContact("")
+                setMethod(x.key)
+                setTouched(false)
+              }}
               className={cn(
                 "h-11 rounded-xl border text-[15px] transition-colors",
                 method === x.key ? "border-[#E5C38A] bg-[rgba(229,195,138,0.14)] text-lx-text" : "border-[rgba(245,233,213,0.18)] text-lx-muted hover:text-lx-text",

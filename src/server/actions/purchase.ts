@@ -13,7 +13,7 @@ import { z } from "zod"
 import { auth, signIn } from "@/auth"
 import { db } from "@/server/db"
 import { escapeHtml, notifyTeachers, quote } from "@/server/services/notify"
-import { PAY_LEVELS, payPlan, type PayPlan } from "@/lib/payments"
+import { PAY_COUNTRIES, PAY_LEVELS, payPlan, type PayPlan } from "@/lib/payments"
 
 export interface PurchaseState {
   error?: string
@@ -22,7 +22,7 @@ export interface PurchaseState {
 }
 
 /** The date shown on the terms page: what the student agreed to */
-const TERMS_VERSION = "5 декабря 2026"
+const TERMS_VERSION = "6 декабря 2026"
 
 const PER_HOUR = 5
 const recent = new Map<string, number[]>()
@@ -38,7 +38,8 @@ const newStudentSchema = z.object({
   firstName: z.string().trim().min(1, "Введите имя").max(60),
   lastName: z.string().trim().min(1, "Введите фамилию").max(60),
   email: z.string().trim().toLowerCase().email("Проверьте email").max(120),
-  phone: z.string().trim().max(40).optional(),
+  phone: z.string().trim().max(40).refine((v) => { const n = v.replace(/\D/g, "").length; return n >= 7 && n <= 15 }, "Укажите телефон полностью"),
+  country: z.enum(PAY_COUNTRIES, { message: "Выберите страну" }),
   password: z.string().min(PASSWORD_MIN, `Пароль — минимум ${PASSWORD_MIN} символов`).max(100),
   level: z.string().optional(),
 })
@@ -65,12 +66,13 @@ async function recordConsent(userId: string, plan: PayPlan, ip: string, userAgen
   })
 }
 
-function purchaseMessage(kind: "new" | "existing", who: { name: string; email: string; phone?: string | null }, plan: PayPlan) {
+function purchaseMessage(kind: "new" | "existing", who: { name: string; email: string; phone?: string | null; country?: string }, plan: PayPlan) {
   return [
     kind === "new" ? "💳 <b>Новый ученик перешёл к оплате</b>" : "💳 <b>Ученик перешёл к оплате</b>",
     `Имя: ${quote(who.name, 120)}`,
     `Почта: ${quote(who.email, 120)}`,
     who.phone ? `Телефон: ${quote(who.phone, 40)}` : null,
+    who.country ? `Страна: ${escapeHtml(who.country)}` : null,
     `Тариф: ${escapeHtml(plan.title)} — ${plan.price} ₪`,
     kind === "new" ? "Кабинет создан. Проверьте, пришла ли оплата в Morning." : "Проверьте, пришла ли оплата в Morning.",
   ].filter(Boolean).join("\n")
@@ -110,7 +112,8 @@ export async function startPurchase(planKey: string, _prev: PurchaseState, form:
     firstName: form.get("firstName"),
     lastName: form.get("lastName"),
     email: form.get("email"),
-    phone: form.get("phone") || undefined,
+    phone: form.get("phone") ?? "",
+    country: form.get("country") ?? "",
     password: form.get("password"),
     level: form.get("level") || undefined,
   })
@@ -140,7 +143,7 @@ export async function startPurchase(planKey: string, _prev: PurchaseState, form:
     select: { id: true, studentProfile: { select: { id: true } } },
   })
   await recordConsent(user.id, plan, ip, userAgent).catch((e) => console.error("[purchase] consent", e))
-  after(() => notifyTeachers("bookings", purchaseMessage("new", { name: `${d.firstName} ${d.lastName}`, email: d.email, phone: d.phone }, plan),
+  after(() => notifyTeachers("bookings", purchaseMessage("new", { name: `${d.firstName} ${d.lastName}`, email: d.email, phone: d.phone, country: d.country }, plan),
     user.studentProfile ? { label: "Открыть ученика", path: `/teacher/students/${user.studentProfile.id}` } : undefined))
 
   // Signed in now, so after paying the student comes back straight into the cabinet
