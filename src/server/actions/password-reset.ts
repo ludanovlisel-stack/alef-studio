@@ -5,6 +5,7 @@ import { createHash, randomBytes } from "crypto"
 import bcrypt from "bcryptjs"
 import { db } from "@/server/db"
 import { escapeHtml, notifyUser, sendTelegram } from "@/server/services/notify"
+import { isStaging } from "@/lib/stage"
 
 // «Забыли пароль?». The site sends no e-mail, so: a one-time link to the user's Telegram (the site's bot),
 // and when Telegram is not connected, the teacher is told and sets a new password in the student's card.
@@ -35,6 +36,13 @@ export async function requestPasswordReset(rawEmail: string) {
     // One request in two minutes is enough (a double click, or someone pressing the button for another person)
     const recent = await db.passwordReset.findFirst({ where: { userId: user.id, createdAt: { gt: new Date(Date.now() - REPEAT_MS) } } })
     if (recent) return { success: true as const }
+
+    // The test copy has no bot: the one-time link is shown on the screen instead, so the whole reset can be tested
+    if (isStaging()) {
+      const token = randomBytes(32).toString("hex")
+      await db.passwordReset.create({ data: { userId: user.id, tokenHash: hash(token), expiresAt: new Date(Date.now() + TOKEN_TTL_MS) } })
+      return { success: true as const, stagingLink: `/reset-password?token=${token}` }
+    }
 
     const tg = await db.telegramLink.findUnique({ where: { userId: user.id }, select: { chatId: true } })
     if (tg?.chatId) {

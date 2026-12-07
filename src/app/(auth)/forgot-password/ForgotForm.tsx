@@ -13,19 +13,29 @@ export function ForgotForm() {
   const [email, setEmail] = useState("")
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState(false)
+  const [stagingLink, setStagingLink] = useState<string | null>(null)
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
     const res = await requestPasswordReset(email).catch(() => ({ success: false as const, error: "Не получилось. Попробуйте ещё раз." }))
     setLoading(false)
-    if (res.success) setDone(true)
+    if (res.success) {
+      setDone(true)
+      if ("stagingLink" in res && res.stagingLink) setStagingLink(res.stagingLink)
+    }
     else toast.error(res.error)
   }
 
   if (done) {
     return (
       <div className="space-y-4 text-[15px] text-lx-cream">
+        {stagingLink && (
+          <p className="rounded-2xl border border-[#b4542f] bg-[rgba(180,84,47,0.15)] p-3 text-sm">
+            Тестовая версия: письма и Telegram здесь не отправляются, поэтому ссылка показана прямо тут.{" "}
+            <Link href={stagingLink} className="font-semibold underline">Задать новый пароль</Link>
+          </p>
+        )}
         <p className="flex items-start gap-2">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-lx-sand" />
           <span>Готово! Если к вашему кабинету подключён Telegram, ссылка для нового пароля уже пришла туда — от бота сайта.</span>

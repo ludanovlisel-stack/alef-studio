@@ -14,6 +14,7 @@ import { auth, signIn } from "@/auth"
 import { db } from "@/server/db"
 import { escapeHtml, notifyTeachers, quote } from "@/server/services/notify"
 import { PAY_COUNTRIES, PAY_LEVELS, payPlan, type PayPlan } from "@/lib/payments"
+import { isStaging } from "@/lib/stage"
 
 export interface PurchaseState {
   error?: string
@@ -43,6 +44,11 @@ const newStudentSchema = z.object({
   password: z.string().min(PASSWORD_MIN, `Пароль — минимум ${PASSWORD_MIN} символов`).max(100),
   level: z.string().optional(),
 })
+
+/** Morning's payment page; on the test copy a pretend page, so nothing is ever charged there */
+function payUrl(plan: PayPlan) {
+  return isStaging() ? `/staging-pay?plan=${plan.key}` : plan.link
+}
 
 async function teacherProfileId() {
   const t = await db.teacherProfile.findFirst({
@@ -91,7 +97,7 @@ export async function startPurchase(planKey: string, _prev: PurchaseState, form:
 
   // Already signed in: a student buys for their own cabinet
   if (session?.user?.id) {
-    if (session.user.role !== "STUDENT") redirect(plan.link)
+    if (session.user.role !== "STUDENT") redirect(payUrl(plan))
     const s = await db.studentProfile.findUnique({
       where: { userId: session.user.id },
       select: { id: true, firstName: true, lastName: true, phone: true, user: { select: { email: true } } },
@@ -102,7 +108,7 @@ export async function startPurchase(planKey: string, _prev: PurchaseState, form:
       after(() => notifyTeachers("bookings", purchaseMessage("existing", { name, email: s.user.email, phone: s.phone }, plan),
         { label: "Открыть ученика", path: `/teacher/students/${s.id}` }))
     }
-    redirect(plan.link)
+    redirect(payUrl(plan))
   }
 
   // Only bots fill this field in
@@ -153,5 +159,5 @@ export async function startPurchase(planKey: string, _prev: PurchaseState, form:
     if (!(err instanceof AuthError)) throw err
     console.error("[purchase] sign-in after sign-up failed", err.type)
   }
-  redirect(plan.link)
+  redirect(payUrl(plan))
 }

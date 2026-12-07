@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import { PawTrail } from "@/components/brand/PawTrail";
 import { SITE_URL } from "@/lib/site";
+import { isStaging } from "@/lib/stage";
 
 const manrope = Manrope({
   subsets: ["latin", "cyrillic"],
@@ -60,6 +61,14 @@ export default function RootLayout({
   return (
     <html lang="ru" suppressHydrationWarning>
       <body className={`${manrope.variable} ${hebrew.variable} ${cormorant.variable} font-sans antialiased`}>
+        {isStaging() && (
+          <>
+            <meta name="robots" content="noindex, nofollow" />
+            <div className="sticky top-0 z-[100] bg-[#b4542f] px-4 py-1.5 text-center text-[13px] font-semibold text-white">
+              Тестовая версия сайта: отдельная тестовая база, настоящих заявок, учеников и оплат здесь нет
+            </div>
+          </>
+        )}
         {children}
         <PawTrail />
         <Toaster position="top-right" theme="dark" toastOptions={{ className: "!rounded-2xl !border !border-[rgba(246,230,204,0.2)] !bg-[#0b3c40] !text-[#fff5e5]" }} />
