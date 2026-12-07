@@ -99,7 +99,7 @@ model TeacherProfile {
   telegram     String?
   whatsapp     String?
   website      String?
-  /// Not used: the lesson-link button was removed (the teacher sends links herself). Kept so the column is not dropped
+  /// The teacher's one permanent lesson link (Zoom/Meet): students see «Перейти на урок» 15 minutes before a lesson
   meetLink     String?
   pricePerHour Decimal? @db.Decimal(10, 2)
   currency     String   @default("ILS")
@@ -186,8 +186,8 @@ model StudentProfile {
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
-  user              User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
-  teacher           TeacherProfile       @relation(fields: [teacherId], references: [id])
+  user              User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teacher           TeacherProfile         @relation(fields: [teacherId], references: [id])
   diagnostics       DiagnosticSession[]
   enrollments       Enrollment[]
   studyPrograms     StudyProgram[]
@@ -195,7 +195,8 @@ model StudentProfile {
   homeworks         HomeworkAssignment[]
   flashcardProgress FlashcardProgress[]
   calendarEvents    CalendarEvent[]
-  notes             Note[]               @relation("StudentNotes")
+  lessonFeedback    LessonFeedback[]
+  notes             Note[]                 @relation("StudentNotes")
   progressRecords   ProgressRecord[]
   aiRecommendations AiRecommendation[]
   kidsProgress      KidsProgress[]
@@ -763,9 +764,9 @@ model HomeworkAssignment {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
-  student    StudentProfile      @relation(fields: [studentId], references: [id])
-  lesson     Lesson?             @relation(fields: [lessonId], references: [id])
-  submission HomeworkSubmission?
+  student     StudentProfile      @relation(fields: [studentId], references: [id])
+  lesson      Lesson?             @relation(fields: [lessonId], references: [id])
+  submission  HomeworkSubmission?
   /// Photos, files and voice recordings the student sent with the answer
   attachments Attachment[]
 
@@ -804,31 +805,47 @@ enum EventStatus {
 }
 
 model CalendarEvent {
-  id            String      @id @default(cuid())
-  studentId     String
-  lessonId      String?
-  title         String
-  type          EventType   @default(LESSON)
-  status        EventStatus @default(SCHEDULED)
-  startAt       DateTime
-  endAt         DateTime
-  timezone      String      @default("Asia/Jerusalem")
-  isRecurring   Boolean     @default(false)
-  recurRule     String?
-  teacherNote   String?     @db.Text
-  studentNote   String?     @db.Text
-  googleEventId String?
+  id             String      @id @default(cuid())
+  studentId      String
+  lessonId       String?
+  title          String
+  type           EventType   @default(LESSON)
+  status         EventStatus @default(SCHEDULED)
+  startAt        DateTime
+  endAt          DateTime
+  timezone       String      @default("Asia/Jerusalem")
+  isRecurring    Boolean     @default(false)
+  recurRule      String?
+  teacherNote    String?     @db.Text
+  studentNote    String?     @db.Text
+  googleEventId  String?
   /// Not used: the lesson-link button was removed. Kept so the column is not dropped
-  meetLink      String?
+  meetLink       String?
   /// When the Telegram reminder before the lesson went out
   reminderSentAt DateTime?
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
 
-  student StudentProfile @relation(fields: [studentId], references: [id])
+  student  StudentProfile  @relation(fields: [studentId], references: [id])
+  feedback LessonFeedback?
 
   @@index([studentId])
   @@index([startAt])
+}
+
+/// The student's rating of a lesson that took place: 1–5 stars and an optional comment, seen only by the teacher
+model LessonFeedback {
+  id        String   @id @default(cuid())
+  eventId   String   @unique
+  studentId String
+  stars     Int
+  comment   String?  @db.Text
+  createdAt DateTime @default(now())
+
+  event   CalendarEvent  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
 }
 
 // ─── Заметки ─────────────────────────────────────────────────────────────────
@@ -918,30 +935,30 @@ enum InquiryStatus {
 }
 
 model Inquiry {
-  id        String        @id @default(cuid())
-  name      String
+  id            String        @id @default(cuid())
+  name          String
   /// Only when the visitor chose e-mail as the way to reach them (older requests always have it)
-  email     String?
+  email         String?
   /// WhatsApp / Telegram / phone: the number or the @name, see contactMethod
-  phone     String?
+  phone         String?
   /// "whatsapp" | "telegram" | "email" | "phone"; empty on requests from the old form
   contactMethod String?
-  message   String?       @db.Text
-  level     String?
-  goals     String?       @db.Text
-  status    InquiryStatus @default(NEW)
-  note      String?       @db.Text
+  message       String?       @db.Text
+  level         String?
+  goals         String?       @db.Text
+  status        InquiryStatus @default(NEW)
+  note          String?       @db.Text
   /// Marketing: where the visitor came from (utm_source or the referring site) and the campaign
-  source      String?
-  utmMedium   String?
-  utmCampaign String?
+  source        String?
+  utmMedium     String?
+  utmCampaign   String?
   /// Funnel stage: NEW → CONTACTED → TRIAL_BOOKED → TRIAL_DONE → STUDENT, or LOST
-  stage       String?
-  trialAt     DateTime?
+  stage         String?
+  trialAt       DateTime?
   /// The owner was reminded about an unanswered request
-  remindedAt  DateTime?
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
+  remindedAt    DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
   @@index([status])
   @@index([createdAt])
@@ -1150,7 +1167,7 @@ model Message {
   readAt      DateTime?
   createdAt   DateTime  @default(now())
 
-  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  student     StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
   attachments Attachment[]
 
   @@index([studentId, createdAt])
@@ -1272,7 +1289,6 @@ model Attachment {
   @@index([homeworkId])
 }
 
-
 // ─── Маркетинг (Studio Lex Ivrit — AI Marketing) ─────────────────────────────
 // Only the owner sees it. Nothing here is fictitious: every row is a real post, place, request or run.
 
@@ -1357,55 +1373,55 @@ model Prospect {
 
 /// A free place to tell about the studio: group, board, catalogue
 model PromoVenue {
-  id            String    @id @default(cuid())
-  name          String
-  url           String    @unique
+  id              String    @id @default(cuid())
+  name            String
+  url             String    @unique
   /// facebook_group | telegram | city | forum | board | catalog | olim | parents | tutors | partner
-  category      String
-  language      String?
-  geo           String?
-  topic         String?
-  rules         String?   @db.Text
+  category        String
+  language        String?
+  geo             String?
+  topic           String?
+  rules           String?   @db.Text
   /// FREE | UNCONFIRMED | PAID
-  cost          String    @default("UNCONFIRMED")
+  cost            String    @default("UNCONFIRMED")
   /// Not more often than once in N days — only from the venue's own rules; null = unknown (never guessed)
-  minDaysApart  Int?
+  minDaysApart    Int?
   /// Who reads it (olim, parents, a city…)
-  audience      String?
+  audience        String?
   /// Where the ad is submitted, when it differs from the venue's main page
-  postUrl       String?
+  postUrl         String?
   /// From the venue's rules; null = the rules say nothing
-  linksAllowed  Boolean?
-  adsAllowed    Boolean?
-  needsApproval Boolean?
+  linksAllowed    Boolean?
+  adsAllowed      Boolean?
+  needsApproval   Boolean?
   /// CONFIRMED — rules read on the venue itself; NEEDS_CHECK — «Требуется проверка»
-  rulesStatus   String    @default("NEEDS_CHECK")
+  rulesStatus     String    @default("NEEDS_CHECK")
   /// Where the rules were read (a link or «описание группы»)
-  rulesSource   String?
-  rulesCheckedAt DateTime?
+  rulesSource     String?
+  rulesCheckedAt  DateTime?
   /// A profile or a catalogue entry: placed once, then only updated
-  oneTime       Boolean   @default(false)
+  oneTime         Boolean   @default(false)
   /// Days of the week when ads are allowed (0 = Sunday); empty = any day
-  allowedWeekdays Int[]   @default([])
-  postponedUntil DateTime?
+  allowedWeekdays Int[]     @default([])
+  postponedUntil  DateTime?
   /// 1 — high, 2 — medium, 3 — low
-  priority      Int       @default(2)
-  excludedReason String?
+  priority        Int       @default(2)
+  excludedReason  String?
   /// utm_source of the link in the ad: requests from this venue are counted by it
-  utmKey        String?   @unique
+  utmKey          String?   @unique
   /// OK | BROKEN | SKIPPED, from the weekly link check
-  linkStatus    String?
-  linkCheckedAt DateTime?
+  linkStatus      String?
+  linkCheckedAt   DateTime?
   /// Where the system found this venue (the catalogue page), for venues added automatically
-  discoveredFrom String?
-  lastCheckedAt DateTime?
-  lastPostedAt  DateTime?
-  leads         Int       @default(0)
-  adText        String?   @db.Text
-  note          String?   @db.Text
-  active        Boolean   @default(true)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  discoveredFrom  String?
+  lastCheckedAt   DateTime?
+  lastPostedAt    DateTime?
+  leads           Int       @default(0)
+  adText          String?   @db.Text
+  note            String?   @db.Text
+  active          Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 }
 
 /// A possible partner with an overlapping audience

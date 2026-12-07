@@ -3,6 +3,7 @@
 import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { revalidatePath } from "next/cache"
+import { isLessonLink } from "@/lib/lesson-ticket"
 
 // ─── Enrollments ──────────────────────────────────────────────────────────────
 
@@ -70,6 +71,11 @@ export async function updateTeacherProfile(teacherId: string, formData: FormData
   const telegram = (formData.get("telegram") as string | null)?.trim() || null
   const whatsapp = (formData.get("whatsapp") as string | null)?.trim() || null
   const website = (formData.get("website") as string | null)?.trim() || null
+  const meetLink = (formData.get("meetLink") as string | null)?.trim() || null
+  // Students open it with one click, so only a real https address is accepted
+  if (meetLink && !isLessonLink(meetLink)) {
+    return { success: false as const, error: "Ссылка на урок должна начинаться с https://" }
+  }
   const bio = (formData.get("bio") as string | null)?.trim() || null
   const timezone = (formData.get("timezone") as string | null) ?? "Asia/Jerusalem"
   const currency = (formData.get("currency") as string | null) ?? "ILS"
@@ -77,7 +83,7 @@ export async function updateTeacherProfile(teacherId: string, formData: FormData
   try {
     await db.teacherProfile.update({
       where: { id: teacherId, userId: session.user.id },
-      data: { phone, telegram, whatsapp, website, bio, timezone, currency },
+      data: { phone, telegram, whatsapp, website, meetLink, bio, timezone, currency },
     })
     revalidatePath("/teacher/settings/profile")
     return { success: true as const }

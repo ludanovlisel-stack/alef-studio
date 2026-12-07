@@ -2,6 +2,8 @@ import { db } from "@/server/db"
 import { closedLabel, studentLessonAccess } from "@/server/services/lesson-access"
 import type { StudentHomeData } from "@/components/dashboard/StudentHome"
 import { getBotToken } from "@/lib/telegram"
+import { BOOKING } from "@/server/services/booking"
+import { FEEDBACK_DAYS } from "@/lib/lesson-ticket"
 
 const dateFmt = (d: Date) => d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" })
 
@@ -36,7 +38,8 @@ export async function loadStudentHome(userId: string): Promise<{ redirect: strin
         take: 8,
       },
       calendarEvents: {
-        where: { status: "SCHEDULED", startAt: { gte: now } },
+        // A lesson that is on right now still counts: the card keeps the «Перейти на урок» button until the end
+        where: { status: "SCHEDULED", endAt: { gte: now } },
         orderBy: { startAt: "asc" },
         take: 1,
       },
@@ -64,10 +67,10 @@ export async function loadStudentHome(userId: string): Promise<{ redirect: strin
   })
   if (!completedDiag) return { redirect: "/student/diagnostic" }
 
-  const [teacher, reviewed, notes, cardsTotal, homeworkDone] = await Promise.all([
+  const [teacher, reviewed, notes, cardsTotal, homeworkDone, toRate] = await Promise.all([
     db.teacherProfile.findUnique({
       where: { id: student.teacherId },
-      select: { phone: true, telegram: true, whatsapp: true, user: { select: { name: true } } },
+      select: { phone: true, telegram: true, whatsapp: true, meetLink: true, user: { select: { name: true } } },
     }),
     db.homeworkAssignment.findMany({
       where: { studentId: student.id, status: "REVIEWED", feedback: { not: null } },
@@ -87,6 +90,18 @@ export async function loadStudentHome(userId: string): Promise<{ redirect: strin
     }),
     db.flashcardProgress.count({ where: { studentId: student.id } }),
     db.homeworkAssignment.count({ where: { studentId: student.id, status: { in: ["SUBMITTED", "REVIEWED"] } } }),
+    // The latest lesson that took place in the last week and is not rated yet
+    db.calendarEvent.findFirst({
+      where: {
+        studentId: student.id,
+        status: { not: "CANCELLED" },
+        type: { in: ["LESSON", "MAKEUP", "TRIAL"] },
+        endAt: { lte: now, gte: new Date(now.getTime() - FEEDBACK_DAYS * 86_400_000) },
+        feedback: { is: null },
+      },
+      orderBy: { endAt: "desc" },
+      select: { id: true, title: true, startAt: true },
+    }),
   ])
 
   const lessons = student.lessonAssignments
@@ -129,7 +144,17 @@ export async function loadStudentHome(userId: string): Promise<{ redirect: strin
         : null,
       completedLessons: completed,
       totalLessons: lessons.length,
-      nextEvent: nextEvent ? { iso: nextEvent.startAt.toISOString(), title: nextEvent.title } : null,
+      nextEvent: nextEvent
+        ? {
+            id: nextEvent.id,
+            iso: nextEvent.startAt.toISOString(),
+            endIso: nextEvent.endAt.toISOString(),
+            title: nextEvent.title,
+            joinUrl: teacher?.meetLink ?? null,
+            cancelHours: BOOKING.cancelHours,
+          }
+        : null,
+      rateLesson: toRate ? { eventId: toRate.id, title: toRate.title, iso: toRate.startAt.toISOString() } : null,
       askTelegram,
       homeworkOpen: student.homeworks.length,
       homeworkNextDue: student.homeworks.find((h) => h.dueDate)?.dueDate?.toISOString() ?? null,

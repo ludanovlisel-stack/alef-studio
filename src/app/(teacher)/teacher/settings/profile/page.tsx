@@ -38,6 +38,7 @@ export default async function TeacherProfilePage() {
           telegram: teacher.telegram ?? "",
           whatsapp: teacher.whatsapp ?? "",
           website: teacher.website ?? "",
+          meetLink: teacher.meetLink ?? "",
           bio: teacher.bio ?? "",
           timezone: teacher.timezone,
           currency: teacher.currency,

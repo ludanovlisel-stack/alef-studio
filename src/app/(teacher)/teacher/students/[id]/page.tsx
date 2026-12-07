@@ -66,6 +66,11 @@ export default async function StudentProfilePage({ params }: Props) {
           take: 5,
           include: { lesson: { select: { titleRu: true } } },
         },
+        lessonFeedback: {
+          orderBy: { createdAt: "desc" },
+          take: 10,
+          select: { id: true, stars: true, comment: true, event: { select: { title: true, startAt: true } } },
+        },
         enrollments: {
           include: {
             course: { select: { id: true, titleRu: true, level: true, _count: { select: { lessons: true } } } },
@@ -245,6 +250,34 @@ export default async function StudentProfilePage({ params }: Props) {
             }}
           />
         </div>
+      </div>
+
+      {/* Lesson ratings: what the student said after the lessons, seen only by the teacher */}
+      <div className="bg-card border rounded-xl p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-sm font-semibold text-foreground">⭐ Оценки уроков</h2>
+          {student.lessonFeedback.length > 0 && (
+            <span className="text-xs text-muted-foreground">
+              Средняя: {(student.lessonFeedback.reduce((a, f) => a + f.stars, 0) / student.lessonFeedback.length).toFixed(1)} из 5
+              {student.lessonFeedback.length === 10 ? " (последние 10)" : ""}
+            </span>
+          )}
+        </div>
+        {student.lessonFeedback.length ? (
+          <ul className="mt-3 divide-y">
+            {student.lessonFeedback.map((f) => (
+              <li key={f.id} className="py-2.5">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
+                  <span className="text-amber-500 tracking-wider" aria-label={`${f.stars} из 5`}>{"★".repeat(f.stars)}<span className="text-muted-foreground/40">{"★".repeat(5 - f.stars)}</span></span>
+                  <span className="text-muted-foreground">{formatDate(f.event.startAt)} · {f.event.title}</span>
+                </div>
+                {f.comment && <p className="mt-1 text-sm text-foreground whitespace-pre-line break-words">{f.comment}</p>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-muted-foreground">Ученик ещё не оценивал уроки. После урока в его кабинете появится вопрос «Как прошёл урок?».</p>
+        )}
       </div>
 
       {/* Password reset */}

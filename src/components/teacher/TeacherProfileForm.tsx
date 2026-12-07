@@ -15,6 +15,7 @@ interface Props {
     telegram: string
     whatsapp: string
     website: string
+    meetLink: string
     bio: string
     timezone: string
     currency: string
@@ -47,6 +48,11 @@ export default function TeacherProfileForm({ teacherId, initialData }: Props) {
       <div>
         <Label htmlFor="whatsapp">WhatsApp</Label>
         <Input id="whatsapp" name="whatsapp" defaultValue={initialData.whatsapp} className="mt-1.5" placeholder="+972 50 000 0000" />
+      </div>
+      <div>
+        <Label htmlFor="meetLink">Постоянная ссылка на урок</Label>
+        <Input id="meetLink" name="meetLink" type="url" defaultValue={initialData.meetLink} className="mt-1.5" placeholder="https://zoom.us/j/... или https://meet.google.com/..." />
+        <p className="mt-1.5 text-xs text-muted-foreground">Zoom или Google Meet. Ученик увидит кнопку «Перейти на урок» за 15 минут до начала. Оставьте пустым — кнопки не будет.</p>
       </div>
       <div>
         <Label htmlFor="website">Сайт</Label>

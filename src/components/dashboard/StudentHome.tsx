@@ -11,6 +11,8 @@ import {
   FeedbackPanel, PlaylistPanel,
   type FeedbackItem, type NoteItem, type PlaylistHomework, type PlaylistLesson, type TeacherContact,
 } from "./StudentBento"
+import { LessonTicket, type TicketEvent } from "./LessonTicket"
+import { RateLesson } from "./RateLesson"
 
 export interface StudentHomeData {
   firstName: string
@@ -26,7 +28,9 @@ export interface StudentHomeData {
   } | null
   completedLessons: number
   totalLessons: number
-  nextEvent: { iso: string; title: string } | null
+  nextEvent: TicketEvent | null
+  /** The latest lesson of the past week the student has not rated yet */
+  rateLesson: { eventId: string; title: string; iso: string } | null
   /** Telegram is not connected: lesson reminders would reach nobody */
   askTelegram: boolean
   homeworkOpen: number
@@ -128,6 +132,9 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
         </Link>
       </div>
 
+      {data.rateLesson && <RateLesson lesson={data.rateLesson} />}
+      {data.nextEvent && <LessonTicket event={data.nextEvent} teacherName={data.teacher?.name ?? null} />}
+
       {data.askTelegram && (
         <div className="lx-glass lx-rim mt-4 flex flex-col gap-3 rounded-3xl p-5 sm:flex-row sm:items-center">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-lx-sand/15 text-lx-sand">
@@ -145,7 +152,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
 
       {/* Four quick panels */}
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Tile icon={CalendarDays} title="Следующий урок" href="/student/calendar">
+        <Tile icon={CalendarDays} title="Календарь" href="/student/calendar">
           {data.nextEvent ? (
             <>
               <span className="block truncate">{data.nextEvent.title}</span>
