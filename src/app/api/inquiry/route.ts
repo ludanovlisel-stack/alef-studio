@@ -30,10 +30,11 @@ export async function POST(req: NextRequest) {
     const rawMethod = formData.get("contactMethod");
     if (isContactMethod(rawMethod)) {
       method = rawMethod;
-      contact = cleanContact(method, text(formData.get("contact"), 120));
+      // Read a little more than the 120 allowed, so cleanContact rejects a too-long contact instead of saving a cut one
+      contact = cleanContact(method, text(formData.get("contact"), 200));
     } else {
       method = "email";
-      contact = cleanContact("email", text(formData.get("email"), 120));
+      contact = cleanContact("email", text(formData.get("email"), 200));
     }
     if (!name || !contact) return back(req, "error=validation");
 
