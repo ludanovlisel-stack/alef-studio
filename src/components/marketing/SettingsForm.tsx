@@ -6,8 +6,9 @@ import { Lock } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { updateMarketingSettings } from "@/server/actions/marketing"
 import type { MarketingSettings } from "@/lib/marketing"
+import { fieldClass } from "@/components/ui/input"
 
-const field = "w-full border rounded-lg px-3 py-2 text-sm bg-background"
+const field = `${fieldClass} py-2.5`
 
 const MODES = [
   { key: "manual", label: "Ручной", hint: "ИИ только предлагает, когда вы попросите. Ничего не делается само." },

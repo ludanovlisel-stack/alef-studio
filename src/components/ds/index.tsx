@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useId } from "react"
 import { ChevronRight, Search, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Tabs } from "@/components/ui/tabs"
 
 /* ---------- Buttons ---------- */
 
@@ -18,7 +19,7 @@ export function IconButton({
   className?: string
 }) {
   const cls = cn(
-    "ds-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ink/40",
+    "ds-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full",
     tone === "dark" && "bg-ink text-white hover:bg-ink-hover",
     tone === "light" && "bg-surface text-ink hover:bg-white/80",
     tone === "ghost" && "text-ink-2 hover:bg-surface hover:text-ink",
@@ -57,7 +58,7 @@ export function FilterChip({ active, onClick, children }: { active: boolean; onC
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "ds-press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium",
+        "ds-press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-small font-medium",
         active ? "bg-ink text-white" : "border border-line text-ink-2 hover:border-ink-3 hover:text-ink",
       )}
     >
@@ -66,33 +67,17 @@ export function FilterChip({ active, onClick, children }: { active: boolean; onC
   )
 }
 
+/** Kept for existing pages: the design-system Tabs under the old name */
 export function SegmentedControl<T extends string>({
-  options, value, onChange, tone = "nested",
+  options, value, onChange, label = "Раздел",
 }: {
   options: Array<{ value: T; label: string }>
   value: T
   onChange: (v: T) => void
+  label?: string
   tone?: "nested" | "neutral"
 }) {
-  return (
-    <div role="tablist" className="flex gap-1.5 overflow-x-auto no-scrollbar">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="tab"
-          aria-selected={value === o.value}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            "ds-press h-9 shrink-0 rounded-full px-4 text-[13px] font-medium",
-            value === o.value ? "bg-ink text-white" : tone === "nested" ? "bg-nested text-ink hover:bg-white/70" : "bg-neutral-soft text-ink hover:bg-line",
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  )
+  return <Tabs options={options} value={value} onChange={onChange} label={label} />
 }
 
 /* ---------- Panels ---------- */
@@ -117,8 +102,8 @@ export function EmptyState({ icon: Icon, title, text, action }: { icon: LucideIc
       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-neutral-soft text-ink-2">
         <Icon className="h-5 w-5" strokeWidth={1.75} />
       </span>
-      <p className="text-sm font-medium text-ink">{title}</p>
-      {text && <p className="max-w-xs text-xs text-ink-2">{text}</p>}
+      <p className="text-body font-semibold text-ink">{title}</p>
+      {text && <p className="max-w-xs text-small text-ink-2">{text}</p>}
       {action}
     </div>
   )

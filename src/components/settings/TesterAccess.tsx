@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { FlaskConical, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { closeTesterAccess, saveTesterAccess } from "@/server/actions/tester"
+import { fieldClass } from "@/components/ui/input"
 
 /** «Доступ для тестировщика»: the teacher types the tester's email and password herself */
 export function TesterAccess({ current }: { current: { email: string; active: boolean } | null }) {
@@ -35,7 +36,7 @@ export function TesterAccess({ current }: { current: { email: string; active: bo
     })
   }
 
-  const field = "w-full border rounded-lg px-3 py-2 text-sm bg-background"
+  const field = `${fieldClass} py-2.5`
 
   return (
     <section className="mt-8 p-5 bg-card border border-border rounded-xl space-y-4">

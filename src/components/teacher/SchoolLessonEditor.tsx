@@ -8,11 +8,12 @@ import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { BAGRUT_TRACKS, bagrutTopicsFor, GRADE_LETTERS, GRADE_TOPICS, type BagrutTrack } from "@/lib/school-curriculum"
 import type { SchoolContent, SchoolTask } from "@/lib/school-lessons"
+import { fieldClass } from "@/components/ui/input"
 import {
   deleteSchoolLesson, generateSchoolLessonDraft, saveSchoolLesson, setSchoolLessonActive, setStudentSchool,
 } from "@/server/actions/school-lessons"
 
-const field = "w-full rounded-[12px] border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-ink-3"
+const field = `${fieldClass} py-2.5`
 const he = cn(field, "font-hebrew text-[17px]")
 
 /* ---------- Student page: grade at school and the bagrut ---------- */

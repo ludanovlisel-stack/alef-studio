@@ -10,6 +10,7 @@ import {
   setDiagnosticQuestionActive,
 } from "@/server/actions/diagnostic-teacher"
 import { DIAG_PASS, DIAG_SECTIONS, sectionOf, type DiagSection } from "@/lib/diagnostic-format"
+import { fieldClass } from "@/components/ui/input"
 
 type Kind = "choice" | "fill" | "writing"
 
@@ -218,7 +219,7 @@ export function DiagnosticQuestionsEditor({ levels, questions, readOnly }: {
     })
   }
 
-  const field = "w-full border rounded-lg px-3 py-2 text-sm bg-background"
+  const field = `${fieldClass} py-2.5`
   const chip = (on: boolean) => `rounded-full border px-3 py-1 text-xs ${on ? "lx-btn-sand border-transparent" : "lx-btn-ghost"}`
 
   const form = (

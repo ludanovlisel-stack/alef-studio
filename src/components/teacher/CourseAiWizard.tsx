@@ -7,9 +7,10 @@ import { toast } from "sonner"
 import { cn, getLevelLabel } from "@/lib/utils"
 import type { CoursePlan } from "@/server/services/lesson-builder"
 import { createCourseAction, planCourseAction } from "@/server/actions/course-ai"
+import { fieldClass } from "@/components/ui/input"
 
 const LEVELS = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"]
-const field = "w-full rounded-[12px] border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-ink-3"
+const field = `${fieldClass} py-2.5`
 
 /** Level → AI syllabus → the teacher edits it → lessons are written in the background */
 export function CourseAiWizard() {

@@ -10,6 +10,7 @@ import {
 } from "@/server/actions/marketing"
 import { AUDIENCES, CATEGORIES, EDITABLE_POST, PLATFORMS, POST_STATUS_LABEL, type PostStatus } from "@/lib/marketing"
 import { israelDateTime, israelIso, israelLocalInput } from "@/lib/israel-time"
+import { fieldClass } from "@/components/ui/input"
 
 export interface PostItem {
   id: string
@@ -49,7 +50,7 @@ const STATUS_CLASS: Record<string, string> = {
   CANCELLED: "bg-gray-100 text-gray-500 border-gray-200",
 }
 
-const field = "w-full border rounded-lg px-3 py-2 text-sm bg-background"
+const field = `${fieldClass} py-2.5`
 const platformLabel = (k: string) => PLATFORMS.find((p) => p.key === k)?.label ?? k
 
 export function PostsBoard({ posts, venues, aiReady }: { posts: PostItem[]; venues: Array<{ id: string; name: string }>; aiReady: boolean }) {

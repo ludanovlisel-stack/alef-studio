@@ -11,8 +11,10 @@ import {
   setStudentYaelPrep, setYaelTestActive, updateYaelEssayTopic, updateYaelPassage, updateYaelQuestion,
 } from "@/server/actions/yael"
 import { YaelPassage } from "@/components/yael/YaelPassage"
+import { fieldClass } from "@/components/ui/input"
+import { Switch } from "@/components/ui/switch"
 
-const field = "w-full rounded-[12px] border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-ink-3"
+const field = `${fieldClass} py-2.5`
 const MARKS = ["(1)", "(2)", "(3)", "(4)"]
 
 /* ---------- Student page: preparing for YAEL ---------- */
@@ -21,18 +23,15 @@ export function YaelPrepToggle({ studentId, on: initial }: { studentId: string; 
   const [on, setOn] = useState(initial)
   const [pending, start] = useTransition()
   return (
-    <button type="button" role="switch" aria-checked={on} disabled={pending} className="flex items-center gap-3 text-start"
-      onClick={() => start(async () => {
+    <Switch checked={on} pending={pending}
+      onCheckedChange={() => start(async () => {
         const res = await setStudentYaelPrep(studentId, !on)
         if (!res.success) { toast.error(res.error ?? "Не удалось сохранить"); return }
         setOn(!on)
         toast.success(!on ? "Ученик видит тренировочные экзамены YAEL" : "Экзамены YAEL скрыты")
       })}>
-      <span className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors", on ? "bg-emerald-500" : "bg-ink-3/40", pending && "opacity-60")}>
-        <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-[inset-inline-start]", on ? "start-[22px]" : "start-0.5")} />
-      </span>
-      <span className="text-sm font-medium text-foreground">{on ? "Да: в меню ученика есть «Экзамен YAEL»" : "Нет"}</span>
-    </button>
+      {on ? "Да: в меню ученика есть «Экзамен YAEL»" : "Нет"}
+    </Switch>
   )
 }
 

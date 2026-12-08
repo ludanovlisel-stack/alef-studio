@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils"
 import type { KidsWord } from "@/lib/kids"
 import { KIDS_LETTERS } from "@/lib/kids-letters"
 import { KidsDuplicateButton } from "@/components/teacher/KidsDuplicateButton"
+import { fieldClass } from "@/components/ui/input"
+import { Switch } from "@/components/ui/switch"
 import {
   deleteKidsLesson, generateKidsFullDraft, generateKidsPhrasesDraft, saveKidsLesson, setKidsLessonActive, setStudentKidAge, setStudentKidMode,
 } from "@/server/actions/kids"
@@ -39,12 +41,9 @@ export function KidModeToggle({ studentId, isKid, kidAge = "young" }: { studentI
   }
   return (
     <div className="space-y-3">
-      <button type="button" role="switch" aria-checked={on} onClick={toggle} disabled={pending} className="flex items-center gap-3 text-start">
-        <span className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors", on ? "bg-emerald-500" : "bg-ink-3/40", pending && "opacity-60")}>
-          <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-[inset-inline-start]", on ? "start-[22px]" : "start-0.5")} />
-        </span>
-        <span className="text-sm font-medium text-foreground">{on ? "Включён: ученик видит детские уроки-игры" : "Выключен: обычный кабинет"}</span>
-      </button>
+      <Switch checked={on} onCheckedChange={() => toggle()} pending={pending}>
+        {on ? "Включён: ученик видит детские уроки-игры" : "Выключен: обычный кабинет"}
+      </Switch>
       {on && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-muted-foreground">Возраст:</span>
@@ -104,7 +103,7 @@ interface Initial {
   isActive: boolean
 }
 
-const field = "w-full rounded-[14px] border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-ink-3"
+const field = `${fieldClass} py-2.5`
 const emptyWord = (): KidsWord => ({ he: "", translit: "", ru: "", emoji: "" })
 
 export function KidsLessonEditor({ initial }: { initial: Initial }) {

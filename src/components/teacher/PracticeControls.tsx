@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 import { deleteExercise } from "@/server/actions/exercises"
 import { setPracticeAuto, setPracticeTaskActive } from "@/server/actions/practice"
 import { setReadingTextActive } from "@/server/actions/reading"
+import { Switch } from "@/components/ui/switch"
 
 export function PracticeAutoToggle({ section, enabled }: { section: string; enabled: boolean }) {
   const [pending, start] = useTransition()
@@ -23,27 +24,9 @@ export function PracticeAutoToggle({ section, enabled }: { section: string; enab
   }
 
   return (
-    <label className="flex cursor-pointer items-center gap-3">
-      <button
-        type="button"
-        role="switch"
-        aria-checked={enabled}
-        onClick={toggle}
-        disabled={pending}
-        className={cn(
-          "relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-60",
-          enabled ? "bg-ink" : "bg-ink-3/40",
-        )}
-      >
-        <span className={cn(
-          "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-[inset-inline-start]",
-          enabled ? "start-[22px]" : "start-0.5",
-        )} />
-      </button>
-      <span className="text-sm font-medium text-ink">
-        Автоматические задания {enabled ? "включены" : "выключены"}
-      </span>
-    </label>
+    <Switch checked={enabled} onCheckedChange={() => toggle()} pending={pending}>
+      Автоматические задания {enabled ? "включены" : "выключены"}
+    </Switch>
   )
 }
 

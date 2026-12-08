@@ -6,6 +6,7 @@ import { Copy, ExternalLink, Sparkles, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { addProspect, draftProspectReply, importProspects, updateProspect } from "@/server/actions/marketing"
 import { PROSPECT_STATUSES, PROSPECT_STATUS_LABEL, type ProspectStatus } from "@/lib/marketing"
+import { fieldClass } from "@/components/ui/input"
 
 export interface ProspectItem {
   id: string
@@ -21,7 +22,7 @@ export interface ProspectItem {
   createdAt: string
 }
 
-const field = "w-full border rounded-lg px-3 py-2 text-sm bg-background"
+const field = `${fieldClass} py-2.5`
 const date = new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Jerusalem", day: "numeric", month: "short", year: "numeric" })
 const OPEN: ProspectStatus[] = ["NEW", "FITS", "REPLY_READY", "REPLIED", "ANSWERED", "TRIAL"]
 

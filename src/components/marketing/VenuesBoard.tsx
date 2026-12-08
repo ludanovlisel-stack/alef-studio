@@ -10,6 +10,7 @@ import {
 import { VENUE_CATEGORIES, hasHebrew } from "@/lib/marketing"
 import { VENUE_STATE_LABEL, WEEKDAY_LABEL, type VenueState } from "@/lib/marketing-venues"
 import { israelDateTime } from "@/lib/israel-time"
+import { fieldClass } from "@/components/ui/input"
 
 export interface VenueItem {
   id: string
@@ -46,7 +47,7 @@ export interface VenueItem {
   discoveredFrom: string | null
 }
 
-const field = "w-full border rounded-lg px-3 py-2 text-sm bg-background"
+const field = `${fieldClass} py-2.5`
 const day = new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Jerusalem", day: "numeric", month: "long", year: "numeric" })
 const catLabel = (k: string) => VENUE_CATEGORIES.find((c) => c.key === k)?.label ?? k
 const yesNo = (v: boolean | null) => (v === true ? "да" : v === false ? "нет" : "не указано")

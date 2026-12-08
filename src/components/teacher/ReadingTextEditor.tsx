@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { cn, getLevelLabel, HEBREW_LEVELS } from "@/lib/utils"
 import type { ReadingQuestion, ReadingSentence } from "@/lib/reading"
 import { deleteReadingText, generateReadingDraft, saveReadingText } from "@/server/actions/reading"
+import { fieldClass } from "@/components/ui/input"
 
 interface Initial {
   id?: string
@@ -20,7 +21,7 @@ interface Initial {
 }
 
 const BACK = "/teacher/practice?section=reading"
-const field = "w-full rounded-[14px] border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-ink-3"
+const field = `${fieldClass} py-2.5`
 const emptySentence = (): ReadingSentence => ({ he: "", translit: "", ru: "" })
 const emptyQuestion = (): ReadingQuestion => ({ question: "", options: ["", "", ""], answer: "" })
 

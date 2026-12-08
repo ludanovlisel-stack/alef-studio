@@ -9,8 +9,9 @@ import { cn } from "@/lib/utils"
 import { BLANK, type MissionContent } from "@/lib/missions"
 import { deleteMission, generateMissionDraft, saveMission, setMissionActive } from "@/server/actions/missions"
 import { KidsDuplicateButton } from "@/components/teacher/KidsDuplicateButton"
+import { fieldClass } from "@/components/ui/input"
 
-const field = "w-full rounded-[12px] border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-ink-3"
+const field = `${fieldClass} py-2.5`
 const he = cn(field, "font-hebrew text-[17px]")
 
 /* ---------- List actions on the kids page ---------- */

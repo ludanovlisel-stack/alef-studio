@@ -211,6 +211,18 @@
   * {
     border-color: hsl(var(--border));
   }
+  /* Touch screens: fields default to 16px, so iOS does not zoom the page when one is focused */
+  @media (pointer: coarse) {
+    input, textarea, select {
+      font-size: 16px;
+    }
+  }
+}
+/* …and fields that ask for a smaller size get 16px there too (a larger size is left alone) */
+@media (pointer: coarse) {
+  :is(input, textarea, select):is(.text-xs, .text-sm, .text-small, .text-label, [class*="text-[11"], [class*="text-[12"], [class*="text-[13"], [class*="text-[14"], [class*="text-[15"]) {
+    font-size: 16px;
+  }
 }
 
 html {
@@ -360,7 +372,7 @@ select option {
 }
 
 .ds-press {
-  transition: transform 120ms var(--ds-ease), background-color 140ms var(--ds-ease), color 140ms var(--ds-ease), box-shadow 180ms var(--ds-ease);
+  transition: transform var(--dur-fast) var(--ds-ease), background-color var(--dur-base) var(--ds-ease), border-color var(--dur-base) var(--ds-ease), color var(--dur-base) var(--ds-ease), box-shadow var(--dur-base) var(--ds-ease), filter var(--dur-base) var(--ds-ease);
 }
 .ds-press:active {
   transform: scale(0.98);
@@ -411,7 +423,7 @@ select option {
     border: 1px solid rgba(255, 248, 234, 0.85);
     box-shadow: 0 0 0 1px rgba(223, 189, 145, 0.25), 0 6px 22px rgba(223, 189, 145, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   }
-  .lx-btn-sand:hover {
+  .lx-btn-sand:hover:not(:disabled, [aria-disabled="true"]) {
     box-shadow: 0 0 0 1px rgba(223, 189, 145, 0.4), 0 8px 28px rgba(223, 189, 145, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.8);
     filter: brightness(1.03);
   }
@@ -420,10 +432,21 @@ select option {
     color: var(--lx-text);
     border: 1px solid var(--lx-border);
   }
-  .lx-btn-ghost:hover {
+  .lx-btn-ghost:hover:not(:disabled, [aria-disabled="true"]) {
     background-color: rgba(16, 73, 75, 0.7);
     box-shadow: 0 0 16px rgba(131, 198, 190, 0.22);
   }
+}
+
+/* Disabled buttons stay flat: no glow, no press */
+.lx-btn-sand:disabled, .lx-btn-ghost:disabled,
+.lx-btn-sand[aria-disabled="true"], .lx-btn-ghost[aria-disabled="true"] {
+  box-shadow: none;
+  filter: none;
+  cursor: not-allowed;
+}
+.ds-press:disabled:active {
+  transform: none;
 }
 
 /* Sand buttons always carry dark text, whatever text colour the page asked for */
