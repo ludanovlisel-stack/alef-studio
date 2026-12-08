@@ -16,7 +16,7 @@ export function ResetStudentPasswordForm({ studentId }: { studentId: string }) {
     startTransition(async () => {
       const result = await resetStudentPassword(studentId, password)
       if (result.success) {
-        toast.success("Пароль изменён")
+        toast.success("Пароль изменён. Ученик вышел из кабинета везде, Telegram у него отвязан — пусть подключит заново")
         setPassword("")
         setOpen(false)
       } else {
@@ -39,7 +39,7 @@ export function ResetStudentPasswordForm({ studentId }: { studentId: string }) {
 
   return (
     <div className="mt-3 space-y-3 border-t pt-3">
-      <p className="text-xs text-muted-foreground">Введите новый пароль — не менее {PASSWORD_MIN} символов</p>
+      <p className="text-xs text-muted-foreground">Введите новый пароль — не менее {PASSWORD_MIN} символов. Ученик выйдет из кабинета на всех устройствах, а его Telegram отвяжется.</p>
       <div className="flex gap-2">
         <div className="relative flex-1">
           <input

@@ -9,6 +9,7 @@ export const BOOKING = {
   horizonDays: 21, // how far ahead students can book
   minNoticeHours: 12, // no booking for the next 12 hours
   cancelHours: 24, // a student may cancel up to 24 hours before
+  maxUpcoming: 4, // future lessons one student may hold booked at a time
 }
 
 // ── Time zones without a library: the teacher's wall clock ↔ UTC ────────────────

@@ -234,11 +234,17 @@ export async function resetStudentPassword(studentId: string, newPassword: strin
   if (!student) return { success: false, error: "Ученик не найден" };
 
   const hashedPassword = await bcrypt.hash(newPassword, 12);
-  await db.user.update({
-    where: { id: student.userId },
-    // Signs the student out everywhere: whoever knew the old password loses access at once
-    data: { hashedPassword, sessionVersion: { increment: 1 } },
-  });
+  await db.$transaction([
+    db.user.update({
+      where: { id: student.userId },
+      // Signs the student out everywhere: whoever knew the old password loses access at once
+      data: { hashedPassword, sessionVersion: { increment: 1 } },
+    }),
+    // Whoever may have made this cabinet in someone else's name also loses the Telegram tie and the reset
+    // links already sent there; the real student connects Telegram again in one step
+    db.telegramLink.deleteMany({ where: { userId: student.userId } }),
+    db.passwordReset.deleteMany({ where: { userId: student.userId } }),
+  ]);
 
   revalidatePath(`/teacher/students/${studentId}`);
   return { success: true };

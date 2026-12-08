@@ -110,6 +110,11 @@ export async function bookLesson(startIso: string) {
   const end = new Date(slot.end)
 
   const event = await db.$transaction(async (tx) => {
+    // One student does not take the whole calendar: at most BOOKING.maxUpcoming future lessons at a time.
+    // The lock makes two bookings sent at once by the same student count each other.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"booking:" + student.id}))`
+    const upcoming = await tx.calendarEvent.count({ where: { studentId: student.id, status: "SCHEDULED", endAt: { gt: new Date() } } })
+    if (upcoming >= BOOKING.maxUpcoming) return "limit" as const
     const clash = await tx.calendarEvent.findFirst({
       where: { student: { teacherId: student.teacher.id }, status: "SCHEDULED", startAt: { lt: end }, endAt: { gt: start } },
     })
@@ -118,6 +123,9 @@ export async function bookLesson(startIso: string) {
       data: { studentId: student.id, title: "Урок иврита", type: "LESSON", status: "SCHEDULED", startAt: start, endAt: end, studentNote: "Записался(-ась) через сайт" },
     })
   })
+  if (event === "limit") {
+    return { success: false as const, error: `Можно держать записанными не больше ${BOOKING.maxUpcoming} уроков вперёд. Следующий урок можно выбрать после ближайшего или напишите преподавателю` }
+  }
   if (!event) return { success: false as const, error: "Это время только что заняли — выберите другое" }
 
   // Into the teacher's Google Calendar; the booking stands even if Google is unavailable
