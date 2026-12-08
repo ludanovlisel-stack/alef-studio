@@ -9,6 +9,7 @@ import { z } from "zod"
 import { after } from "next/server"
 import { notifyUser, quote, teacherUserIdOf } from "@/server/services/notify"
 import { linkAttachments } from "@/server/services/attachments"
+import { deleteBlobFiles } from "@/server/services/student-erase"
 import { homeworkDraft, lessonsForHomework } from "@/server/services/homework-gen"
 import { homeworkExercises, type HomeworkAnswers, type HomeworkExerciseResult } from "@/lib/homework-exercises"
 import { spendAi } from "@/server/services/ai-quota"
@@ -196,7 +197,14 @@ export async function deleteHomework(homeworkId: string) {
   })
   if (!hw) return { success: false as const, error: "Не найдено" }
 
-  await db.homeworkAssignment.delete({ where: { id: homeworkId } })
+  // The student's answer and attached files go with it; an answer already sent no longer blocks the deletion
+  const files = await db.attachment.findMany({ where: { homeworkId }, select: { url: true } })
+  await db.$transaction([
+    db.attachment.deleteMany({ where: { homeworkId } }),
+    db.homeworkSubmission.deleteMany({ where: { homeworkId } }),
+    db.homeworkAssignment.delete({ where: { id: homeworkId } }),
+  ])
+  await deleteBlobFiles(files.map((f) => f.url))
   revalidatePath("/teacher/homework")
   return { success: true as const }
 }

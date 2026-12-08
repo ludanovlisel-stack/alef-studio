@@ -9,6 +9,7 @@ import { revalidatePath } from "next/cache";
 import { signImpersonationToken } from "@/lib/impersonation";
 import { currentTeacherId } from "@/server/services/demo";
 import { HEBREW_LEVELS } from "@/lib/utils";
+import { eraseStudent } from "@/server/services/student-erase";
 
 export async function generateStudentAccessToken(studentId: string) {
   const session = await auth();
@@ -207,44 +208,8 @@ export async function deleteStudent(studentId: string) {
   });
   if (!student) return { success: false, error: "Ученик не найден" };
 
-  // Delete nested records first, then parent records, then profile and user
-  await db.$transaction(async (tx) => {
-    // Delete DiagnosticAttempts (child of DiagnosticSession)
-    const diagSessions = await tx.diagnosticSession.findMany({
-      where: { studentId },
-      select: { id: true },
-    });
-    if (diagSessions.length > 0) {
-      await tx.diagnosticAttempt.deleteMany({
-        where: { sessionId: { in: diagSessions.map((s) => s.id) } },
-      });
-    }
-
-    // Delete HomeworkSubmissions (child of HomeworkAssignment)
-    const homeworks = await tx.homeworkAssignment.findMany({
-      where: { studentId },
-      select: { id: true },
-    });
-    if (homeworks.length > 0) {
-      await tx.homeworkSubmission.deleteMany({
-        where: { homeworkId: { in: homeworks.map((h) => h.id) } },
-      });
-    }
-
-    // Delete all direct relations
-    await tx.aiRecommendation.deleteMany({ where: { studentId } });
-    await tx.progressRecord.deleteMany({ where: { studentId } });
-    await tx.flashcardProgress.deleteMany({ where: { studentId } });
-    await tx.diagnosticSession.deleteMany({ where: { studentId } });
-    await tx.studyProgram.deleteMany({ where: { studentId } });
-    await tx.enrollment.deleteMany({ where: { studentId } });
-    await tx.homeworkAssignment.deleteMany({ where: { studentId } });
-    await tx.lessonAssignment.deleteMany({ where: { studentId } });
-    await tx.calendarEvent.deleteMany({ where: { studentId } });
-    await tx.note.deleteMany({ where: { studentId } });
-    await tx.studentProfile.delete({ where: { id: studentId } });
-    await tx.user.delete({ where: { id: student.userId } });
-  });
+  // Everything of the student, lessons and tests already done included, then their files
+  await eraseStudent(studentId, student.userId);
 
   revalidatePath("/teacher/students");
   return { success: true };
