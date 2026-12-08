@@ -23,7 +23,7 @@ export function HomeMobileMenu({ items }: { items: Array<{ href: string; label: 
         aria-expanded={open}
         aria-controls="home-mobile-menu"
         aria-label={open ? "Закрыть меню" : "Открыть меню разделов"}
-        className="flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(245,233,213,0.22)] bg-[rgba(12,42,38,0.6)] text-lx-text backdrop-blur"
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-lx-cream/22 bg-[rgba(12,42,38,0.6)] text-lx-text backdrop-blur"
       >
         {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>
@@ -31,14 +31,14 @@ export function HomeMobileMenu({ items }: { items: Array<{ href: string; label: 
         <nav
           id="home-mobile-menu"
           aria-label="Разделы сайта"
-          className="absolute inset-x-3 top-[calc(100%+4px)] z-50 rounded-2xl border border-[rgba(245,233,213,0.16)] bg-[rgba(12,42,38,0.97)] p-2 shadow-[0_18px_48px_rgba(0,0,0,0.5)] backdrop-blur-xl"
+          className="absolute inset-x-3 top-[calc(100%+4px)] z-50 rounded-card border border-lx-cream/16 bg-[rgba(12,42,38,0.97)] p-2 shadow-[0_18px_48px_rgba(0,0,0,0.5)] backdrop-blur-xl"
         >
           {/* The cabinet first, so a student finds it at once */}
           <Link
             href="/login"
-            className="mb-2 flex min-h-12 items-center gap-3 rounded-xl border border-[rgba(229,195,138,0.35)] bg-[rgba(229,195,138,0.08)] px-4 text-body font-medium text-lx-text hover:bg-[rgba(229,195,138,0.14)]"
+            className="mb-2 flex min-h-12 items-center gap-3 rounded-card border border-lx-sand/35 bg-lx-sand/8 px-4 text-body font-medium text-lx-text hover:bg-lx-sand/14"
           >
-            <UserRound className="h-5 w-5 shrink-0 text-[#E5C38A]" strokeWidth={1.7} aria-hidden="true" />
+            <UserRound className="h-5 w-5 shrink-0 text-lx-sand" strokeWidth={1.7} aria-hidden="true" />
             Войти в личный кабинет
           </Link>
           <ul>
@@ -47,15 +47,15 @@ export function HomeMobileMenu({ items }: { items: Array<{ href: string; label: 
                 <Link
                   href={n.href}
                   onClick={() => setOpen(false)}
-                  className="flex min-h-12 items-center rounded-xl px-4 text-body text-lx-text hover:bg-[rgba(245,233,213,0.07)]"
+                  className="flex min-h-12 items-center rounded-card px-4 text-body text-lx-text hover:bg-lx-cream/7"
                 >
                   {n.label}
                 </Link>
               </li>
             ))}
           </ul>
-          <div className="mt-2 grid gap-2 border-t border-[rgba(245,233,213,0.12)] p-2 pt-3">
-            <Link href="#contact" onClick={() => setOpen(false)} className="lx-btn-sand flex h-12 items-center justify-center rounded-full text-[15px] font-semibold">
+          <div className="mt-2 grid gap-2 border-t border-lx-cream/12 p-2 pt-3">
+            <Link href="#contact" onClick={() => setOpen(false)} className="lx-btn-sand flex h-12 items-center justify-center rounded-full text-body font-semibold">
               Бесплатное пробное занятие
             </Link>
           </div>

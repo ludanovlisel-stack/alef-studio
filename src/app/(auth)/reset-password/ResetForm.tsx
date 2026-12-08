@@ -32,12 +32,12 @@ export function ResetForm({ token }: { token: string }) {
       <div className="space-y-2">
         <Label htmlFor="password" className="text-lx-cream">Новый пароль</Label>
         <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-          required minLength={PASSWORD_MIN} autoComplete="new-password" className="h-12 text-[15px]" />
+          required minLength={PASSWORD_MIN} autoComplete="new-password" className="h-12 text-body" />
       </div>
       <div className="space-y-2">
         <Label htmlFor="repeat" className="text-lx-cream">Повторите пароль</Label>
         <Input id="repeat" type="password" value={repeat} onChange={(e) => setRepeat(e.target.value)}
-          required minLength={PASSWORD_MIN} autoComplete="new-password" className="h-12 text-[15px]" />
+          required minLength={PASSWORD_MIN} autoComplete="new-password" className="h-12 text-body" />
       </div>
       <Button type="submit" size="xl" className="w-full" loading={loading} paw>Сохранить пароль</Button>
     </form>

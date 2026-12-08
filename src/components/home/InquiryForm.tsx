@@ -2,16 +2,18 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, CircleAlert } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import { fieldClass, Select } from "@/components/ui/input"
 import { CONTACT_METHODS, cleanContact, type ContactMethod } from "@/lib/inquiry-contact"
 
 const PHONE_METHODS = new Set<ContactMethod>(["whatsapp", "phone"])
 
 const ORIGIN_FIELDS = ["utm_source", "utm_medium", "utm_campaign", "ref"] as const
 
-const field =
-  "w-full rounded-xl border border-[rgba(245,233,213,0.22)] bg-[rgba(4,28,33,0.6)] px-4 py-3 text-body text-lx-text placeholder:text-[#8fb0aa] focus:border-[rgba(229,195,138,0.75)] focus:outline-none focus:ring-2 focus:ring-[rgba(229,195,138,0.28)]"
+// The shared field look (design-system/MASTER.md), a little taller on the home page
+const field = cn(fieldClass, "h-12 text-body")
 
 /**
  * The trial-lesson request: a name and one way to reach the visitor; level and goal are optional.
@@ -61,12 +63,12 @@ export function InquiryForm() {
       {ORIGIN_FIELDS.map((k) => <input key={k} type="hidden" name={k} defaultValue="" />)}
 
       <div>
-        <label htmlFor="inq-name" className="mb-1.5 block text-small font-medium text-lx-cream">Как к вам обращаться <span className="text-[#E5C38A]">*</span></label>
+        <label htmlFor="inq-name" className="mb-1.5 block text-small font-medium text-lx-cream">Как к вам обращаться <span className="text-lx-sand">*</span></label>
         <input id="inq-name" name="name" required maxLength={100} className={field} placeholder="Имя" autoComplete="name" />
       </div>
 
       <fieldset>
-        <legend className="mb-2 block text-small font-medium text-lx-cream">Где вам удобнее получить ответ <span className="text-[#E5C38A]">*</span></legend>
+        <legend className="mb-2 block text-small font-medium text-lx-cream">Где вам удобнее получить ответ <span className="text-lx-sand">*</span></legend>
         <input type="hidden" name="contactMethod" value={method} />
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Способ связи">
           {CONTACT_METHODS.map((x) => (
@@ -84,8 +86,8 @@ export function InquiryForm() {
                 setTouched(false)
               }}
               className={cn(
-                "h-11 rounded-xl border text-[15px] transition-colors",
-                method === x.key ? "border-[#E5C38A] bg-[rgba(229,195,138,0.14)] text-lx-text" : "border-[rgba(245,233,213,0.18)] text-lx-muted hover:text-lx-text",
+                "ds-press h-11 rounded-card border text-body",
+                method === x.key ? "border-lx-sand bg-lx-sand/14 text-lx-text" : "border-lx-cream/18 text-lx-muted hover:text-lx-text",
               )}
             >
               {x.label}
@@ -107,9 +109,10 @@ export function InquiryForm() {
           placeholder={m.placeholder}
           aria-invalid={showError || undefined}
           aria-describedby="inq-contact-hint"
-          className={cn(field, showError && "border-[#f0a99c]")}
+          className={cn(field, showError && "border-danger")}
         />
-        <p id="inq-contact-hint" className={cn("mt-1.5 text-[13px]", showError ? "text-[#f6b8ab]" : "text-lx-muted")}>
+        <p id="inq-contact-hint" aria-live="polite" className={cn("mt-1.5 flex items-start gap-1.5 text-small", showError ? "text-danger" : "text-lx-muted")}>
+          {showError && <CircleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />}
           {showError
             ? method === "email" ? "Проверьте адрес почты" : method === "telegram" ? "Укажите ник (например, @username) или номер" : "Укажите номер полностью, с кодом страны или с 0"
             : "Достаточно одного способа связи."}
@@ -119,7 +122,7 @@ export function InquiryForm() {
       <div className="grid gap-5">
         <div>
           <label htmlFor="inq-level" className="mb-1.5 block text-small font-medium text-lx-cream">Уровень иврита <span className="font-normal text-lx-muted">— по желанию</span></label>
-          <select id="inq-level" name="level" className={field} defaultValue="">
+          <Select id="inq-level" name="level" className="h-12 text-body" defaultValue="">
             <option value="">Не знаю / определим на занятии</option>
             <option value="zero">С нуля — не знаю ни одной буквы</option>
             <option value="alef">Знаю алфавит, немного читаю</option>
@@ -127,7 +130,7 @@ export function InquiryForm() {
             <option value="gimel">Могу общаться на бытовые темы</option>
             <option value="exam">Готовлюсь к YAEL / YAELNET</option>
             <option value="ребёнок (от 6 лет)">Записываю ребёнка (от 6 лет)</option>
-          </select>
+          </Select>
         </div>
         <div>
           <label htmlFor="inq-goals" className="mb-1.5 block text-small font-medium text-lx-cream">Цель обучения <span className="font-normal text-lx-muted">— по желанию</span></label>
@@ -135,10 +138,10 @@ export function InquiryForm() {
         </div>
       </div>
 
-      <button type="submit" data-paw disabled={sending} className="lx-btn-sand flex h-[54px] w-full items-center justify-center gap-2 rounded-full px-4 text-[15px] font-semibold disabled:opacity-70 sm:text-body">
-        {sending ? "Отправляем…" : <>Записаться на бесплатное занятие <ArrowRight className="h-5 w-5 shrink-0 rtl:-scale-x-100" /></>}
-      </button>
-      <p className="text-center text-[13px] leading-relaxed text-lx-muted">
+      <Button type="submit" paw size="xl" loading={sending} className="h-auto min-h-14 w-full whitespace-normal px-4 py-3 text-center">
+        {sending ? "Отправляем…" : <>Записаться на бесплатное занятие <ArrowRight className="rtl:-scale-x-100" /></>}
+      </Button>
+      <p className="text-center text-small leading-relaxed text-lx-muted">
         Отправляя заявку, вы соглашаетесь с{" "}
         <Link href="/privacy" className="underline underline-offset-2 hover:text-lx-text">политикой конфиденциальности</Link>.
         Данные нужны только для того, чтобы связаться с вами.

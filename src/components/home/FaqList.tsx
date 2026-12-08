@@ -9,7 +9,7 @@ export function FaqList({ items }: { items: Array<{ q: string; a: string }> }) {
   const [open, setOpen] = useState<number | null>(0)
   const base = useId()
   return (
-    <ul className="divide-y divide-[rgba(245,233,213,0.12)] border-y border-[rgba(245,233,213,0.12)]">
+    <ul className="divide-y divide-lx-cream/12 border-y border-lx-cream/12">
       {items.map((item, i) => {
         const on = open === i
         return (
@@ -21,14 +21,14 @@ export function FaqList({ items }: { items: Array<{ q: string; a: string }> }) {
                 aria-expanded={on}
                 aria-controls={`${base}-a-${i}`}
                 onClick={() => setOpen(on ? null : i)}
-                className="flex w-full items-center justify-between gap-6 py-5 text-start text-[17px] leading-snug text-lx-text transition-colors hover:text-[#F5E9D5] sm:text-lead"
+                className="flex w-full items-center justify-between gap-6 py-5 text-start text-body leading-snug text-lx-text transition-colors hover:text-lx-cream sm:text-lead"
               >
                 <span>{item.q}</span>
                 <span
                   aria-hidden="true"
                   className={cn(
                     "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-[transform,border-color,background-color] duration-300 motion-reduce:transition-none",
-                    on ? "rotate-45 border-[#E5C38A] bg-[rgba(229,195,138,0.12)] text-[#E5C38A]" : "border-[rgba(245,233,213,0.22)] text-lx-muted",
+                    on ? "rotate-45 border-lx-sand bg-lx-sand/12 text-lx-sand" : "border-lx-cream/22 text-lx-muted",
                   )}
                 >
                   <Plus className="h-4 w-4" />
@@ -45,7 +45,7 @@ export function FaqList({ items }: { items: Array<{ q: string; a: string }> }) {
               )}
             >
               <div className="overflow-hidden" inert={!on}>
-                <p className="max-w-[68ch] pb-6 pe-12 text-[15.5px] leading-relaxed text-lx-muted">{item.a}</p>
+                <p className="max-w-[68ch] pb-6 pe-12 text-body leading-relaxed text-lx-muted">{item.a}</p>
               </div>
             </div>
           </li>

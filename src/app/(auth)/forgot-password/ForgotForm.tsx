@@ -25,7 +25,7 @@ export function ForgotForm() {
 
   if (done) {
     return (
-      <div className="space-y-4 text-[15px] text-lx-cream">
+      <div className="space-y-4 text-body text-lx-cream">
         <p className="flex items-start gap-2">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-lx-sand" />
           <span>Готово! Если к вашему кабинету подключён Telegram, ссылка для нового пароля уже пришла туда — от бота сайта.</span>
@@ -33,7 +33,7 @@ export function ForgotForm() {
         <p className="text-lx-muted">
           Если Telegram не подключён, мы сообщили преподавателю: вам пришлют новый пароль.
         </p>
-        <Link href="/login" className="lx-btn-ghost inline-flex h-11 items-center rounded-full px-5 text-sm font-medium">Вернуться ко входу</Link>
+        <Link href="/login" className="lx-btn-ghost inline-flex h-11 items-center rounded-full px-5 text-small font-medium">Вернуться ко входу</Link>
       </div>
     )
   }
@@ -43,7 +43,7 @@ export function ForgotForm() {
       <div className="space-y-2">
         <Label htmlFor="email" className="text-lx-cream">Email</Label>
         <Input id="email" type="email" placeholder="ваш@email.com" value={email} onChange={(e) => setEmail(e.target.value)}
-          required autoComplete="email" className="h-12 text-[15px]" />
+          required autoComplete="email" className="h-12 text-body" />
       </div>
       <Button type="submit" size="xl" className="w-full" loading={loading} paw>
         <Send className="h-4 w-4" /> Прислать ссылку

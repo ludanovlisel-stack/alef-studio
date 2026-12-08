@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /* Design system buttons (design-system/MASTER.md): sand for the main action, glass for the second,
    quiet text for the third. The focus ring is the global :focus-visible outline. */
-const buttonVariants = cva(
+const buttonCva = cva(
   "ds-press inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-small font-semibold disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
@@ -34,6 +34,10 @@ const buttonVariants = cva(
     },
   }
 );
+
+/** The button classes, merged: a className passed here wins over the base (hidden over inline-flex, px-6 over px-9),
+ *  so links styled as buttons (`<Link className={buttonVariants(...)}>`) behave like <Button> */
+const buttonVariants = (props?: Parameters<typeof buttonCva>[0]) => cn(buttonCva(props));
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,

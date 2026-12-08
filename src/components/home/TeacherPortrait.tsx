@@ -23,7 +23,7 @@ export function TeacherPortrait({ variant = "circle" }: { variant?: PortraitVari
         {round ? (
           <>
             {/* An outer hairline ring and a tilted orbit with a small star, echoing the wordmark in the hero */}
-            <span aria-hidden="true" className="pointer-events-none absolute -inset-[5%] rounded-full border border-[rgba(229,195,138,0.35)]" />
+            <span aria-hidden="true" className="pointer-events-none absolute -inset-[5%] rounded-full border border-lx-sand/35" />
             <svg aria-hidden="true" viewBox="0 0 200 200" className="pointer-events-none absolute -inset-[11%] h-[122%] w-[122%]">
               <defs>
                 <linearGradient id="portrait-orbit" x1="0" x2="1">
@@ -46,9 +46,9 @@ export function TeacherPortrait({ variant = "circle" }: { variant?: PortraitVari
         ) : (
           <>
             {/* The outer line of the locket */}
-            <span aria-hidden="true" className="pointer-events-none absolute -inset-[4%] rounded-[50%] border border-[rgba(229,195,138,0.4)]" />
+            <span aria-hidden="true" className="pointer-events-none absolute -inset-[4%] rounded-[50%] border border-lx-sand/40" />
             {/* A small jewel at the top of the locket */}
-            <span aria-hidden="true" className="pointer-events-none absolute -top-[7%] left-1/2 z-10 flex h-6 w-6 -translate-x-1/2 items-center justify-center rounded-full border border-[rgba(229,195,138,0.7)] bg-[#183c34] shadow-[0_0_18px_rgba(229,195,138,0.45)]">
+            <span aria-hidden="true" className="pointer-events-none absolute -top-[7%] left-1/2 z-10 flex h-6 w-6 -translate-x-1/2 items-center justify-center rounded-full border border-lx-sand/70 bg-[#183c34] shadow-[0_0_18px_rgba(229,195,138,0.45)]">
               <span className="h-2 w-2 rotate-45 bg-[#f0d29c]" />
             </span>
             <div className="relative h-full w-full rounded-[50%] bg-[linear-gradient(150deg,#fbe9c6,#d9b47a_45%,#f3dcae_70%,#b88f55)] p-[3px] shadow-[0_30px_80px_rgba(5,18,14,0.45),0_0_60px_rgba(229,195,138,0.25)]">
@@ -63,7 +63,7 @@ export function TeacherPortrait({ variant = "circle" }: { variant?: PortraitVari
         <OliveSprig className={cn("absolute h-[62px] w-[136px] rotate-[24deg] sm:h-[78px] sm:w-[170px]", round ? "-end-[10%] top-[2%]" : "-end-[16%] top-[8%]")} />
         <OliveSprig flip className={cn("absolute h-[56px] w-[124px] rotate-[-14deg] sm:h-[70px] sm:w-[156px]", round ? "-start-[12%] bottom-[4%]" : "-start-[18%] bottom-[10%]")} />
       </div>
-      <figcaption className="mt-8 text-center font-display text-lead italic text-[#efe6d2]">Лисэль · можно коротко — Лиса</figcaption>
+      <figcaption className="mt-8 text-center font-display text-lead italic text-lx-text/90">Лисэль · можно коротко — Лиса</figcaption>
     </figure>
   )
 }

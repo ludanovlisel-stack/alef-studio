@@ -3,12 +3,11 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { toast } from "sonner";
+import { Field, fieldHintId } from "@/components/ui/field";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, MessageCircle, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, MessageCircle, Send } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { SceneBackdrop } from "@/components/brand/SceneBackdrop";
 import { FoxCompanion } from "@/components/brand/FoxCompanion";
@@ -24,10 +23,14 @@ export function LoginForm({ contacts, next }: { contacts: TeacherContacts; next?
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  // Shown under the password field (and read out), cleared as soon as the person edits either field
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setError(null);
 
     try {
       const result = await signIn("credentials", {
@@ -37,9 +40,9 @@ export function LoginForm({ contacts, next }: { contacts: TeacherContacts; next?
       });
 
       if (result?.error) {
-        toast.error(result.code === "too_many"
+        setError(result.code === "too_many"
           ? "Слишком много неудачных попыток. Подождите 15 минут или восстановите пароль."
-          : "Неверный email или пароль");
+          : "Неверный email или пароль. Проверьте раскладку и Caps Lock.");
       } else {
         const res = await fetch("/api/auth/session");
         const session = await res.json();
@@ -51,7 +54,7 @@ export function LoginForm({ contacts, next }: { contacts: TeacherContacts; next?
         router.refresh();
       }
     } catch {
-      toast.error("Произошла ошибка. Попробуйте снова.");
+      setError("Не получилось связаться с сайтом. Проверьте интернет и попробуйте снова.");
     } finally {
       setLoading(false);
     }
@@ -63,79 +66,91 @@ export function LoginForm({ contacts, next }: { contacts: TeacherContacts; next?
 
       <header className="flex items-center justify-between px-4 py-4 sm:px-8 sm:py-6">
         <Logo />
-        <Link href="/" className="lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm">
-          <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" /> На главную
+        <Link href="/" className={buttonVariants({ variant: "outline", className: "px-4 font-medium" })}>
+          <ArrowLeft className="rtl:-scale-x-100" /> На главную
         </Link>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-4 pb-10 lg:justify-start lg:ps-[9vw]">
         <div className="lx-reveal w-full max-w-[440px]">
           <section className="lx-glass lx-rim p-6 sm:p-8" aria-labelledby="login-title">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-lx-sand">Личный кабинет</p>
-            <h1 id="login-title" className="mt-2 text-[40px] text-lx-text">Добро пожаловать</h1>
-            <p className="mt-1 text-[15px] text-lx-muted">Войдите, чтобы продолжить свой маршрут в иврите</p>
+            <p className="text-label font-semibold uppercase tracking-[0.32em] text-lx-sand">Личный кабинет</p>
+            <h1 id="login-title" className="mt-2 text-h2 leading-tight text-lx-text sm:text-h1">Добро пожаловать</h1>
+            <p className="mt-2 text-body text-lx-muted">Войдите, чтобы продолжить свой маршрут в иврите</p>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-lx-cream">Email</Label>
+              <Field label="Email" htmlFor="email">
                 <Input
                   id="email"
                   type="email"
                   placeholder="ваш@email.com"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => { setEmail(e.target.value); setError(null); }}
                   required
                   autoComplete="email"
-                  className="h-12 text-[15px]"
+                  aria-invalid={!!error || undefined}
+                  className="h-12 text-body"
                 />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password" className="text-lx-cream">Пароль</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  autoComplete="current-password"
-                  className="h-12 text-[15px]"
-                />
-                <div className="text-end">
-                  <Link href="/forgot-password" className="text-sm text-lx-muted underline-offset-4 hover:text-lx-sand hover:underline">
-                    Забыли пароль?
-                  </Link>
+              </Field>
+              <Field label="Пароль" htmlFor="password" error={error}>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => { setPassword(e.target.value); setError(null); }}
+                    required
+                    autoComplete="current-password"
+                    aria-invalid={!!error || undefined}
+                    aria-describedby={error ? fieldHintId("password") : undefined}
+                    className="h-12 pe-12 text-body"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
+                    aria-pressed={showPassword}
+                    className="ds-press absolute end-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-ink-3 hover:bg-lx-cream/8 hover:text-ink"
+                  >
+                    {showPassword ? <EyeOff className="h-[18px] w-[18px]" aria-hidden="true" /> : <Eye className="h-[18px] w-[18px]" aria-hidden="true" />}
+                  </button>
                 </div>
+              </Field>
+              <div className="-mt-1 text-end">
+                <Link href="/forgot-password" className="text-small text-lx-muted underline-offset-4 hover:text-lx-sand hover:underline">
+                  Забыли пароль?
+                </Link>
               </div>
               <Button type="submit" size="xl" className="w-full" loading={loading} paw>
-                Войти <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
+                Войти <ArrowRight className="rtl:-scale-x-100" />
               </Button>
             </form>
 
             <div className="mt-6 border-t border-lx-cream/14 pt-5">
-              <p className="text-center text-sm text-lx-muted">Нет аккаунта? Обратитесь к преподавателю:</p>
+              <p className="text-center text-small text-lx-muted">Нет аккаунта? Обратитесь к преподавателю:</p>
               <div className="mt-3 flex flex-wrap justify-center gap-2">
                 {contacts.whatsapp && (
                   <a href={`https://wa.me/${contacts.whatsapp}?text=${encodeURIComponent(HELLO)}`} target="_blank" rel="noopener noreferrer"
-                    className="lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium">
-                    <MessageCircle className="h-4 w-4 text-lx-sand" /> Написать в WhatsApp
+                    className={buttonVariants({ variant: "outline", className: "px-4 font-medium" })}>
+                    <MessageCircle className="text-lx-sand" /> Написать в WhatsApp
                   </a>
                 )}
                 {contacts.telegram && (
                   <a href={`https://t.me/${contacts.telegram}`} target="_blank" rel="noopener noreferrer"
-                    className="lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium">
-                    <Send className="h-4 w-4 text-lx-sand" /> Написать в Telegram
+                    className={buttonVariants({ variant: "outline", className: "px-4 font-medium" })}>
+                    <Send className="text-lx-sand" /> Написать в Telegram
                   </a>
                 )}
                 <Link href="/#contact"
-                  className="lx-btn-ghost inline-flex h-11 items-center rounded-full px-4 text-sm font-medium">
+                  className={buttonVariants({ variant: "outline", className: "px-4 font-medium" })}>
                   Оставить заявку
                 </Link>
               </div>
             </div>
           </section>
 
-          <p className="mt-5 text-center text-xs text-lx-muted/80">
+          <p className="mt-5 text-center text-label text-lx-muted">
             LexIvrit · студия иврита · <span lang="he" dir="rtl">סטודיו לעברית</span>
           </p>
         </div>

@@ -12,7 +12,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   if (!valid) {
     return (
       <AuthShell eyebrow="Новый пароль" title="Ссылка не действует" subtitle="Ссылка устарела (она действует 1 час) или уже использована.">
-        <Link href="/forgot-password" className="lx-btn-sand inline-flex h-12 items-center rounded-full px-6 text-[15px] font-semibold" data-paw>
+        <Link href="/forgot-password" className="lx-btn-sand inline-flex h-12 items-center rounded-full px-6 text-body font-semibold" data-paw>
           Попросить новую ссылку
         </Link>
       </AuthShell>

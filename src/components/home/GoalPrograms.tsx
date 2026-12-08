@@ -54,7 +54,7 @@ export function GoalPrograms() {
 
   return (
     <div>
-      <p className="text-[13px] text-lx-muted" id={`${base}-hint`}>Выберите цель — покажу, из чего может состоять программа:</p>
+      <p className="text-small text-lx-muted" id={`${base}-hint`}>Выберите цель — покажу, из чего может состоять программа:</p>
       <div role="tablist" aria-describedby={`${base}-hint`} className="mt-3 flex flex-wrap gap-2">
         {GOALS.map((x, i) => (
           <button
@@ -69,8 +69,8 @@ export function GoalPrograms() {
             onClick={() => setActive(i)}
             onKeyDown={(e) => onKey(e, i)}
             className={cn(
-              "rounded-full border px-4 py-2 text-[14.5px] transition-colors",
-              i === active ? "border-[#E5C38A] bg-[rgba(229,195,138,0.12)] text-lx-text" : "border-[rgba(245,233,213,0.16)] text-lx-muted hover:text-lx-text",
+              "rounded-full border px-4 py-2 text-small transition-colors",
+              i === active ? "border-lx-sand bg-lx-sand/12 text-lx-text" : "border-lx-cream/16 text-lx-muted hover:text-lx-text",
             )}
           >
             {x.label}
@@ -78,23 +78,23 @@ export function GoalPrograms() {
         ))}
       </div>
 
-      <div id={`${base}-panel`} role="tabpanel" aria-labelledby={`${base}-tab-${g.key}`} className="relative mt-5 overflow-hidden rounded-[22px] border border-[rgba(229,195,138,0.28)] bg-[linear-gradient(160deg,rgba(27,72,64,0.85),rgba(12,42,38,0.9))] p-5 shadow-[0_24px_60px_rgba(5,18,14,0.35)] sm:mt-6 sm:p-8">
+      <div id={`${base}-panel`} role="tabpanel" aria-labelledby={`${base}-tab-${g.key}`} className="relative mt-5 overflow-hidden rounded-panel border border-lx-sand/28 bg-[linear-gradient(160deg,rgba(27,72,64,0.85),rgba(12,42,38,0.9))] p-5 shadow-[0_24px_60px_rgba(5,18,14,0.35)] sm:mt-6 sm:p-8">
         <span aria-hidden="true" className="pointer-events-none absolute -end-16 -top-16 h-56 w-56 rounded-full bg-[radial-gradient(closest-side,rgba(229,195,138,0.2),transparent)]" />
-        <p className="text-label font-semibold uppercase tracking-[0.28em] text-[#E5C38A]">Пример программы</p>
-        <p className="relative mt-2 font-display text-[24px] leading-snug text-lx-text sm:text-[30px]">Цель: {g.goal.charAt(0).toLowerCase() + g.goal.slice(1)}</p>
+        <p className="text-label font-semibold uppercase tracking-[0.28em] text-lx-sand">Пример программы</p>
+        <p className="relative mt-2 font-display text-title leading-snug text-lx-text sm:text-h3">Цель: {g.goal.charAt(0).toLowerCase() + g.goal.slice(1)}</p>
         {/* The plan as a path: stations joined by a dotted golden line, ending at the goal */}
         <ol className="relative mt-5 sm:mt-6">
           {g.items.map((it, i) => (
-            <li key={it} className="relative flex gap-4 pb-4 text-[15px] text-lx-text last:pb-0">
+            <li key={it} className="relative flex gap-4 pb-4 text-body text-lx-text last:pb-0">
               {i < g.items.length - 1 && (
-                <span aria-hidden="true" className="absolute bottom-0 start-[15px] top-8 border-s border-dashed border-[rgba(229,195,138,0.5)]" />
+                <span aria-hidden="true" className="absolute bottom-0 start-[15px] top-8 border-s border-dashed border-lx-sand/50" />
               )}
-              <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[rgba(229,195,138,0.7)] bg-[#123a35] font-display text-body text-[#E5C38A] shadow-[0_0_14px_rgba(229,195,138,0.18)]">{i + 1}</span>
+              <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-lx-sand/70 bg-[#123a35] font-display text-body text-lx-sand shadow-[0_0_14px_rgba(229,195,138,0.18)]">{i + 1}</span>
               <span className="pt-1 leading-6">{it}</span>
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-[13px] leading-relaxed text-lx-muted">
+        <p className="mt-4 text-small leading-relaxed text-lx-muted">
           Это пример, а не готовый курс и не обещание результата. Настоящий план составляется после пробного занятия и меняется по ходу обучения.
         </p>
       </div>

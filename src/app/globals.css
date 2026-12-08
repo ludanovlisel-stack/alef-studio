@@ -63,6 +63,10 @@
   --color-danger: var(--lx-error);
   --color-link: var(--lx-glow);
   --color-focus: var(--lx-cream);
+  /* Ink on the cream «page of a book» (.lx-paper) of the home page */
+  --color-paper-ink: var(--lx-paper-ink);
+  --color-paper-ink-2: var(--lx-paper-ink-2);
+  --color-paper-gold: var(--lx-paper-gold);
 
   /* Type scale: text-label … text-display. Line height stays with the element (leading-*) */
   --text-label: 0.75rem;
@@ -106,6 +110,9 @@
   --lx-success: #a9e2b8;
   --lx-error: #ffc2b7;
   --lx-warning: #ecc57e;
+  --lx-paper-ink: #17332f;
+  --lx-paper-ink-2: #4a5a52;
+  --lx-paper-gold: #8a6a33;
   --lx-border: rgba(246, 230, 204, 0.3);
   --lx-border-soft: rgba(246, 230, 204, 0.16);
   /* Learning screens: dense glass that stays readable without the blur */
@@ -729,6 +736,8 @@ select option {
 /* ── Public home page: a warmer light than the cabinets (Cozy / Warm Academia). Scoped, so the cabinets keep their colours ── */
 .lx-home {
   --lx-text: #fbf1e1;
+  /* The candle gold of the home page: text-lx-sand, border-lx-sand/NN */
+  --lx-sand: #e5c38a;
   --lx-cream: #f5e9d5;
   --lx-muted: #d3d4c4;
   --lx-border: rgba(245, 233, 213, 0.28);
@@ -748,7 +757,7 @@ select option {
     radial-gradient(120% 80% at 15% 0%, rgba(255, 250, 238, 0.9), transparent 60%),
     radial-gradient(90% 70% at 100% 100%, rgba(229, 195, 138, 0.35), transparent 65%),
     repeating-linear-gradient(0deg, rgba(120, 100, 60, 0.035) 0 1px, transparent 1px 4px);
-  color: #17332f;
+  color: var(--lx-paper-ink);
 }
 @keyframes lx-twinkle {
   0%, 100% { opacity: 0.15; transform: translateY(0) scale(0.8); }

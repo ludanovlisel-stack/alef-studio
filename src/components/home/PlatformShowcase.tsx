@@ -51,10 +51,10 @@ export function PlatformShowcase({ views }: { views: PlatformView[] }) {
                 onClick={() => setActive(i)}
                 onKeyDown={(e) => onKey(e, i)}
                 className={cn(
-                  "group shrink-0 rounded-full border px-4 py-2 text-left text-[15px] transition-colors lg:rounded-none lg:border-0 lg:border-l-2 lg:px-5 lg:py-3.5",
+                  "group shrink-0 rounded-full border px-4 py-2 text-left text-body transition-colors lg:rounded-none lg:border-0 lg:border-l-2 lg:px-5 lg:py-3.5",
                   on
-                    ? "border-[rgba(229,195,138,0.75)] bg-[rgba(229,195,138,0.14)] text-lx-text lg:border-l-[#E5C38A] lg:bg-[linear-gradient(90deg,rgba(229,195,138,0.16),transparent)]"
-                    : "border-[rgba(245,233,213,0.14)] text-lx-muted hover:text-lx-text lg:border-l-[rgba(245,233,213,0.12)]",
+                    ? "border-lx-sand/75 bg-lx-sand/14 text-lx-text lg:border-l-lx-sand lg:bg-[linear-gradient(90deg,rgba(229,195,138,0.16),transparent)]"
+                    : "border-lx-cream/14 text-lx-muted hover:text-lx-text lg:border-l-lx-cream/12",
                 )}
               >
                 <span className="block font-medium">{v.tab}</span>
@@ -64,24 +64,24 @@ export function PlatformShowcase({ views }: { views: PlatformView[] }) {
           })}
         </div>
         {/* On phones the description goes under the tabs */}
-        <p className="mt-4 text-[15px] leading-relaxed text-lx-muted lg:hidden">{view.text}</p>
+        <p className="mt-4 text-body leading-relaxed text-lx-muted lg:hidden">{view.text}</p>
       </div>
 
       <figure id={`${base}-panel`} role="tabpanel" aria-labelledby={`${base}-tab-${view.key}`} className="relative min-w-0">
         {/* Warm lamplight behind the screen, so it seems to glow on a desk */}
         <span aria-hidden="true" className="pointer-events-none absolute -inset-x-10 -inset-y-12 rounded-full bg-[radial-gradient(closest-side,rgba(229,195,138,0.26),rgba(229,195,138,0.08)_55%,transparent)]" />
         {/* A word card from the beginners' café lesson, floating by the screen (wide screens only) */}
-        <div aria-hidden="true" className="lx-anim absolute -bottom-8 -start-10 z-10 hidden w-[150px] -rotate-6 rounded-[18px] border border-[rgba(229,195,138,0.55)] bg-[linear-gradient(160deg,#f7ecd8,#ead6b2)] px-4 py-3 text-center text-[#17332f] shadow-[0_18px_40px_rgba(5,18,14,0.5)] motion-safe:[animation:lx-float_7s_ease-in-out_infinite] lg:block [--lx-tilt:-6deg]">
-          <p lang="he" dir="rtl" className="font-hebrew text-[30px] leading-tight">קָפֶה</p>
-          <p className="text-[13px] text-[#4a5a52]">кафэ́ · кофе</p>
+        <div aria-hidden="true" className="lx-anim absolute -bottom-8 -start-10 z-10 hidden w-[150px] -rotate-6 rounded-card border border-lx-sand/55 bg-[linear-gradient(160deg,#f7ecd8,#ead6b2)] px-4 py-3 text-center text-paper-ink shadow-[0_18px_40px_rgba(5,18,14,0.5)] motion-safe:[animation:lx-float_7s_ease-in-out_infinite] lg:block [--lx-tilt:-6deg]">
+          <p lang="he" dir="rtl" className="font-hebrew text-h3 leading-tight">קָפֶה</p>
+          <p className="text-small text-paper-ink-2">кафэ́ · кофе</p>
         </div>
-        <div className="relative overflow-hidden rounded-[20px] border border-[rgba(229,195,138,0.35)] bg-[#092B2E] shadow-[0_30px_80px_rgba(4,14,11,0.55),0_0_0_6px_rgba(245,233,213,0.04)]">
+        <div className="relative overflow-hidden rounded-card border border-lx-sand/35 bg-[#092B2E] shadow-[0_30px_80px_rgba(4,14,11,0.55),0_0_0_6px_rgba(245,233,213,0.04)]">
           {/* A plain window bar, so the picture reads as a screen of the site */}
-          <div className="flex items-center gap-2 border-b border-[rgba(245,233,213,0.1)] px-4 py-2.5" aria-hidden="true">
+          <div className="flex items-center gap-2 border-b border-lx-cream/10 px-4 py-2.5" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-[rgba(229,160,130,0.55)]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[rgba(229,195,138,0.6)]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-lx-sand/60" />
             <span className="h-2.5 w-2.5 rounded-full bg-[rgba(155,176,143,0.6)]" />
-            <span className="ms-3 truncate rounded-full bg-[rgba(245,233,213,0.07)] px-3 py-0.5 text-label text-lx-muted">studiolexivrit.com · личный кабинет</span>
+            <span className="ms-3 truncate rounded-full bg-lx-cream/7 px-3 py-0.5 text-label text-lx-muted">studiolexivrit.com · личный кабинет</span>
           </div>
           <div className="relative aspect-[16/10]">
             {views.map((v, i) => (
@@ -97,7 +97,7 @@ export function PlatformShowcase({ views }: { views: PlatformView[] }) {
             ))}
           </div>
         </div>
-        <figcaption className="relative mt-3 text-[13px] text-lx-muted lg:ps-[130px]">
+        <figcaption className="relative mt-3 text-small text-lx-muted lg:ps-[130px]">
           <span className="text-lx-text">{view.title}.</span> Настоящий интерфейс кабинета; на снимке — тестовый ученик, без данных реальных людей.
         </figcaption>
       </figure>

@@ -19,3 +19,17 @@ describe("cn() and design-system tokens", () => {
     expect(cn("ease-out", "ease-soft")).toBe("ease-soft")
   })
 })
+
+// A link styled as a button: the className passed in must win over the base classes (it used to keep both,
+// so "hidden sm:inline-flex" still showed the home header button on phones)
+describe("buttonVariants()", () => {
+  it("merges the passed className over the base", async () => {
+    const { buttonVariants } = await import("@/components/ui/button")
+    const c = buttonVariants({ className: "hidden sm:inline-flex" }).split(" ")
+    expect(c).toContain("hidden")
+    expect(c).not.toContain("inline-flex")
+    const x = buttonVariants({ size: "xl", className: "px-6" }).split(" ")
+    expect(x).toContain("px-6")
+    expect(x).not.toContain("px-9")
+  })
+})
