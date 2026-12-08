@@ -25,13 +25,16 @@ export interface PurchaseState {
 const TERMS_VERSION = "6 декабря 2026"
 
 const PER_HOUR = 5
-const recent = new Map<string, number[]>()
-function tooMany(ip: string) {
-  const now = Date.now()
-  const times = (recent.get(ip) ?? []).filter((t) => now - t < 3_600_000)
-  times.push(now)
-  recent.set(ip, times)
-  return times.length > PER_HOUR
+/**
+ * New cabinets from one address in the last hour. Kept in the database, so every server sees the same count
+ * and a restart does not reset it. The try is written first, then counted: tries sent at once see each other.
+ */
+async function tooMany(ip: string) {
+  await db.auditLog.create({ data: { action: "SIGNUP_TRY", entity: "Purchase", ip } })
+    .catch((e) => console.error("[purchase] try not recorded", e instanceof Error ? e.message : e))
+  const since = new Date(Date.now() - 3_600_000)
+  const tries = await db.auditLog.count({ where: { action: "SIGNUP_TRY", entity: "Purchase", ip, createdAt: { gte: since } } })
+  return tries > PER_HOUR
 }
 
 const newStudentSchema = z.object({
@@ -120,7 +123,7 @@ export async function startPurchase(planKey: string, _prev: PurchaseState, form:
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Проверьте поля анкеты" }
   const d = parsed.data
 
-  if (tooMany(ip)) return { error: "Слишком много попыток подряд — попробуйте через час или напишите преподавателю" }
+  if (await tooMany(ip)) return { error: "Слишком много попыток подряд — попробуйте через час или напишите преподавателю" }
 
   const taken = await db.user.findFirst({ where: { email: { equals: d.email, mode: "insensitive" } }, select: { id: true } })
   if (taken) return { error: "С этим email уже есть кабинет. Войдите в него, и вы вернётесь к оплате.", needsLogin: true }

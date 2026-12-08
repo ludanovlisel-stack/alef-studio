@@ -23,17 +23,29 @@ export function loginBlocked(failsForEmail: number, failsForIp: number) {
   return failsForEmail >= MAX_FAILS_PER_EMAIL || failsForIp >= MAX_FAILS_PER_IP
 }
 
-export async function tooManyLoginFailures(email: string, ip: string | null): Promise<boolean> {
+/**
+ * Counts this sign-in as a failure before the password is checked, then looks at the counts.
+ * Attempts sent at the same moment all see each other, so a burst gets no more tries than one by one.
+ * A blocked attempt removes its own mark (the pause does not grow while someone keeps knocking);
+ * a successful one removes it with loginSucceeded.
+ */
+export async function startLoginAttempt(email: string, ip: string | null, userAgent: string | null): Promise<{ blocked: boolean; id: string | null }> {
+  const row = await db.auditLog.create({
+    data: { action: ACTION, entity: "Login", entityId: emailKey(email), ip, userAgent: userAgent?.slice(0, 500) ?? null },
+    select: { id: true },
+  }).catch((e) => { console.error("[login] attempt not recorded", e instanceof Error ? e.message : e); return null })
   const since = new Date(Date.now() - LOGIN_WINDOW_MS)
   const [byEmail, byIp] = await Promise.all([
     db.auditLog.count({ where: { action: ACTION, entity: "Login", entityId: emailKey(email), createdAt: { gte: since } } }),
     ip ? db.auditLog.count({ where: { action: ACTION, entity: "Login", ip, createdAt: { gte: since } } }) : Promise.resolve(0),
   ])
-  return loginBlocked(byEmail, byIp)
+  const own = row ? 1 : 0
+  const blocked = loginBlocked(byEmail - own, ip ? byIp - own : 0)
+  if (blocked && row) await db.auditLog.delete({ where: { id: row.id } }).catch(() => {})
+  return { blocked, id: row?.id ?? null }
 }
 
-export async function recordLoginFailure(email: string, ip: string | null, userAgent: string | null) {
-  await db.auditLog.create({
-    data: { action: ACTION, entity: "Login", entityId: emailKey(email), ip, userAgent: userAgent?.slice(0, 500) ?? null },
-  }).catch((e) => console.error("[login] failure not recorded", e instanceof Error ? e.message : e))
+/** The password was right: this attempt is not a failure */
+export async function loginSucceeded(attemptId: string | null) {
+  if (attemptId) await db.auditLog.delete({ where: { id: attemptId } }).catch(() => {})
 }

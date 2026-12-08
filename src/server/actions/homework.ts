@@ -105,36 +105,6 @@ export async function generateHomeworkDraft(studentId: string, lessonIds: string
   }
 }
 
-// ── Teacher: get list ───────────────────────────────────────────────────────
-
-export async function getTeacherHomeworks(filters?: { studentId?: string; status?: string }) {
-  const session = await auth()
-  if (!session?.user || session.user.role !== "TEACHER") return []
-
-  const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } })
-  if (!teacher) return []
-
-  const students = await db.studentProfile.findMany({
-    where: { teacherId: teacher.id, archivedAt: null },
-    select: { id: true },
-  })
-  const studentIds = students.map((s) => s.id)
-
-  return db.homeworkAssignment.findMany({
-    where: {
-      studentId: { in: studentIds },
-      ...(filters?.studentId ? { studentId: filters.studentId } : {}),
-      ...(filters?.status ? { status: filters.status as never } : {}),
-    },
-    include: {
-      student: { include: { user: { select: { name: true, email: true } } } },
-      lesson: { select: { titleRu: true } },
-      submission: true,
-    },
-    orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }],
-  })
-}
-
 // ── Teacher: add feedback ───────────────────────────────────────────────────
 
 const feedbackSchema = z.object({

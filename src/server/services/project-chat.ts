@@ -6,6 +6,24 @@ import { getBotToken, telegramApi } from "@/lib/telegram"
 
 export const PROJECT_CHAT_TITLE = "Алеф (проект)"
 export const PROJECT_CHAT_OUTBOX_KEY = "telegram.projectChat.outbox"
+export const PROJECT_CHAT_ID_KEY = "telegram.projectChat.id"
+
+/**
+ * The project chat's Telegram id. Anyone can name a group «Алеф (проект)», so the title is used only once:
+ * the first chat with that title is remembered, and from then on only its id counts.
+ * TELEGRAM_CHAT_ID, when set, wins. Null while the bot has not seen the chat yet.
+ */
+export async function projectChatId(): Promise<string | null> {
+  const fromEnv = process.env.TELEGRAM_CHAT_ID?.trim()
+  if (fromEnv) return fromEnv
+  const pinned = (await db.siteSettings.findUnique({ where: { key: PROJECT_CHAT_ID_KEY } }))?.value
+  if (typeof pinned === "string" && pinned) return pinned
+  const first = await db.telegramMessage.findFirst({ where: { chatTitle: PROJECT_CHAT_TITLE }, orderBy: { sentAt: "asc" }, select: { chatId: true } })
+  if (!first) return null
+  const id = String(first.chatId)
+  await db.siteSettings.upsert({ where: { key: PROJECT_CHAT_ID_KEY }, create: { key: PROJECT_CHAT_ID_KEY, value: id }, update: {} })
+  return id
+}
 
 export type OutboxNote = { id: string; text: string }
 
@@ -23,13 +41,13 @@ export async function sendProjectChatOutbox(): Promise<number> {
   if (!notes.length) return 0
   const token = getBotToken()
   if (!token) return 0
-  const chat = await db.telegramMessage.findFirst({ where: { chatTitle: PROJECT_CHAT_TITLE }, orderBy: { sentAt: "desc" }, select: { chatId: true } })
-  if (!chat) return 0
+  const chatId = await projectChatId()
+  if (!chatId) return 0
 
   const sent = new Set<string>()
   for (const n of notes) {
     try {
-      await telegramApi(token, "sendMessage", { chat_id: chat.chatId, text: n.text.slice(0, 4000), disable_web_page_preview: true })
+      await telegramApi(token, "sendMessage", { chat_id: chatId, text: n.text.slice(0, 4000), disable_web_page_preview: true })
       sent.add(n.id)
     } catch (e) {
       console.error("[project-chat]", String(e).slice(0, 200))

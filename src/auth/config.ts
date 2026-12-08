@@ -1,7 +1,7 @@
 import type { NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { CredentialsSignin } from "next-auth";
-import { recordLoginFailure, requestIp, tooManyLoginFailures } from "@/server/services/login-guard";
+import { loginSucceeded, requestIp, startLoginAttempt } from "@/server/services/login-guard";
 import { db } from "@/server/db";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
@@ -117,21 +117,24 @@ export const authConfig: NextAuthConfig = {
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
 
-        // Too many wrong passwords lately (for this email or from this address): wait, then try again
-        const email = parsed.data.email.trim();
+        // Too many wrong passwords lately (for this email or from this address): wait, then try again.
+        // The attempt is counted before the password is checked, so parallel attempts are counted too.
+        const email = parsed.data.email.trim().toLowerCase();
         const ip = requestIp(request);
-        if (await tooManyLoginFailures(email, ip)) throw new TooManyAttempts();
+        const attempt = await startLoginAttempt(email, ip, request?.headers?.get?.("user-agent") ?? null);
+        if (attempt.blocked) throw new TooManyAttempts();
 
-        // Case-insensitive: older accounts may have been saved with capital letters
-        const user = await db.user.findFirst({
+        // Case-insensitive: older accounts may have been saved with capital letters.
+        // The final check is exact: «_» or «%» in the typed address must not match some other account.
+        const found = await db.user.findMany({
           where: { email: { equals: email, mode: "insensitive" }, deletedAt: null },
+          take: 10,
         });
+        const user = found.find((u) => u.email.toLowerCase() === email) ?? null;
 
         const isValid = !!user?.hashedPassword && (await bcrypt.compare(parsed.data.password, user.hashedPassword));
-        if (!user || !isValid) {
-          await recordLoginFailure(email, ip, request?.headers?.get?.("user-agent") ?? null);
-          return null;
-        }
+        if (!user || !isValid) return null;
+        await loginSucceeded(attempt.id);
 
         return {
           id: user.id,

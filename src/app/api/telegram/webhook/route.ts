@@ -4,6 +4,7 @@ import { put } from "@vercel/blob"
 import { db } from "@/server/db"
 import { getBotToken, webhookSecret, downloadTelegramFile } from "@/lib/telegram"
 import { sendTelegram } from "@/server/services/notify"
+import { projectChatId } from "@/server/services/project-chat"
 
 type TgUser = { first_name?: string; last_name?: string; username?: string }
 type TgMessage = {
@@ -45,7 +46,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true })
   }
 
-  const allowedChat = process.env.TELEGRAM_CHAT_ID?.trim()
+  // Only the project chat (pinned by id, not by its title): any other group the bot is added to is ignored
+  const allowedChat = await projectChatId()
   if (allowedChat && String(msg.chat.id) !== allowedChat) return NextResponse.json({ ok: true })
 
   let photoUrl: string | null = null

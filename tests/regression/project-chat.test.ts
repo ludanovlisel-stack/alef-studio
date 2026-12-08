@@ -28,7 +28,8 @@ describe("сообщения об исправлениях в чат проек�
     const a = { id: "a", text: "Исправлено: заголовок" }
     const b = { id: "b", text: "Исправлено: main" }
     const c = { id: "c", text: "Новое" }
-    db.siteSettings.findUnique.mockResolvedValueOnce({ value: { notes: [a, b] } }).mockResolvedValueOnce({ value: { notes: [a, b, c] } })
+    const outbox = [{ value: { notes: [a, b] } }, { value: { notes: [a, b, c] } }]
+    db.siteSettings.findUnique.mockImplementation(async ({ where }: { where: { key: string } }) => (where.key === PROJECT_CHAT_OUTBOX_KEY ? outbox.shift() : null))
     expect(await sendProjectChatOutbox()).toBe(2)
     expect(telegramApi).toHaveBeenCalledTimes(2)
     expect(telegramApi.mock.calls[0][1]).toBe("sendMessage")
