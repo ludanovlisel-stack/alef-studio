@@ -85,9 +85,9 @@ export function LessonTicket({ event, teacherName }: { event: TicketEvent; teach
 
         {/* Perforation between the stub and the ticket */}
         <div aria-hidden="true" className="relative hidden w-0 sm:block">
-          <span className="absolute -left-3 -top-3 h-6 w-6 rounded-full bg-lx-bg" />
-          <span className="absolute -bottom-3 -left-3 h-6 w-6 rounded-full bg-lx-bg" />
-          <span className="absolute inset-y-4 left-0 border-l-2 border-dashed border-lx-cream/28" />
+          <span className="absolute -start-3 -top-3 h-6 w-6 rounded-full bg-lx-bg" />
+          <span className="absolute -bottom-3 -start-3 h-6 w-6 rounded-full bg-lx-bg" />
+          <span className="absolute inset-y-4 start-0 border-s-2 border-dashed border-lx-cream/28" />
         </div>
         <div aria-hidden="true" className="mx-5 border-t-2 border-dashed border-lx-cream/28 sm:hidden" />
 

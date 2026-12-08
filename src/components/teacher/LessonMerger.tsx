@@ -108,7 +108,7 @@ export function LessonMerger({ lessons }: LessonMergerProps) {
       </p>
 
       {/* Lesson checkboxes */}
-      <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+      <div className="space-y-1.5 max-h-64 overflow-y-auto pe-1">
         {lessons.map((lesson) => (
           <label
             key={lesson.id}

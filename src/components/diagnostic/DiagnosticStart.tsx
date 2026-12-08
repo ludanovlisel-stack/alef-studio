@@ -72,9 +72,9 @@ export default function DiagnosticStart({ existingSessionId, currentLevel }: Dia
 
       <Button size="lg" onClick={handleStart} disabled={loading} className="w-full">
         {loading ? (
-          <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+          <Loader2 className="w-5 h-5 me-2 animate-spin" />
         ) : (
-          <PlayCircle className="w-5 h-5 mr-2" />
+          <PlayCircle className="w-5 h-5 me-2" />
         )}
         Начать диагностику
       </Button>

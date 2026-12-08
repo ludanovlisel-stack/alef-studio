@@ -88,8 +88,8 @@ export default function EditExercisePage() {
     <div className="p-6 max-w-3xl mx-auto">
       <div className="mb-6">
         <Link href={backHref}>
-          <Button variant="ghost" size="sm" className="mb-3 -ml-2">
-            <ArrowLeft className="w-4 h-4 mr-2" />
+          <Button variant="ghost" size="sm" className="mb-3 -ms-2">
+            <ArrowLeft className="w-4 h-4 me-2 rtl:-scale-x-100" />
             Назад
           </Button>
         </Link>
@@ -99,7 +99,7 @@ export default function EditExercisePage() {
             <p className="text-muted-foreground text-sm mt-1">{EXERCISE_TYPE_LABELS[exercise.type as ExerciseType]}</p>
           </div>
           <Button variant="outline" size="sm" onClick={handleDelete} className="text-red-600 hover:text-red-700 hover:border-red-300">
-            <Trash2 className="w-4 h-4 mr-1" />
+            <Trash2 className="w-4 h-4 me-1" />
             Удалить
           </Button>
         </div>
@@ -148,7 +148,7 @@ export default function EditExercisePage() {
         </div>
 
         <Button onClick={handleSave} disabled={saving}>
-          {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+          {saving && <Loader2 className="w-4 h-4 me-2 animate-spin" />}
           Сохранить изменения
         </Button>
       </div>

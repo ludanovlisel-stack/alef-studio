@@ -59,7 +59,7 @@ export default async function TeacherSettingsPage() {
                 <p className="font-medium text-foreground">{s.title}</p>
                 <p className="text-sm text-muted-foreground">{s.description}</p>
               </div>
-              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors rtl:-scale-x-100" />
             </div>
           </Link>
         ))}

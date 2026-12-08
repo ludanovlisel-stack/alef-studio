@@ -120,7 +120,7 @@ export default async function StudentProfilePage({ params }: Props) {
         href={isArchived ? "/teacher/students?filter=archived" : "/teacher/students"}
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
       >
-        <ChevronLeft className="w-4 h-4" /> {isArchived ? "Архив учеников" : "Все ученики"}
+        <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> {isArchived ? "Архив учеников" : "Все ученики"}
       </Link>
 
       {/* Archived banner */}
@@ -163,13 +163,13 @@ export default async function StudentProfilePage({ params }: Props) {
           <div className="flex flex-wrap justify-end gap-2 shrink-0">
             <Button asChild size="sm" variant="outline">
               <Link href={`/teacher/messages?s=${student.id}`}>
-                <MessagesSquare className="w-3.5 h-3.5 mr-1.5" />
+                <MessagesSquare className="w-3.5 h-3.5 me-1.5" />
                 Написать
               </Link>
             </Button>
             <Button asChild size="sm">
               <Link href={`/teacher/homework/new?studentId=${student.id}`}>
-                <Plus className="w-3.5 h-3.5 mr-1.5" />
+                <Plus className="w-3.5 h-3.5 me-1.5" />
                 Задать ДЗ
               </Link>
             </Button>

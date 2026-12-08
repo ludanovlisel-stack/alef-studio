@@ -66,7 +66,7 @@ export function TesterAccess({ current }: { current: { email: string; active: bo
         <input className={field} type="password" autoComplete="new-password" placeholder={current ? "Новый пароль (не короче 8 символов)" : "Пароль (не короче 8 символов)"} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={pending}>
-            {pending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+            {pending && <Loader2 className="w-4 h-4 me-2 animate-spin" />}
             {current ? "Сохранить и открыть вход" : "Создать доступ"}
           </Button>
           {current?.active && (

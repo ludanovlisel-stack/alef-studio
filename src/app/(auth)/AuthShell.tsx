@@ -11,7 +11,7 @@ export function AuthShell({ eyebrow, title, subtitle, children }: { eyebrow: str
       <header className="flex items-center justify-between px-4 py-4 sm:px-8 sm:py-6">
         <Logo />
         <Link href="/login" className="lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm">
-          <ArrowLeft className="h-4 w-4" /> Ко входу
+          <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" /> Ко входу
         </Link>
       </header>
       <main className="flex flex-1 items-center justify-center px-4 pb-10 lg:justify-start lg:ps-[9vw]">

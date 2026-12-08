@@ -71,7 +71,7 @@ export function MaterialFolderButton({ materialId, currentFolder, allFolders }: 
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-1 z-50 w-52 bg-white border rounded-xl shadow-lg p-2 space-y-1">
+        <div className="absolute end-0 top-full mt-1 z-50 w-52 bg-white border rounded-xl shadow-lg p-2 space-y-1">
           {/* Existing folders */}
           {allFolders.length > 0 && (
             <div className="space-y-0.5 max-h-36 overflow-y-auto">
@@ -79,7 +79,7 @@ export function MaterialFolderButton({ materialId, currentFolder, allFolders }: 
                 <button
                   key={f}
                   onClick={() => assign(f)}
-                  className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm text-left hover:bg-muted transition-colors"
+                  className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm text-start hover:bg-muted transition-colors"
                 >
                   <Folder className="w-3.5 h-3.5 text-violet-500 shrink-0" />
                   <span className="truncate">{f}</span>
@@ -88,7 +88,7 @@ export function MaterialFolderButton({ materialId, currentFolder, allFolders }: 
               {currentFolder && (
                 <button
                   onClick={() => assign(null)}
-                  className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm text-left hover:bg-red-50 text-red-600 transition-colors"
+                  className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm text-start hover:bg-red-50 text-red-600 transition-colors"
                 >
                   <X className="w-3.5 h-3.5 shrink-0" />
                   Убрать из папки

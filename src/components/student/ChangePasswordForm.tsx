@@ -50,9 +50,9 @@ export function ChangePasswordForm() {
             value={current}
             onChange={(e) => setCurrent(e.target.value)}
             placeholder="Введите текущий пароль"
-            className="w-full px-3 py-2 pr-9 text-sm rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full px-3 py-2 pe-9 text-sm rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
-          <button type="button" onClick={() => setShowCurrent((v) => !v)} className="absolute right-2 top-2 text-muted-foreground hover:text-foreground">
+          <button type="button" onClick={() => setShowCurrent((v) => !v)} className="absolute end-2 top-2 text-muted-foreground hover:text-foreground">
             {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
@@ -65,9 +65,9 @@ export function ChangePasswordForm() {
             value={next}
             onChange={(e) => setNext(e.target.value)}
             placeholder="Введите новый пароль"
-            className="w-full px-3 py-2 pr-9 text-sm rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full px-3 py-2 pe-9 text-sm rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
-          <button type="button" onClick={() => setShowNext((v) => !v)} className="absolute right-2 top-2 text-muted-foreground hover:text-foreground">
+          <button type="button" onClick={() => setShowNext((v) => !v)} className="absolute end-2 top-2 text-muted-foreground hover:text-foreground">
             {showNext ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>

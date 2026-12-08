@@ -250,7 +250,7 @@ export function NotesList({ initialNotes, students }: Props) {
                       {note.student.firstName} {note.student.lastName}
                     </span>
                   )}
-                  <span className="text-xs text-muted-foreground ml-auto">
+                  <span className="text-xs text-muted-foreground ms-auto">
                     {new Date(note.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}
                   </span>
                 </div>

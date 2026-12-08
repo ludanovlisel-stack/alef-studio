@@ -79,7 +79,7 @@ export default async function TeacherFlashcardsPage() {
                   <CreditCard className="w-4 h-4" />
                   <span>{lesson.flashcards.length} карточек</span>
                 </div>
-                <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors rtl:-scale-x-100" />
               </div>
             </Link>
           ))}

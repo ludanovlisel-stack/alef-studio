@@ -238,7 +238,7 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
             <p className="text-xs text-destructive mt-1">{googleState.error}</p>
           ) : googleState.connected ? (
             <p className="text-xs text-muted-foreground mt-1">
-              <span className="inline-block w-2 h-2 rounded-full bg-sky-400 mr-1.5 align-middle" />
+              <span className="inline-block w-2 h-2 rounded-full bg-sky-400 me-1.5 align-middle" />
               Голубым — занятия из вашего Google Календаря, серым — другие ваши дела оттуда (в это время вы заняты). Менять их можно в самом Google Календаре.
             </p>
           ) : null}
@@ -344,11 +344,11 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
               {/* Nav */}
               <div className="flex items-center justify-between mb-4">
                 <button onClick={prevMonth} className="p-1 rounded hover:bg-muted">
-                  <ChevronLeft className="h-5 w-5" />
+                  <ChevronLeft className="h-5 w-5 rtl:-scale-x-100" />
                 </button>
                 <h2 className="font-semibold">{MONTH_NAMES[month]} {year}</h2>
                 <button onClick={nextMonth} className="p-1 rounded hover:bg-muted">
-                  <ChevronRight className="h-5 w-5" />
+                  <ChevronRight className="h-5 w-5 rtl:-scale-x-100" />
                 </button>
               </div>
 
@@ -473,7 +473,7 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
                           <button onClick={() => openEdit(event)} className="text-xs px-2 py-0.5 rounded hover:bg-muted text-muted-foreground">
                             Изменить
                           </button>
-                          <button onClick={() => deleteEvent(event.id)} className="text-xs px-2 py-0.5 rounded hover:bg-destructive/10 text-destructive ml-auto">
+                          <button onClick={() => deleteEvent(event.id)} className="text-xs px-2 py-0.5 rounded hover:bg-destructive/10 text-destructive ms-auto">
                             <Trash2 className="h-3 w-3" />
                           </button>
                         </div>
@@ -505,7 +505,7 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
                   style={{ order: Math.floor(new Date(g.start).getTime() / 60000) }}
                   onClick={() => setSelectedDay(new Date(g.start).getDate())}
                 >
-                  <div className="text-xs text-muted-foreground w-14 shrink-0 text-right">
+                  <div className="text-xs text-muted-foreground w-14 shrink-0 text-end">
                     {new Date(g.start).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -524,7 +524,7 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
                   style={{ order: Math.floor(new Date(event.startAt).getTime() / 60000) }}
                   onClick={() => setSelectedDay(new Date(event.startAt).getDate())}
                 >
-                  <div className="text-xs text-muted-foreground w-14 shrink-0 text-right">
+                  <div className="text-xs text-muted-foreground w-14 shrink-0 text-end">
                     {new Date(event.startAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}
                   </div>
                   <div className="flex-1 min-w-0">

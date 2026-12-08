@@ -103,7 +103,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
                 data-paw
                 className="lx-btn-sand inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold"
               >
-                {data.current.status === "IN_PROGRESS" ? "Продолжить урок" : "Начать урок"} <ArrowRight className="h-4 w-4" />
+                {data.current.status === "IN_PROGRESS" ? "Продолжить урок" : "Начать урок"} <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
               </Link>
             )}
           </div>
@@ -293,7 +293,7 @@ export function Tile({ icon: Icon, title, href, badge, children }: { icon: typeo
         <span className="mt-1.5 block space-y-0.5 text-small text-lx-cream/90">{children}</span>
       </span>
       <span className="absolute bottom-4 end-4 flex h-9 w-9 items-center justify-center rounded-full border border-lx-cream/45 text-lx-cream transition-colors group-hover:bg-lx-cream/12">
-        <ArrowRight className="h-4 w-4" />
+        <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
       </span>
     </Link>
   )

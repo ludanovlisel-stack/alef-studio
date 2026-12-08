@@ -59,7 +59,7 @@ export default async function LessonEditorPage({ params }: PageProps) {
         <div className="flex-1 min-w-0">
           <Link href="/teacher/lessons">
             <Button variant="ghost" size="sm" className="mb-2 -ml-2">
-              <ArrowLeft className="w-4 h-4 mr-2" />
+              <ArrowLeft className="w-4 h-4 mr-2 rtl:-scale-x-100" />
               К урокам
             </Button>
           </Link>

@@ -33,7 +33,7 @@ export default async function ExercisesPage() {
         </div>
         <Link href="/teacher/exercises/new">
           <Button>
-            <Plus className="w-4 h-4 mr-2" />
+            <Plus className="w-4 h-4 me-2" />
             Добавить упражнение
           </Button>
         </Link>
@@ -46,7 +46,7 @@ export default async function ExercisesPage() {
           <p className="text-muted-foreground mb-6">Создайте упражнение для уроков</p>
           <Link href="/teacher/exercises/new">
             <Button>
-              <Plus className="w-4 h-4 mr-2" />
+              <Plus className="w-4 h-4 me-2" />
               Создать упражнение
             </Button>
           </Link>

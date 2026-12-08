@@ -50,7 +50,7 @@ export default function DeleteLessonButton({ lessonId, title, compact = false, a
       className="text-red-600 hover:bg-red-50 hover:text-red-700 shrink-0"
     >
       {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-      {!compact && <span className="hidden sm:inline sm:ml-1.5">Удалить навсегда</span>}
+      {!compact && <span className="hidden sm:inline sm:ms-1.5">Удалить навсегда</span>}
     </Button>
   )
 }

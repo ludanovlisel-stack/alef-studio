@@ -74,7 +74,7 @@ export function AppShell({ role, displayName, sidebar, layout, yaelPrep, school,
 
       <div
         className={cn(
-          "mx-auto grid w-full max-w-[1760px] grid-cols-1 items-start gap-4 px-3 pb-28 sm:px-5 lg:px-7 lg:pb-10",
+          "mx-auto grid w-full max-w-[1760px] grid-cols-1 items-start gap-4 px-3 pb-[calc(var(--lx-bar)+24px)] sm:px-5 lg:px-7 lg:pb-10",
           !focus && "lg:grid-cols-[236px_minmax(0,1fr)]",
           !focus && showPanel && "xl:grid-cols-[236px_minmax(300px,340px)_minmax(0,1fr)]",
         )}

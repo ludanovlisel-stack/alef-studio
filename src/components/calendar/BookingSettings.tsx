@@ -140,7 +140,7 @@ export function BookingSettings({ windows: initial, google, notice }: Props) {
               </p>
             </div>
             <Button size="sm" onClick={connect} disabled={connecting}>
-              {connecting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              {connecting && <Loader2 className="w-4 h-4 me-2 animate-spin" />}
               {google ? "Подключить заново" : "Подключить Google Календарь"}
             </Button>
           </>
@@ -172,18 +172,18 @@ export function BookingSettings({ windows: initial, google, notice }: Props) {
                 ))}
               </div>
               <Button type="button" size="sm" variant="ghost" onClick={() => addWindow(day.n)} className="shrink-0">
-                <Plus className="w-4 h-4 mr-1" /> время
+                <Plus className="w-4 h-4 me-1" /> время
               </Button>
             </div>
           )
         })}
         <div className="flex flex-wrap gap-2 pt-2">
           <Button onClick={save} disabled={pending || !dirty}>
-            {pending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+            {pending && <Loader2 className="w-4 h-4 me-2 animate-spin" />}
             Сохранить время
           </Button>
           <Button variant="outline" onClick={showPreview} disabled={previewLoading || dirty}>
-            {previewLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Eye className="w-4 h-4 mr-2" />}
+            {previewLoading ? <Loader2 className="w-4 h-4 me-2 animate-spin" /> : <Eye className="w-4 h-4 me-2" />}
             Как это видят ученики
           </Button>
         </div>

@@ -122,7 +122,7 @@ export function NewHomeworkForm({ students, lessons, initialStudentId }: Props) 
     <form onSubmit={handleSubmit} className="space-y-5">
       {/* Back */}
       <Link href="/teacher/homework" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
-        <ChevronLeft className="w-4 h-4" /> Назад
+        <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> Назад
       </Link>
 
       <div className="bg-card border rounded-xl p-5 space-y-4">
@@ -175,7 +175,7 @@ export function NewHomeworkForm({ students, lessons, initialStudentId }: Props) 
 
         {studentLessons && studentLessons.length > 0 && (
           <Button type="button" onClick={generate} disabled={generating || !chosen.length} variant={exercises.length ? "outline" : "default"}>
-            {generating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : exercises.length ? <RefreshCw className="w-4 h-4 mr-2" /> : <Sparkles className="w-4 h-4 mr-2" />}
+            {generating ? <Loader2 className="w-4 h-4 me-2 animate-spin" /> : exercises.length ? <RefreshCw className="w-4 h-4 me-2" /> : <Sparkles className="w-4 h-4 me-2" />}
             {generating ? "Составляю задание… (около минуты)" : exercises.length ? "Составить заново" : "Составить задание"}
           </Button>
         )}
@@ -270,7 +270,7 @@ export function NewHomeworkForm({ students, lessons, initialStudentId }: Props) 
 
       <div className="flex gap-3">
         <Button type="submit" disabled={loading || generating} className="flex-1">
-          {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+          {loading && <Loader2 className="w-4 h-4 me-2 animate-spin" />}
           {exercises.length ? "Отправить задание ученику" : "Создать задание"}
         </Button>
         <Button type="button" variant="outline" onClick={() => router.push("/teacher/homework")}>

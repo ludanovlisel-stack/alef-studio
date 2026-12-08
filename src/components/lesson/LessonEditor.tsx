@@ -300,8 +300,8 @@ export default function LessonEditor({
           <Divider />
 
           {/* Save */}
-          <Button size="sm" variant="ghost" onClick={handleManualSave} className="ml-auto">
-            <Save className="w-4 h-4 mr-1.5" />
+          <Button size="sm" variant="ghost" onClick={handleManualSave} className="ms-auto">
+            <Save className="w-4 h-4 me-1.5" />
             Сохранить
           </Button>
         </div>
@@ -313,7 +313,7 @@ export default function LessonEditor({
         <div className="px-4 py-2 border-t border-border bg-muted/20 flex items-center gap-4 text-xs text-muted-foreground">
           <span>{editor.storage.characterCount?.characters?.() ?? 0} символов</span>
           <span>{editor.storage.characterCount?.words?.() ?? 0} слов</span>
-          <span className="ml-auto">Автосохранение включено</span>
+          <span className="ms-auto">Автосохранение включено</span>
         </div>
       )}
     </div>

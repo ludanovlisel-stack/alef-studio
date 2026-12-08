@@ -91,10 +91,10 @@ export default async function TeacherHomeworkPage({
 
       {/* Topic filter */}
       <div className="relative">
-        <select className="w-full appearance-none bg-white border rounded-xl pl-4 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-200">
+        <select className="w-full appearance-none bg-white border rounded-xl ps-4 pe-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-200">
           <option>Все темы</option>
         </select>
-        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+        <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
       </div>
 
       {/* New homework button */}
@@ -134,7 +134,7 @@ export default async function TeacherHomeworkPage({
                   {hw.lesson && <><span>·</span><span>{hw.lesson.titleRu}</span></>}
                 </div>
               </div>
-              <div className="shrink-0 text-right">
+              <div className="shrink-0 text-end">
                 <span className={`text-xs font-medium rounded-full px-2.5 py-0.5 ${
                   hw.status === "SUBMITTED" ? "bg-orange-100 text-orange-700" :
                   hw.status === "REVIEWED" ? "bg-emerald-100 text-emerald-700" :

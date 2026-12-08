@@ -280,17 +280,17 @@ export function YaelExam({ title, content, saved: savedProp }: Props) {
           <div className="mt-4 flex items-center justify-between gap-3">
             <button type="button" disabled={qi === 0} onClick={() => setQi(qi - 1)}
               className="lx-btn-ghost inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium disabled:opacity-40">
-              <ArrowLeft className="h-4 w-4" /> Назад
+              <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" /> Назад
             </button>
             {qi < sec.questions.length - 1 ? (
               <button type="button" onClick={() => setQi(qi + 1)}
                 className="lx-btn-sand inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-semibold">
-                Дальше <ArrowRight className="h-4 w-4" />
+                Дальше <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
               </button>
             ) : (
               <button type="button" onClick={() => finishSection(phase.index)}
                 className="lx-btn-sand inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-semibold">
-                {phase.index < sections.length - 1 ? "Закончить раздел" : "К сочинению"} <ArrowRight className="h-4 w-4" />
+                {phase.index < sections.length - 1 ? "Закончить раздел" : "К сочинению"} <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
               </button>
             )}
           </div>

@@ -81,7 +81,7 @@ export default async function TeacherReviewPage() {
                   <RefreshCw className="h-4 w-4 text-violet-500" />
                   <span className="font-medium text-sm">Повторить сегодня</span>
                   {dueToday > 0 && (
-                    <span className="ml-auto text-xs bg-violet-100 text-violet-700 font-semibold rounded-full px-2 py-0.5">
+                    <span className="ms-auto text-xs bg-violet-100 text-violet-700 font-semibold rounded-full px-2 py-0.5">
                       {dueToday}
                     </span>
                   )}
@@ -108,7 +108,7 @@ export default async function TeacherReviewPage() {
                   <div className="flex items-center gap-2">
                     <RefreshCw className="h-4 w-4 text-amber-500" />
                     <span className="font-medium text-sm">Ещё повторить</span>
-                    <span className="ml-auto text-xs bg-amber-100 text-amber-700 font-semibold rounded-full px-2 py-0.5">
+                    <span className="ms-auto text-xs bg-amber-100 text-amber-700 font-semibold rounded-full px-2 py-0.5">
                       {needMore}
                     </span>
                   </div>
@@ -132,7 +132,7 @@ export default async function TeacherReviewPage() {
                   <div className="flex items-center gap-2">
                     <span className="text-emerald-500 text-sm">✓</span>
                     <span className="font-medium text-sm">Знакомые слова</span>
-                    <span className="ml-auto text-xs bg-emerald-100 text-emerald-700 font-semibold rounded-full px-2 py-0.5">
+                    <span className="ms-auto text-xs bg-emerald-100 text-emerald-700 font-semibold rounded-full px-2 py-0.5">
                       {known}
                     </span>
                   </div>

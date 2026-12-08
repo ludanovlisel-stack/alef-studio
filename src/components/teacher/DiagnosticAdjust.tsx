@@ -93,7 +93,7 @@ export function DiagnosticAdjust({
           disabled={loading}
           className="bg-violet-600 hover:bg-violet-700 text-white rounded-lg h-7 text-xs px-3"
         >
-          <Check className="h-3 w-3 mr-1" />
+          <Check className="h-3 w-3 me-1" />
           Сохранить
         </Button>
         <Button
@@ -103,7 +103,7 @@ export function DiagnosticAdjust({
           disabled={loading}
           className="rounded-lg h-7 text-xs px-3"
         >
-          <X className="h-3 w-3 mr-1" />
+          <X className="h-3 w-3 me-1" />
           Отмена
         </Button>
       </div>

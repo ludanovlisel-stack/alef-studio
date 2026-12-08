@@ -71,8 +71,8 @@ export default function NewExercisePage() {
     <div className="p-6 max-w-3xl mx-auto">
       <div className="mb-6">
         <Link href={backHref}>
-          <Button variant="ghost" size="sm" className="mb-3 -ml-2">
-            <ArrowLeft className="w-4 h-4 mr-2" />
+          <Button variant="ghost" size="sm" className="mb-3 -ms-2">
+            <ArrowLeft className="w-4 h-4 me-2 rtl:-scale-x-100" />
             Назад
           </Button>
         </Link>
@@ -94,7 +94,7 @@ export default function NewExercisePage() {
                   key={type}
                   type="button"
                   onClick={() => setForm((f) => ({ ...f, type }))}
-                  className={`text-left px-3 py-2.5 rounded-lg border text-sm transition-colors ${
+                  className={`text-start px-3 py-2.5 rounded-lg border text-sm transition-colors ${
                     form.type === type
                       ? "border-primary bg-primary/5 font-medium"
                       : "border-border hover:border-primary/40"
@@ -177,7 +177,7 @@ export default function NewExercisePage() {
             <button
               type="button"
               onClick={() => setStep("meta")}
-              className="ml-auto text-xs text-primary hover:underline"
+              className="ms-auto text-xs text-primary hover:underline"
             >
               Изменить
             </button>
@@ -193,7 +193,7 @@ export default function NewExercisePage() {
 
           <div className="flex gap-3">
             <Button onClick={handleSave} disabled={loading || !content}>
-              {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              {loading && <Loader2 className="w-4 h-4 me-2 animate-spin" />}
               Сохранить упражнение
             </Button>
             <Button variant="outline" onClick={() => setStep("meta")}>

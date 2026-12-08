@@ -83,9 +83,9 @@ export default function EnrollmentPanel({ studentId, enrollments, availableCours
         </h2>
         {notEnrolled.length > 0 && (
           <Button size="sm" variant="outline" onClick={() => setShowAdd((v) => !v)}>
-            <Plus className="w-3.5 h-3.5 mr-1.5" />
+            <Plus className="w-3.5 h-3.5 me-1.5" />
             Записать на курс
-            {showAdd && <ChevronDown className="w-3.5 h-3.5 ml-1 rotate-180" />}
+            {showAdd && <ChevronDown className="w-3.5 h-3.5 ms-1 rotate-180" />}
           </Button>
         )}
       </div>

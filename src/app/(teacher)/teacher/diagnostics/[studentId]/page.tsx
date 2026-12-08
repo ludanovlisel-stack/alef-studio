@@ -62,7 +62,7 @@ export default async function StudentDiagnosticPage({ params }: Props) {
     <div className="p-6 max-w-3xl mx-auto">
       {/* Back */}
       <Link href="/teacher/diagnostics" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-5 transition-colors">
-        <ChevronLeft className="w-4 h-4" />
+        <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" />
         Все диагностики
       </Link>
 
@@ -201,7 +201,7 @@ export default async function StudentDiagnosticPage({ params }: Props) {
                         {attempt.total === 100 ? `${attempt.score} баллов из 100` : `${attempt.score}/${attempt.total} правильных`}
                       </span>
                     </div>
-                    <ChevronLeft className="w-4 h-4 text-muted-foreground rotate-[-90deg]" />
+                    <ChevronLeft className="w-4 h-4 text-muted-foreground rotate-[-90deg] rtl:-scale-x-100" />
                   </summary>
                   <div className="border-t divide-y">
                     {attempt.answers.map((ans, i) => ans.question.type === "WRITTEN" ? (

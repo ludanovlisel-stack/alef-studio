@@ -152,7 +152,7 @@ function Part({ type, onPractice, canPractice }: { type: YaelQuestionType; onPra
       {canPractice && (
         <button type="button" onClick={onPractice}
           className="ds-press mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-6 text-sm font-medium text-white hover:bg-ink-hover">
-          Потренироваться: вопросы «{TYPE_LABEL[type].he}» из теста <ArrowRight className="h-4 w-4" />
+          Потренироваться: вопросы «{TYPE_LABEL[type].he}» из теста <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
         </button>
       )}
     </div>
@@ -327,7 +327,7 @@ function Practice({ test, mode, setMode }: { test: ShowYaelTest; mode: Mode; set
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                   <button type="button" disabled={i === 0} onClick={() => setI(i - 1)}
                     className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-ink disabled:opacity-40">
-                    <ArrowLeft className="h-4 w-4" /> Назад
+                    <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" /> Назад
                   </button>
                   {!reveal && (
                     <button type="button" onClick={() => setShown((s) => ({ ...s, [q.id]: true }))}
@@ -338,7 +338,7 @@ function Practice({ test, mode, setMode }: { test: ShowYaelTest; mode: Mode; set
                   {i < items.length - 1 ? (
                     <button type="button" onClick={() => setI(i + 1)}
                       className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-hover">
-                      Дальше <ArrowRight className="h-4 w-4" />
+                      Дальше <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
                     </button>
                   ) : (
                     <span className="text-sm font-medium text-ink">Итог: {right} из {items.length}</span>

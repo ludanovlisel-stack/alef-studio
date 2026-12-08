@@ -99,7 +99,7 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
           href={`?y=${prevYear}&m=${prevMonth}`}
           className="p-2 rounded-lg hover:bg-muted transition-colors"
         >
-          <ChevronLeft className="w-5 h-5" />
+          <ChevronLeft className="w-5 h-5 rtl:-scale-x-100" />
         </a>
         <h2 className="text-lg font-semibold">
           {MONTH_NAMES[month]} {year}
@@ -108,7 +108,7 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
           href={`?y=${nextYear}&m=${nextMonth}`}
           className="p-2 rounded-lg hover:bg-muted transition-colors"
         >
-          <ChevronRight className="w-5 h-5" />
+          <ChevronRight className="w-5 h-5 rtl:-scale-x-100" />
         </a>
       </div>
 

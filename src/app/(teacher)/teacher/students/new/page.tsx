@@ -79,7 +79,7 @@ export default function NewStudentPage() {
       <div className="flex items-center gap-4">
         <Button asChild variant="ghost" size="icon">
           <Link href="/teacher/students">
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
           </Link>
         </Button>
         <div>
@@ -187,7 +187,7 @@ export default function NewStudentPage() {
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  className="absolute right-2 top-1/2 -translate-y-1/2"
+                  className="absolute end-2 top-1/2 -translate-y-1/2"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -265,7 +265,7 @@ export default function NewStudentPage() {
               </div>
             </div>
             {form.isMinor && (
-              <div className="mt-4 space-y-3 pl-7">
+              <div className="mt-4 space-y-3 ps-7">
                 <div className="space-y-2">
                   <Label>Имя родителя/опекуна</Label>
                   <Input

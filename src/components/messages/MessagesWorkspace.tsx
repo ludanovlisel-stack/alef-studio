@@ -99,7 +99,7 @@ export function MessagesWorkspace({
           <>
             <div className="mb-3 flex items-center gap-2 border-b border-border pb-3">
               <button type="button" onClick={() => open(null)} className="rounded p-1 text-muted-foreground hover:text-foreground md:hidden" aria-label="К списку учеников">
-                <ChevronLeft className="h-5 w-5" />
+                <ChevronLeft className="h-5 w-5 rtl:-scale-x-100" />
               </button>
               <p className="flex-1 truncate font-semibold">{current.name}</p>
               <Link href={`/teacher/students/${current.studentId}`} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">

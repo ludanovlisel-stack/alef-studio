@@ -28,7 +28,7 @@ export default async function DiagnosticQuestionsPage() {
   return (
     <div className="p-5 max-w-3xl mx-auto space-y-5 pb-10">
       <Link href="/teacher/diagnostics" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="h-4 w-4" /> Диагностика учеников
+        <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" /> Диагностика учеников
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>

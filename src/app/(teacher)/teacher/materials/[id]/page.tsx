@@ -50,7 +50,7 @@ export default async function MaterialDetailPage({ params }: Props) {
         href="/teacher/materials"
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
       >
-        <ChevronLeft className="w-4 h-4" /> Все материалы
+        <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> Все материалы
       </Link>
 
       {/* Edit form (client component) */}

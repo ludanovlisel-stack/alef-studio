@@ -46,7 +46,7 @@ export function TryTask() {
         <button type="button" onClick={() => setOpen(true)} className="lx-btn-sand relative inline-flex h-12 shrink-0 items-center gap-2 rounded-full px-6 text-[15px] font-semibold">
           <span className="sm:hidden">Попробовать задание</span>
           <span className="hidden sm:inline">Попробовать интерактивное задание</span>
-          <ArrowRight className="h-4 w-4 shrink-0" />
+          <ArrowRight className="h-4 w-4 shrink-0 rtl:-scale-x-100" />
         </button>
       </div>
     )
@@ -86,7 +86,7 @@ export function TryTask() {
               )}
             </button>
             <button type="button" disabled={!flipped} onClick={() => setStep(1)} className="lx-btn-ghost mt-6 inline-flex h-11 items-center gap-2 rounded-full px-5 text-[15px] disabled:opacity-40">
-              Дальше <ArrowRight className="h-4 w-4" />
+              Дальше <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
             </button>
           </div>
         )}
@@ -121,7 +121,7 @@ export function TryTask() {
               {picked === CHOICE.answer ? `Верно: ${CHOICE.he} (${CHOICE.tr}) — молоко` : picked ? "Не совсем — попробуйте ещё раз" : ""}
             </p>
             <button type="button" disabled={picked !== CHOICE.answer} onClick={() => setStep(2)} className="lx-btn-ghost mt-3 inline-flex h-11 items-center gap-2 rounded-full px-5 text-[15px] disabled:opacity-40">
-              Дальше <ArrowRight className="h-4 w-4" />
+              Дальше <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
             </button>
           </div>
         )}
@@ -159,7 +159,7 @@ export function TryTask() {
         </button>
         {finished ? (
           <Link href="#contact" className="lx-btn-sand inline-flex h-11 items-center gap-2 rounded-full px-5 text-[15px] font-semibold">
-            Продолжить на пробном занятии <ArrowRight className="h-4 w-4" />
+            Продолжить на пробном занятии <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
           </Link>
         ) : (
           <span className="text-[13px] text-lx-muted">В уроках таких заданий больше — с автопроверкой</span>

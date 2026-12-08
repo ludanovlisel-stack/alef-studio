@@ -102,7 +102,7 @@ export default function TeacherProfileForm({ teacherId, initialData }: Props) {
       </div>
       <div className="pt-1">
         <Button type="submit" disabled={isPending}>
-          {isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+          {isPending ? <Loader2 className="w-4 h-4 me-2 animate-spin" /> : null}
           Сохранить профиль
         </Button>
       </div>

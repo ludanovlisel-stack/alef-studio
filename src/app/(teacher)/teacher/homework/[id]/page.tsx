@@ -52,7 +52,7 @@ export default async function HomeworkDetailPage({ params }: Props) {
   return (
     <div className="p-6 max-w-2xl mx-auto">
       <Link href="/teacher/homework" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-5 transition-colors">
-        <ChevronLeft className="w-4 h-4" /> Все задания
+        <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> Все задания
       </Link>
 
       {/* Header */}
@@ -108,7 +108,7 @@ export default async function HomeworkDetailPage({ params }: Props) {
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">
             Ответ ученика
             {hw.submittedAt && (
-              <span className="normal-case font-normal ml-2">
+              <span className="normal-case font-normal ms-2">
                 · {new Date(hw.submittedAt).toLocaleDateString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}
               </span>
             )}

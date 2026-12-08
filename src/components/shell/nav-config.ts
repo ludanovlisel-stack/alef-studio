@@ -11,13 +11,15 @@ export interface NavItem {
   label: string
   labelHe: string
   icon: React.ElementType
+  /** A short label for the phone's bottom bar, where the full one does not fit */
+  short?: { ru: string; he: string }
 }
 
 // Primary items live on the rail; secondary ones open from the "more" menu so every page stays reachable
 export const NAV: Record<Role, { primary: NavItem[]; secondary: NavItem[]; settings: NavItem; notifications?: NavItem }> = {
   teacher: {
     primary: [
-      { href: "/teacher", label: "Рабочее пространство", labelHe: "סביבת עבודה", icon: LayoutGrid },
+      { href: "/teacher", label: "Рабочее пространство", labelHe: "סביבת עבודה", icon: LayoutGrid, short: { ru: "Главная", he: "ראשי" } },
       { href: "/teacher/students", label: "Ученики", labelHe: "תלמידים", icon: Users },
       { href: "/teacher/lessons", label: "Уроки", labelHe: "שיעורים", icon: BookOpen },
       { href: "/teacher/messages", label: "Сообщения", labelHe: "הודעות", icon: MessagesSquare },
@@ -45,7 +47,7 @@ export const NAV: Record<Role, { primary: NavItem[]; secondary: NavItem[]; setti
   student: {
     primary: [
       { href: "/student", label: "Главная", labelHe: "ראשי", icon: Home },
-      { href: "/student/program", label: "Программа обучения", labelHe: "תוכנית לימוד", icon: Target },
+      { href: "/student/program", label: "Программа обучения", labelHe: "תוכנית לימוד", icon: Target, short: { ru: "Программа", he: "תוכנית" } },
       { href: "/student/lessons", label: "Уроки", labelHe: "שיעורים", icon: BookOpen },
       { href: "/student/practice", label: "Практика", labelHe: "תרגול", icon: Dumbbell },
       { href: "/student/flashcards", label: "Карточки", labelHe: "כרטיסיות", icon: Layers },

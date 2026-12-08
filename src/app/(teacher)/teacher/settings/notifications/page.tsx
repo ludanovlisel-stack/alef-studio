@@ -17,8 +17,8 @@ export default async function TeacherNotificationsPage() {
     <div className="p-6 max-w-2xl mx-auto">
       <div className="mb-6">
         <Link href="/teacher/settings">
-          <Button variant="ghost" size="sm" className="-ml-2 mb-3">
-            <ArrowLeft className="w-4 h-4 mr-2" />
+          <Button variant="ghost" size="sm" className="-ms-2 mb-3">
+            <ArrowLeft className="w-4 h-4 me-2 rtl:-scale-x-100" />
             Назад
           </Button>
         </Link>

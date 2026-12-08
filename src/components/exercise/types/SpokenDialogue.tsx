@@ -173,7 +173,7 @@ export default function SpokenDialogue({ exerciseId, content, correctAnswer, onA
                           onClick={() => setStep(i + 1)}
                           className="inline-flex h-12 items-center gap-1.5 rounded-full border border-lx-glow/60 px-5 text-[15px] font-semibold text-lx-text"
                         >
-                          Дальше <ChevronLeft className="h-4 w-4 rotate-180" aria-hidden="true" />
+                          Дальше <ChevronLeft className="h-4 w-4 rotate-180 rtl:-scale-x-100" aria-hidden="true" />
                         </button>
                       )}
                     </div>
@@ -194,7 +194,7 @@ export default function SpokenDialogue({ exerciseId, content, correctAnswer, onA
             disabled={locked}
             className="inline-flex h-11 items-center gap-1.5 rounded-full border border-lx-glow/60 px-5 text-[15px] font-semibold text-lx-text disabled:opacity-50"
           >
-            Дальше <ChevronLeft className="h-4 w-4 rotate-180" aria-hidden="true" />
+            Дальше <ChevronLeft className="h-4 w-4 rotate-180 rtl:-scale-x-100" aria-hidden="true" />
           </button>
           {audioError && <span className="text-xs text-lx-muted">Звук не включился — нажмите на динамик рядом с репликой</span>}
         </div>

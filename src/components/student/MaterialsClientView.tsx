@@ -146,7 +146,7 @@ export function MaterialsClientView({
             >
               <Icon className="h-3.5 w-3.5" />
               <span>{cat.label}</span>
-              <span className={`ml-0.5 text-xs font-bold ${isActive ? "opacity-80" : "opacity-60"}`}>
+              <span className={`ms-0.5 text-xs font-bold ${isActive ? "opacity-80" : "opacity-60"}`}>
                 {count}
               </span>
             </button>

@@ -150,7 +150,7 @@ export default function DiagnosticSession({ sessionId }: DiagnosticSessionProps)
         <p className="text-lg font-medium">{levelMessage}</p>
         <Button onClick={() => { setLevelMessage(null); loadQuestion() }}>
           Продолжить
-          <ChevronRight className="w-4 h-4 ml-1" />
+          <ChevronRight className="w-4 h-4 ml-1 rtl:-scale-x-100" />
         </Button>
       </div>
     )
@@ -332,7 +332,7 @@ export default function DiagnosticSession({ sessionId }: DiagnosticSessionProps)
       ) : (
         <Button onClick={loadQuestion} className="w-full">
           Следующее задание
-          <ChevronRight className="w-4 h-4 ml-2" />
+          <ChevronRight className="w-4 h-4 ml-2 rtl:-scale-x-100" />
         </Button>
       )}
     </div>

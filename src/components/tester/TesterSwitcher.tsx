@@ -37,7 +37,7 @@ export function TesterSwitcher({ cabinets, currentId }: { cabinets: SandboxCabin
   }
 
   return (
-    <div className="fixed bottom-[84px] left-3 z-[45] lg:bottom-4" data-testid="tester-switcher">
+    <div className="fixed bottom-[calc(var(--lx-bar)+8px)] start-3 z-[45] lg:bottom-4" data-testid="tester-switcher">
       {open && (
         <div
           role="menu"
@@ -58,7 +58,7 @@ export function TesterSwitcher({ cabinets, currentId }: { cabinets: SandboxCabin
                 aria-label={`Переключиться: ${c.label} (${c.hint})`}
                 data-testid={`tester-switch-${c.role === "TEACHER" ? "teacher" : c.label}`}
                 className={cn(
-                  "flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition-colors disabled:cursor-wait",
+                  "flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-start text-sm transition-colors disabled:cursor-wait",
                   active ? "bg-lx-sand/20" : "hover:bg-lx-cream/10",
                 )}
               >

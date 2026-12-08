@@ -25,13 +25,13 @@ export function LessonsSearch({ defaultValue, tab }: LessonsSearchProps) {
 
   return (
     <div className="relative">
-      <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
       <input
         type="search"
         defaultValue={defaultValue}
         onChange={(e) => handleChange(e.target.value)}
         placeholder="Поиск по названию..."
-        className="w-full pl-10 pr-4 py-2.5 rounded-xl border bg-white text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-violet-200"
+        className="w-full ps-10 pe-4 py-2.5 rounded-xl border bg-white text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-violet-200"
       />
     </div>
   );

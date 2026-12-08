@@ -30,7 +30,7 @@ export default async function LessonPreviewPage({ params }: PageProps) {
       <div className="mb-5">
         <Link href={`/teacher/lessons/${lesson.id}`}>
           <Button variant="ghost" size="sm" className="mb-3 -ml-2">
-            <ArrowLeft className="w-4 h-4 mr-2" />
+            <ArrowLeft className="w-4 h-4 mr-2 rtl:-scale-x-100" />
             Вернуться к редактору
           </Button>
         </Link>

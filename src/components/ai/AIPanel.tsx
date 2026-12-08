@@ -520,7 +520,7 @@ export function AIPanel() {
                   onChange={(e) => {
                     setSelectedStudentId(e.target.value)
                   }}
-                  className="w-full h-9 pl-3 pr-9 bg-background border border-input rounded-lg text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full h-9 ps-3 pe-9 bg-background border border-input rounded-lg text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   <option value="">Без привязки к ученику</option>
                   {students.map((s) => (
@@ -529,7 +529,7 @@ export function AIPanel() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-3 top-2.5 w-4 h-4 text-muted-foreground pointer-events-none" />
+                <ChevronDown className="absolute end-3 top-2.5 w-4 h-4 text-muted-foreground pointer-events-none" />
               </div>
             </div>
           )}
@@ -592,8 +592,8 @@ export function AIPanel() {
                     <div className={cn(
                       "max-w-[82%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap",
                       msg.role === "user"
-                        ? "bg-primary text-primary-foreground rounded-br-sm"
-                        : "bg-background border text-foreground rounded-bl-sm shadow-sm"
+                        ? "bg-primary text-primary-foreground rounded-ee-sm"
+                        : "bg-background border text-foreground rounded-es-sm shadow-sm"
                     )}>
                       {msg.images && msg.images.length > 0 && (
                         <div className="flex gap-1.5 flex-wrap mb-2">
@@ -611,15 +611,15 @@ export function AIPanel() {
             })}
             {streamingText && (
               <div className="flex justify-start">
-                <div className="max-w-[82%] rounded-2xl rounded-bl-sm px-4 py-2.5 text-sm bg-background border text-foreground shadow-sm whitespace-pre-wrap">
+                <div className="max-w-[82%] rounded-2xl rounded-es-sm px-4 py-2.5 text-sm bg-background border text-foreground shadow-sm whitespace-pre-wrap">
                   {streamingText}
-                  <span className="inline-block w-1.5 h-4 bg-primary ml-0.5 animate-pulse align-middle rounded-sm" />
+                  <span className="inline-block w-1.5 h-4 bg-primary ms-0.5 animate-pulse align-middle rounded-sm" />
                 </div>
               </div>
             )}
             {isSending && !streamingText && (
               <div className="flex justify-start">
-                <div className="bg-background border rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
+                <div className="bg-background border rounded-2xl rounded-es-sm px-4 py-3 shadow-sm">
                   <div className="flex gap-1.5 items-center">
                     <span className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce" style={{ animationDelay: "0ms" }} />
                     <span className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce" style={{ animationDelay: "150ms" }} />
@@ -649,7 +649,7 @@ export function AIPanel() {
                   <img src={img.preview} alt="" className="w-16 h-16 object-cover rounded-lg border" />
                   <button
                     onClick={() => setPendingImages((prev) => prev.filter((_, idx) => idx !== i))}
-                    className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-background border border-border flex items-center justify-center hover:bg-destructive hover:text-white transition-colors"
+                    className="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-background border border-border flex items-center justify-center hover:bg-destructive hover:text-white transition-colors"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -776,13 +776,13 @@ export function AIPanel() {
                 <select
                   value={lessonId}
                   onChange={(e) => onLessonChange(e.target.value)}
-                  className="w-full h-10 pl-3 pr-9 bg-background border border-input rounded-lg text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full h-10 ps-3 pe-9 bg-background border border-input rounded-lg text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   {lessons.map((l) => (
                     <option key={l.id} value={l.id}>{l.titleRu}</option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-3 top-3 w-4 h-4 text-muted-foreground pointer-events-none" />
+                <ChevronDown className="absolute end-3 top-3 w-4 h-4 text-muted-foreground pointer-events-none" />
               </div>
             )}
           </div>
@@ -794,13 +794,13 @@ export function AIPanel() {
               <select
                 value={level}
                 onChange={(e) => setLevel(e.target.value)}
-                className="w-full h-10 pl-3 pr-9 bg-background border border-input rounded-lg text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
+                className="w-full h-10 ps-3 pe-9 bg-background border border-input rounded-lg text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 {LEVEL_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-3 top-3 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <ChevronDown className="absolute end-3 top-3 w-4 h-4 text-muted-foreground pointer-events-none" />
             </div>
           </div>
 

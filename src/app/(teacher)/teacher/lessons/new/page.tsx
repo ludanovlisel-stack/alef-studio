@@ -113,7 +113,7 @@ export default function NewLessonPage() {
       <div className="mb-6">
         <Link href="/teacher/lessons">
           <Button variant="ghost" size="sm" className="mb-4">
-            <ArrowLeft className="w-4 h-4 mr-2" />
+            <ArrowLeft className="w-4 h-4 mr-2 rtl:-scale-x-100" />
             К урокам
           </Button>
         </Link>

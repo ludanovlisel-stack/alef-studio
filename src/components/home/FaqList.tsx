@@ -21,7 +21,7 @@ export function FaqList({ items }: { items: Array<{ q: string; a: string }> }) {
                 aria-expanded={on}
                 aria-controls={`${base}-a-${i}`}
                 onClick={() => setOpen(on ? null : i)}
-                className="flex w-full items-center justify-between gap-6 py-5 text-left text-[17px] leading-snug text-lx-text transition-colors hover:text-[#F5E9D5] sm:text-lead"
+                className="flex w-full items-center justify-between gap-6 py-5 text-start text-[17px] leading-snug text-lx-text transition-colors hover:text-[#F5E9D5] sm:text-lead"
               >
                 <span>{item.q}</span>
                 <span

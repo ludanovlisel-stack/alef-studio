@@ -80,7 +80,7 @@ export function FoxActor({
       aria-label={onClick ? label ?? title : undefined}
     >
       {/* its books: under it while it is on them, left behind (and melting away) when it leaps */}
-      <div data-fox-books className="absolute left-0 top-0" style={{ transformOrigin: "0 0" }}>
+      <div data-fox-books className="absolute start-0 top-0" style={{ transformOrigin: "0 0" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/brand/fox-hop/books.webp" alt="" draggable={false}
@@ -88,7 +88,7 @@ export function FoxActor({
           style={{ left: BOOKS.x * scale, top: BOOKS.y * scale, width: BOOKS.w * scale, height: BOOKS.h * scale }}
         />
       </div>
-      <div data-fox-mover className="absolute left-0 top-0">
+      <div data-fox-mover className="absolute start-0 top-0">
         {/* the ring that flares under the paws on landing */}
         <span
           data-fox-ring
@@ -96,8 +96,8 @@ export function FoxActor({
           className="pointer-events-none absolute rounded-[50%] border-2 border-[#ffd27a] opacity-0 shadow-[0_0_14px_4px_rgba(255,196,96,0.65),inset_0_0_10px_rgba(255,214,140,0.6)]"
           style={{ width: 300 * scale, height: 64 * scale, left: -150 * scale, top: -32 * scale }}
         />
-        <div data-fox-body className="absolute left-0 top-0" style={{ transformOrigin: "0 0" }}>
-          <div data-fox-breath className="absolute left-0 top-0 motion-safe:[animation:lx-fox-breath_3.6s_ease-in-out_infinite]" style={{ transformOrigin: "0 0" }}>
+        <div data-fox-body className="absolute start-0 top-0" style={{ transformOrigin: "0 0" }}>
+          <div data-fox-breath className="absolute start-0 top-0 motion-safe:[animation:lx-fox-breath_3.6s_ease-in-out_infinite]" style={{ transformOrigin: "0 0" }}>
             {FRAMES.map((f, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img

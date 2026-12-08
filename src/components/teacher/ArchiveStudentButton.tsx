@@ -32,7 +32,7 @@ export function ArchiveStudentButton({ studentId }: { studentId: string }) {
         className="text-destructive border-destructive/40 hover:bg-destructive/10"
         onClick={() => setConfirm(true)}
       >
-        <Archive className="w-3.5 h-3.5 mr-1.5" />
+        <Archive className="w-3.5 h-3.5 me-1.5" />
         Архивировать
       </Button>
     )

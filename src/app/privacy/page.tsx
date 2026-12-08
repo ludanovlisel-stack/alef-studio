@@ -110,7 +110,7 @@ export default function PrivacyPage() {
       <header className="relative z-10 flex items-center justify-between px-4 py-4 sm:px-8 sm:py-6">
         <Logo />
         <Link href="/" className="lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm">
-          <ArrowLeft className="h-4 w-4" /> На главную
+          <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" /> На главную
         </Link>
       </header>
       <main className="relative z-10 mx-auto max-w-[820px] px-4 pb-16 sm:px-8">

@@ -62,8 +62,8 @@ export function SubmitHomeworkForm({ homeworkId, initialText = "" }: Props) {
       <AttachTray draft={att} />
       <Button type="submit" disabled={loading || att.uploading} className="w-full">
         {loading
-          ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Отправка...</>
-          : <><Send className="w-4 h-4 mr-2" /> Сдать задание</>
+          ? <><Loader2 className="w-4 h-4 me-2 animate-spin" /> Отправка...</>
+          : <><Send className="w-4 h-4 me-2" /> Сдать задание</>
         }
       </Button>
     </form>

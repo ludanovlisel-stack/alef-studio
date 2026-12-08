@@ -155,7 +155,7 @@ export default async function StudentProgressPage() {
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <span className="w-12 text-right text-xs tabular-nums text-lx-muted">
+                  <span className="w-12 text-end text-xs tabular-nums text-lx-muted">
                     {attempt.score}/{attempt.total}
                   </span>
                 </div>

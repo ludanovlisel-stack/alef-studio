@@ -47,12 +47,12 @@ export function ResetStudentPasswordForm({ studentId }: { studentId: string }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Новый пароль"
-            className="w-full px-3 py-1.5 pr-9 text-sm rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full px-3 py-1.5 pe-9 text-sm rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
           <button
             type="button"
             onClick={() => setShowPw((v) => !v)}
-            className="absolute right-2 top-1.5 text-muted-foreground hover:text-foreground"
+            className="absolute end-2 top-1.5 text-muted-foreground hover:text-foreground"
           >
             {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>

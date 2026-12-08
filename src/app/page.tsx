@@ -244,7 +244,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               {/* On phones a shorter label, so the main button stays on one line */}
               <span className="sm:hidden">Бесплатное пробное занятие</span>
               <span className="hidden sm:inline">Записаться на бесплатное пробное занятие</span>
-              <ArrowRight className="h-5 w-5 shrink-0" />
+              <ArrowRight className="h-5 w-5 shrink-0 rtl:-scale-x-100" />
             </Link>
             <Link href="#how" className="lx-btn-ghost inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full px-6 text-[15px] sm:min-h-[54px]">
               <PlayCircle className="h-5 w-5 text-[#E5C38A]" strokeWidth={1.5} /> Посмотреть, как проходят уроки
@@ -321,7 +321,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                     <Link href="#contact" className="mt-auto flex items-center justify-between gap-2 pt-5 text-[15px] font-medium text-lx-text sm:pt-6" aria-label={`Записаться на пробное занятие: ${c.title}`}>
                       Записаться на пробное
                       <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(229,195,138,0.6)] text-[#E5C38A] transition-colors group-hover:bg-[rgba(229,195,138,0.16)]">
-                        <ArrowRight className="h-4 w-4" />
+                        <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
                       </span>
                     </Link>
                   </div>
@@ -348,7 +348,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </div>
               <div className="px-5 pb-5 sm:px-6 sm:pb-6 md:pb-0 md:pe-8 md:ps-0">
                 <Link href="#contact" className="lx-btn-ghost inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full px-5 text-[15px]">
-                  Записать ребёнка <ArrowRight className="h-4 w-4" />
+                  Записать ребёнка <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
                 </Link>
               </div>
             </article>
@@ -449,7 +449,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <Link href="#contact" data-paw className="lx-btn-sand mt-7 flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2 text-[15px] font-semibold sm:mt-8 sm:inline-flex">
                 <span className="sm:hidden">Бесплатное пробное занятие</span>
                 <span className="hidden sm:inline">Познакомиться на бесплатном пробном занятии</span>
-                <ArrowRight className="h-4 w-4 shrink-0" />
+                <ArrowRight className="h-4 w-4 shrink-0 rtl:-scale-x-100" />
               </Link>
             </Reveal>
           </div>

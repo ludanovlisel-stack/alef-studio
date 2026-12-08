@@ -187,7 +187,7 @@ export function ShowDiagnostic({ levels: raw }: { levels: ShowLevel[] }) {
               <p className="text-[26px] font-normal tracking-[-0.03em] text-ink">Уровень «{between.label}» пройден</p>
               <p className="text-sm text-ink-2">{between.score} баллов из 100</p>
               <button type="button" onClick={nextLevel} className={primary}>
-                Дальше: {levels[levelIdx + 1]?.label} <ArrowRight className="h-4 w-4" />
+                Дальше: {levels[levelIdx + 1]?.label} <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
               </button>
             </div>
           ) : question ? (
@@ -265,7 +265,7 @@ export function ShowDiagnostic({ levels: raw }: { levels: ShowLevel[] }) {
                     </p>
                   )}
                   <button type="button" onClick={next} className={primary} disabled={isWriting && answered.grade === undefined}>
-                    {qIdx + 1 < level.questions.length ? "Следующее задание" : "Итог уровня"} <ArrowRight className="h-4 w-4" />
+                    {qIdx + 1 < level.questions.length ? "Следующее задание" : "Итог уровня"} <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
                   </button>
                 </div>
               )}

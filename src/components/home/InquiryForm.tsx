@@ -54,7 +54,7 @@ export function InquiryForm() {
       }}
     >
       {/* Only bots fill this in */}
-      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+      <div aria-hidden="true" className="absolute -start-[9999px] h-px w-px overflow-hidden">
         <label htmlFor="inq-website">Сайт</label>
         <input id="inq-website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
@@ -136,7 +136,7 @@ export function InquiryForm() {
       </div>
 
       <button type="submit" data-paw disabled={sending} className="lx-btn-sand flex h-[54px] w-full items-center justify-center gap-2 rounded-full px-4 text-[15px] font-semibold disabled:opacity-70 sm:text-body">
-        {sending ? "Отправляем…" : <>Записаться на бесплатное занятие <ArrowRight className="h-5 w-5 shrink-0" /></>}
+        {sending ? "Отправляем…" : <>Записаться на бесплатное занятие <ArrowRight className="h-5 w-5 shrink-0 rtl:-scale-x-100" /></>}
       </button>
       <p className="text-center text-[13px] leading-relaxed text-lx-muted">
         Отправляя заявку, вы соглашаетесь с{" "}

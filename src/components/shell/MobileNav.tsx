@@ -38,22 +38,27 @@ export function MobileNav({ role, yaelPrep, school, locale, onLocaleChange, hasS
     <>
       <nav
         aria-label={t("Основная навигация", "ניווט ראשי")}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-lx-deep/92 px-2 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-2 bottom-[max(env(safe-area-inset-bottom),8px)] z-40 rounded-[22px] border border-lx-cream/14 bg-lx-deep/92 p-1 shadow-[0_12px_32px_rgba(0,20,26,0.45)] backdrop-blur-xl lg:hidden"
       >
-        <ul className="flex items-center justify-around">
+        <ul className="grid grid-cols-5 gap-1">
           {bar.map((item) => {
             const active = isActivePath(pathname, item.href)
-            const label = locale === "he" ? item.labelHe : item.label
+            const label = item.short?.[locale] ?? (locale === "he" ? item.labelHe : item.label)
             return (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  aria-label={label}
                   aria-current={active ? "page" : undefined}
-                  className={cn("relative flex h-11 w-11 items-center justify-center rounded-full transition-colors", active ? "bg-ink text-white" : "text-ink-2")}
+                  className={cn(
+                    "ds-press relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl px-0 py-1.5",
+                    active ? "bg-lx-sand/16 text-lx-sand" : "text-ink-3 hover:text-ink",
+                  )}
                 >
-                  <item.icon className="h-5 w-5" strokeWidth={1.75} />
-                  <UnreadBadge count={isMessagesItem(item.href) ? unread : 0} />
+                  <span className="relative">
+                    <item.icon className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
+                    <UnreadBadge count={isMessagesItem(item.href) ? unread : 0} />
+                  </span>
+                  <span className="max-w-full truncate text-[11px] font-semibold leading-tight tracking-[-0.01em]">{label}</span>
                 </Link>
               </li>
             )
@@ -62,11 +67,14 @@ export function MobileNav({ role, yaelPrep, school, locale, onLocaleChange, hasS
             <button
               type="button"
               onClick={() => setSheet(true)}
-              aria-label={t("Ещё", "עוד")}
-              className="relative flex h-11 w-11 items-center justify-center rounded-full text-ink-2"
+              aria-haspopup="dialog"
+              className="ds-press relative flex min-h-12 w-full flex-col items-center justify-center gap-0.5 rounded-2xl px-0 py-1.5 text-ink-3 hover:text-ink"
             >
-              <Grip className="h-5 w-5" strokeWidth={1.75} />
-              <UnreadBadge count={rest.some((i) => isMessagesItem(i.href)) ? unread : 0} />
+              <span className="relative">
+                <Grip className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
+                <UnreadBadge count={rest.some((i) => isMessagesItem(i.href)) ? unread : 0} />
+              </span>
+              <span className="text-[11px] font-semibold leading-tight tracking-[-0.01em]">{t("Ещё", "עוד")}</span>
             </button>
           </li>
         </ul>
@@ -75,9 +83,9 @@ export function MobileNav({ role, yaelPrep, school, locale, onLocaleChange, hasS
       {sheet && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t("Все разделы", "כל האזורים")}>
           <button type="button" aria-label={t("Закрыть", "סגור")} className="absolute inset-0 bg-[rgba(2,16,19,0.6)]" onClick={() => setSheet(false)} />
-          <div className="absolute inset-x-0 bottom-0 max-h-[80dvh] overflow-y-auto rounded-t-[24px] bg-shell p-4 pb-[max(env(safe-area-inset-bottom),16px)]">
+          <div className="absolute inset-x-0 bottom-0 max-h-[80dvh] overflow-y-auto rounded-t-panel border-t border-lx-cream/14 bg-shell p-4 pb-[max(env(safe-area-inset-bottom),16px)] motion-safe:animate-[lx-sheet-in_var(--dur-base)_var(--ds-ease)]">
             <div className="mb-3 flex items-center justify-between">
-              <p className="text-lg font-medium tracking-[-0.02em]">{t("Разделы", "אזורים")}</p>
+              <p className="font-display text-h3 text-lx-text">{t("Разделы", "אזורים")}</p>
               <button type="button" onClick={() => setSheet(false)} aria-label={t("Закрыть", "סגור")} className="flex h-11 w-11 items-center justify-center rounded-full bg-surface">
                 <X className="h-4 w-4" />
               </button>
@@ -86,7 +94,7 @@ export function MobileNav({ role, yaelPrep, school, locale, onLocaleChange, hasS
               <button
                 type="button"
                 onClick={() => { setSheet(false); onOpenSidebar() }}
-                className="mb-2 flex w-full items-center gap-3 rounded-2xl bg-course px-4 py-3 text-sm font-medium"
+                className="ds-press mb-2 flex min-h-12 w-full items-center gap-3 rounded-card bg-lx-teal/35 px-4 py-3 text-small font-semibold text-ink"
               >
                 <PanelLeft className="h-4 w-4" strokeWidth={1.75} />
                 {role === "teacher" ? t("Ученики и уроки", "תלמידים ושיעורים") : t("Моя программа", "התוכנית שלי")}
@@ -99,7 +107,8 @@ export function MobileNav({ role, yaelPrep, school, locale, onLocaleChange, hasS
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className={cn("flex min-h-11 items-center gap-2.5 rounded-2xl px-3 py-3 text-sm", active ? "bg-ink text-white" : "bg-surface text-ink")}
+                      aria-current={active ? "page" : undefined}
+                      className={cn("ds-press flex min-h-12 items-center gap-2.5 rounded-card border px-3 py-3 text-small font-medium", active ? "border-lx-sand/40 bg-lx-sand/16 text-lx-sand" : "border-lx-cream/10 bg-lx-cream/6 text-ink hover:bg-lx-cream/10")}
                     >
                       <item.icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                       <span className="truncate">{locale === "he" ? item.labelHe : item.label}</span>
@@ -112,14 +121,14 @@ export function MobileNav({ role, yaelPrep, school, locale, onLocaleChange, hasS
               })}
             </ul>
             <div className="mt-3 flex gap-2">
-              <div className="flex flex-1 gap-1 rounded-full bg-surface p-1">
+              <div className="flex flex-1 gap-1 rounded-full border border-lx-cream/14 bg-lx-deep/55 p-1">
                 {(["ru", "he"] as const).map((l) => (
                   <button
                     key={l}
                     type="button"
                     onClick={() => onLocaleChange(l)}
                     aria-pressed={locale === l}
-                    className={cn("flex-1 rounded-full py-2 text-xs font-medium", locale === l ? "bg-ink text-white" : "text-ink-2")}
+                    className={cn("ds-press min-h-10 flex-1 rounded-full text-small font-semibold", locale === l ? "bg-lx-panel text-ink" : "text-ink-2")}
                   >
                     {l === "ru" ? "Русский" : "עברית"}
                   </button>
@@ -128,7 +137,7 @@ export function MobileNav({ role, yaelPrep, school, locale, onLocaleChange, hasS
               <button
                 type="button"
                 onClick={() => signOut({ callbackUrl: "/login" })}
-                className="flex h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm"
+                className="lx-btn-ghost ds-press flex h-12 items-center gap-2 rounded-full px-4 text-small font-semibold"
               >
                 <LogOut className="h-4 w-4" strokeWidth={1.75} />
                 {t("Выйти", "יציאה")}

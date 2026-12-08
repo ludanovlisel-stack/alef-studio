@@ -139,6 +139,8 @@
   --dur-fast: 150ms;
   --dur-base: 240ms;
   --dur-slow: 420ms;
+  /* Height the phone's bottom bar takes, with its gap above the iPhone home line: pinned things sit above it */
+  --lx-bar: calc(max(env(safe-area-inset-bottom), 8px) + 64px);
 
   /* shadcn-style semantic tokens */
   --background: 188 79% 11%;
@@ -586,6 +588,10 @@ select option {
 @keyframes lx-glow-pulse {
   0%, 100% { opacity: 0.55; }
   50% { opacity: 0.9; }
+}
+@keyframes lx-sheet-in {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
 @keyframes lx-reveal {
   from { opacity: 0; transform: translateY(14px); }

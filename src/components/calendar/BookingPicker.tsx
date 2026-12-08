@@ -91,7 +91,7 @@ export function BookingPicker({ initialDay }: { initialDay?: string }) {
                 <span className="flex-1 capitalize">{when.format(new Date(l.start))}</span>
                 {l.canCancel ? (
                   <Button size="sm" variant="ghost" onClick={() => cancel(l)} disabled={pending} className="text-muted-foreground hover:text-destructive">
-                    <X className="w-4 h-4 mr-1" /> Отменить
+                    <X className="w-4 h-4 me-1" /> Отменить
                   </Button>
                 ) : (
                   <span className="text-xs text-muted-foreground">отмена — через преподавателя</span>
@@ -151,12 +151,12 @@ export function BookingPicker({ initialDay }: { initialDay?: string }) {
         )}
 
         {selected && (
-          <div className="sticky bottom-3 mt-4 flex flex-wrap items-center gap-3 p-3 rounded-xl border border-primary/30 bg-background shadow-lg">
+          <div className="sticky bottom-[calc(var(--lx-bar)+8px)] lg:bottom-3 mt-4 flex flex-wrap items-center gap-3 p-3 rounded-xl border border-primary/30 bg-background shadow-lg">
             <span className="text-sm flex-1 min-w-[180px]">
               Записаться на <strong className="capitalize">{when.format(new Date(selected.start))}</strong>?
             </span>
             <Button onClick={book} disabled={pending}>
-              {pending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              {pending && <Loader2 className="w-4 h-4 me-2 animate-spin" />}
               Записаться
             </Button>
             <Button variant="outline" onClick={() => setSelected(null)} disabled={pending}>Отмена</Button>

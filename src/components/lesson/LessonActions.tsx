@@ -47,7 +47,7 @@ export default function LessonActions({ lessonId, status, title }: LessonActions
     <div className="flex flex-wrap items-center gap-2 self-start">
       <Link href={`/teacher/ai?lessonId=${lessonId}`}>
         <Button variant="outline" size="sm">
-          <Sparkles className="w-4 h-4 sm:mr-1.5" />
+          <Sparkles className="w-4 h-4 sm:me-1.5" />
           <span className="hidden sm:inline">Переделать с ИИ</span>
         </Button>
       </Link>
@@ -55,14 +55,14 @@ export default function LessonActions({ lessonId, status, title }: LessonActions
       {/* For Google Meet: the lesson in a new tab, large and without the teacher's notes */}
       <a href={`/show/${lessonId}`} target="_blank" rel="noopener" title="Открыть урок для показа экрана — без ваших заметок">
         <Button variant="outline" size="sm">
-          <Presentation className="w-4 h-4 sm:mr-1.5" />
+          <Presentation className="w-4 h-4 sm:me-1.5" />
           <span className="hidden sm:inline">Показать ученику</span>
         </Button>
       </a>
 
       <Link href={`/teacher/lessons/${lessonId}/preview`}>
         <Button variant="outline" size="sm">
-          <Eye className="w-4 h-4 sm:mr-1.5" />
+          <Eye className="w-4 h-4 sm:me-1.5" />
           <span className="hidden sm:inline">Предпросмотр</span>
         </Button>
       </Link>
@@ -70,9 +70,9 @@ export default function LessonActions({ lessonId, status, title }: LessonActions
       {status === "DRAFT" && (
         <Button size="sm" onClick={handlePublish} disabled={loading === "publish"}>
           {loading === "publish" ? (
-            <Loader2 className="w-4 h-4 sm:mr-1.5 animate-spin" />
+            <Loader2 className="w-4 h-4 sm:me-1.5 animate-spin" />
           ) : (
-            <Globe className="w-4 h-4 sm:mr-1.5" />
+            <Globe className="w-4 h-4 sm:me-1.5" />
           )}
           <span className="hidden sm:inline">Опубликовать</span>
         </Button>
@@ -87,9 +87,9 @@ export default function LessonActions({ lessonId, status, title }: LessonActions
           className="text-muted-foreground"
         >
           {loading === "archive" ? (
-            <Loader2 className="w-4 h-4 sm:mr-1.5 animate-spin" />
+            <Loader2 className="w-4 h-4 sm:me-1.5 animate-spin" />
           ) : (
-            <Archive className="w-4 h-4 sm:mr-1.5" />
+            <Archive className="w-4 h-4 sm:me-1.5" />
           )}
           <span className="hidden sm:inline">Архив</span>
         </Button>

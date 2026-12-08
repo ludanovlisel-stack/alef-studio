@@ -42,7 +42,7 @@ export default function Translate({ content, correctAnswer, onAnswer, showResult
       </div>
 
       <div className="flex items-center gap-2">
-        <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
+        <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0 rtl:-scale-x-100" />
         <input
           type="text"
           value={value}

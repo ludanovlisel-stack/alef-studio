@@ -218,13 +218,13 @@ export function MaterialEditForm({ material, allFolders = [] }: { material: Mate
             Папка
           </label>
           <div className="relative">
-            <Folder className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Folder className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
               list="folders-list"
               value={folder}
               onChange={(e) => setFolder(e.target.value)}
               placeholder="Название папки…"
-              className="w-full pl-9 pr-3 py-2 rounded-lg border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full ps-9 pe-3 py-2 rounded-lg border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
             <datalist id="folders-list">
               {allFolders.map((f) => <option key={f} value={f} />)}
@@ -324,7 +324,7 @@ export function MaterialEditForm({ material, allFolders = [] }: { material: Mate
           }`}
         >
           {isPublic ? <Globe className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
-          <span className="flex-1 text-left font-medium">
+          <span className="flex-1 text-start font-medium">
             {isPublic ? "Доступен всем ученикам" : "Только назначенным ученикам"}
           </span>
         </button>

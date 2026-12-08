@@ -58,7 +58,7 @@ export function ReviewHomeworkForm({ homeworkId, initialFeedback = "", initialSc
         />
       </div>
       <Button type="submit" size="sm" disabled={loading}>
-        {loading && <Loader2 className="w-3 h-3 mr-2 animate-spin" />}
+        {loading && <Loader2 className="w-3 h-3 me-2 animate-spin" />}
         Сохранить отзыв
       </Button>
     </form>

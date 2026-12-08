@@ -35,13 +35,13 @@ export function StudentLevelForm({ studentId, currentLevel }: Props) {
         <select
           value={level}
           onChange={(e) => setLevel(e.target.value)}
-          className="w-full h-9 pl-3 pr-9 bg-background border border-input rounded-lg text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
+          className="w-full h-9 ps-3 pe-9 bg-background border border-input rounded-lg text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
         >
           {LEVELS.map((l) => (
             <option key={l} value={l}>{getLevelLabel(l, "ru")}</option>
           ))}
         </select>
-        <ChevronDown className="absolute right-3 top-2.5 w-4 h-4 text-muted-foreground pointer-events-none" />
+        <ChevronDown className="absolute end-3 top-2.5 w-4 h-4 text-muted-foreground pointer-events-none" />
       </div>
       <Button
         onClick={handleSave}

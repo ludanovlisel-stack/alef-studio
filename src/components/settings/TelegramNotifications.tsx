@@ -115,13 +115,13 @@ export function TelegramNotifications({ role }: { role: "teacher" | "student" })
           <span className="flex-1 min-w-[160px] text-sm">
             Подключён{status.username ? <> · <span className="font-medium">@{status.username}</span></> : null}
           </span>
-          <Button size="sm" variant="outline" onClick={test} disabled={busy}><Send className="w-3.5 h-3.5 mr-1.5" />Проверить</Button>
+          <Button size="sm" variant="outline" onClick={test} disabled={busy}><Send className="w-3.5 h-3.5 me-1.5" />Проверить</Button>
           <Button size="sm" variant="ghost" onClick={disconnect} disabled={busy} className="text-muted-foreground">Отключить</Button>
         </div>
       ) : (
         <div className="space-y-2">
           <Button onClick={connect} disabled={busy || waiting}>
-            {busy || waiting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
+            {busy || waiting ? <Loader2 className="w-4 h-4 me-2 animate-spin" /> : <Send className="w-4 h-4 me-2" />}
             {waiting ? "Жду подтверждения в Telegram…" : "Подключить Telegram"}
           </Button>
           <p className="text-xs text-muted-foreground">

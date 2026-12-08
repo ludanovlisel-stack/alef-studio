@@ -50,7 +50,7 @@ export function AssignMaterialForm({
           key={student.id}
           onClick={() => toggle(student)}
           disabled={pending}
-          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg border text-sm transition-colors text-left ${
+          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg border text-sm transition-colors text-start ${
             student.assigned
               ? "border-green-300 bg-green-50 dark:bg-green-950/20 dark:border-green-800"
               : "border-border hover:border-primary/40 hover:bg-muted/30"

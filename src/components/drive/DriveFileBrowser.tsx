@@ -124,7 +124,7 @@ export function DriveFileBrowser() {
       <div className="flex items-center gap-1 px-4 py-2.5 border-b text-sm bg-muted/30 overflow-x-auto">
         {stack.map((crumb, i) => (
           <span key={crumb.id} className="flex items-center gap-1 shrink-0">
-            {i > 0 && <ChevronRight className="h-3 w-3 text-muted-foreground" />}
+            {i > 0 && <ChevronRight className="h-3 w-3 text-muted-foreground rtl:-scale-x-100" />}
             <button
               onClick={() => goTo(i)}
               className={i === stack.length - 1 ? "font-medium" : "text-muted-foreground hover:text-foreground"}
@@ -139,7 +139,7 @@ export function DriveFileBrowser() {
       <div className="divide-y max-h-96 overflow-y-auto">
         {stack.length > 1 && (
           <button onClick={goBack} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/30 text-sm text-muted-foreground">
-            <ArrowLeft className="h-4 w-4" /> Назад
+            <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" /> Назад
           </button>
         )}
         {loading && files.length === 0 && (

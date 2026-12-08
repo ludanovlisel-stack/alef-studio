@@ -52,7 +52,7 @@ export function StudentAccessButton({ studentId, studentEmail }: StudentAccessBu
           disabled={loading}
           className="rounded-xl border-violet-200 text-violet-700 hover:bg-violet-50"
         >
-          <Key className="h-4 w-4 mr-2" />
+          <Key className="h-4 w-4 me-2" />
           {loading ? "Генерирую…" : "Создать ссылку для входа"}
         </Button>
       ) : (

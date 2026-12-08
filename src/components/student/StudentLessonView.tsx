@@ -574,7 +574,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
         </div>
 
         {!finished && (
-          <footer className="lx-glass lx-rim sticky bottom-24 z-20 flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6 lg:static">
+          <footer className="lx-glass lx-rim sticky bottom-[calc(var(--lx-bar)+8px)] z-20 flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6 lg:static">
             {progressBar}
             <div className="flex gap-2">{footerNav}</div>
           </footer>

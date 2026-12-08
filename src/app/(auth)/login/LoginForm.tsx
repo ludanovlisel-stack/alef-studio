@@ -64,7 +64,7 @@ export function LoginForm({ contacts, next }: { contacts: TeacherContacts; next?
       <header className="flex items-center justify-between px-4 py-4 sm:px-8 sm:py-6">
         <Logo />
         <Link href="/" className="lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm">
-          <ArrowLeft className="h-4 w-4" /> На главную
+          <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" /> На главную
         </Link>
       </header>
 
@@ -108,7 +108,7 @@ export function LoginForm({ contacts, next }: { contacts: TeacherContacts; next?
                 </div>
               </div>
               <Button type="submit" size="xl" className="w-full" loading={loading} paw>
-                Войти <ArrowRight className="h-4 w-4" />
+                Войти <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
               </Button>
             </form>
 

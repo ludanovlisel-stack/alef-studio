@@ -182,7 +182,7 @@ export default function ExerciseEngine({
             {showNext && onNext && (
               <Button size="sm" onClick={onNext} paw>
                 Следующее упражнение
-                <ChevronRight className="w-4 h-4 ml-1" />
+                <ChevronRight className="w-4 h-4 ms-1 rtl:-scale-x-100" />
               </Button>
             )}
           </div>
@@ -194,7 +194,7 @@ export default function ExerciseEngine({
             size="sm"
             className="w-full sm:w-auto"
           >
-            {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+            {submitting && <Loader2 className="w-4 h-4 me-2 animate-spin" />}
             Проверить
           </Button>
         )}
