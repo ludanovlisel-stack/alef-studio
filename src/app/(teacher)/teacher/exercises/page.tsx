@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic"
 import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
+import { isDemoTeacherUser } from "@/server/services/demo"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -15,8 +16,10 @@ export default async function ExercisesPage() {
   const session = await auth()
   if (!session?.user) redirect("/login")
 
+  // The test cabinet lists its own lessons' exercises and the shared practice tasks only
+  const demo = await isDemoTeacherUser(session.user.id)
   const exercises = await db.exercise.findMany({
-    where: { isActive: true },
+    where: { isActive: true, ...(demo ? { OR: [{ lessonId: null }, { lesson: { authorId: session.user.id } }] } : {}) },
     orderBy: { createdAt: "desc" },
     take: 100,
   })

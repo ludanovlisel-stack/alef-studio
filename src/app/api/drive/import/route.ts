@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/auth"
 import { db } from "@/server/db"
-import { downloadDriveFile } from "@/lib/drive"
+import { downloadDriveFile, FileTooLargeError } from "@/lib/drive"
 import { put } from "@vercel/blob"
 import { MaterialType, MaterialStatus } from "@prisma/client"
 
@@ -53,7 +53,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Already imported", materialId: existing.materialId }, { status: 409 })
   }
 
-  const { buffer, mimeType: actualMime } = await downloadDriveFile(session.user.id, fileId, mimeType)
+  let downloaded: Awaited<ReturnType<typeof downloadDriveFile>>
+  try {
+    downloaded = await downloadDriveFile(session.user.id, String(fileId), String(mimeType))
+  } catch (e) {
+    if (e instanceof FileTooLargeError) return NextResponse.json({ error: "Файл больше 50 МБ" }, { status: 413 })
+    throw e
+  }
+  const { buffer, mimeType: actualMime } = downloaded
 
   const materialType: MaterialType = MIME_TO_TYPE[actualMime] ?? MIME_TO_TYPE[mimeType] ?? "OTHER"
   const ext = extForMime(actualMime)

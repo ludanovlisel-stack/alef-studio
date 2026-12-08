@@ -68,6 +68,31 @@ export async function listDriveFiles(userId: string, folderId = "root", pageToke
   return res.json() as Promise<{ files: DriveFile[]; nextPageToken?: string }>
 }
 
+/** Same cap as a material uploaded from the computer */
+export const DRIVE_MAX_BYTES = 50 * 1024 * 1024
+
+export class FileTooLargeError extends Error {}
+
+/** The response body, stopping as soon as it grows past `max` bytes instead of holding a huge file in memory */
+async function readCapped(res: Response, max: number): Promise<Buffer> {
+  if (Number(res.headers.get("content-length") ?? 0) > max) throw new FileTooLargeError("Файл больше 50 МБ")
+  if (!res.body) return Buffer.alloc(0)
+  const reader = res.body.getReader()
+  const parts: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > max) {
+      await reader.cancel().catch(() => {})
+      throw new FileTooLargeError("Файл больше 50 МБ")
+    }
+    parts.push(value)
+  }
+  return Buffer.concat(parts)
+}
+
 export async function downloadDriveFile(userId: string, fileId: string, mimeType: string) {
   const conn = await getDriveConnection(userId)
   if (!conn) throw new Error("Drive not connected")
@@ -83,11 +108,11 @@ export async function downloadDriveFile(userId: string, fileId: string, mimeType
 
   const exportMime = googleExportMap[mimeType]
   const url = exportMime
-    ? `https://www.googleapis.com/drive/v3/files/${fileId}/export?mimeType=${encodeURIComponent(exportMime)}`
-    : `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`
+    ? `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}/export?mimeType=${encodeURIComponent(exportMime)}`
+    : `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`
 
   const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } })
   if (!res.ok) throw new Error("Failed to download file")
 
-  return { buffer: Buffer.from(await res.arrayBuffer()), mimeType: exportMime ?? mimeType }
+  return { buffer: await readCapped(res, DRIVE_MAX_BYTES), mimeType: exportMime ?? mimeType }
 }

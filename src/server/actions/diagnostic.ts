@@ -8,6 +8,10 @@ import { shuffle } from "@/lib/shuffle"
 import { LEVEL_DESCRIPTIONS } from "@/lib/diagnostic-levels"
 import { DIAG_PASS, fillIsCorrect, sectionOf, weightedScore, type SectionResult } from "@/lib/diagnostic-format"
 import { gradeWriting } from "@/server/services/diagnostic-ai"
+import { spendDaily } from "@/server/services/ai-quota"
+
+/** Written answers ChatGPT grades a day per student; beyond that the teacher grades them */
+const WRITING_GRADES_PER_DAY = 10
 
 const QUESTIONS_PER_LEVEL = 10
 
@@ -335,10 +339,24 @@ export async function submitDiagnosticAnswer(
   const text = answer.trim().slice(0, isWriting ? 3000 : 300)
   if (!text) return { success: false, error: "Напишите ответ" }
 
+  // Claim the answer first, under a lock on this attempt: two answers sent at once can't both be graded (and paid for)
+  const claimed = await db.$transaction(async (tx) => {
+    await tx.$executeRaw`select pg_advisory_xact_lock(hashtext(${attemptId}))`
+    const dup = await tx.diagnosticAnswer.findFirst({ where: { attemptId, questionId }, select: { id: true } })
+    if (dup) return null
+    return tx.diagnosticAnswer.create({
+      data: { attemptId, questionId, answer: text, isCorrect: false, points: null, feedback: null },
+      select: { id: true },
+    })
+  })
+  if (!claimed) return { success: false, error: "Ответ на этот вопрос уже принят" }
+
   let isCorrect = false
   let points: number | null = null
   let feedback: string | null = null
-  if (isWriting) {
+  if (isWriting && !(await spendDaily("diag-writing", session.user.id, WRITING_GRADES_PER_DAY))) {
+    feedback = "Лимит проверок ChatGPT на сегодня исчерпан — оцените этот текст сами."
+  } else if (isWriting) {
     // ChatGPT grades the text for this level; the teacher sees the text, the grade and the note, and can change the level
     try {
       const graded = await gradeWriting(current.level as HebrewLevel, {
@@ -357,9 +375,7 @@ export async function submitDiagnosticAnswer(
     isCorrect = text.toLowerCase() === question.correctAnswer.trim().toLowerCase()
   }
 
-  await db.diagnosticAnswer.create({
-    data: { attemptId, questionId, answer: text, isCorrect, points, feedback },
-  })
+  await db.diagnosticAnswer.update({ where: { id: claimed.id }, data: { isCorrect, points, feedback } })
 
   const attempt = await db.diagnosticAttempt.findUnique({
     where: { id: attemptId },

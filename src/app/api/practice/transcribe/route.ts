@@ -2,11 +2,14 @@
 // Uses OpenAI's transcription when the site has a working OPENAI_API_KEY; otherwise the browser
 // recognises speech itself (GET tells it which). Recordings are not stored.
 import { auth } from "@/auth"
+import { spendDaily } from "@/server/services/ai-quota"
 
 export const maxDuration = 60
 
 const MAX_BYTES = 4_000_000 // about a minute of compressed speech; the page stops at 20 seconds
 const PER_HOUR = 120
+/** Recordings a day per user, counted in the database (every server instance sees the same count) */
+const PER_DAY = 200
 const HEBREW = /[א-ת]/
 const HEBREW_HINT = "תמלול של תלמיד שאומר משפט קצר בעברית."
 
@@ -41,6 +44,9 @@ export async function POST(req: Request) {
   if (!key || keyRefused) return Response.json({ fallback: true }, { status: 503 })
   if (overLimit(session.user.id)) {
     return Response.json({ error: "Слишком много проверок подряд — сделайте перерыв и попробуйте позже" }, { status: 429 })
+  }
+  if (!(await spendDaily("transcribe", session.user.id, PER_DAY))) {
+    return Response.json({ error: "На сегодня проверок произношения больше нет — продолжим завтра" }, { status: 429 })
   }
 
   const form = await req.formData().catch(() => null)

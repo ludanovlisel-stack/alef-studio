@@ -20,6 +20,10 @@ export async function registerAttachment(input: {
   if (url.protocol !== "https:" || url.host !== blobHost() || !decodeURIComponent(url.pathname).startsWith(`/${attachmentPrefix(owner.studentId)}`)) {
     return { success: false, error: "Файл не загрузился" }
   }
+  // A file goes into one attachment only: someone else's already attached file can't be taken over (and later deleted)
+  if (await db.attachment.findFirst({ where: { url: url.toString() }, select: { id: true } })) {
+    return { success: false, error: "Файл не загрузился" }
+  }
   const mime = baseMime(input.mimeType || "")
   if (!ATTACHMENT_TYPES.includes(mime)) return { success: false, error: "Такой файл не подходит" }
   const size = Math.max(0, Math.round(Number(input.size) || 0))

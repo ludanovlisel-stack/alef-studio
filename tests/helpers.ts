@@ -20,10 +20,12 @@ export function makeFakeDb(): FakeDb {
     }
     return models.get(name)!
   }
+  const $executeRaw = vi.fn(async () => 0)
   const $transaction = vi.fn(async (arg: unknown) => (Array.isArray(arg) ? Promise.all(arg) : (arg as (tx: unknown) => unknown)(proxy)))
   const proxy = new Proxy({} as FakeDb, {
     get(_t, key: string) {
       if (key === "$transaction") return $transaction
+      if (key === "$executeRaw") return $executeRaw
       if (key === "then") return undefined
       return model(key)
     },
