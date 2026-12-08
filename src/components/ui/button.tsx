@@ -11,11 +11,11 @@ const buttonVariants = cva(
         default: "lx-btn-sand font-semibold",
         destructive: "border border-[rgba(255,194,183,0.45)] bg-[rgba(170,74,62,0.55)] text-[#fff1ec] hover:bg-[rgba(170,74,62,0.75)]",
         outline: "lx-btn-ghost",
-        secondary: "border border-[rgba(131,198,190,0.28)] bg-[rgba(131,198,190,0.14)] text-ink hover:bg-[rgba(131,198,190,0.22)]",
+        secondary: "border border-lx-glow/28 bg-lx-glow/14 text-ink hover:bg-lx-glow/22",
         ghost: "text-ink hover:bg-neutral-soft",
         link: "text-lx-sand underline-offset-4 hover:underline",
         success: "border border-[rgba(169,226,184,0.4)] bg-[rgba(63,130,98,0.6)] text-[#f1fff4] hover:bg-[rgba(63,130,98,0.8)]",
-        warning: "border border-[rgba(223,189,145,0.45)] bg-[rgba(176,138,94,0.5)] text-lx-text hover:bg-[rgba(176,138,94,0.7)]",
+        warning: "border border-lx-sand/45 bg-[rgba(176,138,94,0.5)] text-lx-text hover:bg-[rgba(176,138,94,0.7)]",
       },
       size: {
         default: "h-10 px-5",

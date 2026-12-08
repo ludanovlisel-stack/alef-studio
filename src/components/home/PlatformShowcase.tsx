@@ -58,7 +58,7 @@ export function PlatformShowcase({ views }: { views: PlatformView[] }) {
                 )}
               >
                 <span className="block font-medium">{v.tab}</span>
-                <span className={cn("hidden text-[14px] leading-snug lg:block", on ? "mt-1 text-lx-muted" : "sr-only")}>{v.text}</span>
+                <span className={cn("hidden text-small leading-snug lg:block", on ? "mt-1 text-lx-muted" : "sr-only")}>{v.text}</span>
               </button>
             )
           })}
@@ -81,7 +81,7 @@ export function PlatformShowcase({ views }: { views: PlatformView[] }) {
             <span className="h-2.5 w-2.5 rounded-full bg-[rgba(229,160,130,0.55)]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[rgba(229,195,138,0.6)]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[rgba(155,176,143,0.6)]" />
-            <span className="ms-3 truncate rounded-full bg-[rgba(245,233,213,0.07)] px-3 py-0.5 text-[12px] text-lx-muted">studiolexivrit.com · личный кабинет</span>
+            <span className="ms-3 truncate rounded-full bg-[rgba(245,233,213,0.07)] px-3 py-0.5 text-label text-lx-muted">studiolexivrit.com · личный кабинет</span>
           </div>
           <div className="relative aspect-[16/10]">
             {views.map((v, i) => (

@@ -84,7 +84,7 @@ export function SectionDivider({ letter, className, tone = "gold" }: { letter: s
       <span
         lang="he"
         className={cn(
-          "flex h-12 w-10 shrink-0 items-center justify-center rounded-t-[20px] rounded-b-[6px] border font-hebrew text-[22px]",
+          "flex h-12 w-10 shrink-0 items-center justify-center rounded-t-[20px] rounded-b-[6px] border font-hebrew text-title",
           tone === "ink" ? "border-[rgba(138,106,51,0.55)] text-[#7a5a26]" : "border-[rgba(229,195,138,0.6)] bg-[rgba(229,195,138,0.08)] text-[#F5E9D5] shadow-[0_0_24px_rgba(229,195,138,0.25)]",
         )}
       >

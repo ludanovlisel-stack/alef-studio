@@ -51,7 +51,7 @@ interface Initial {
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="mt-4 rounded-[24px] border border-line p-5">
+    <section className="mt-4 rounded-panel border border-line p-5">
       <p className="text-sm font-medium text-ink">{title}</p>
       {hint && <p className="text-xs text-ink-2">{hint}</p>}
       <div className="mt-3">{children}</div>
@@ -138,7 +138,7 @@ export function MissionEditor({ initial }: { initial: Initial }) {
       </Link>
       <div className="mt-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[28px] font-normal tracking-[-0.035em] text-ink">{initial.id ? "Миссия" : "Новая миссия"}</h1>
+          <h1 className="text-h3 font-normal tracking-[-0.035em] text-ink">{initial.id ? "Миссия" : "Новая миссия"}</h1>
           <p className="text-sm text-ink-2">Для детей 9–12 лет: комикс → тренировка → диалог → правило дня → чтение по ролям → испытание на 60 секунд.</p>
         </div>
         {initial.id && (
@@ -151,7 +151,7 @@ export function MissionEditor({ initial }: { initial: Initial }) {
         )}
       </div>
 
-      <section className="mt-6 grid gap-4 rounded-[24px] border border-line p-5 sm:grid-cols-[80px_1fr_1fr_100px]">
+      <section className="mt-6 grid gap-4 rounded-panel border border-line p-5 sm:grid-cols-[80px_1fr_1fr_100px]">
         <label className="space-y-1.5"><span className="text-sm font-medium text-ink">Значок</span>
           <input value={emoji} onChange={(e) => setEmoji(e.target.value)} className={cn(field, "text-center text-[24px]")} aria-label="Эмодзи миссии" /></label>
         <label className="space-y-1.5"><span className="text-sm font-medium text-ink">Название</span>
@@ -181,7 +181,7 @@ export function MissionEditor({ initial }: { initial: Initial }) {
       <Section title="Комикс (5–6 реплик)" hint="Говорящий по-русски: Ноам, Майя, Продавец… Аватар подбирается по имени.">
         <ol className="space-y-2">
           {c.comic.map((l, i) => (
-            <li key={i} className="grid gap-2 rounded-[16px] bg-neutral-soft/50 p-2.5 sm:grid-cols-[110px_1fr_auto]">
+            <li key={i} className="grid gap-2 rounded-card bg-neutral-soft/50 p-2.5 sm:grid-cols-[110px_1fr_auto]">
               <input value={l.speaker} onChange={(e) => patchAt("comic", i, { speaker: e.target.value })} placeholder="Ноам" className={field} />
               <input dir="rtl" value={l.he} onChange={(e) => patchAt("comic", i, { he: e.target.value })} placeholder="Реплика на иврите" className={he} />
               <Remove onClick={() => removeAt("comic", i)} label="Удалить реплику" />
@@ -196,8 +196,8 @@ export function MissionEditor({ initial }: { initial: Initial }) {
       <Section title="Слова миссии (8)" hint="Эмодзи, слово с огласовками, чтение, перевод.">
         <ol className="space-y-2">
           {c.words.map((w, i) => (
-            <li key={i} className="grid grid-cols-[60px_1fr_auto] gap-2 rounded-[16px] bg-neutral-soft/50 p-2.5 sm:grid-cols-[60px_1.2fr_1fr_1fr_auto]">
-              <input value={w.emoji} onChange={(e) => patchAt("words", i, { emoji: e.target.value })} aria-label="Эмодзи" className={cn(field, "text-center text-[22px]")} />
+            <li key={i} className="grid grid-cols-[60px_1fr_auto] gap-2 rounded-card bg-neutral-soft/50 p-2.5 sm:grid-cols-[60px_1.2fr_1fr_1fr_auto]">
+              <input value={w.emoji} onChange={(e) => patchAt("words", i, { emoji: e.target.value })} aria-label="Эмодзи" className={cn(field, "text-center text-title")} />
               <input dir="rtl" value={w.he} onChange={(e) => patchAt("words", i, { he: e.target.value })} placeholder="Слово" className={he} />
               <span className="sm:order-last"><Remove onClick={() => removeAt("words", i)} label="Удалить слово" /></span>
               <input value={w.translit} onChange={(e) => patchAt("words", i, { translit: e.target.value })} placeholder="Чтение" className={cn(field, "col-span-2 sm:col-span-1")} />
@@ -211,7 +211,7 @@ export function MissionEditor({ initial }: { initial: Initial }) {
       <Section title="Фразы для «Переведи на иврит» (4)" hint="3–5 слов через пробел, без точки в конце.">
         <ol className="space-y-2">
           {c.phrases.map((p, i) => (
-            <li key={i} className="grid gap-2 rounded-[16px] bg-neutral-soft/50 p-2.5 sm:grid-cols-[1.4fr_1fr_1fr_auto]">
+            <li key={i} className="grid gap-2 rounded-card bg-neutral-soft/50 p-2.5 sm:grid-cols-[1.4fr_1fr_1fr_auto]">
               <input dir="rtl" value={p.he} onChange={(e) => patchAt("phrases", i, { he: e.target.value })} placeholder="Фраза" className={he} />
               <input value={p.translit} onChange={(e) => patchAt("phrases", i, { translit: e.target.value })} placeholder="Чтение" className={field} />
               <input value={p.ru} onChange={(e) => patchAt("phrases", i, { ru: e.target.value })} placeholder="Перевод" className={field} />
@@ -225,7 +225,7 @@ export function MissionEditor({ initial }: { initial: Initial }) {
       <Section title="Вставь слово (4)" hint={`В предложении на месте пропуска — ${BLANK} (три подчёркивания). Варианты через запятую, правильный — среди них.`}>
         <ol className="space-y-2">
           {c.gaps.map((g, i) => (
-            <li key={i} className="grid gap-2 rounded-[16px] bg-neutral-soft/50 p-2.5 sm:grid-cols-[1.4fr_1fr_auto]">
+            <li key={i} className="grid gap-2 rounded-card bg-neutral-soft/50 p-2.5 sm:grid-cols-[1.4fr_1fr_auto]">
               <input dir="rtl" value={g.he} onChange={(e) => patchAt("gaps", i, { he: e.target.value })} placeholder={`Предложение с ${BLANK}`} className={he} />
               <input value={g.ru} onChange={(e) => patchAt("gaps", i, { ru: e.target.value })} placeholder="Перевод" className={field} />
               <Remove onClick={() => removeAt("gaps", i)} label="Удалить" />
@@ -240,7 +240,7 @@ export function MissionEditor({ initial }: { initial: Initial }) {
       <Section title="Диалог (4 хода)" hint="Персонаж говорит, ученик выбирает ответ. Отметьте кружком подходящий ответ.">
         <ol className="space-y-3">
           {c.dialog.map((t, i) => (
-            <li key={i} className="rounded-[16px] bg-neutral-soft/50 p-2.5">
+            <li key={i} className="rounded-card bg-neutral-soft/50 p-2.5">
               <div className="grid gap-2 sm:grid-cols-[110px_1fr_auto]">
                 <input value={t.speaker} onChange={(e) => patchAt("dialog", i, { speaker: e.target.value })} placeholder="Майя" className={field} />
                 <input dir="rtl" value={t.he} onChange={(e) => patchAt("dialog", i, { he: e.target.value })} placeholder="Что говорит персонаж" className={he} />
@@ -287,7 +287,7 @@ export function MissionEditor({ initial }: { initial: Initial }) {
         <p className="mt-4 text-xs font-medium text-ink-2">Задания (варианты через запятую)</p>
         <ol className="mt-1 space-y-2">
           {rule.tasks.map((t, i) => (
-            <li key={i} className="grid gap-2 rounded-[16px] bg-neutral-soft/50 p-2.5 sm:grid-cols-[1.4fr_1fr_0.8fr_auto]">
+            <li key={i} className="grid gap-2 rounded-card bg-neutral-soft/50 p-2.5 sm:grid-cols-[1.4fr_1fr_0.8fr_auto]">
               <input value={t.question} onChange={(e) => setRule({ tasks: rule.tasks.map((x, j) => (j === i ? { ...x, question: e.target.value } : x)) })} placeholder="Вопрос" className={field} />
               <input dir="auto" value={t.options.join(", ")} onChange={(e) => setRule({ tasks: rule.tasks.map((x, j) => (j === i ? { ...x, options: splitOptions(e.target.value) } : x)) })} placeholder="Варианты" className={field} />
               <select value={t.answer} onChange={(e) => setRule({ tasks: rule.tasks.map((x, j) => (j === i ? { ...x, answer: e.target.value } : x)) })} className={field} aria-label="Правильный ответ">

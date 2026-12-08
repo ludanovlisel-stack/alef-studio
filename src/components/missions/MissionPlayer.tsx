@@ -92,7 +92,7 @@ export function MissionPlayer({ mission, content, training, challenge, totalXp, 
           {saved ? (
             <>
               <button type="button" onClick={() => { setXp(saved!.xp); setStage(saved!.stage) }}
-                className="ds-press inline-flex h-12 items-center rounded-xl lx-btn-sand px-6 text-[16px] font-semibold shadow">
+                className="ds-press inline-flex h-12 items-center rounded-xl lx-btn-sand px-6 text-body font-semibold shadow">
                 Продолжить: {STAGES[saved.stage]} ▶
               </button>
               <button type="button" onClick={() => { writeResume(mission.id, null); setStage(0) }} className="text-sm font-medium text-slate-600 underline underline-offset-2">
@@ -101,7 +101,7 @@ export function MissionPlayer({ mission, content, training, challenge, totalXp, 
             </>
           ) : (
             <button type="button" onClick={() => setStage(0)}
-              className="ds-press inline-flex h-12 items-center rounded-xl lx-btn-sand px-6 text-[16px] font-semibold shadow">
+              className="ds-press inline-flex h-12 items-center rounded-xl lx-btn-sand px-6 text-body font-semibold shadow">
               Начать миссию ▶
             </button>
           )}
@@ -120,13 +120,13 @@ export function MissionPlayer({ mission, content, training, challenge, totalXp, 
     return (
       <div className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-xl flex-col items-center justify-center px-5 py-10 text-center">
         <span className="kids-pop text-[72px] leading-none" aria-hidden="true">{mission.emoji}</span>
-        <h2 className="mt-3 text-[28px] font-semibold tracking-[-0.03em] text-slate-900">Миссия выполнена!</h2>
+        <h2 className="mt-3 text-h3 font-semibold tracking-[-0.03em] text-slate-900">Миссия выполнена!</h2>
         <p className="mt-1 text-slate-600">Новый значок в коллекции: {mission.emoji} {mission.title}</p>
         <div className="mt-6 grid w-full grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-white p-4 shadow-sm"><p className="text-sm text-slate-500">Опыт</p><p className="text-[28px] font-semibold text-sky-700">+{xp} XP</p></div>
+          <div className="rounded-2xl bg-white p-4 shadow-sm"><p className="text-sm text-slate-500">Опыт</p><p className="text-h3 font-semibold text-sky-700">+{xp} XP</p></div>
           <div className="rounded-2xl bg-white p-4 shadow-sm">
             <p className="text-sm text-slate-500">Испытание</p>
-            <p className="text-[28px] font-semibold text-slate-900">{record}</p>
+            <p className="text-h3 font-semibold text-slate-900">{record}</p>
             <p className="text-xs text-slate-500">{record > bestRecord ? "Новый рекорд! 🏆" : `Рекорд: ${Math.max(bestRecord, record)}`}</p>
           </div>
         </div>
@@ -154,7 +154,7 @@ export function MissionPlayer({ mission, content, training, challenge, totalXp, 
         </Link>
         <ol className="flex flex-1 gap-1" aria-label="Этапы миссии">
           {STAGES.map((name, i) => (
-            <li key={name} title={name} className={cn("h-2 flex-1 rounded-full", i < stage ? "bg-[#dfbd91]" : i === stage ? "bg-[#dfbd91]/50" : "bg-white")} />
+            <li key={name} title={name} className={cn("h-2 flex-1 rounded-full", i < stage ? "bg-lx-sand" : i === stage ? "bg-lx-sand/50" : "bg-white")} />
           ))}
         </ol>
         <span className="shrink-0 rounded-xl bg-white px-3 py-1.5 text-sm font-semibold text-sky-700 shadow-sm">{xp} XP</span>
@@ -199,7 +199,7 @@ function Hint({ text, label }: { text: string; label: string }) {
 
 function NextButton({ onClick, children = "Дальше ▶" }: { onClick: () => void; children?: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="ds-press inline-flex h-12 items-center rounded-xl lx-btn-sand px-6 text-[16px] font-semibold shadow">
+    <button type="button" onClick={onClick} className="ds-press inline-flex h-12 items-center rounded-xl lx-btn-sand px-6 text-body font-semibold shadow">
       {children}
     </button>
   )
@@ -284,7 +284,7 @@ function Training({ tasks, gain, onDone }: { tasks: MissionTask[]; gain: (n: num
 function WordsCard({ words, onNext }: { words: KidsWord[]; onNext: () => void }) {
   return (
     <div>
-      <h3 className="text-[22px] font-semibold text-slate-900">Слова миссии</h3>
+      <h3 className="text-title font-semibold text-slate-900">Слова миссии</h3>
       <p className="text-sm text-slate-500">Прочитай каждое слово. Подсказка «как читается» — если нужна.</p>
       <ul className="mt-4 grid gap-2 sm:grid-cols-2">
         {words.map((w) => (
@@ -327,7 +327,7 @@ function Match({ pairs, gain, onDone }: { pairs: Array<{ he: string; ru: string 
   }
   return (
     <div>
-      <h3 className="text-[22px] font-semibold text-slate-900">Соедини пары</h3>
+      <h3 className="text-title font-semibold text-slate-900">Соедини пары</h3>
       <p className="text-sm text-slate-500">Нажми слово на иврите, потом его перевод.</p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-2">
@@ -335,14 +335,14 @@ function Match({ pairs, gain, onDone }: { pairs: Array<{ he: string; ru: string 
             <button key={p.he} type="button" disabled={done.includes(p.he)} onClick={() => setPickedHe(p.he)}
               className={cn("ds-press rounded-xl border-2 px-3 py-3 shadow-sm",
                 done.includes(p.he) ? "border-emerald-300 bg-emerald-50 opacity-60" : pickedHe === p.he ? "border-sky-500 bg-sky-50" : "border-slate-200 bg-white")}>
-              <He className="text-[22px]">{p.he}</He>
+              <He className="text-title">{p.he}</He>
             </button>
           ))}
         </div>
         <div className="flex flex-col gap-2">
           {right.map((p) => (
             <button key={p.ru} type="button" disabled={pairs.some((x) => x.ru === p.ru && done.includes(x.he))} onClick={() => pickRu(p.ru)}
-              className={cn("ds-press rounded-xl border-2 px-3 py-3 text-[16px] font-medium text-slate-800 shadow-sm",
+              className={cn("ds-press rounded-xl border-2 px-3 py-3 text-body font-medium text-slate-800 shadow-sm",
                 pairs.some((x) => x.ru === p.ru && done.includes(x.he)) ? "border-emerald-300 bg-emerald-50 opacity-60" : bad === p.ru ? "kids-shake border-rose-300 bg-rose-50" : "border-slate-200 bg-white")}>
               {p.ru}
             </button>
@@ -357,10 +357,10 @@ function PickHe({ word, options, gain, onRight }: { word: KidsWord; options: Kid
   const { answer, tone } = useAnswer(gain, onRight)
   return (
     <div>
-      <h3 className="text-[22px] font-semibold text-slate-900">Как это на иврите?</h3>
+      <h3 className="text-title font-semibold text-slate-900">Как это на иврите?</h3>
       <div className="mt-4 flex items-center gap-3">
-        <span className="text-[48px]" aria-hidden="true">{word.emoji}</span>
-        <p className="text-[22px] font-medium text-slate-800">{word.ru}</p>
+        <span className="text-h1" aria-hidden="true">{word.emoji}</span>
+        <p className="text-title font-medium text-slate-800">{word.ru}</p>
       </div>
       <div className="mt-5 grid grid-cols-2 gap-3">
         {options.map((o) => (
@@ -400,7 +400,7 @@ function Spell({ word, tiles, gain, onRight }: { word: KidsWord; tiles: string[]
 
   return (
     <div>
-      <h3 className="text-[22px] font-semibold text-slate-900">Собери слово из букв</h3>
+      <h3 className="text-title font-semibold text-slate-900">Собери слово из букв</h3>
       <div className="mt-3 flex items-center gap-3">
         <span className="text-[44px]" aria-hidden="true">{word.emoji}</span>
         <p className="text-[20px] font-medium text-slate-800">{word.ru}</p>
@@ -434,9 +434,9 @@ function Gap({ gap, gain, onRight }: { gap: MissionGap; gain: (n: number) => voi
   const [before, after] = gap.he.split(BLANK)
   return (
     <div>
-      <h3 className="text-[22px] font-semibold text-slate-900">Вставь пропущенное слово</h3>
+      <h3 className="text-title font-semibold text-slate-900">Вставь пропущенное слово</h3>
       <p className="mt-4 rounded-2xl bg-white px-4 py-4 text-center shadow-sm" dir="rtl">
-        <He className="text-[28px] leading-relaxed">
+        <He className="text-h3 leading-relaxed">
           {before}
           <span className={cn("mx-1 inline-block min-w-[80px] rounded-lg border-b-4 px-2", done ? "border-emerald-500 text-emerald-700" : "border-sky-400")}>{done ? gap.answer : " "}</span>
           {after}
@@ -488,7 +488,7 @@ function Phrase({ phrase, gain, onRight }: { phrase: MissionPhrase; gain: (n: nu
   }
   return (
     <div>
-      <h3 className="text-[22px] font-semibold text-slate-900">Переведи на иврит</h3>
+      <h3 className="text-title font-semibold text-slate-900">Переведи на иврит</h3>
       <p className="mt-2 text-[20px] text-slate-800">«{phrase.ru}»</p>
       <div dir="rtl" className={cn("mt-4 flex min-h-[72px] flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-3 py-2",
         state === "right" ? "border-emerald-400 bg-emerald-50" : state === "wrong" ? "kids-shake border-rose-300 bg-rose-50" : "border-slate-300 bg-white")}>
@@ -552,7 +552,7 @@ function Dialog({ turns, gain, onDone }: { turns: MissionTurn[]; gain: (n: numbe
             className={cn("rounded-xl border-2 shadow-sm",
               wrong.includes(r.he) ? "kids-shake border-rose-300 bg-rose-50 opacity-60" : "border-slate-200 bg-white hover:border-sky-300")}>
             <button type="button" onClick={() => reply(r)} className="ds-press block w-full px-4 pt-3 pb-1 text-start">
-              <He className="block text-[22px]">{r.he}</He>
+              <He className="block text-title">{r.he}</He>
             </button>
             <div className="px-4 pb-2"><Hint text={r.ru} label="Перевод" /></div>
           </div>
@@ -572,11 +572,11 @@ function Rule({ rule, gain, onDone }: { rule: MissionContent["rule"]; gain: (n: 
         <div className="rounded-2xl bg-white p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-amber-600">Правило дня</p>
           <h3 className="mt-1 text-[24px] font-semibold text-slate-900">{rule.title}</h3>
-          <p className="mt-2 text-[16px] leading-relaxed text-slate-700">{rule.explanation}</p>
+          <p className="mt-2 text-body leading-relaxed text-slate-700">{rule.explanation}</p>
           <ul className="mt-4 space-y-2">
             {rule.examples.map((e) => (
               <li key={e.he} className="flex items-center gap-3 rounded-xl bg-amber-50 px-3 py-2">
-                <He className="text-[22px]">{e.he}</He>
+                <He className="text-title">{e.he}</He>
                 <span className="text-sm text-slate-600">— {e.ru}</span>
               </li>
             ))}
@@ -595,7 +595,7 @@ function RuleTask({ task, index, total, gain, onRight }: { task: MissionContent[
   return (
     <div>
       <p className="text-sm text-slate-500">Задание {index + 1} из {total}</p>
-      <h3 className="mt-2 text-[22px] font-semibold text-slate-900"><span dir="auto">{task.question}</span></h3>
+      <h3 className="mt-2 text-title font-semibold text-slate-900"><span dir="auto">{task.question}</span></h3>
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
         {task.options.map((o) => (
           <button key={o} type="button" onClick={() => answer(o, o === task.answer)} className={cn("ds-press rounded-xl border-2 px-3 py-3 text-[20px] shadow-sm", tone(o))}>

@@ -162,14 +162,14 @@ const faq: Array<{ q: string; a: string }> = [
 
 function Eyebrow({ children, center, ink }: { children: React.ReactNode; center?: boolean; ink?: boolean }) {
   return (
-    <p className={`flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.3em] ${ink ? "text-[#8a6a33]" : "text-[#E5C38A]"} ${center ? "justify-center" : ""}`}>
+    <p className={`flex items-center gap-3 text-label font-semibold uppercase tracking-[0.3em] ${ink ? "text-[#8a6a33]" : "text-[#E5C38A]"} ${center ? "justify-center" : ""}`}>
       <span className={`h-px w-10 ${ink ? "bg-[linear-gradient(90deg,transparent,rgba(138,106,51,0.8))]" : "bg-[linear-gradient(90deg,transparent,rgba(229,195,138,0.85))]"}`} aria-hidden="true" />
       {children}
     </p>
   );
 }
 
-const h2 = "font-display text-[34px] leading-[1.08] text-lx-text sm:text-[48px]";
+const h2 = "font-display text-[34px] leading-[1.08] text-lx-text sm:text-h1";
 const lead = "text-[16.5px] leading-relaxed text-lx-muted sm:text-[17px]";
 const sectionY = "py-16 sm:py-24";
 
@@ -214,7 +214,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <div className="lx-reveal relative max-w-[640px]">
           {/* A soft local shade behind the text, so it stays readable over the painting */}
           <div aria-hidden="true" className="pointer-events-none absolute -inset-x-20 -inset-y-16 -z-10 bg-[radial-gradient(closest-side,rgba(10,36,32,0.58),rgba(10,36,32,0.22)_60%,transparent)]" />
-          <p className="text-[12px] font-semibold uppercase tracking-[0.34em] text-[#F5E9D5]/90">Студия иврита · онлайн</p>
+          <p className="text-label font-semibold uppercase tracking-[0.34em] text-[#F5E9D5]/90">Студия иврита · онлайн</p>
           <div className="relative mt-3 w-fit" aria-hidden="true">
             <p className="font-display text-[58px] font-semibold italic leading-[0.95] text-transparent [font-size-adjust:none] bg-[linear-gradient(180deg,#fff4dc_8%,#f0d29c_55%,#d6a964)] bg-clip-text drop-shadow-[0_0_24px_rgba(229,195,138,0.35)] sm:text-[84px] lg:text-[96px]">
               LexIvrit
@@ -234,13 +234,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <h1 className="mt-4 max-w-[19ch] font-display text-[34px] leading-[1.06] text-[#F5E9D5] sm:mt-5 sm:text-[50px]">
             Иврит для жизни, учёбы и работы в&nbsp;Израиле
           </h1>
-          <p className="mt-4 max-w-[50ch] text-[16px] leading-relaxed text-[#e8e2d0] sm:mt-5 sm:text-[17.5px]">
+          <p className="mt-4 max-w-[50ch] text-body leading-relaxed text-[#e8e2d0] sm:mt-5 sm:text-[17.5px]">
             Индивидуальные онлайн-занятия для взрослых и детей от 6 лет. Персональная программа, интерактивные уроки и собственная
             образовательная платформа — от первых букв до уверенного общения.
           </p>
 
           <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
-            <Link href="#contact" data-paw className="lx-btn-sand inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full px-6 text-center text-[16px] font-semibold sm:min-h-[54px] sm:px-7">
+            <Link href="#contact" data-paw className="lx-btn-sand inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full px-6 text-center text-body font-semibold sm:min-h-[54px] sm:px-7">
               {/* On phones a shorter label, so the main button stays on one line */}
               <span className="sm:hidden">Бесплатное пробное занятие</span>
               <span className="hidden sm:inline">Записаться на бесплатное пробное занятие</span>
@@ -250,7 +250,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <PlayCircle className="h-5 w-5 text-[#E5C38A]" strokeWidth={1.5} /> Посмотреть, как проходят уроки
             </Link>
           </div>
-          <p className="mt-4 text-[14px] text-[#d9d6c6]">
+          <p className="mt-4 text-small text-[#d9d6c6]">
             Пробное занятие: 45 минут · знакомство · определение уровня · план обучения
           </p>
 
@@ -306,10 +306,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                     {/* A warm wash over the little picture, so it sits in the same evening light */}
                     <div className="absolute inset-0 mix-blend-soft-light bg-[linear-gradient(180deg,rgba(255,190,120,0.35),transparent)]" />
                     <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,44,40,0.05)_30%,rgba(27,72,64,0.97))]" />
-                    <span className="absolute start-4 top-4 rounded-full border border-[rgba(245,233,213,0.35)] bg-[rgba(12,40,36,0.72)] px-3 py-1 text-[12px] font-medium text-[#F5E9D5]">{c.level}</span>
+                    <span className="absolute start-4 top-4 rounded-full border border-[rgba(245,233,213,0.35)] bg-[rgba(12,40,36,0.72)] px-3 py-1 text-label font-medium text-[#F5E9D5]">{c.level}</span>
                   </div>
                   <div className="relative flex flex-1 flex-col px-5 pb-5 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-                    <h3 className="font-display text-[26px] leading-tight text-lx-text sm:text-[28px]">{c.title}</h3>
+                    <h3 className="font-display text-[26px] leading-tight text-lx-text sm:text-h3">{c.title}</h3>
                     <p className="mt-2 text-[15px] leading-relaxed text-lx-muted">{c.description}</p>
                     <ul className="mt-4 space-y-2 border-t border-[rgba(229,195,138,0.16)] pt-4">
                       {c.features.map((f) => (
@@ -339,8 +339,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(60,62,48,0.9))] md:bg-[linear-gradient(90deg,transparent_50%,rgba(70,66,50,0.85))]" />
               </div>
               <div className="px-5 py-4 sm:px-6 sm:py-5 md:px-8">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.24em] text-[#f3cfa8]">Детское направление · от 6 лет</p>
-                <h3 className="mt-1.5 font-display text-[28px] leading-tight text-lx-text sm:text-[30px]">Иврит для детей</h3>
+                <p className="text-label font-semibold uppercase tracking-[0.24em] text-[#f3cfa8]">Детское направление · от 6 лет</p>
+                <h3 className="mt-1.5 font-display text-h3 leading-tight text-lx-text sm:text-[30px]">Иврит для детей</h3>
                 <p className="mt-2 max-w-[60ch] text-[15px] leading-relaxed text-[#e6dfcd]">
                   Буквы, чтение по слогам и первые фразы — в игровой форме, с картинками и интерактивными заданиями.
                   У ребёнка свой детский кабинет, а для 9–12 лет — миссии-приключения.
@@ -380,7 +380,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[rgba(229,195,138,0.13)] text-[#E5C38A] shadow-[0_0_18px_rgba(229,195,138,0.15)]" aria-hidden="true">
                     <f.icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
                   </span>
-                  <p className="mt-3 text-[14.5px] font-semibold leading-snug text-lx-text sm:text-[16px]">{f.title}</p>
+                  <p className="mt-3 text-[14.5px] font-semibold leading-snug text-lx-text sm:text-body">{f.title}</p>
                   <p className="mt-1 text-[13px] leading-relaxed text-lx-muted sm:text-[14.5px]">{f.text}</p>
                 </li>
               ))}
@@ -440,7 +440,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   ["Программа под ученика", "Уровень, цели и темп"],
                   ["Без страха ошибок", "Спокойная атмосфера и видимый прогресс"],
                 ].map(([t, d]) => (
-                  <li key={t} className="rounded-[16px] border border-[rgba(229,195,138,0.18)] bg-[rgba(245,233,213,0.05)] px-4 py-3">
+                  <li key={t} className="rounded-card border border-[rgba(229,195,138,0.18)] bg-[rgba(245,233,213,0.05)] px-4 py-3">
                     <p className="text-[15.5px] font-semibold text-lx-text">{t}</p>
                     <p className="text-[14.5px] text-lx-muted">{d}</p>
                   </li>
@@ -462,7 +462,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <OliveSprig tone="ink" flip className="absolute -bottom-3 -end-4 h-[60px] w-[130px] -rotate-[8deg] opacity-80 sm:h-[86px] sm:w-[190px]" />
             <Reveal className="text-center">
               <Eyebrow center ink>Шаг за шагом</Eyebrow>
-              <h2 className="mt-3 font-display text-[34px] leading-[1.08] text-[#17332f] sm:text-[48px]">Как проходят занятия</h2>
+              <h2 className="mt-3 font-display text-[34px] leading-[1.08] text-[#17332f] sm:text-h1">Как проходят занятия</h2>
             </Reveal>
             <ol className="relative mx-auto mt-10 grid max-w-[1100px] gap-8 sm:mt-14 md:grid-cols-4 md:gap-6">
               {/* The thread that joins the steps: across on wide screens, down on phones */}
@@ -532,13 +532,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <div className="mt-8 grid items-stretch gap-4 sm:mt-10 sm:gap-5 md:grid-cols-3">
               {prices.map((p, i) => (
                 <Reveal key={p.title} delay={i * 70} className="h-full">
-                  <div className={`relative flex h-full flex-col rounded-[24px] border p-6 sm:p-7 ${p.highlight ? "border-[rgba(229,195,138,0.7)] bg-[linear-gradient(180deg,rgba(229,195,138,0.16),rgba(27,72,64,0.82)_45%)] shadow-[0_24px_60px_rgba(5,18,14,0.4),0_0_50px_rgba(229,195,138,0.16)]" : "border-[rgba(245,233,213,0.14)] bg-[rgba(27,72,64,0.4)]"}`}>
+                  <div className={`relative flex h-full flex-col rounded-panel border p-6 sm:p-7 ${p.highlight ? "border-[rgba(229,195,138,0.7)] bg-[linear-gradient(180deg,rgba(229,195,138,0.16),rgba(27,72,64,0.82)_45%)] shadow-[0_24px_60px_rgba(5,18,14,0.4),0_0_50px_rgba(229,195,138,0.16)]" : "border-[rgba(245,233,213,0.14)] bg-[rgba(27,72,64,0.4)]"}`}>
                     {p.badge && (
-                      <span className="absolute -top-3 start-7 rounded-full border border-[rgba(229,195,138,0.7)] bg-[#183c34] px-3 py-1 text-[12px] font-medium text-[#E5C38A]">
+                      <span className="absolute -top-3 start-7 rounded-full border border-[rgba(229,195,138,0.7)] bg-[#183c34] px-3 py-1 text-label font-medium text-[#E5C38A]">
                         {p.badge}
                       </span>
                     )}
-                    <h3 className="font-display text-[27px] leading-tight text-lx-text sm:text-[28px]">{p.title}</h3>
+                    <h3 className="font-display text-[27px] leading-tight text-lx-text sm:text-h3">{p.title}</h3>
                     <p className="mt-1 text-[14.5px] leading-snug text-lx-muted md:min-h-[4.2em]">{p.subtitle}</p>
                     <p className="mt-5 font-display text-[50px] font-semibold leading-none text-[#F5E9D5] [font-size-adjust:none] sm:mt-6 sm:text-[52px]">{p.price} ₪</p>
                     <p className="mt-2 text-[14.5px] text-[#E5C38A]">{p.perLesson}</p>
@@ -582,8 +582,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {testimonials.map((t) => (
                 <figure key={t.name} className="rounded-[20px] border border-[rgba(229,195,138,0.18)] bg-[rgba(27,72,64,0.35)] p-6">
-                  <blockquote className="text-[16px] leading-relaxed text-lx-text">«{t.text}»</blockquote>
-                  <figcaption className="mt-3 text-[14px] text-[#E5C38A]">{t.name}</figcaption>
+                  <blockquote className="text-body leading-relaxed text-lx-text">«{t.text}»</blockquote>
+                  <figcaption className="mt-3 text-small text-[#E5C38A]">{t.name}</figcaption>
                 </figure>
               ))}
             </div>
@@ -653,7 +653,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <Logo />
               <span lang="he" dir="rtl" className="text-sm text-lx-muted">סטודיו לעברית</span>
             </div>
-            <nav aria-label="Ссылки в подвале" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[14px] text-lx-muted">
+            <nav aria-label="Ссылки в подвале" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-small text-lx-muted">
               <Link href="#courses" className="hover:text-lx-text">Курсы</Link>
               <Link href="#platform" className="hover:text-lx-text">Платформа</Link>
               <Link href="#prices" className="hover:text-lx-text">Стоимость</Link>

@@ -122,9 +122,9 @@ export default function ExerciseEngine({
   }
 
   return (
-    <div className="overflow-hidden rounded-[20px] border border-[rgba(246,230,204,0.16)] bg-[rgba(4,31,36,0.32)]">
+    <div className="overflow-hidden rounded-[20px] border border-lx-cream/16 bg-lx-deep/32">
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 border-b border-[rgba(246,230,204,0.1)] px-5 py-3.5">
+      <div className="flex items-center justify-between gap-3 border-b border-lx-cream/10 px-5 py-3.5">
         <div>
           {exercise.titleRu && (
             <h3 className="text-[21px] font-normal leading-tight text-lx-text">{nikud(exercise.titleRu)}</h3>
@@ -134,7 +134,7 @@ export default function ExerciseEngine({
           </p>
         </div>
         {isPreview && (
-          <span className="shrink-0 rounded-full border border-[rgba(223,189,145,0.5)] px-2.5 py-0.5 text-xs font-semibold text-lx-sand">
+          <span className="shrink-0 rounded-full border border-lx-sand/50 px-2.5 py-0.5 text-xs font-semibold text-lx-sand">
             Предпросмотр
           </span>
         )}
@@ -157,16 +157,16 @@ export default function ExerciseEngine({
       </div>
 
       {/* Footer — result & actions */}
-      <div className="border-t border-[rgba(246,230,204,0.1)] px-4 py-4 sm:px-5">
+      <div className="border-t border-lx-cream/10 px-4 py-4 sm:px-5">
         {result ? (
           <div className="space-y-3">
             <div role="status" className={cn(
               "flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-[15px] font-semibold text-lx-text",
               result.pending
-                ? "border-[rgba(223,189,145,0.5)] bg-[rgba(223,189,145,0.12)]"
+                ? "border-lx-sand/50 bg-lx-sand/12"
                 : result.isCorrect
-                ? "border-[rgba(131,198,190,0.55)] bg-[rgba(40,124,121,0.35)]"
-                : "border-[rgba(216,148,137,0.6)] bg-[rgba(216,148,137,0.14)]"
+                ? "border-lx-glow/55 bg-lx-teal/35"
+                : "border-lx-coral/60 bg-lx-coral/14"
             )}>
               {result.pending ? (
                 <><Send className="h-5 w-5 text-lx-sand" /> Ответ сохранён — его проверит преподаватель</>

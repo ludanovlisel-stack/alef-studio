@@ -35,7 +35,7 @@ function Timer({ left }: { left: number | null }) {
   if (left === null) return null
   return (
     <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold tabular-nums",
-      left <= 120 ? "border border-[rgba(216,148,137,0.6)] bg-[rgba(216,148,137,0.16)] text-lx-coral" : "border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.55)] text-lx-text")}>
+      left <= 120 ? "border border-lx-coral/60 bg-lx-coral/16 text-lx-coral" : "border border-lx-cream/25 bg-lx-deep/55 text-lx-text")}>
       <Clock className="h-4 w-4" /> {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
     </span>
   )
@@ -114,12 +114,12 @@ export function YaelExam({ title, content, saved: savedProp }: Props) {
         <h1 className="mt-1 text-[38px] leading-tight text-lx-text">{title}</h1>
         <ul className="mt-5 space-y-2 text-[15px] text-ink">
           {sections.map((sec, i) => (
-            <li key={i} className="flex justify-between rounded-[14px] border border-[rgba(246,230,204,0.14)] bg-[rgba(4,31,36,0.45)] px-4 py-2.5">
+            <li key={i} className="flex justify-between rounded-[14px] border border-lx-cream/14 bg-lx-deep/45 px-4 py-2.5">
               <span>Раздел {i + 1}: дополнение предложений, два текста с вопросами, перефразирование</span>
               <span className="text-ink-2">{sec.questions.length} вопр. · {sec.minutes} мин</span>
             </li>
           ))}
-          <li className="flex justify-between rounded-[14px] border border-[rgba(246,230,204,0.14)] bg-[rgba(4,31,36,0.45)] px-4 py-2.5">
+          <li className="flex justify-between rounded-[14px] border border-lx-cream/14 bg-lx-deep/45 px-4 py-2.5">
             <span>Сочинение: 12–15 строк на иврите</span><span className="text-ink-2">{content.essay.minutes} мин</span>
           </li>
         </ul>
@@ -133,7 +133,7 @@ export function YaelExam({ title, content, saved: savedProp }: Props) {
           но какие — неизвестно, поэтому одинаково старайтесь во всех.
         </p>
         <label className="mt-4 flex items-center gap-2 text-sm text-ink">
-          <input type="checkbox" checked={!timed} onChange={(e) => setTimed(!e.target.checked)} className="h-4 w-4 accent-[#dfbd91]" />
+          <input type="checkbox" checked={!timed} onChange={(e) => setTimed(!e.target.checked)} className="h-4 w-4 accent-lx-sand" />
           Тренировка без таймера
         </label>
         <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -184,14 +184,14 @@ export function YaelExam({ title, content, saved: savedProp }: Props) {
           <Timer left={left} />
         </div>
         <p className="mt-1 text-sm text-ink-2">Напишите 12–15 строк (примерно 100–130 слов) на иврите: выскажите своё мнение и обоснуйте его. Оценивают содержание, построение, богатство языка и грамотность; слишком короткое сочинение или не по теме получает минимальный балл.</p>
-        <p className="mt-4 rounded-[16px] border border-[rgba(246,230,204,0.14)] bg-[rgba(4,31,36,0.45)] px-4 py-3 font-hebrew text-[20px] leading-relaxed text-ink" dir="rtl">{content.essay.topic}</p>
+        <p className="mt-4 rounded-card border border-lx-cream/14 bg-lx-deep/45 px-4 py-3 font-hebrew text-[20px] leading-relaxed text-ink" dir="rtl">{content.essay.topic}</p>
         <textarea
           dir="rtl"
           value={essay}
           onChange={(e) => setEssay(e.target.value)}
           rows={14}
           lang="he"
-          className="mt-4 w-full rounded-[16px] border border-[rgba(246,230,204,0.2)] bg-[rgba(4,31,36,0.55)] px-4 py-3 font-hebrew text-[18px] leading-relaxed text-lx-text outline-none focus:border-[rgba(246,230,204,0.5)]"
+          className="mt-4 w-full rounded-card border border-lx-cream/20 bg-lx-deep/55 px-4 py-3 font-hebrew text-lead leading-relaxed text-lx-text outline-none focus:border-lx-cream/50"
           placeholder="כתבו כאן…"
         />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
@@ -234,24 +234,24 @@ export function YaelExam({ title, content, saved: savedProp }: Props) {
         {sec.questions.map((x, i) => (
           <button key={x.id} type="button" onClick={() => setQi(i)} aria-current={i === qi ? "step" : undefined}
             className={cn("h-8 w-8 rounded-full text-xs font-semibold tabular-nums",
-              i === qi ? "lx-btn-sand" : answers[x.id] !== undefined ? "border border-[rgba(131,198,190,0.55)] bg-[rgba(40,124,121,0.4)] text-lx-text" : "border border-[rgba(246,230,204,0.18)] bg-[rgba(4,31,36,0.45)] text-lx-cream hover:border-[rgba(246,230,204,0.4)]",
-              marked.includes(x.id) && "ring-2 ring-[#dfbd91] ring-offset-2 ring-offset-[#062e32]")}>
+              i === qi ? "lx-btn-sand" : answers[x.id] !== undefined ? "border border-lx-glow/55 bg-lx-teal/40 text-lx-text" : "border border-lx-cream/18 bg-lx-deep/45 text-lx-cream hover:border-lx-cream/40",
+              marked.includes(x.id) && "ring-2 ring-lx-sand ring-offset-2 ring-offset-lx-bg")}>
             {i + 1}
           </button>
         ))}
       </nav>
 
       {firstOfType && (
-        <div className="mt-4 rounded-[14px] border border-[rgba(246,230,204,0.14)] bg-[rgba(4,31,36,0.45)] px-4 py-2.5">
-          <p className="font-hebrew text-[16px] leading-snug text-ink" dir="rtl">{TYPE_INSTRUCTION_HE[q.type]}</p>
+        <div className="mt-4 rounded-[14px] border border-lx-cream/14 bg-lx-deep/45 px-4 py-2.5">
+          <p className="font-hebrew text-body leading-snug text-ink" dir="rtl">{TYPE_INSTRUCTION_HE[q.type]}</p>
           <p className="mt-1 text-sm text-ink-2">{TYPE_LABEL[q.type].hint}</p>
         </div>
       )}
 
       <div className={cn("mt-4 grid gap-4", q.passage !== null && "lg:grid-cols-[1fr_1.25fr]")}>
         {q.passage !== null && (
-          <article className="max-h-[60vh] overflow-y-auto rounded-[18px] border border-[rgba(246,230,204,0.14)] bg-[rgba(4,31,36,0.45)] px-4 py-4 lg:order-2">
-            <YaelPassage text={sec.passages[q.passage]} className="text-[18px] leading-[1.9]" />
+          <article className="max-h-[60vh] overflow-y-auto rounded-[18px] border border-lx-cream/14 bg-lx-deep/45 px-4 py-4 lg:order-2">
+            <YaelPassage text={sec.passages[q.passage]} className="text-lead leading-[1.9]" />
           </article>
         )}
         <div>
@@ -264,9 +264,9 @@ export function YaelExam({ title, content, saved: savedProp }: Props) {
               <li key={k}>
                 <button type="button" onClick={() => setAnswers((a) => ({ ...a, [q.id]: k }))}
                   className={cn("ds-press flex w-full items-start gap-3 rounded-[14px] border-2 px-4 py-3 text-start",
-                    answers[q.id] === k ? "lx-btn-sand" : "border-[rgba(246,230,204,0.2)] bg-[rgba(4,31,36,0.45)] text-lx-text hover:border-[rgba(246,230,204,0.45)]")}>
+                    answers[q.id] === k ? "lx-btn-sand" : "border-lx-cream/20 bg-lx-deep/45 text-lx-text hover:border-lx-cream/45")}>
                   <span className="shrink-0 font-semibold">{OPTION_MARKS[k]}</span>
-                  <span className="font-hebrew text-[18px] leading-snug">{o}</span>
+                  <span className="font-hebrew text-lead leading-snug">{o}</span>
                 </button>
               </li>
             ))}
@@ -274,7 +274,7 @@ export function YaelExam({ title, content, saved: savedProp }: Props) {
           <button type="button" onClick={() => setMarked((m) => (isMarked ? m.filter((x) => x !== q.id) : [...m, q.id]))}
             aria-pressed={isMarked}
             className={cn("mt-3 inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium",
-              isMarked ? "border border-[rgba(223,189,145,0.55)] bg-[rgba(223,189,145,0.14)] text-lx-sand" : "text-lx-cream hover:bg-[rgba(246,230,204,0.06)]")}>
+              isMarked ? "border border-lx-sand/55 bg-lx-sand/14 text-lx-sand" : "text-lx-cream hover:bg-lx-cream/6")}>
             <Bookmark className="h-3.5 w-3.5" /> {isMarked ? "Отмечен «תזכורת» — вернуться позже" : "Отметить, чтобы вернуться (תזכורת)"}
           </button>
           <div className="mt-4 flex items-center justify-between gap-3">

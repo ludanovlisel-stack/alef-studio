@@ -31,11 +31,11 @@ export default async function StudentSettingsPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-8">
       <header className="mb-6 flex items-center gap-4">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.45)]">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/45">
           <Settings className="h-7 w-7 text-lx-sand drop-shadow-[0_0_8px_rgba(223,189,145,0.4)]" strokeWidth={1.4} />
         </span>
         <div className="min-w-0">
-          <h1 className="text-[36px] leading-tight text-lx-text sm:text-[42px]">Настройки</h1>
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-[42px]">Настройки</h1>
           <p className="mt-1.5 truncate text-sm text-lx-muted">{student.user.email}</p>
         </div>
       </header>
@@ -43,7 +43,7 @@ export default async function StudentSettingsPage() {
       {/* Profile card */}
       <div className="lx-glass lx-rim p-5 sm:p-6 mb-4">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-11 h-11 shrink-0 rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.5)] flex items-center justify-center">
+          <div className="w-11 h-11 shrink-0 rounded-2xl border border-lx-cream/25 bg-lx-deep/50 flex items-center justify-center">
             <User className="w-5 h-5 text-lx-sand" strokeWidth={1.5} />
           </div>
           <h2 className="text-[24px] font-normal leading-tight text-lx-text">Мой профиль</h2>
@@ -56,7 +56,7 @@ export default async function StudentSettingsPage() {
           }}
         />
         <div className="mt-3 space-y-3 text-sm">
-          <div className="flex justify-between py-2 border-b border-[rgba(246,230,204,0.1)]">
+          <div className="flex justify-between py-2 border-b border-lx-cream/10">
             <span className="text-lx-muted">Родной язык</span>
             <span className="font-medium text-lx-text text-end">{student.nativeLanguage === "ru" ? "Русский" : student.nativeLanguage}</span>
           </div>
@@ -72,17 +72,17 @@ export default async function StudentSettingsPage() {
       {/* Level card */}
       <div className="lx-glass lx-rim p-5 sm:p-6 mb-4">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-11 h-11 shrink-0 rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.5)] flex items-center justify-center">
+          <div className="w-11 h-11 shrink-0 rounded-2xl border border-lx-cream/25 bg-lx-deep/50 flex items-center justify-center">
             <GraduationCap className="w-5 h-5 text-lx-sand" strokeWidth={1.5} />
           </div>
           <h2 className="text-[24px] font-normal leading-tight text-lx-text">Уровень иврита</h2>
         </div>
         <div className="flex items-center justify-between">
           <span className="text-sm text-lx-muted">Текущий уровень</span>
-          <span className="font-display text-[22px] font-semibold text-lx-sand">{getLevelLabel(student.currentLevel, "ru")}</span>
+          <span className="font-display text-title font-semibold text-lx-sand">{getLevelLabel(student.currentLevel, "ru")}</span>
         </div>
         {student.goals && (
-          <div className="mt-3 pt-3 border-t border-[rgba(246,230,204,0.1)]">
+          <div className="mt-3 pt-3 border-t border-lx-cream/10">
             <p className="text-xs text-lx-muted mb-1">Цели обучения</p>
             <p className="text-sm text-lx-text">{student.goals}</p>
           </div>
@@ -93,7 +93,7 @@ export default async function StudentSettingsPage() {
       {teacher && (
         <div className="lx-glass lx-rim p-5 sm:p-6 mb-4">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-11 h-11 shrink-0 rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.5)] flex items-center justify-center">
+            <div className="w-11 h-11 shrink-0 rounded-2xl border border-lx-cream/25 bg-lx-deep/50 flex items-center justify-center">
               <MessageCircle className="w-5 h-5 text-lx-sand" strokeWidth={1.5} />
             </div>
             <div>
@@ -105,7 +105,7 @@ export default async function StudentSettingsPage() {
             {teacher.phone && (
               <a
                 href={`tel:${teacher.phone}`}
-                className="flex items-center gap-3 p-3 rounded-[14px] text-lx-text hover:bg-[rgba(246,230,204,0.06)] transition-colors group"
+                className="flex items-center gap-3 p-3 rounded-[14px] text-lx-text hover:bg-lx-cream/6 transition-colors group"
               >
                 <Phone className="w-4 h-4 text-lx-muted shrink-0" />
                 <span className="text-sm font-medium group-hover:text-lx-sand transition-colors">{teacher.phone}</span>
@@ -116,7 +116,7 @@ export default async function StudentSettingsPage() {
                 href={`https://t.me/${teacher.telegram.replace(/^@/, "")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 p-3 rounded-[14px] text-lx-text hover:bg-[rgba(246,230,204,0.06)] transition-colors group"
+                className="flex items-center gap-3 p-3 rounded-[14px] text-lx-text hover:bg-lx-cream/6 transition-colors group"
               >
                 <MessageCircle className="w-4 h-4 text-lx-muted shrink-0" />
                 <span className="text-sm font-medium group-hover:text-lx-sand transition-colors">
@@ -129,7 +129,7 @@ export default async function StudentSettingsPage() {
                 href={`https://wa.me/${teacher.whatsapp.replace(/\D/g, "")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 p-3 rounded-[14px] text-lx-text hover:bg-[rgba(246,230,204,0.06)] transition-colors group"
+                className="flex items-center gap-3 p-3 rounded-[14px] text-lx-text hover:bg-lx-cream/6 transition-colors group"
               >
                 <Phone className="w-4 h-4 text-lx-muted shrink-0" />
                 <span className="text-sm font-medium group-hover:text-lx-sand transition-colors">
@@ -142,7 +142,7 @@ export default async function StudentSettingsPage() {
                 href={teacher.website.startsWith("http") ? teacher.website : `https://${teacher.website}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 p-3 rounded-[14px] text-lx-text hover:bg-[rgba(246,230,204,0.06)] transition-colors group"
+                className="flex items-center gap-3 p-3 rounded-[14px] text-lx-text hover:bg-lx-cream/6 transition-colors group"
               >
                 <Globe className="w-4 h-4 text-lx-muted shrink-0" />
                 <span className="text-sm font-medium group-hover:text-lx-sand transition-colors">{teacher.website}</span>
@@ -168,7 +168,7 @@ export default async function StudentSettingsPage() {
       {/* Account security card */}
       <div className="lx-glass lx-rim p-5 sm:p-6">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-11 h-11 shrink-0 rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.5)] flex items-center justify-center">
+          <div className="w-11 h-11 shrink-0 rounded-2xl border border-lx-cream/25 bg-lx-deep/50 flex items-center justify-center">
             <Shield className="w-5 h-5 text-lx-sand" strokeWidth={1.5} />
           </div>
           <h2 className="text-[24px] font-normal leading-tight text-lx-text">Безопасность</h2>

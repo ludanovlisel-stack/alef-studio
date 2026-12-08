@@ -13,7 +13,7 @@ export function AttachButtons({ draft, tone = "dark", className }: { draft: Atta
   const input = useRef<HTMLInputElement>(null)
   const btn = cn(
     "flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-40",
-    tone === "dark" ? "text-lx-cream hover:bg-[rgba(246,230,204,0.12)] hover:text-lx-text" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+    tone === "dark" ? "text-lx-cream hover:bg-lx-cream/12 hover:text-lx-text" : "text-muted-foreground hover:bg-muted hover:text-foreground",
   )
   return (
     <div className={cn("flex items-center", className)}>
@@ -42,7 +42,7 @@ export function AttachButtons({ draft, tone = "dark", className }: { draft: Atta
 export function AttachTray({ draft, tone = "dark", className }: { draft: AttachmentsDraft; tone?: Tone; className?: string }) {
   if (!draft.recording && !draft.items.length) return null
   const chip = tone === "dark"
-    ? "border-[rgba(246,230,204,0.22)] bg-[rgba(4,31,36,0.6)] text-lx-text"
+    ? "border-lx-cream/22 bg-lx-deep/60 text-lx-text"
     : "border-border bg-muted/50 text-foreground"
   return (
     <div className={cn("flex flex-wrap items-center gap-2", className)}>

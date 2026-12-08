@@ -25,7 +25,7 @@ export default async function YaelTestPage({ params }: { params: Promise<{ id: s
       <Link href="/teacher/yael" className="text-sm font-medium text-ink-2 underline underline-offset-2">← YAEL / YAELNET</Link>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[28px] font-normal tracking-[-0.035em] text-ink">{t.title}</h1>
+          <h1 className="text-h3 font-normal tracking-[-0.035em] text-ink">{t.title}</h1>
           <p className="text-sm text-ink-2">{t.isActive ? "Виден ученикам" : "Скрыт — проверьте вопросы и покажите ученикам"}</p>
         </div>
         <div className="flex flex-wrap gap-2">

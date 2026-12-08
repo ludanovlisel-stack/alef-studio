@@ -11,7 +11,7 @@ const PHONE_METHODS = new Set<ContactMethod>(["whatsapp", "phone"])
 const ORIGIN_FIELDS = ["utm_source", "utm_medium", "utm_campaign", "ref"] as const
 
 const field =
-  "w-full rounded-xl border border-[rgba(245,233,213,0.22)] bg-[rgba(4,28,33,0.6)] px-4 py-3 text-[16px] text-lx-text placeholder:text-[#8fb0aa] focus:border-[rgba(229,195,138,0.75)] focus:outline-none focus:ring-2 focus:ring-[rgba(229,195,138,0.28)]"
+  "w-full rounded-xl border border-[rgba(245,233,213,0.22)] bg-[rgba(4,28,33,0.6)] px-4 py-3 text-body text-lx-text placeholder:text-[#8fb0aa] focus:border-[rgba(229,195,138,0.75)] focus:outline-none focus:ring-2 focus:ring-[rgba(229,195,138,0.28)]"
 
 /**
  * The trial-lesson request: a name and one way to reach the visitor; level and goal are optional.
@@ -61,12 +61,12 @@ export function InquiryForm() {
       {ORIGIN_FIELDS.map((k) => <input key={k} type="hidden" name={k} defaultValue="" />)}
 
       <div>
-        <label htmlFor="inq-name" className="mb-1.5 block text-[14px] font-medium text-lx-cream">Как к вам обращаться <span className="text-[#E5C38A]">*</span></label>
+        <label htmlFor="inq-name" className="mb-1.5 block text-small font-medium text-lx-cream">Как к вам обращаться <span className="text-[#E5C38A]">*</span></label>
         <input id="inq-name" name="name" required maxLength={100} className={field} placeholder="Имя" autoComplete="name" />
       </div>
 
       <fieldset>
-        <legend className="mb-2 block text-[14px] font-medium text-lx-cream">Где вам удобнее получить ответ <span className="text-[#E5C38A]">*</span></legend>
+        <legend className="mb-2 block text-small font-medium text-lx-cream">Где вам удобнее получить ответ <span className="text-[#E5C38A]">*</span></legend>
         <input type="hidden" name="contactMethod" value={method} />
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Способ связи">
           {CONTACT_METHODS.map((x) => (
@@ -92,7 +92,7 @@ export function InquiryForm() {
             </button>
           ))}
         </div>
-        <label htmlFor="inq-contact" className="mb-1.5 mt-4 block text-[14px] font-medium text-lx-cream">{m.field}</label>
+        <label htmlFor="inq-contact" className="mb-1.5 mt-4 block text-small font-medium text-lx-cream">{m.field}</label>
         <input
           id="inq-contact"
           name="contact"
@@ -118,7 +118,7 @@ export function InquiryForm() {
 
       <div className="grid gap-5">
         <div>
-          <label htmlFor="inq-level" className="mb-1.5 block text-[14px] font-medium text-lx-cream">Уровень иврита <span className="font-normal text-lx-muted">— по желанию</span></label>
+          <label htmlFor="inq-level" className="mb-1.5 block text-small font-medium text-lx-cream">Уровень иврита <span className="font-normal text-lx-muted">— по желанию</span></label>
           <select id="inq-level" name="level" className={field} defaultValue="">
             <option value="">Не знаю / определим на занятии</option>
             <option value="zero">С нуля — не знаю ни одной буквы</option>
@@ -130,12 +130,12 @@ export function InquiryForm() {
           </select>
         </div>
         <div>
-          <label htmlFor="inq-goals" className="mb-1.5 block text-[14px] font-medium text-lx-cream">Цель обучения <span className="font-normal text-lx-muted">— по желанию</span></label>
+          <label htmlFor="inq-goals" className="mb-1.5 block text-small font-medium text-lx-cream">Цель обучения <span className="font-normal text-lx-muted">— по желанию</span></label>
           <input id="inq-goals" name="goals" maxLength={2000} className={field} placeholder="Например: работа, учёба, жизнь в Израиле" />
         </div>
       </div>
 
-      <button type="submit" data-paw disabled={sending} className="lx-btn-sand flex h-[54px] w-full items-center justify-center gap-2 rounded-full px-4 text-[15px] font-semibold disabled:opacity-70 sm:text-[16px]">
+      <button type="submit" data-paw disabled={sending} className="lx-btn-sand flex h-[54px] w-full items-center justify-center gap-2 rounded-full px-4 text-[15px] font-semibold disabled:opacity-70 sm:text-body">
         {sending ? "Отправляем…" : <>Записаться на бесплатное занятие <ArrowRight className="h-5 w-5 shrink-0" /></>}
       </button>
       <p className="text-center text-[13px] leading-relaxed text-lx-muted">

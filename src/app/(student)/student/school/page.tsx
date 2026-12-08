@@ -31,14 +31,14 @@ export default async function StudentSchoolPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6">
-      <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-slate-900">Школа и багрут</h1>
+      <h1 className="text-h3 font-semibold tracking-[-0.02em] text-slate-900">Школа и багрут</h1>
       <p className="mt-1 text-sm text-slate-600">Уроки по программе израильской школы: объяснение, задания и текст. Результат сохраняется.</p>
 
       {!groups.length && <p className="mt-10 text-center text-slate-600">Преподаватель ещё не выбрал тебе класс.</p>}
 
       {groups.map((g) => (
         <section key={g.title} className="mt-8">
-          <h2 className="text-[18px] font-semibold text-slate-900">{g.title}</h2>
+          <h2 className="text-lead font-semibold text-slate-900">{g.title}</h2>
           {g.items.length === 0 ? (
             <p className="mt-3 text-sm text-slate-500">Скоро здесь появятся уроки.</p>
           ) : (

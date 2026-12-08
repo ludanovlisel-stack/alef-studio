@@ -40,7 +40,7 @@ export function LessonRoute({ lessons, prefKey, defaultView }: { lessons: RouteL
   return (
     <div>
       <div className="mx-auto mb-5 flex max-w-3xl justify-end">
-        <div className="flex rounded-full border border-[rgba(246,230,204,0.18)] bg-[rgba(4,31,36,0.45)] p-1" role="group" aria-label="Вид">
+        <div className="flex rounded-full border border-lx-cream/18 bg-lx-deep/45 p-1" role="group" aria-label="Вид">
           {([["route", "Маршрут", MapIcon], ["list", "Список", List]] as const).map(([v, label, Icon]) => (
             <button
               key={v}
@@ -49,7 +49,7 @@ export function LessonRoute({ lessons, prefKey, defaultView }: { lessons: RouteL
               aria-pressed={view === v}
               className={cn(
                 "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-colors",
-                view === v ? "lx-btn-sand" : "text-lx-cream hover:bg-[rgba(246,230,204,0.1)]",
+                view === v ? "lx-btn-sand" : "text-lx-cream hover:bg-lx-cream/10",
               )}
             >
               <Icon className="h-3.5 w-3.5" /> {label}
@@ -65,7 +65,7 @@ export function LessonRoute({ lessons, prefKey, defaultView }: { lessons: RouteL
 function Meta({ l }: { l: RouteLesson }) {
   return (
     <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-lx-muted">
-      <span className="rounded-full border border-[rgba(246,230,204,0.2)] px-2 py-0.5 font-semibold text-lx-cream">{l.level}</span>
+      <span className="rounded-full border border-lx-cream/20 px-2 py-0.5 font-semibold text-lx-cream">{l.level}</span>
       {l.minutes ? <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {l.minutes} мин</span> : null}
       {l.state === "current" && <span className="font-semibold text-lx-sand">Сейчас</span>}
       {l.state === "done" && <span className="text-lx-glow">Пройден</span>}
@@ -79,9 +79,9 @@ function Badge({ l, size = 40 }: { l: RouteLesson; size?: number }) {
       className={cn(
         "relative flex shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums",
         l.state === "current" && "lx-btn-sand shadow-[0_0_24px_rgba(246,220,170,0.55)]",
-        l.state === "done" && "border border-[rgba(131,198,190,0.5)] bg-[rgba(40,124,121,0.35)] text-lx-glow",
-        l.state === "open" && "border border-[rgba(246,230,204,0.45)] bg-[#0b3a3d] text-lx-cream",
-        l.state === "closed" && "border border-[rgba(246,230,204,0.18)] bg-[rgba(4,31,36,0.7)] text-lx-muted",
+        l.state === "done" && "border border-lx-glow/50 bg-lx-teal/35 text-lx-glow",
+        l.state === "open" && "border border-lx-cream/45 bg-[#0b3a3d] text-lx-cream",
+        l.state === "closed" && "border border-lx-cream/18 bg-lx-deep/70 text-lx-muted",
       )}
       style={{ width: size, height: size }}
     >
@@ -172,7 +172,7 @@ function Rows({ lessons }: { lessons: RouteLesson[] }) {
         const inner = (
           <div className={cn(
             "lx-glass flex items-center gap-4 p-4 transition-colors",
-            l.open ? "hover:border-[rgba(246,230,204,0.35)]" : "opacity-60",
+            l.open ? "hover:border-lx-cream/35" : "opacity-60",
             l.state === "current" && "!border-[rgba(246,220,170,0.5)]",
           )}>
             <Badge l={l} />

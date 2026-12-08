@@ -178,7 +178,7 @@ export default function TermsPage() {
       <main className="relative z-10 mx-auto max-w-[820px] px-4 pb-16 sm:px-8">
         <article className="lx-glass lx-rim p-6 sm:p-10">
           <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-lx-sand">LexIvrit · Студия иврита</p>
-          <h1 className="mt-2 text-[36px] leading-tight text-lx-text sm:text-[44px]">Условия покупки</h1>
+          <h1 className="mt-2 text-h2 leading-tight text-lx-text sm:text-[44px]">Условия покупки</h1>
           <p className="mt-2 text-sm text-lx-muted">Обновлено: {UPDATED}</p>
           <div className="mt-8 space-y-7 text-[15.5px] leading-relaxed text-lx-muted">
             {sections.map((s) => (

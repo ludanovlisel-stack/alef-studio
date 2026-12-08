@@ -94,7 +94,7 @@ export function TelegramNotifications({ role }: { role: "teacher" | "student" })
   return (
     <div className="lx-glass lx-rim p-5 sm:p-6 space-y-4">
       <div className="flex items-start gap-4">
-        <div className="w-11 h-11 rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.5)] flex items-center justify-center shrink-0">
+        <div className="w-11 h-11 rounded-2xl border border-lx-cream/25 bg-lx-deep/50 flex items-center justify-center shrink-0">
           <MessageSquare className="w-5 h-5 text-lx-sand" strokeWidth={1.5} />
         </div>
         <div className="flex-1 min-w-0">

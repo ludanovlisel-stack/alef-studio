@@ -56,7 +56,7 @@ export function HomeworkExercisesForm({ homeworkId, exercises, level, hasWriting
       <div className="space-y-4">
         {exercises.map((ex, i) => (
           <div key={ex.key}>
-            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-lx-sand/85">Упражнение {i + 1} из {exercises.length}</p>
+            <p className="mb-2 text-label font-semibold uppercase tracking-[0.14em] text-lx-sand/85">Упражнение {i + 1} из {exercises.length}</p>
             <ExerciseEngine
               exercise={homeworkExerciseData(ex, level)}
               localCheck
@@ -74,7 +74,7 @@ export function HomeworkExercisesForm({ homeworkId, exercises, level, hasWriting
           placeholder={hasWritingTask ? "Напишите ответ на иврите…" : "Если хотите что-то спросить или добавить"}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          className="w-full rounded-[14px] border border-[rgba(246,230,204,0.2)] bg-[rgba(4,31,36,0.55)] px-3.5 py-3 text-lx-text placeholder:text-lx-muted/70 focus:border-[rgba(246,230,204,0.45)] focus:outline-none focus:ring-2 focus:ring-[rgba(223,189,145,0.25)] text-base resize-y"
+          className="w-full rounded-[14px] border border-lx-cream/20 bg-lx-deep/55 px-3.5 py-3 text-lx-text placeholder:text-lx-muted/70 focus:border-lx-cream/45 focus:outline-none focus:ring-2 focus:ring-lx-sand/25 text-base resize-y"
         />
         <div className="flex flex-wrap items-center gap-2">
           <AttachButtons draft={att} />

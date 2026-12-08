@@ -58,18 +58,18 @@ export default async function StudentCoursesPage() {
                   "lx-glass lx-rim group flex items-center gap-4 p-4 transition-transform duration-200 hover:-translate-y-0.5",
                   inProgress && "!border-[rgba(246,220,170,0.5)]",
                 )}>
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.45)]">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/45">
                     <BookOpen className="h-6 w-6 text-lx-sand" strokeWidth={1.4} />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="mb-1 flex flex-wrap items-center gap-2 text-xs">
-                      <span className="rounded-full border border-[rgba(246,230,204,0.2)] px-2 py-0.5 font-semibold text-lx-cream">{getLevelLabel(course.level, "ru")}</span>
+                      <span className="rounded-full border border-lx-cream/20 px-2 py-0.5 font-semibold text-lx-cream">{getLevelLabel(course.level, "ru")}</span>
                       {inProgress && <span className="lx-btn-sand rounded-full px-2 py-0.5 font-semibold">В процессе</span>}
-                      {enrolled?.completedAt && <span className="rounded-full bg-[rgba(40,124,121,0.35)] px-2 py-0.5 font-semibold text-lx-glow">Завершён</span>}
-                      {isCurrentLevel && !enrolled && <span className="rounded-full bg-[rgba(246,230,204,0.1)] px-2 py-0.5 font-semibold text-lx-sand">Рекомендуется</span>}
+                      {enrolled?.completedAt && <span className="rounded-full bg-lx-teal/35 px-2 py-0.5 font-semibold text-lx-glow">Завершён</span>}
+                      {isCurrentLevel && !enrolled && <span className="rounded-full bg-lx-cream/10 px-2 py-0.5 font-semibold text-lx-sand">Рекомендуется</span>}
                     </div>
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <p className="font-display text-[22px] leading-tight text-lx-text">{course.titleRu}</p>
+                      <p className="font-display text-title leading-tight text-lx-text">{course.titleRu}</p>
                       {course.titleHe && <p className="font-hebrew text-[15px] text-lx-cream/75" dir="rtl">{course.titleHe}</p>}
                     </div>
                     {course.descriptionRu && <p className="mt-1 line-clamp-2 text-[13px] text-lx-muted">{course.descriptionRu}</p>}

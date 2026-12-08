@@ -8,8 +8,8 @@ import { startPurchase, type PurchaseState } from "@/server/actions/purchase"
 import { PAY_COUNTRIES, PAY_LEVELS, type PayPlanKey } from "@/lib/payments"
 
 const field =
-  "w-full rounded-xl border border-[rgba(245,233,213,0.22)] bg-[rgba(4,28,33,0.6)] px-4 py-3 text-[16px] text-lx-text placeholder:text-[#8fb0aa] focus:border-[rgba(229,195,138,0.75)] focus:outline-none focus:ring-2 focus:ring-[rgba(229,195,138,0.28)]"
-const label = "mb-1.5 block text-[14px] font-medium text-lx-cream"
+  "w-full rounded-xl border border-[rgba(245,233,213,0.22)] bg-[rgba(4,28,33,0.6)] px-4 py-3 text-body text-lx-text placeholder:text-[#8fb0aa] focus:border-[rgba(229,195,138,0.75)] focus:outline-none focus:ring-2 focus:ring-[rgba(229,195,138,0.28)]"
+const label = "mb-1.5 block text-small font-medium text-lx-cream"
 const star = <span className="text-[#E5C38A]">*</span>
 
 /** The form before Morning's payment page: a new student fills in the cabinet details; everyone agrees to the terms */
@@ -102,7 +102,7 @@ export function PayForm({ plan, signedIn }: { plan: PayPlanKey; signedIn: { name
         </p>
       )}
 
-      <button type="submit" disabled={pending} className="lx-btn-sand flex h-[54px] w-full items-center justify-center gap-2 rounded-full px-4 text-[16px] font-semibold disabled:opacity-70">
+      <button type="submit" disabled={pending} className="lx-btn-sand flex h-[54px] w-full items-center justify-center gap-2 rounded-full px-4 text-body font-semibold disabled:opacity-70">
         {pending ? "Подождите…" : <>Перейти к оплате <ArrowRight className="h-5 w-5 shrink-0" /></>}
       </button>
     </form>

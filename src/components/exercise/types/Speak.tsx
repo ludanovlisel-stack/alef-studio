@@ -33,8 +33,8 @@ export default function Speak({ content, correctAnswer, onAnswer, showResult, di
     <div className="space-y-4">
       <p className="text-sm text-lx-cream/85">Нажмите «Записать», скажите фразу вслух и нажмите «Стоп».</p>
 
-      <div className="rounded-2xl border border-[rgba(246,230,204,0.14)] bg-[rgba(4,31,36,0.35)] px-4 py-5 text-center">
-        <p dir="rtl" lang="he" className="font-hebrew text-[28px] leading-[1.6] text-lx-text sm:text-[32px]">
+      <div className="rounded-2xl border border-lx-cream/14 bg-lx-deep/35 px-4 py-5 text-center">
+        <p dir="rtl" lang="he" className="font-hebrew text-h3 leading-[1.6] text-lx-text sm:text-[32px]">
           {(result?.words ?? phrase.split(/\s+/).map((text) => ({ text, ok: null as boolean | null }))).map((w, i) => (
             <span key={i}>
               <span

@@ -15,8 +15,8 @@ export function KidsShell({ firstName, children }: { firstName: string; children
       <SceneBackdrop variant={inLesson ? "lesson" : "app"} />
       <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 pt-4 sm:px-6">
         <Link href="/student/kids" className="lx-glass flex items-center gap-2.5 rounded-full py-1.5 pe-5 ps-1.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[linear-gradient(160deg,#f3d6a8,#c9995e)] font-hebrew text-[22px] text-[#1d3b39]">א</span>
-          <span className="text-[18px] font-semibold text-lx-text">Привет, {firstName}! 👋</span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[linear-gradient(160deg,#f3d6a8,#c9995e)] font-hebrew text-title text-[#1d3b39]">א</span>
+          <span className="text-lead font-semibold text-lx-text">Привет, {firstName}! 👋</span>
         </Link>
         <button
           type="button"

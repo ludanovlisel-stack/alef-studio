@@ -69,8 +69,8 @@ export function TopBar({ role, displayName, locale, onLocaleChange, unread, hasS
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "rounded-full px-4 py-2 text-[14px] transition-colors",
-                active ? "bg-[rgba(246,230,204,0.14)] text-lx-text shadow-[inset_0_0_0_1px_rgba(246,230,204,0.35),0_0_14px_rgba(223,189,145,0.25)]" : "text-lx-muted hover:text-lx-text",
+                "rounded-full px-4 py-2 text-small transition-colors",
+                active ? "bg-lx-cream/14 text-lx-text shadow-[inset_0_0_0_1px_rgba(246,230,204,0.35),0_0_14px_rgba(223,189,145,0.25)]" : "text-lx-muted hover:text-lx-text",
               )}
             >
               {label}
@@ -112,7 +112,7 @@ export function TopBar({ role, displayName, locale, onLocaleChange, unread, hasS
                   type="button"
                   onClick={() => { onLocaleChange(l); setMenu(null) }}
                   aria-pressed={locale === l}
-                  className={cn("flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm", locale === l ? "bg-[rgba(246,230,204,0.12)] text-lx-text" : "text-lx-muted hover:text-lx-text")}
+                  className={cn("flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm", locale === l ? "bg-lx-cream/12 text-lx-text" : "text-lx-muted hover:text-lx-text")}
                 >
                   {l === "ru" ? "Русский" : "עברית"}
                   <span className="text-xs opacity-70">{l.toUpperCase()}</span>
@@ -149,7 +149,7 @@ export function TopBar({ role, displayName, locale, onLocaleChange, unread, hasS
             <div className="lx-glass absolute end-0 top-[calc(100%+8px)] w-64 p-3">
               <p className="truncate text-sm font-medium text-lx-text">{name}</p>
               <p className="mb-3 text-xs text-lx-muted">{role === "teacher" ? t("Преподаватель", "מורה") : t("Ученик", "תלמיד")}</p>
-              <div className="mb-2 flex gap-1 rounded-full bg-[rgba(246,230,204,0.08)] p-1 sm:hidden" role="group" aria-label={t("Язык интерфейса", "שפת ממשק")}>
+              <div className="mb-2 flex gap-1 rounded-full bg-lx-cream/8 p-1 sm:hidden" role="group" aria-label={t("Язык интерфейса", "שפת ממשק")}>
                 {(["ru", "he"] as const).map((l) => (
                   <button
                     key={l}
@@ -162,13 +162,13 @@ export function TopBar({ role, displayName, locale, onLocaleChange, unread, hasS
                   </button>
                 ))}
               </div>
-              <Link href={NAV[role].settings.href} className="flex items-center gap-2 rounded-xl px-2 py-2 text-sm text-lx-text hover:bg-[rgba(246,230,204,0.08)]">
+              <Link href={NAV[role].settings.href} className="flex items-center gap-2 rounded-xl px-2 py-2 text-sm text-lx-text hover:bg-lx-cream/8">
                 <Settings className="h-4 w-4" strokeWidth={1.75} /> {t("Настройки", "הגדרות")}
               </Link>
               <button
                 type="button"
                 onClick={() => signOut({ callbackUrl: "/login" })}
-                className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm text-lx-text hover:bg-[rgba(246,230,204,0.08)]"
+                className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm text-lx-text hover:bg-lx-cream/8"
               >
                 <LogOut className="h-4 w-4" strokeWidth={1.75} /> {t("Выйти", "יציאה")}
               </button>

@@ -54,8 +54,8 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
       <div className="lx-glass lx-rim mb-5 p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4 mb-3">
           <h1 className="text-[32px] leading-tight text-lx-text sm:text-[38px]">{hw.title}</h1>
-          {isReviewed && <span className="shrink-0 rounded-full border border-[rgba(131,198,190,0.5)] px-3 py-1 text-xs font-semibold text-lx-glow">Проверено</span>}
-          {isSubmitted && <span className="shrink-0 rounded-full border border-[rgba(223,189,145,0.5)] px-3 py-1 text-xs font-semibold text-lx-sand">Ждёт проверки</span>}
+          {isReviewed && <span className="shrink-0 rounded-full border border-lx-glow/50 px-3 py-1 text-xs font-semibold text-lx-glow">Проверено</span>}
+          {isSubmitted && <span className="shrink-0 rounded-full border border-lx-sand/50 px-3 py-1 text-xs font-semibold text-lx-sand">Ждёт проверки</span>}
         </div>
 
         <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
@@ -74,8 +74,8 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
         </div>
 
         {hw.instructions && (
-          <div className="mt-4 pt-4 border-t border-[rgba(246,230,204,0.14)]">
-            <p className="text-[12px] font-semibold text-lx-sand/85 uppercase tracking-[0.16em] mb-2">{exercises.length ? "Письменное задание" : "Задание"}</p>
+          <div className="mt-4 pt-4 border-t border-lx-cream/14">
+            <p className="text-label font-semibold text-lx-sand/85 uppercase tracking-[0.16em] mb-2">{exercises.length ? "Письменное задание" : "Задание"}</p>
             <p className="text-[15px] text-lx-text whitespace-pre-wrap leading-relaxed">{hw.instructions}</p>
           </div>
         )}
@@ -83,7 +83,7 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
 
       {/* Reviewed: show feedback */}
       {isReviewed && (
-        <div className="lx-glass mb-5 p-5 !border-[rgba(131,198,190,0.45)] bg-[linear-gradient(135deg,rgba(40,124,121,0.32),rgba(8,52,55,0.86))]">
+        <div className="lx-glass mb-5 p-5 !border-lx-glow/45 bg-[linear-gradient(135deg,rgba(40,124,121,0.32),rgba(8,52,55,0.86))]">
           <div className="flex items-center gap-2 mb-3">
             <CheckCircle2 className="w-4 h-4 text-lx-glow" />
             <p className="text-sm font-semibold text-lx-text">Задание проверено</p>
@@ -104,7 +104,7 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
         <HomeworkExercisesForm homeworkId={hw.id} exercises={exercises} level={student.currentLevel} hasWritingTask={!!hw.instructions} />
       ) : submissionText !== null ? (
         <div className="lx-glass lx-rim p-5 sm:p-6">
-          <p className="text-[12px] font-semibold text-lx-sand/85 uppercase tracking-[0.16em] mb-3">
+          <p className="text-label font-semibold text-lx-sand/85 uppercase tracking-[0.16em] mb-3">
             Ваш ответ
             {hw.submittedAt && (
               <span className="normal-case tracking-normal font-normal text-lx-muted ml-2">
@@ -112,12 +112,12 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
               </span>
             )}
           </p>
-          <p className="text-[15px] text-lx-text whitespace-pre-wrap leading-relaxed rounded-[16px] border border-[rgba(246,230,204,0.14)] bg-[rgba(4,31,36,0.45)] p-4">
+          <p className="text-[15px] text-lx-text whitespace-pre-wrap leading-relaxed rounded-card border border-lx-cream/14 bg-lx-deep/45 p-4">
             {submissionText || <span className="text-muted-foreground italic">{hw.attachments.length ? "Ответ — во вложениях" : "Ответ без текста"}</span>}
           </p>
           <AttachmentList items={hw.attachments.map(toAttachmentView)} className="mt-3" />
           {!isReviewed && (
-            <div className="mt-4 pt-4 border-t border-[rgba(246,230,204,0.14)]">
+            <div className="mt-4 pt-4 border-t border-lx-cream/14">
               <p className="text-xs text-lx-muted mb-3">Хотите изменить ответ?</p>
               <SubmitHomeworkForm homeworkId={hw.id} initialText={submissionText} />
             </div>
@@ -125,7 +125,7 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
         </div>
       ) : (
         <div className="lx-glass lx-rim p-5 sm:p-6">
-          <p className="text-[12px] font-semibold text-lx-sand/85 uppercase tracking-[0.16em] mb-4">Ваш ответ</p>
+          <p className="text-label font-semibold text-lx-sand/85 uppercase tracking-[0.16em] mb-4">Ваш ответ</p>
           <SubmitHomeworkForm homeworkId={hw.id} />
         </div>
       )}

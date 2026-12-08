@@ -87,14 +87,14 @@ export function LessonTicket({ event, teacherName }: { event: TicketEvent; teach
         <div aria-hidden="true" className="relative hidden w-0 sm:block">
           <span className="absolute -left-3 -top-3 h-6 w-6 rounded-full bg-lx-bg" />
           <span className="absolute -bottom-3 -left-3 h-6 w-6 rounded-full bg-lx-bg" />
-          <span className="absolute inset-y-4 left-0 border-l-2 border-dashed border-[rgba(246,230,204,0.28)]" />
+          <span className="absolute inset-y-4 left-0 border-l-2 border-dashed border-lx-cream/28" />
         </div>
-        <div aria-hidden="true" className="mx-5 border-t-2 border-dashed border-[rgba(246,230,204,0.28)] sm:hidden" />
+        <div aria-hidden="true" className="mx-5 border-t-2 border-dashed border-lx-cream/28 sm:hidden" />
 
         <div className="flex min-w-0 flex-1 flex-col gap-4 p-5 sm:p-6">
           <div className="flex flex-wrap items-start gap-4">
             <div className="min-w-0 flex-1 basis-[240px]">
-              <h2 className="truncate text-[28px] leading-tight text-lx-text sm:text-[32px]">{event.title}</h2>
+              <h2 className="truncate text-h3 leading-tight text-lx-text sm:text-[32px]">{event.title}</h2>
               <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-lx-cream">
                 <span className="inline-flex items-center gap-1.5">
                   <Clock className="h-4 w-4 text-lx-sand" aria-hidden="true" />
@@ -104,7 +104,7 @@ export function LessonTicket({ event, teacherName }: { event: TicketEvent; teach
                   <span
                     className={cn(
                       "inline-flex h-7 items-center rounded-full px-3 text-[13px] font-semibold",
-                      started ? "bg-[rgba(131,198,190,0.2)] text-lx-glow" : "bg-[rgba(223,189,145,0.16)] text-lx-sand",
+                      started ? "bg-lx-glow/20 text-lx-glow" : "bg-lx-sand/16 text-lx-sand",
                     )}
                   >
                     {countdownLabel(startMs, endMs, now)}
@@ -114,10 +114,10 @@ export function LessonTicket({ event, teacherName }: { event: TicketEvent; teach
             </div>
             {teacherName && (
               <div className="flex items-center gap-3">
-                <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 ring-[rgba(223,189,145,0.55)]">
+                <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 ring-lx-sand/55">
                   <Image src="/teacher-lisel-round.jpg" alt="" fill sizes="48px" className="object-cover" />
                 </span>
-                <span className="text-[14px] leading-tight">
+                <span className="text-small leading-tight">
                   <span className="block text-lx-muted">Преподаватель</span>
                   <span className="block text-lx-text">{teacherName}</span>
                 </span>
@@ -137,19 +137,19 @@ export function LessonTicket({ event, teacherName }: { event: TicketEvent; teach
                 <Video className="h-4 w-4" aria-hidden="true" /> Перейти на урок
               </a>
             ) : event.joinUrl && known ? (
-              <span className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[rgba(246,230,204,0.25)] px-5 py-2 text-[14px] text-lx-muted">
+              <span className="inline-flex min-h-12 items-center gap-2 rounded-full border border-lx-cream/25 px-5 py-2 text-small text-lx-muted">
                 <Video className="h-4 w-4 shrink-0" aria-hidden="true" /> Вход откроется за {JOIN_MINUTES_BEFORE} мин до начала
               </span>
             ) : null}
 
             {!started && known && (canCancel ? (
               asking ? (
-                <span className="inline-flex flex-wrap items-center gap-2 rounded-full bg-[rgba(4,31,36,0.45)] py-1.5 pe-1.5 ps-4 text-[14px] text-lx-cream">
+                <span className="inline-flex flex-wrap items-center gap-2 rounded-full bg-lx-deep/45 py-1.5 pe-1.5 ps-4 text-small text-lx-cream">
                   Отменить этот урок?
-                  <button type="button" onClick={cancel} disabled={pending} className="h-9 rounded-full bg-[rgba(246,230,204,0.14)] px-4 font-semibold text-lx-text hover:bg-[rgba(246,230,204,0.22)] disabled:opacity-60">
+                  <button type="button" onClick={cancel} disabled={pending} className="h-9 rounded-full bg-lx-cream/14 px-4 font-semibold text-lx-text hover:bg-lx-cream/22 disabled:opacity-60">
                     {pending ? "Отменяю…" : "Да, отменить"}
                   </button>
-                  <button type="button" onClick={() => setAsking(false)} disabled={pending} aria-label="Не отменять" className="flex h-9 w-9 items-center justify-center rounded-full text-lx-muted hover:bg-[rgba(246,230,204,0.1)]">
+                  <button type="button" onClick={() => setAsking(false)} disabled={pending} aria-label="Не отменять" className="flex h-9 w-9 items-center justify-center rounded-full text-lx-muted hover:bg-lx-cream/10">
                     <X className="h-4 w-4" />
                   </button>
                 </span>
@@ -159,7 +159,7 @@ export function LessonTicket({ event, teacherName }: { event: TicketEvent; teach
                 </button>
               )
             ) : (
-              <Link href="/student/messages" className="lx-btn-ghost inline-flex h-12 items-center gap-2 rounded-full px-5 text-[14px]">
+              <Link href="/student/messages" className="lx-btn-ghost inline-flex h-12 items-center gap-2 rounded-full px-5 text-small">
                 <MessageCircle className="h-4 w-4 text-lx-sand" aria-hidden="true" /> Не сможете? Напишите преподавателю
               </Link>
             ))}

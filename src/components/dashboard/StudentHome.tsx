@@ -67,7 +67,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
     <div className="relative pb-6">
       <header className="mb-5 mt-1 px-1">
         <h1 className="text-[44px] leading-none text-lx-text sm:text-[52px]">Кабинет ученика</h1>
-        <p className="mt-2 text-[18px] text-lx-cream/90">Добро пожаловать, {data.firstName}!</p>
+        <p className="mt-2 text-lead text-lx-cream/90">Добро пожаловать, {data.firstName}!</p>
       </header>
 
       {/* Current course and level */}
@@ -108,20 +108,20 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
             )}
           </div>
           {data.current && (
-            <div className="mt-4 flex flex-wrap gap-1.5 border-t border-[rgba(246,230,204,0.12)] pt-4">
+            <div className="mt-4 flex flex-wrap gap-1.5 border-t border-lx-cream/12 pt-4">
               <Chip icon={BookOpen}>{data.current.durationMinutes} мин</Chip>
               {data.current.exercises > 0 && <Chip icon={ClipboardCheck} href={`/student/lessons/${data.current.lessonId}?block=exercises`}>Упражнений: {data.current.exercises}</Chip>}
               {data.current.flashcards > 0 && <Chip icon={Layers} href={`/student/lessons/${data.current.lessonId}?block=flashcards`}>Карточек: {data.current.flashcards}</Chip>}
               {data.current.prevId && <Chip icon={ArrowRight} flip href={`/student/lessons/${data.current.prevId}`}>Предыдущий урок</Chip>}
             </div>
           )}
-          <Link href="/student/program" aria-label="Как устроена программа" className="absolute end-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(246,230,204,0.35)] text-lx-cream hover:bg-[rgba(246,230,204,0.1)]">
+          <Link href="/student/program" aria-label="Как устроена программа" className="absolute end-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-lx-cream/35 text-lx-cream hover:bg-lx-cream/10">
             <Info className="h-4 w-4" />
           </Link>
         </section>
 
         <Link href="/student/progress" className="lx-glass lx-rim group flex flex-col items-center justify-center p-5 text-center">
-          <span className="font-display text-[22px] text-lx-cream">Мой уровень</span>
+          <span className="font-display text-title text-lx-cream">Мой уровень</span>
           <span className="relative mt-1 flex h-[120px] w-[160px] items-center justify-center">
             <Laurel className="absolute inset-0 h-full w-full text-lx-sand" />
             <span className="relative flex flex-col items-center">
@@ -178,7 +178,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
         </Tile>
         <Tile icon={BarChart3} title="Мой прогресс" href="/student/progress">
           <span className="block">Пройдено уроков: {data.completedLessons} из {data.totalLessons}</span>
-          <span className="block font-display text-[22px] font-semibold text-lx-text [font-size-adjust:none]">{progress}%</span>
+          <span className="block font-display text-title font-semibold text-lx-text [font-size-adjust:none]">{progress}%</span>
         </Tile>
       </div>
 
@@ -190,9 +190,9 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
           <h2 id="goals-title" className="flex items-center gap-2.5 text-[24px] text-lx-text">
             <Target className="h-6 w-6 text-lx-sand" strokeWidth={1.5} /> Ближайшие цели
           </h2>
-          {data.goalsText && <p className="mt-2 line-clamp-3 text-[14px] leading-snug text-lx-muted">{data.goalsText}</p>}
+          {data.goalsText && <p className="mt-2 line-clamp-3 text-small leading-snug text-lx-muted">{data.goalsText}</p>}
           {data.upcoming.length ? (
-            <ul className="mt-3 divide-y divide-[rgba(246,230,204,0.1)]">
+            <ul className="mt-3 divide-y divide-lx-cream/10">
               {data.upcoming.map((u) => (
                 <li key={u.lessonId}>
                   <Link
@@ -202,7 +202,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
                     {u.done ? (
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[linear-gradient(180deg,#f6e6cc,#dfbd91)] text-lx-on-sand"><CheckCircle2 className="h-4 w-4" aria-hidden="true" /></span>
                     ) : (
-                      <span className="h-6 w-6 shrink-0 rounded-md border border-[rgba(246,230,204,0.45)]" aria-hidden="true" />
+                      <span className="h-6 w-6 shrink-0 rounded-md border border-lx-cream/45" aria-hidden="true" />
                     )}
                     <span className="min-w-0 flex-1 truncate">{u.title}</span>
                     <span className="sr-only">{u.done ? "пройден" : "впереди"}</span>
@@ -225,7 +225,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
                 <span
                   className={cn(
                     "flex h-[58px] w-[52px] items-center justify-center [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]",
-                    m.done ? "bg-[linear-gradient(180deg,#f6dcaa,#b8884f)]" : "bg-[rgba(246,230,204,0.12)]",
+                    m.done ? "bg-[linear-gradient(180deg,#f6dcaa,#b8884f)]" : "bg-lx-cream/12",
                   )}
                 >
                   <span className={cn("flex h-[52px] w-[46px] items-center justify-center [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]", m.done ? "bg-[#0f4a4b]" : "bg-[#0b3c3f]")}>
@@ -267,7 +267,7 @@ function plural(n: number, one: string, few: string, many: string) {
 export function Bar({ value, label, className }: { value: number; label: string; className?: string }) {
   return (
     <div
-      className={cn("h-2.5 overflow-hidden rounded-full bg-[rgba(4,31,36,0.6)] shadow-[inset_0_0_0_1px_rgba(246,230,204,0.18)]", className)}
+      className={cn("h-2.5 overflow-hidden rounded-full bg-lx-deep/60 shadow-[inset_0_0_0_1px_rgba(246,230,204,0.18)]", className)}
       role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label={label}
     >
       <div className="h-full rounded-full bg-[linear-gradient(90deg,#f6e6cc,#dfbd91)] shadow-[0_0_10px_rgba(223,189,145,0.6)]" style={{ width: `${Math.max(2, value)}%` }} />
@@ -276,9 +276,9 @@ export function Bar({ value, label, className }: { value: number; label: string;
 }
 
 export function Chip({ icon: Icon, children, href, flip }: { icon: typeof BookOpen; children: React.ReactNode; href?: string; flip?: boolean }) {
-  const cls = "inline-flex h-8 items-center gap-1.5 rounded-full border border-[rgba(246,230,204,0.18)] bg-[rgba(246,230,204,0.06)] px-3 text-xs font-medium text-lx-cream"
+  const cls = "inline-flex h-8 items-center gap-1.5 rounded-full border border-lx-cream/18 bg-lx-cream/6 px-3 text-xs font-medium text-lx-cream"
   const inner = <><Icon className={cn("h-3.5 w-3.5 text-lx-sand", flip && "rotate-180")} strokeWidth={1.75} />{children}</>
-  return href ? <Link href={href} className={cn(cls, "hover:bg-[rgba(246,230,204,0.12)]")}>{inner}</Link> : <span className={cls}>{inner}</span>
+  return href ? <Link href={href} className={cn(cls, "hover:bg-lx-cream/12")}>{inner}</Link> : <span className={cls}>{inner}</span>
 }
 
 export function Tile({ icon: Icon, title, href, badge, children }: { icon: typeof BookOpen; title: string; href: string; badge?: number; children: React.ReactNode }) {
@@ -290,9 +290,9 @@ export function Tile({ icon: Icon, title, href, badge, children }: { icon: typeo
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-display text-[clamp(17px,1.45vw,21px)] leading-tight text-lx-text">{title}</span>
-        <span className="mt-1.5 block space-y-0.5 text-[14px] text-lx-cream/90">{children}</span>
+        <span className="mt-1.5 block space-y-0.5 text-small text-lx-cream/90">{children}</span>
       </span>
-      <span className="absolute bottom-4 end-4 flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(246,230,204,0.45)] text-lx-cream transition-colors group-hover:bg-[rgba(246,230,204,0.12)]">
+      <span className="absolute bottom-4 end-4 flex h-9 w-9 items-center justify-center rounded-full border border-lx-cream/45 text-lx-cream transition-colors group-hover:bg-lx-cream/12">
         <ArrowRight className="h-4 w-4" />
       </span>
     </Link>

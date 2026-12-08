@@ -57,7 +57,7 @@ function MaterialCard({ material, isAssigned }: { material: Material; isAssigned
       className="lx-glass lx-rim group flex flex-col gap-3 p-4 transition-transform duration-200 hover:-translate-y-0.5"
     >
       <div className="flex items-start gap-3">
-        <div className="w-11 h-11 rounded-2xl border border-[rgba(246,230,204,0.22)] bg-[rgba(4,31,36,0.5)] flex items-center justify-center shrink-0">
+        <div className="w-11 h-11 rounded-2xl border border-lx-cream/22 bg-lx-deep/50 flex items-center justify-center shrink-0">
           {typeIcon(material.type)}
         </div>
         <div className="flex-1 min-w-0">
@@ -71,17 +71,17 @@ function MaterialCard({ material, isAssigned }: { material: Material; isAssigned
 
       <div className="flex flex-wrap gap-1.5">
         {isAssigned ? (
-          <span className={cn(TAG, "border-[rgba(223,189,145,0.5)] bg-[rgba(223,189,145,0.12)] font-semibold text-lx-sand")}>Назначено</span>
+          <span className={cn(TAG, "border-lx-sand/50 bg-lx-sand/12 font-semibold text-lx-sand")}>Назначено</span>
         ) : (
-          <span className={cn(TAG, "border-[rgba(246,230,204,0.2)] text-lx-cream")}>
+          <span className={cn(TAG, "border-lx-cream/20 text-lx-cream")}>
             <Globe className="w-2.5 h-2.5" /> Общий
           </span>
         )}
         {material.level && (
-          <span className={cn(TAG, "border-[rgba(131,198,190,0.4)] font-semibold text-lx-glow")}>{getLevelLabel(material.level)}</span>
+          <span className={cn(TAG, "border-lx-glow/40 font-semibold text-lx-glow")}>{getLevelLabel(material.level)}</span>
         )}
         {material.topics.slice(0, 2).map((t) => (
-          <span key={t} className={cn(TAG, "border-[rgba(246,230,204,0.16)] text-lx-muted")}>{t}</span>
+          <span key={t} className={cn(TAG, "border-lx-cream/16 text-lx-muted")}>{t}</span>
         ))}
         {material.topics.length > 2 && (
           <span className="text-xs text-lx-muted">+{material.topics.length - 2}</span>
@@ -160,7 +160,7 @@ export function MaterialsClientView({
         <>
           {filteredAssigned.length > 0 && (
             <section>
-              <p role="heading" aria-level={2} className="text-[12px] font-semibold text-lx-sand/85 uppercase tracking-[0.16em] mb-3">
+              <p role="heading" aria-level={2} className="text-label font-semibold text-lx-sand/85 uppercase tracking-[0.16em] mb-3">
                 Назначено вам
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -173,7 +173,7 @@ export function MaterialsClientView({
 
           {filteredPublic.length > 0 && (
             <section>
-              <p role="heading" aria-level={2} className="text-[12px] font-semibold text-lx-sand/85 uppercase tracking-[0.16em] mb-3">
+              <p role="heading" aria-level={2} className="text-label font-semibold text-lx-sand/85 uppercase tracking-[0.16em] mb-3">
                 Общие материалы
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

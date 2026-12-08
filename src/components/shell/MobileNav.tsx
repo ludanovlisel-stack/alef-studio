@@ -38,7 +38,7 @@ export function MobileNav({ role, yaelPrep, school, locale, onLocaleChange, hasS
     <>
       <nav
         aria-label={t("Основная навигация", "ניווט ראשי")}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[rgba(4,31,36,0.92)] px-2 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-lx-deep/92 px-2 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 backdrop-blur-xl lg:hidden"
       >
         <ul className="flex items-center justify-around">
           {bar.map((item) => {

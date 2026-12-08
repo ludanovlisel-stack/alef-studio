@@ -41,7 +41,7 @@ export function SideNav({ role, locale, yaelPrep, school, unread = 0 }: {
               type="button"
               onClick={() => setMoreOpen((v) => !v)}
               aria-expanded={showMore}
-              className="flex min-h-10 items-center justify-between rounded-2xl px-3.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-lx-sand/90 hover:text-lx-sand"
+              className="flex min-h-10 items-center justify-between rounded-2xl px-3.5 text-label font-semibold uppercase tracking-[0.14em] text-lx-sand/90 hover:text-lx-sand"
             >
               {t("Другие разделы", "עוד")}
               <ChevronDown className={cn("h-4 w-4 transition-transform", showMore && "rotate-180")} />
@@ -67,7 +67,7 @@ function NavLink({ item, active, label, badge }: { item: NavItem; active: boolea
         "group relative flex min-h-11 items-center gap-3 rounded-2xl px-3.5 py-2 text-[14.5px] transition-[background-color,color,box-shadow] duration-150",
         active
           ? "lx-btn-sand font-medium"
-          : "text-lx-text/90 hover:bg-[rgba(246,230,204,0.08)] hover:text-lx-text",
+          : "text-lx-text/90 hover:bg-lx-cream/8 hover:text-lx-text",
       )}
     >
       <item.icon className={cn("h-[20px] w-[20px] shrink-0", active ? "text-lx-on-sand" : "text-lx-sand")} strokeWidth={1.5} />

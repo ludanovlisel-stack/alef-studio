@@ -34,7 +34,7 @@ function Words({ groups }: { groups: WordGroup[] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {groups.map((g) => (
-        <div key={g.title} className="rounded-[16px] border border-line p-4">
+        <div key={g.title} className="rounded-card border border-line p-4">
           <p className="text-sm font-semibold text-ink">{g.title}</p>
           <ul className="mt-2 space-y-1.5">
             {g.words.map((w) => (
@@ -53,7 +53,7 @@ function Words({ groups }: { groups: WordGroup[] }) {
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-6">
-      <h3 className="text-[18px] font-medium text-ink">{title}</h3>
+      <h3 className="text-lead font-medium text-ink">{title}</h3>
       <div className="mt-2">{children}</div>
     </section>
   )
@@ -90,14 +90,14 @@ function Timer() {
 function About() {
   return (
     <div>
-      <h2 className="text-[28px] font-normal tracking-[-0.03em] text-ink">Экзамен YAEL / YAELNET</h2>
+      <h2 className="text-h3 font-normal tracking-[-0.03em] text-ink">Экзамен YAEL / YAELNET</h2>
       <p className="mt-1 text-ink-2">
         <span className="font-hebrew" dir="rtl">בחינת ידע בעברית</span> — экзамен по ивриту для поступления в вузы Израиля. YAEL — на бумаге, YAELNET — на компьютере; формат одинаковый.
       </p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {ABOUT.facts.map((f) => (
           <div key={f.big} className="rounded-[18px] bg-neutral-soft/60 p-4">
-            <p className="text-[28px] font-semibold leading-none text-ink">{f.big}</p>
+            <p className="text-h3 font-semibold leading-none text-ink">{f.big}</p>
             <p className="mt-2 text-sm text-ink-2">{f.text}</p>
           </div>
         ))}
@@ -115,7 +115,7 @@ function About() {
       </Block>
       <Block title="Главное">
         <ul className="space-y-2">
-          {ABOUT.points.map((p) => <li key={p} className="flex gap-2 text-[16px] text-ink"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-600" />{p}</li>)}
+          {ABOUT.points.map((p) => <li key={p} className="flex gap-2 text-body text-ink"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-600" />{p}</li>)}
         </ul>
       </Block>
     </div>
@@ -126,17 +126,17 @@ function Part({ type, onPractice, canPractice }: { type: YaelQuestionType; onPra
   const p = PARTS[type]
   return (
     <div>
-      <h2 className="text-[28px] font-normal tracking-[-0.03em] text-ink">
+      <h2 className="text-h3 font-normal tracking-[-0.03em] text-ink">
         <span className="font-hebrew" dir="rtl">{TYPE_LABEL[type].he}</span> · {TYPE_LABEL[type].ru}
       </h2>
       <p className="mt-2 rounded-[14px] bg-neutral-soft/60 px-4 py-3 font-hebrew text-[17px] leading-relaxed text-ink" dir="rtl">{TYPE_INSTRUCTION_HE[type]}</p>
       <Block title="Что проверяют">
-        <ul className="list-disc space-y-1 ps-5 text-[16px] text-ink">{p.checks.map((c) => <li key={c}>{c}</li>)}</ul>
+        <ul className="list-disc space-y-1 ps-5 text-body text-ink">{p.checks.map((c) => <li key={c}>{c}</li>)}</ul>
       </Block>
       <Block title="Как решать">
         <ol className="space-y-2">
           {p.steps.map((s, i) => (
-            <li key={s} className="flex gap-3 text-[16px] text-ink">
+            <li key={s} className="flex gap-3 text-body text-ink">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-semibold text-white">{i + 1}</span>
               <span className="pt-0.5">{s}</span>
             </li>
@@ -164,7 +164,7 @@ function Essay({ topic }: { topic: string }) {
   const words = text.trim() ? text.trim().split(/\s+/).length : 0
   return (
     <div>
-      <h2 className="text-[28px] font-normal tracking-[-0.03em] text-ink"><span className="font-hebrew" dir="rtl">חיבור</span> · Сочинение</h2>
+      <h2 className="text-h3 font-normal tracking-[-0.03em] text-ink"><span className="font-hebrew" dir="rtl">חיבור</span> · Сочинение</h2>
       <p className="mt-1 text-ink-2">15 минут, 12–15 строк (примерно 100–130 слов). Тема — вопрос, на который нужно высказать мнение и обосновать его.</p>
       <Block title="Что оценивают (два проверяющих)">
         <div className="grid gap-2 sm:grid-cols-2">
@@ -186,7 +186,7 @@ function Essay({ topic }: { topic: string }) {
           {ESSAY.skeleton.map((s) => (
             <li key={s.part} className="flex items-baseline justify-between gap-4 rounded-[12px] border border-line px-4 py-2">
               <span className="text-sm text-ink-2">{s.part}</span>
-              <span className="font-hebrew text-[18px] text-ink" dir="rtl">{s.he}</span>
+              <span className="font-hebrew text-lead text-ink" dir="rtl">{s.he}</span>
             </li>
           ))}
         </ul>
@@ -198,7 +198,7 @@ function Essay({ topic }: { topic: string }) {
       <Block title="Пишем вместе">
         {topic && <p className="rounded-[14px] bg-neutral-soft/60 px-4 py-3 font-hebrew text-[20px] text-ink" dir="rtl">{topic}</p>}
         <textarea dir="rtl" lang="he" value={text} onChange={(e) => setText(e.target.value)} rows={10} placeholder="כתבו כאן…"
-          className="mt-3 w-full rounded-[16px] border border-line bg-surface px-4 py-3 font-hebrew text-[19px] leading-relaxed text-ink outline-none focus:border-ink-3" />
+          className="mt-3 w-full rounded-card border border-line bg-surface px-4 py-3 font-hebrew text-[19px] leading-relaxed text-ink outline-none focus:border-ink-3" />
         <div className="mt-1 flex items-center justify-between text-sm">
           <span className={words >= 100 ? "text-emerald-700" : "text-ink-2"}>{words} слов{words < 100 ? " — нужно примерно 100–130" : ""}</span>
           <Timer />
@@ -212,7 +212,7 @@ function Essay({ topic }: { topic: string }) {
 function Tactics() {
   return (
     <div>
-      <h2 className="text-[28px] font-normal tracking-[-0.03em] text-ink">Время и тактика</h2>
+      <h2 className="text-h3 font-normal tracking-[-0.03em] text-ink">Время и тактика</h2>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {TACTICS.map((t) => (
           <div key={t.big} className="rounded-[18px] bg-neutral-soft/60 p-4">
@@ -289,16 +289,16 @@ function Practice({ test, mode, setMode }: { test: ShowYaelTest; mode: Mode; set
             <p className="mt-4 text-sm font-medium text-ink-2">
               {mode.kind === "type" && `Раздел ${item.section + 1} · `}<span className="font-hebrew" dir="rtl">{TYPE_LABEL[q.type].he}</span> · {TYPE_LABEL[q.type].ru}
             </p>
-            {newBlock && <p className="mt-1 font-hebrew text-[16px] text-ink-2" dir="rtl">{TYPE_INSTRUCTION_HE[q.type]}</p>}
+            {newBlock && <p className="mt-1 font-hebrew text-body text-ink-2" dir="rtl">{TYPE_INSTRUCTION_HE[q.type]}</p>}
 
             <div className={cn("mt-3 grid gap-4", item.passage && "lg:grid-cols-[1fr_1.25fr]")}>
               {item.passage && (
                 <article className="max-h-[70vh] overflow-y-auto rounded-[18px] bg-neutral-soft/50 px-4 py-4 lg:order-2">
-                  <YaelPassage text={item.passage} className="text-[18px] leading-[1.9]" />
+                  <YaelPassage text={item.passage} className="text-lead leading-[1.9]" />
                 </article>
               )}
               <div>
-                <p className="font-hebrew text-[22px] leading-relaxed text-ink" dir="rtl">
+                <p className="font-hebrew text-title leading-relaxed text-ink" dir="rtl">
                   <span className="me-2 text-ink-3">{i + 1}.</span>
                   {parts ? <>{parts[0]}<span className="mx-1 inline-block min-w-[70px] border-b-2 border-ink-3">&nbsp;</span>{parts.slice(1).join(BLANK)}</> : q.stem}
                 </p>
@@ -323,7 +323,7 @@ function Practice({ test, mode, setMode }: { test: ShowYaelTest; mode: Mode; set
                     )
                   })}
                 </ol>
-                {reveal && q.explanation && <p className="mt-3 rounded-[14px] bg-neutral-soft/60 px-4 py-3 text-[16px] text-ink">{q.explanation}</p>}
+                {reveal && q.explanation && <p className="mt-3 rounded-[14px] bg-neutral-soft/60 px-4 py-3 text-body text-ink">{q.explanation}</p>}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                   <button type="button" disabled={i === 0} onClick={() => setI(i - 1)}
                     className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-ink disabled:opacity-40">

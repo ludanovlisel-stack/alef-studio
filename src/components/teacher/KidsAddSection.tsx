@@ -16,7 +16,7 @@ const ADD_KINDS = [
 /** The four kinds of new kids lessons, shown at the top of the kids page */
 export function KidsAddSection() {
   return (
-    <section className="mt-6 rounded-[24px] border-2 border-ink/80 p-5" aria-labelledby="kids-add">
+    <section className="mt-6 rounded-panel border-2 border-ink/80 p-5" aria-labelledby="kids-add">
       <h2 id="kids-add" className="flex items-center gap-2 text-[20px] font-normal tracking-[-0.03em] text-ink">
         <Plus className="h-5 w-5" /> Добавить новый детский урок
       </h2>

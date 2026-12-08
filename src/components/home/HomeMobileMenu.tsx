@@ -36,7 +36,7 @@ export function HomeMobileMenu({ items }: { items: Array<{ href: string; label: 
           {/* The cabinet first, so a student finds it at once */}
           <Link
             href="/login"
-            className="mb-2 flex min-h-12 items-center gap-3 rounded-xl border border-[rgba(229,195,138,0.35)] bg-[rgba(229,195,138,0.08)] px-4 text-[16px] font-medium text-lx-text hover:bg-[rgba(229,195,138,0.14)]"
+            className="mb-2 flex min-h-12 items-center gap-3 rounded-xl border border-[rgba(229,195,138,0.35)] bg-[rgba(229,195,138,0.08)] px-4 text-body font-medium text-lx-text hover:bg-[rgba(229,195,138,0.14)]"
           >
             <UserRound className="h-5 w-5 shrink-0 text-[#E5C38A]" strokeWidth={1.7} aria-hidden="true" />
             Войти в личный кабинет
@@ -47,7 +47,7 @@ export function HomeMobileMenu({ items }: { items: Array<{ href: string; label: 
                 <Link
                   href={n.href}
                   onClick={() => setOpen(false)}
-                  className="flex min-h-12 items-center rounded-xl px-4 text-[16px] text-lx-text hover:bg-[rgba(245,233,213,0.07)]"
+                  className="flex min-h-12 items-center rounded-xl px-4 text-body text-lx-text hover:bg-[rgba(245,233,213,0.07)]"
                 >
                   {n.label}
                 </Link>

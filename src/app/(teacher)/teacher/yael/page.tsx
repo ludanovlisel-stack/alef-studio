@@ -37,7 +37,7 @@ export default async function TeacherYaelPage() {
   return (
     <div className="mx-auto max-w-4xl px-5 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-[28px] font-normal tracking-[-0.035em] text-ink">YAEL / YAELNET</h1>
+        <h1 className="text-h3 font-normal tracking-[-0.035em] text-ink">YAEL / YAELNET</h1>
         <a href="/show/yael" target="_blank" rel="noopener"
           className="ds-press inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-hover">
           <Presentation className="h-4 w-4" /> Провести урок онлайн

@@ -75,7 +75,7 @@ export function SchoolLessonPlayer({ lesson, content, bestScore = 0, preview, ba
 
       {step.kind === "learn" && (
         <section className="mt-6 space-y-5 rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-          <p className="whitespace-pre-line text-[16px] leading-relaxed text-slate-800">{content.intro}</p>
+          <p className="whitespace-pre-line text-body leading-relaxed text-slate-800">{content.intro}</p>
           {content.points.length > 0 && (
             <div className="rounded-xl bg-sky-50 p-4">
               <p className="text-sm font-semibold text-sky-800">Запомни</p>
@@ -109,7 +109,7 @@ export function SchoolLessonPlayer({ lesson, content, bestScore = 0, preview, ba
           {step.reading && (
             <details open={step.n === content.tasks.length} className="rounded-2xl bg-white p-5 shadow-sm">
               <summary className="cursor-pointer text-sm font-semibold text-slate-700">Текст: {content.reading.title || "прочитай"}</summary>
-              <div dir="rtl" className="mt-3 whitespace-pre-line font-hebrew text-[18px] leading-loose text-slate-900">{content.reading.text}</div>
+              <div dir="rtl" className="mt-3 whitespace-pre-line font-hebrew text-lead leading-loose text-slate-900">{content.reading.text}</div>
             </details>
           )}
           <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
@@ -123,7 +123,7 @@ export function SchoolLessonPlayer({ lesson, content, bestScore = 0, preview, ba
                 return (
                   <button key={o} type="button" onClick={() => choose(o)} disabled={!!picked} dir="auto"
                     className={cn(
-                      "ds-press flex min-h-12 items-center justify-between gap-2 rounded-xl border-2 px-4 py-2.5 text-start text-[16px] text-slate-900",
+                      "ds-press flex min-h-12 items-center justify-between gap-2 rounded-xl border-2 px-4 py-2.5 text-start text-body text-slate-900",
                       hasHebrew(o) && "font-hebrew text-[19px]",
                       !picked && "border-slate-200 hover:border-sky-400",
                       picked && isAnswer && "border-emerald-500 bg-emerald-50",
@@ -151,7 +151,7 @@ export function SchoolLessonPlayer({ lesson, content, bestScore = 0, preview, ba
       {step.kind === "writing" && (
         <section className="mt-6 space-y-4 rounded-2xl bg-white p-5 shadow-sm sm:p-6">
           <p className="text-sm font-semibold text-slate-700">✍️ Письменное задание</p>
-          <p dir="auto" className="whitespace-pre-line text-[16px] leading-relaxed text-slate-900">{content.writing.task}</p>
+          <p dir="auto" className="whitespace-pre-line text-body leading-relaxed text-slate-900">{content.writing.task}</p>
           {content.writing.tips.length > 0 && (
             <ul className="space-y-1.5 rounded-xl bg-amber-50 p-4">
               {content.writing.tips.map((t, i) => <li key={i} dir="auto" className="text-[15px] text-slate-800">💡 {t}</li>)}
@@ -165,7 +165,7 @@ export function SchoolLessonPlayer({ lesson, content, bestScore = 0, preview, ba
       {step.kind === "done" && (
         <section className="mt-6 rounded-2xl bg-white p-6 text-center shadow-sm">
           <p className="text-[44px]">{score >= 80 ? "🏆" : score >= 50 ? "👍" : "💪"}</p>
-          <p className="mt-2 text-[22px] font-semibold text-slate-900">{total ? `${right} из ${total} верно · ${score}%` : "Урок пройден"}</p>
+          <p className="mt-2 text-title font-semibold text-slate-900">{total ? `${right} из ${total} верно · ${score}%` : "Урок пройден"}</p>
           {!preview && bestScore > 0 && <p className="mt-1 text-sm text-slate-500">Лучший результат раньше: {bestScore}%</p>}
           {saved && <p className="mt-1 text-xs text-slate-400">Сохраняю…</p>}
           <div className="mt-5 flex flex-wrap justify-center gap-3">

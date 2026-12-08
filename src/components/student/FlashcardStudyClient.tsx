@@ -62,7 +62,7 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
     return (
       <div className="lx-glass lx-rim py-16 text-center">
         <CheckCircle2 className="mx-auto mb-3 h-12 w-12 text-lx-glow" strokeWidth={1.5} />
-        <p className="mb-1 font-display text-[28px] text-lx-text">Сессия завершена!</p>
+        <p className="mb-1 font-display text-h3 text-lx-text">Сессия завершена!</p>
         <p className="text-sm text-muted-foreground mb-4">Вы повторили {reviewed} карточек</p>
         <Button variant="outline" size="sm" onClick={() => { setCurrent(0); setFlipped(false); setSessionDone(false); setReviewed(0) }}>
           <RotateCcw className="w-4 h-4 mr-2" /> Начать снова
@@ -80,7 +80,7 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
         <span>{current + 1} / {queue.length}</span>
         <div className="flex gap-1">
           {queue.map((_, i) => (
-            <div key={i} className={cn("h-1.5 w-6 rounded-full", i < current ? "bg-lx-glow" : i === current ? "bg-lx-sand" : "bg-[rgba(246,230,204,0.15)]")} />
+            <div key={i} className={cn("h-1.5 w-6 rounded-full", i < current ? "bg-lx-glow" : i === current ? "bg-lx-sand" : "bg-lx-cream/15")} />
           ))}
         </div>
       </div>
@@ -89,7 +89,7 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
       <div
         className={cn(
           "lx-glass lx-rim relative min-h-[280px] cursor-pointer select-none transition-all duration-300",
-          flipped ? "!border-[rgba(246,220,170,0.5)] shadow-[0_0_40px_rgba(223,189,145,0.2)]" : "hover:-translate-y-0.5 hover:!border-[rgba(246,230,204,0.35)]"
+          flipped ? "!border-[rgba(246,220,170,0.5)] shadow-[0_0_40px_rgba(223,189,145,0.2)]" : "hover:-translate-y-0.5 hover:!border-lx-cream/35"
         )}
         onClick={handleFlip}
       >
@@ -112,11 +112,11 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
           /* Back — Translation + example */
           <div className="flex flex-col justify-center min-h-[280px] p-8 gap-4">
             <div className="text-center">
-              <p className="mb-1 font-display text-[36px] text-lx-text">{card.translationRu}</p>
+              <p className="mb-1 font-display text-h2 text-lx-text">{card.translationRu}</p>
               <p className="text-2xl text-muted-foreground hebrew-text" dir="rtl">{card.wordHe}</p>
             </div>
             {card.exampleHe && (
-              <div className="space-y-1 rounded-[16px] border border-[rgba(246,230,204,0.12)] bg-[rgba(4,31,36,0.45)] p-3">
+              <div className="space-y-1 rounded-card border border-lx-cream/12 bg-lx-deep/45 p-3">
                 <p className="text-base hebrew-text leading-loose text-foreground" dir="rtl">{card.exampleHe}</p>
                 {card.exampleRu && <p className="text-sm text-muted-foreground italic">{card.exampleRu}</p>}
               </div>

@@ -175,7 +175,7 @@ export function KidsLessonEditor({ initial }: { initial: Initial }) {
         <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> Детские уроки
       </Link>
       <div className="mt-5 flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-[28px] font-normal tracking-[-0.035em] text-ink">{isLetters ? (initial.id ? "Урок с буквами" : "Новый урок с буквами") : initial.id ? "Детский урок" : "Новый детский урок"}</h1>
+        <h1 className="text-h3 font-normal tracking-[-0.035em] text-ink">{isLetters ? (initial.id ? "Урок с буквами" : "Новый урок с буквами") : initial.id ? "Детский урок" : "Новый детский урок"}</h1>
         {initial.id && (
           <div className="flex flex-wrap items-center gap-2">
             <KidsDuplicateButton id={initial.id} what="lesson" className="h-10 border border-line px-4 text-sm" />
@@ -186,7 +186,7 @@ export function KidsLessonEditor({ initial }: { initial: Initial }) {
         )}
       </div>
 
-      <section className="mt-6 grid gap-4 rounded-[24px] border border-line p-5 sm:grid-cols-[90px_1fr_110px]">
+      <section className="mt-6 grid gap-4 rounded-panel border border-line p-5 sm:grid-cols-[90px_1fr_110px]">
         <label className="space-y-1.5">
           <span className="text-sm font-medium text-ink">Значок</span>
           <input value={emoji} onChange={(e) => setEmoji(e.target.value)} className={cn(field, "text-center text-[26px]")} aria-label="Эмодзи урока" />
@@ -217,7 +217,7 @@ export function KidsLessonEditor({ initial }: { initial: Initial }) {
       </section>
 
       {isLetters ? (
-        <section className="mt-4 rounded-[24px] border border-line p-5">
+        <section className="mt-4 rounded-panel border border-line p-5">
           <p className="text-sm font-medium text-ink">Буквы урока (лучше 3–4)</p>
           <p className="text-xs text-ink-2">
             Для каждой буквы уже есть название, звук и слово-картинка (например, א — 🦁 אַרְיֵה). Из них собираются игры:
@@ -232,9 +232,9 @@ export function KidsLessonEditor({ initial }: { initial: Initial }) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setLetters((cur) => (on ? cur.filter((x) => x !== l.letter) : [...cur, l.letter]))}
-                  className={cn("ds-press flex flex-col items-center rounded-[16px] border-2 py-2", on ? "border-ink bg-ink text-white" : "border-line text-ink hover:bg-neutral-soft")}
+                  className={cn("ds-press flex flex-col items-center rounded-card border-2 py-2", on ? "border-ink bg-ink text-white" : "border-line text-ink hover:bg-neutral-soft")}
                 >
-                  <span className="font-hebrew text-[28px] leading-tight">{l.letter}</span>
+                  <span className="font-hebrew text-h3 leading-tight">{l.letter}</span>
                   <span className="text-[11px]" dir="ltr">{l.name} {l.word.emoji}</span>
                 </button>
               )
@@ -242,7 +242,7 @@ export function KidsLessonEditor({ initial }: { initial: Initial }) {
           </div>
         </section>
       ) : (
-      <section className="mt-4 rounded-[24px] border border-line p-5">
+      <section className="mt-4 rounded-panel border border-line p-5">
         <p className="text-sm font-medium text-ink">Слова урока (лучше 10 — на урок 45–60 минут)</p>
         <p className="text-xs text-ink-2">
           Картинка — один эмодзи (на Windows: Win + . , на телефоне — с клавиатуры эмодзи). Из этих слов автоматически собираются игры:
@@ -272,7 +272,7 @@ export function KidsLessonEditor({ initial }: { initial: Initial }) {
       )}
 
       {!isLetters && (
-        <section className="mt-4 rounded-[24px] border border-line p-5">
+        <section className="mt-4 rounded-panel border border-line p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-sm font-medium text-ink">Фразы для детей, которые уже читают (лучше 6)</p>
@@ -290,7 +290,7 @@ export function KidsLessonEditor({ initial }: { initial: Initial }) {
           <ol className="mt-3 space-y-2">
             {phrases.map((p, i) => (
               <li key={i} className="grid grid-cols-[64px_1fr_auto] items-start gap-2 rounded-[18px] bg-neutral-soft/50 p-2.5 sm:grid-cols-[64px_1.4fr_1fr_1fr_auto]">
-                <input value={p.emoji} onChange={(e) => setPhrase(i, { emoji: e.target.value })} aria-label="Подсказка-эмодзи" placeholder="🐶" className={cn(field, "h-12 text-center text-[22px]")} />
+                <input value={p.emoji} onChange={(e) => setPhrase(i, { emoji: e.target.value })} aria-label="Подсказка-эмодзи" placeholder="🐶" className={cn(field, "h-12 text-center text-title")} />
                 <input dir="rtl" value={p.he} onChange={(e) => setPhrase(i, { he: e.target.value })} placeholder="Фраза на иврите" className={cn(field, "h-12 font-hebrew text-lg")} />
                 <button type="button" onClick={() => setPhrases((l) => l.filter((_, j) => j !== i))} aria-label="Удалить фразу"
                   className="ds-press inline-flex h-12 w-9 items-center justify-center rounded-full text-ink-2 hover:text-rose-700 sm:order-last">

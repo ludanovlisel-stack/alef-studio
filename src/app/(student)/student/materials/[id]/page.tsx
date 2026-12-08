@@ -50,7 +50,7 @@ export default async function StudentMaterialPage({
           <h1 className="text-[32px] leading-tight text-lx-text sm:text-[38px]">{material.title}</h1>
           <div className="flex flex-wrap items-center gap-2 mt-2">
             {material.level && (
-              <span className="text-xs font-semibold text-lx-glow border border-[rgba(131,198,190,0.4)] rounded-full px-2 py-0.5">
+              <span className="text-xs font-semibold text-lx-glow border border-lx-glow/40 rounded-full px-2 py-0.5">
                 {getLevelLabel(material.level)}
               </span>
             )}
@@ -104,7 +104,7 @@ function FileViewer({
   if (type === "AUDIO" || mimeType?.startsWith("audio/")) {
     return (
       <div className="lx-glass lx-rim p-8 flex flex-col items-center gap-4">
-        <div className="w-16 h-16 rounded-full border border-[rgba(246,230,204,0.4)] bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.3),rgba(16,73,75,0.6))] flex items-center justify-center">
+        <div className="w-16 h-16 rounded-full border border-lx-cream/40 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.3),rgba(16,73,75,0.6))] flex items-center justify-center">
           <Music className="w-8 h-8 text-lx-sand" strokeWidth={1.4} />
         </div>
         <p className="text-sm font-medium text-lx-text">{title}</p>
@@ -115,7 +115,7 @@ function FileViewer({
 
   if (type === "VIDEO" || mimeType?.startsWith("video/")) {
     return (
-      <div className="overflow-hidden rounded-[22px] border border-[rgba(246,230,204,0.2)] bg-black">
+      <div className="overflow-hidden rounded-[22px] border border-lx-cream/20 bg-black">
         <video controls src={url} className="w-full max-h-[70vh]" />
       </div>
     )
@@ -123,7 +123,7 @@ function FileViewer({
 
   if (type === "PDF") {
     return (
-      <div className="overflow-hidden rounded-[22px] border border-[rgba(246,230,204,0.2)]" style={{ height: "75vh" }}>
+      <div className="overflow-hidden rounded-[22px] border border-lx-cream/20" style={{ height: "75vh" }}>
         <iframe src={url} className="w-full h-full" title={title} />
       </div>
     )
@@ -135,7 +135,7 @@ function FileViewer({
   ) {
     const viewerUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`
     return (
-      <div className="overflow-hidden rounded-[22px] border border-[rgba(246,230,204,0.2)]" style={{ height: "75vh" }}>
+      <div className="overflow-hidden rounded-[22px] border border-lx-cream/20" style={{ height: "75vh" }}>
         <iframe src={viewerUrl} className="w-full h-full" title={title} />
       </div>
     )
@@ -143,7 +143,7 @@ function FileViewer({
 
   if (type === "TXT" || mimeType === "text/plain") {
     return (
-      <div className="overflow-hidden rounded-[22px] border border-[rgba(246,230,204,0.2)]" style={{ height: "60vh" }}>
+      <div className="overflow-hidden rounded-[22px] border border-lx-cream/20" style={{ height: "60vh" }}>
         <iframe src={url} className="w-full h-full bg-white dark:bg-neutral-900" title={title} />
       </div>
     )
@@ -151,7 +151,7 @@ function FileViewer({
 
   return (
     <div className="lx-glass lx-rim p-8 text-center space-y-4">
-      <div className="w-16 h-16 rounded-2xl border border-[rgba(246,230,204,0.22)] bg-[rgba(4,31,36,0.5)] flex items-center justify-center mx-auto">
+      <div className="w-16 h-16 rounded-2xl border border-lx-cream/22 bg-lx-deep/50 flex items-center justify-center mx-auto">
         {type === "PDF" ? (
           <FileText className="w-8 h-8 text-lx-sand" />
         ) : (

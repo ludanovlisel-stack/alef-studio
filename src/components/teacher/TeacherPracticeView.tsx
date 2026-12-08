@@ -43,7 +43,7 @@ export async function TeacherPracticeView({ sectionParam }: { sectionParam?: str
 
   return (
     <div className="mx-auto max-w-4xl px-5 py-6 sm:px-8 sm:py-8">
-      <h1 className="text-[28px] font-normal tracking-[-0.035em] text-ink">Практика учеников</h1>
+      <h1 className="text-h3 font-normal tracking-[-0.035em] text-ink">Практика учеников</h1>
       <p className="mt-1 max-w-2xl text-sm text-ink-2">
         Здесь вы наполняете разделы «Практики», которые ученики видят у себя. Ваши задания показываются в первую очередь,
         автоматические добавляются до 10 вопросов — их можно отключить в каждом разделе.
@@ -74,10 +74,10 @@ export async function TeacherPracticeView({ sectionParam }: { sectionParam?: str
       </nav>
 
       {section === "reading" && (
-        <section className="mt-6 rounded-[24px] bg-yellow-50 p-5 sm:p-6" aria-labelledby="texts-title">
+        <section className="mt-6 rounded-panel bg-yellow-50 p-5 sm:p-6" aria-labelledby="texts-title">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 id="texts-title" className="text-[22px] font-normal tracking-[-0.03em] text-ink">Тексты для чтения</h2>
+              <h2 id="texts-title" className="text-title font-normal tracking-[-0.03em] text-ink">Тексты для чтения</h2>
               <p className="mt-0.5 text-sm text-ink-2">
                 Ученик выбирает текст своего уровня, читает (по нажатию — чтение и перевод предложения) и отвечает на вопросы.
               </p>
@@ -113,10 +113,10 @@ export async function TeacherPracticeView({ sectionParam }: { sectionParam?: str
         </section>
       )}
 
-      <section className="mt-6 rounded-[24px] border border-line p-5 sm:p-6" aria-labelledby="section-title">
+      <section className="mt-6 rounded-panel border border-line p-5 sm:p-6" aria-labelledby="section-title">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="section-title" className="flex items-center gap-2 text-[22px] font-normal tracking-[-0.03em] text-ink">
+            <h2 id="section-title" className="flex items-center gap-2 text-title font-normal tracking-[-0.03em] text-ink">
               <SectionIcon section={section} className="h-5 w-5 text-lx-sand" /> {meta.title}
               <span className="font-hebrew text-base text-ink-3" dir="rtl">{meta.he}</span>
             </h2>

@@ -34,11 +34,11 @@ export default async function StudentHomeworkPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-8">
       <header className="flex items-center gap-4">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.45)]">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/45">
           <ClipboardList className="h-7 w-7 text-lx-sand drop-shadow-[0_0_8px_rgba(223,189,145,0.4)]" strokeWidth={1.4} />
         </span>
         <div className="min-w-0">
-          <h1 className="text-[36px] leading-tight text-lx-text sm:text-[42px]">Домашние задания</h1>
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-[42px]">Домашние задания</h1>
           <p className="mt-1.5 text-sm text-lx-muted">Задания от преподавателя</p>
         </div>
       </header>
@@ -102,7 +102,7 @@ export default async function StudentHomeworkPage() {
 function Section({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
   return (
     <section>
-      <p role="heading" aria-level={2} className="mb-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-lx-sand/85">
+      <p role="heading" aria-level={2} className="mb-3 text-label font-semibold uppercase tracking-[0.16em] text-lx-sand/85">
         {title} <span className="text-lx-muted">· {count}</span>
       </p>
       <div className="space-y-2.5">{children}</div>
@@ -111,10 +111,10 @@ function Section({ title, count, children }: { title: string; count: number; chi
 }
 
 const TONE = {
-  sand: "border-[rgba(246,230,204,0.4)] bg-[rgba(223,189,145,0.14)] text-lx-sand",
-  coral: "border-[rgba(216,148,137,0.55)] bg-[rgba(216,148,137,0.16)] text-lx-coral",
-  muted: "border-[rgba(246,230,204,0.22)] bg-[rgba(4,31,36,0.5)] text-lx-cream",
-  glow: "border-[rgba(131,198,190,0.5)] bg-[rgba(40,124,121,0.3)] text-lx-glow",
+  sand: "border-lx-cream/40 bg-lx-sand/14 text-lx-sand",
+  coral: "border-lx-coral/55 bg-lx-coral/16 text-lx-coral",
+  muted: "border-lx-cream/22 bg-lx-deep/50 text-lx-cream",
+  glow: "border-lx-glow/50 bg-lx-teal/30 text-lx-glow",
 } as const
 
 function Row({ href, tone, icon: Icon, title, badge, children }: {
@@ -126,14 +126,14 @@ function Row({ href, tone, icon: Icon, title, badge, children }: {
   children?: React.ReactNode
 }) {
   return (
-    <Link href={href} className="lx-glass group flex items-center gap-4 p-4 transition-colors hover:border-[rgba(246,230,204,0.35)]">
+    <Link href={href} className="lx-glass group flex items-center gap-4 p-4 transition-colors hover:border-lx-cream/35">
       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border ${TONE[tone]}`}>
         <Icon className="h-4 w-4" />
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[15px] font-medium text-lx-text">{title}</span>
-          {badge && <span className="rounded-full border border-[rgba(216,148,137,0.5)] px-2 py-0.5 text-xs font-semibold text-lx-coral">{badge}</span>}
+          {badge && <span className="rounded-full border border-lx-coral/50 px-2 py-0.5 text-xs font-semibold text-lx-coral">{badge}</span>}
         </div>
         {children && <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-lx-muted">{children}</div>}
       </div>

@@ -63,7 +63,7 @@ export function TeacherPortrait({ variant = "circle" }: { variant?: PortraitVari
         <OliveSprig className={cn("absolute h-[62px] w-[136px] rotate-[24deg] sm:h-[78px] sm:w-[170px]", round ? "-end-[10%] top-[2%]" : "-end-[16%] top-[8%]")} />
         <OliveSprig flip className={cn("absolute h-[56px] w-[124px] rotate-[-14deg] sm:h-[70px] sm:w-[156px]", round ? "-start-[12%] bottom-[4%]" : "-start-[18%] bottom-[10%]")} />
       </div>
-      <figcaption className="mt-8 text-center font-display text-[18px] italic text-[#efe6d2]">Лисэль · можно коротко — Лиса</figcaption>
+      <figcaption className="mt-8 text-center font-display text-lead italic text-[#efe6d2]">Лисэль · можно коротко — Лиса</figcaption>
     </figure>
   )
 }

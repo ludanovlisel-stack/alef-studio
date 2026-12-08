@@ -23,7 +23,7 @@ export default async function CourseListPage() {
     <div className="mx-auto max-w-4xl px-5 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[28px] font-normal tracking-[-0.035em] text-ink">Курсы</h1>
+          <h1 className="text-h3 font-normal tracking-[-0.035em] text-ink">Курсы</h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-2">
             Курс — это уроки в определённом порядке. Ученик, записанный на курс, видит его уроки в своей программе.
             В курс можно собрать свои уроки или создать целый курс с ИИ.

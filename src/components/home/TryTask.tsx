@@ -39,7 +39,7 @@ export function TryTask() {
         {/* A big faint aleph, like a watermark on the card */}
         <span aria-hidden="true" lang="he" className="pointer-events-none absolute -bottom-10 end-[30%] font-hebrew text-[180px] leading-none text-[#E5C38A] opacity-[0.07]">א</span>
         <div className="relative">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.28em] text-[#E5C38A]">Без регистрации · 1 минута</p>
+          <p className="text-label font-semibold uppercase tracking-[0.28em] text-[#E5C38A]">Без регистрации · 1 минута</p>
           <p className="mt-1.5 font-display text-[26px] leading-tight text-lx-text">Попробуйте задание из урока для начинающих</p>
           <p className="mt-1 text-[15px] text-lx-muted">Карточка со словом, выбор перевода и короткая фраза на иврите.</p>
         </div>
@@ -63,7 +63,7 @@ export function TryTask() {
             </li>
           ))}
         </ol>
-        <span className="text-[12px] text-lx-muted">Пример · ничего не сохраняется</span>
+        <span className="text-label text-lx-muted">Пример · ничего не сохраняется</span>
       </div>
 
       <div className="mt-6 min-h-[260px]" aria-live="polite">
@@ -117,7 +117,7 @@ export function TryTask() {
                 )
               })}
             </div>
-            <p className="mt-3 h-6 text-[14px] text-lx-muted">
+            <p className="mt-3 h-6 text-small text-lx-muted">
               {picked === CHOICE.answer ? `Верно: ${CHOICE.he} (${CHOICE.tr}) — молоко` : picked ? "Не совсем — попробуйте ещё раз" : ""}
             </p>
             <button type="button" disabled={picked !== CHOICE.answer} onClick={() => setStep(2)} className="lx-btn-ghost mt-3 inline-flex h-11 items-center gap-2 rounded-full px-5 text-[15px] disabled:opacity-40">
@@ -130,7 +130,7 @@ export function TryTask() {
           <div className="flex flex-col items-center text-center">
             <p className="text-[15px] text-lx-muted">Соберите на иврите: <b className="font-semibold text-lx-text">«{SENTENCE.ru}»</b> Иврит читается справа налево.</p>
             <div dir="rtl" lang="he" className="mt-5 flex min-h-[64px] w-full max-w-[460px] flex-wrap items-center justify-center gap-2 rounded-2xl border border-dashed border-[rgba(245,233,213,0.25)] px-3 py-3">
-              {built.length === 0 && <span dir="ltr" className="text-[14px] text-lx-muted">Нажимайте слова по порядку</span>}
+              {built.length === 0 && <span dir="ltr" className="text-small text-lx-muted">Нажимайте слова по порядку</span>}
               {built.map((w, i) => (
                 <button key={`${w}-${i}`} type="button" onClick={() => !sentenceRight && setBuilt((b) => b.filter((_, k) => k !== i))}
                   className="rounded-lg border border-[rgba(229,195,138,0.5)] bg-[rgba(229,195,138,0.1)] px-3 py-1.5 font-hebrew text-[26px] text-[#F5E9D5]">
@@ -146,7 +146,7 @@ export function TryTask() {
                 </button>
               ))}
             </div>
-            <p className="mt-4 min-h-6 text-[14px] text-lx-muted">
+            <p className="mt-4 min-h-6 text-small text-lx-muted">
               {sentenceRight ? `Отлично! ${SENTENCE.words.join(" ")} — ${SENTENCE.tr}` : sentenceDone ? "Порядок другой — нажмите на слово, чтобы убрать его" : ""}
             </p>
           </div>
@@ -154,7 +154,7 @@ export function TryTask() {
       </div>
 
       <div className="mt-4 flex flex-col items-center justify-between gap-3 border-t border-[rgba(245,233,213,0.1)] pt-5 sm:flex-row">
-        <button type="button" onClick={restart} className="inline-flex items-center gap-2 text-[14px] text-lx-muted hover:text-lx-text">
+        <button type="button" onClick={restart} className="inline-flex items-center gap-2 text-small text-lx-muted hover:text-lx-text">
           <RotateCcw className="h-4 w-4" /> Начать заново
         </button>
         {finished ? (

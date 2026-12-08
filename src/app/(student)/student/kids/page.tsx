@@ -28,7 +28,7 @@ export default async function KidsMapPage() {
     <div className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-[34px] leading-tight text-lx-text">Мои уроки</h1>
-        <span className="lx-glass inline-flex h-11 items-center gap-2 rounded-full px-4 text-[18px] font-semibold text-lx-text">
+        <span className="lx-glass inline-flex h-11 items-center gap-2 rounded-full px-4 text-lead font-semibold text-lx-text">
           ⭐ {total}
         </span>
       </div>

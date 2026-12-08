@@ -42,9 +42,9 @@ export function TesterSwitcher({ cabinets, currentId }: { cabinets: SandboxCabin
         <div
           role="menu"
           aria-label="Переключить кабинет"
-          className="mb-2 w-[260px] rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.96)] p-2 text-[#fff5e5] shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+          className="mb-2 w-[260px] rounded-2xl border border-lx-cream/25 bg-lx-deep/96 p-2 text-lx-text shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl"
         >
-          <p className="px-2 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#dfbd91]">Переключить кабинет</p>
+          <p className="px-2 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-lx-sand">Переключить кабинет</p>
           {cabinets.map((c) => {
             const active = c.userId === currentId
             return (
@@ -59,14 +59,14 @@ export function TesterSwitcher({ cabinets, currentId }: { cabinets: SandboxCabin
                 data-testid={`tester-switch-${c.role === "TEACHER" ? "teacher" : c.label}`}
                 className={cn(
                   "flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition-colors disabled:cursor-wait",
-                  active ? "bg-[rgba(223,189,145,0.2)]" : "hover:bg-[rgba(246,230,204,0.1)]",
+                  active ? "bg-lx-sand/20" : "hover:bg-lx-cream/10",
                 )}
               >
                 <span>
                   <span className="font-semibold">{c.label}</span>
-                  <span className="ms-1.5 text-xs text-[#f6e6cc]/70">{c.hint}</span>
+                  <span className="ms-1.5 text-xs text-lx-cream/70">{c.hint}</span>
                 </span>
-                {busy === c.userId ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : active ? <span className="text-xs text-[#dfbd91]">сейчас</span> : null}
+                {busy === c.userId ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : active ? <span className="text-xs text-lx-sand">сейчас</span> : null}
               </button>
             )
           })}
@@ -78,9 +78,9 @@ export function TesterSwitcher({ cabinets, currentId }: { cabinets: SandboxCabin
         aria-expanded={open}
         aria-label="Тестовый режим: переключить кабинет"
         data-testid="tester-switcher-toggle"
-        className="flex items-center gap-2 rounded-full border border-[rgba(246,230,204,0.3)] bg-[rgba(4,31,36,0.92)] px-3.5 py-2 text-sm font-medium text-[#fff5e5] shadow-[0_8px_28px_rgba(0,0,0,0.4)] backdrop-blur-xl hover:bg-[rgba(11,60,64,0.95)]"
+        className="flex items-center gap-2 rounded-full border border-lx-cream/30 bg-lx-deep/92 px-3.5 py-2 text-sm font-medium text-lx-text shadow-[0_8px_28px_rgba(0,0,0,0.4)] backdrop-blur-xl hover:bg-[rgba(11,60,64,0.95)]"
       >
-        <FlaskConical className="h-4 w-4 text-[#dfbd91]" />
+        <FlaskConical className="h-4 w-4 text-lx-sand" />
         Тест: {current?.label ?? "кабинет"}
         <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
       </button>

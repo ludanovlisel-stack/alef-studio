@@ -41,7 +41,7 @@ const MATERIALS = [
   { label: "Домашние задания", labelHe: "שיעורי בית", href: "/teacher/homework", icon: FileText },
 ]
 
-const ghost = "inline-flex h-10 items-center gap-2 rounded-full border border-[rgba(246,230,204,0.3)] bg-[rgba(246,230,204,0.06)] px-4 text-sm font-medium text-lx-cream transition-colors hover:bg-[rgba(246,230,204,0.14)]"
+const ghost = "inline-flex h-10 items-center gap-2 rounded-full border border-lx-cream/30 bg-lx-cream/6 px-4 text-sm font-medium text-lx-cream transition-colors hover:bg-lx-cream/14"
 const sand = "lx-btn-sand inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold"
 
 /**
@@ -60,7 +60,7 @@ export function TeacherHome({ data }: { data: TeacherHomeData }) {
           <p className="mt-1 text-[15px] text-lx-muted">Уроки, ученики и материалы студии в одном месте</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <nav className="flex rounded-full border border-[rgba(246,230,204,0.18)] bg-[rgba(4,31,36,0.45)] p-1" aria-label="Группа учеников">
+          <nav className="flex rounded-full border border-lx-cream/18 bg-lx-deep/45 p-1" aria-label="Группа учеников">
             {GROUPS.map((g) => (
               <Link
                 key={g.value}
@@ -68,7 +68,7 @@ export function TeacherHome({ data }: { data: TeacherHomeData }) {
                 aria-current={data.group === g.value ? "page" : undefined}
                 className={cn(
                   "inline-flex h-8 items-center rounded-full px-3.5 text-[13px] font-medium transition-colors",
-                  data.group === g.value ? "lx-btn-sand" : "text-lx-cream hover:bg-[rgba(246,230,204,0.1)]",
+                  data.group === g.value ? "lx-btn-sand" : "text-lx-cream hover:bg-lx-cream/10",
                 )}
               >
                 {g.label}
@@ -173,7 +173,7 @@ export function TeacherHome({ data }: { data: TeacherHomeData }) {
             {data.schedule.length === 0 ? (
               <Empty text="Нет запланированных занятий" />
             ) : data.schedule.map((e) => (
-              <li key={e.id} className="flex items-center gap-3 rounded-[16px] border border-[rgba(246,230,204,0.1)] bg-[rgba(4,31,36,0.35)] px-3 py-2.5">
+              <li key={e.id} className="flex items-center gap-3 rounded-card border border-lx-cream/10 bg-lx-deep/35 px-3 py-2.5">
                 <Initial name={e.studentName} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-lx-text">{e.studentName}</p>
@@ -193,8 +193,8 @@ export function TeacherHome({ data }: { data: TeacherHomeData }) {
               <Empty text="Уроки ещё не назначены" />
             ) : data.recent.map((a) => (
               <li key={a.id}>
-                <Link href={`/teacher/lessons/${a.lessonId}`} className="flex items-center gap-3 rounded-[16px] border border-[rgba(246,230,204,0.1)] bg-[rgba(4,31,36,0.35)] px-3 py-2.5 transition-colors hover:bg-[rgba(246,230,204,0.08)]">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[rgba(246,230,204,0.25)] text-lx-sand">
+                <Link href={`/teacher/lessons/${a.lessonId}`} className="flex items-center gap-3 rounded-card border border-lx-cream/10 bg-lx-deep/35 px-3 py-2.5 transition-colors hover:bg-lx-cream/8">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-lx-cream/25 text-lx-sand">
                     {a.completed ? <CheckCircle2 className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -203,7 +203,7 @@ export function TeacherHome({ data }: { data: TeacherHomeData }) {
                   </div>
                   <span className={cn(
                     "rounded-full px-2.5 py-1 text-[11px] font-semibold",
-                    a.completed ? "bg-[rgba(131,198,190,0.18)] text-lx-glow" : "bg-[rgba(223,189,145,0.18)] text-lx-sand",
+                    a.completed ? "bg-lx-glow/18 text-lx-glow" : "bg-lx-sand/18 text-lx-sand",
                   )}>
                     {a.completed ? "Пройден" : "Новый"}
                   </span>
@@ -221,13 +221,13 @@ export function TeacherHome({ data }: { data: TeacherHomeData }) {
         {/* Week and materials */}
         <section className="lx-glass lx-rim flex min-h-[320px] flex-col p-5 @2xl:col-span-2 @6xl:col-span-1" aria-labelledby="t-materials">
           <PanelTitle id="t-materials" icon={Library} title="Неделя" sub="Неделя начинается с воскресенья" href="/teacher/materials" linkLabel="Библиотека" />
-          <div className="mt-3 flex justify-between rounded-[18px] border border-[rgba(246,230,204,0.1)] bg-[rgba(4,31,36,0.35)] px-3 py-3">
+          <div className="mt-3 flex justify-between rounded-[18px] border border-lx-cream/10 bg-lx-deep/35 px-3 py-3">
             {data.weekDays.map((d) => (
               <Link key={d.label} href="/teacher/calendar" className="flex flex-col items-center gap-1.5" aria-label={`${d.label}, ${d.date}${d.hasLesson ? ", есть занятие" : ""}`}>
                 <span className="text-[11px] text-lx-muted">{d.label}</span>
                 <span className={cn(
                   "relative flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold tabular-nums",
-                  d.today ? "lx-btn-sand" : d.past ? "text-lx-muted/60" : "border border-[rgba(246,230,204,0.2)] text-lx-cream",
+                  d.today ? "lx-btn-sand" : d.past ? "text-lx-muted/60" : "border border-lx-cream/20 text-lx-cream",
                 )}>
                   {d.date}
                   {d.hasLesson && <span className="absolute -bottom-1.5 h-1.5 w-1.5 rounded-full bg-lx-glow shadow-[0_0_6px_#83c6be]" />}
@@ -238,11 +238,11 @@ export function TeacherHome({ data }: { data: TeacherHomeData }) {
           <ul className="mt-3 grid flex-1 grid-cols-2 gap-2">
             {MATERIALS.map((m) => (
               <li key={m.label}>
-                <Link href={m.href} className="flex h-full items-center gap-2.5 rounded-[16px] border border-[rgba(246,230,204,0.1)] bg-[rgba(4,31,36,0.35)] px-3 py-2.5 transition-colors hover:bg-[rgba(246,230,204,0.08)]">
+                <Link href={m.href} className="flex h-full items-center gap-2.5 rounded-card border border-lx-cream/10 bg-lx-deep/35 px-3 py-2.5 transition-colors hover:bg-lx-cream/8">
                   <m.icon className="h-5 w-5 shrink-0 text-lx-sand" strokeWidth={1.5} />
                   <span className="min-w-0">
                     <span className="block text-[13px] font-medium leading-tight text-lx-text">{m.label}</span>
-                    <span className="block truncate font-hebrew text-[12px] text-lx-muted" dir="rtl">{m.labelHe}</span>
+                    <span className="block truncate font-hebrew text-label text-lx-muted" dir="rtl">{m.labelHe}</span>
                   </span>
                 </Link>
               </li>
@@ -263,7 +263,7 @@ function PanelTitle({ id, icon: Icon, title, sub, href, linkLabel }: { id: strin
         </h2>
         <p className="mt-0.5 text-xs text-lx-muted">{sub}</p>
       </div>
-      <Link href={href} className="shrink-0 rounded-full border border-[rgba(246,230,204,0.25)] px-3 py-1.5 text-xs font-medium text-lx-cream hover:bg-[rgba(246,230,204,0.1)]">
+      <Link href={href} className="shrink-0 rounded-full border border-lx-cream/25 px-3 py-1.5 text-xs font-medium text-lx-cream hover:bg-lx-cream/10">
         {linkLabel}
       </Link>
     </div>
@@ -272,12 +272,12 @@ function PanelTitle({ id, icon: Icon, title, sub, href, linkLabel }: { id: strin
 
 function Initial({ name }: { name: string }) {
   return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#2d6f6c,#10494b)] text-xs font-semibold text-lx-cream ring-1 ring-[rgba(246,230,204,0.25)]">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#2d6f6c,#10494b)] text-xs font-semibold text-lx-cream ring-1 ring-lx-cream/25">
       {name.trim()[0]?.toUpperCase()}
     </span>
   )
 }
 
 function Empty({ text }: { text: string }) {
-  return <li className="flex flex-1 items-center justify-center rounded-[16px] border border-dashed border-[rgba(246,230,204,0.18)] p-6 text-sm text-lx-muted">{text}</li>
+  return <li className="flex flex-1 items-center justify-center rounded-card border border-dashed border-lx-cream/18 p-6 text-sm text-lx-muted">{text}</li>
 }

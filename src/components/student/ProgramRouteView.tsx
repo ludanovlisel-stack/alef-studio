@@ -45,7 +45,7 @@ export function ProgramRouteView({ lessons, completed, program }: { lessons: Rou
                     </span>
                   )}
                 </div>
-                {program.goals && <p className="mt-3 max-w-xl border-t border-[rgba(246,230,204,0.12)] pt-3 text-sm text-lx-muted">{program.goals}</p>}
+                {program.goals && <p className="mt-3 max-w-xl border-t border-lx-cream/12 pt-3 text-sm text-lx-muted">{program.goals}</p>}
               </>
             )}
             {total > 0 && (

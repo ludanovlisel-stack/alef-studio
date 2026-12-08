@@ -143,7 +143,7 @@ export function TopicPill({
         <Icon className="h-[17px] w-[17px]" strokeWidth={1.75} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14px] font-medium leading-tight text-ink">{title}</span>
+        <span className="block truncate text-small font-medium leading-tight text-ink">{title}</span>
         {subtitle && <span className="mt-0.5 block truncate text-xs text-ink-2">{subtitle}</span>}
       </span>
       {trailing ?? (href && !disabled ? <ChevronRight className="h-4 w-4 shrink-0 text-ink-2 rtl:rotate-180" /> : null)}

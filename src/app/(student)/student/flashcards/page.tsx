@@ -90,7 +90,7 @@ export default async function StudentFlashcardsPage() {
       ) : (
         <div className="lx-glass lx-rim py-16 text-center">
           <div className="text-4xl mb-3">🎉</div>
-          <p className="mb-1 font-display text-[28px] text-lx-text">На сегодня всё готово!</p>
+          <p className="mb-1 font-display text-h3 text-lx-text">На сегодня всё готово!</p>
           <p className="text-sm text-muted-foreground">Следующее повторение запланировано автоматически</p>
         </div>
       )}
@@ -103,7 +103,7 @@ export default async function StudentFlashcardsPage() {
             {flashcards.map((f) => {
               const prog = f.progress[0]
               return (
-                <div key={f.id} className="flex items-center gap-3 rounded-[16px] border border-[rgba(246,230,204,0.1)] bg-[rgba(8,52,55,0.7)] px-4 py-3">
+                <div key={f.id} className="flex items-center gap-3 rounded-card border border-lx-cream/10 bg-[rgba(8,52,55,0.7)] px-4 py-3">
                   <span className="hebrew-text w-24 flex-shrink-0 text-right text-xl text-lx-text" dir="rtl">
                     {f.wordHe}
                   </span>

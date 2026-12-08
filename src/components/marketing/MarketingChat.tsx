@@ -57,7 +57,7 @@ export function MarketingChat({ initial, aiReady }: { initial: Msg[]; aiReady: b
         )}
         {messages.map((m) => (
           <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-            <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm whitespace-pre-wrap break-words ${m.role === "user" ? "bg-[rgba(229,195,138,0.2)]" : "bg-[rgba(131,198,190,0.12)]"}`} dir="auto">
+            <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm whitespace-pre-wrap break-words ${m.role === "user" ? "bg-[rgba(229,195,138,0.2)]" : "bg-lx-glow/12"}`} dir="auto">
               {m.content}
             </div>
           </div>

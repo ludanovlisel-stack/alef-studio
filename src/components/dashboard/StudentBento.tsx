@@ -23,7 +23,7 @@ export function FeedbackPanel({
   const full = { messages: { href: "/student/messages", label: "Вся переписка" }, feedback: { href: "/student/homework", label: "Все задания" }, notes: { href: "/student/notes", label: "Все заметки" } }[tab]
 
   return (
-    <section className="flex min-h-[300px] flex-col rounded-[24px] bg-surface p-5" aria-label="Обратная связь и заметки">
+    <section className="flex min-h-[300px] flex-col rounded-panel bg-surface p-5" aria-label="Обратная связь и заметки">
       <PanelHeader
         title="Связь с преподавателем"
         subtitle={teacher?.name ? `${teacher.name} · сообщения, отзывы и заметки` : "Сообщения, отзывы и заметки"}
@@ -138,7 +138,7 @@ export function PlaylistPanel({
   const currentIdx = lessons.findIndex((l) => l.assignmentId === currentId)
 
   return (
-    <section className="flex min-h-[300px] flex-col rounded-[24px] bg-panel-lilac p-4 sm:p-5" aria-label="Содержание обучения">
+    <section className="flex min-h-[300px] flex-col rounded-panel bg-panel-lilac p-4 sm:p-5" aria-label="Содержание обучения">
       <PanelHeader
         title="Мои уроки"
         subtitle={lessons.length ? `${currentIdx >= 0 ? `Урок ${currentIdx + 1} из ${lessons.length}` : `${lessons.length} уроков`}` : "Уроков пока нет"}

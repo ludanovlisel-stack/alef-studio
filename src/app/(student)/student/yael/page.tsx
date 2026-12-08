@@ -52,7 +52,7 @@ export default async function YaelHomePage() {
         {open ? (
           <>
             <p className="text-sm text-lx-muted">У вас есть незаконченный экзамен</p>
-            <p className="mt-1 font-display text-[28px] leading-tight text-lx-text">{open.test.title}</p>
+            <p className="mt-1 font-display text-h3 leading-tight text-lx-text">{open.test.title}</p>
             <p className="mt-1 text-sm text-lx-muted">Начат {dateFmt(open.createdAt)}. Новый экзамен откроется, когда вы сдадите этот.</p>
             <Link href={`/student/yael/${open.testId}`} data-paw="" className="lx-btn-sand mt-4 inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold">
               Продолжить экзамен ▶
@@ -60,7 +60,7 @@ export default async function YaelHomePage() {
           </>
         ) : (
           <>
-            <p className="font-display text-[28px] leading-tight text-lx-text">{done.length ? "Готовы к следующему экзамену?" : "Первый тренировочный экзамен"}</p>
+            <p className="font-display text-h3 leading-tight text-lx-text">{done.length ? "Готовы к следующему экзамену?" : "Первый тренировочный экзамен"}</p>
             <p className="mt-1 text-sm text-lx-muted">
               {done.length ? `Сдано экзаменов: ${done.length} · лучший результат ≈${best}. Следующий будет с новыми вопросами.` : "Около полутора часов. Можно выбрать тренировку без таймера."}
             </p>
@@ -72,7 +72,7 @@ export default async function YaelHomePage() {
       {done.length > 0 && (
         <>
           <h2 className="mt-8 text-[24px] font-normal text-lx-text">Мои экзамены</h2>
-          <ul className="mt-3 lx-glass divide-y divide-[rgba(246,230,204,0.1)] px-5">
+          <ul className="mt-3 lx-glass divide-y divide-lx-cream/10 px-5">
             {done.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>

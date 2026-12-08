@@ -60,11 +60,11 @@ export default async function StudentProgressPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-5 px-5 py-6 sm:px-8 sm:py-8">
       <header className="flex items-center gap-4">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.45)]">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/45">
           <TrendingUp className="h-7 w-7 text-lx-sand drop-shadow-[0_0_8px_rgba(223,189,145,0.4)]" strokeWidth={1.4} />
         </span>
         <div className="min-w-0">
-          <h1 className="text-[36px] leading-tight text-lx-text sm:text-[42px]">Мой прогресс</h1>
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-[42px]">Мой прогресс</h1>
           <p className="mt-1.5 text-sm text-lx-muted">Статистика обучения</p>
         </div>
       </header>
@@ -92,13 +92,13 @@ export default async function StudentProgressPage() {
                   aria-current={idx === currentLevelIdx ? "step" : undefined}
                   className={cn(
                     "h-3.5 w-3.5 shrink-0 rounded-full border",
-                    idx < currentLevelIdx && "border-[rgba(223,189,145,0.8)] bg-lx-sand",
+                    idx < currentLevelIdx && "border-lx-sand/80 bg-lx-sand",
                     idx === currentLevelIdx && "h-5 w-5 border-[#fff1d4] bg-[radial-gradient(circle,#fff1d4,#dfbd91)] shadow-[0_0_14px_rgba(246,220,170,0.7)]",
-                    idx > currentLevelIdx && "border-[rgba(246,230,204,0.3)] bg-[rgba(4,31,36,0.6)]",
+                    idx > currentLevelIdx && "border-lx-cream/30 bg-lx-deep/60",
                   )}
                 />
                 {idx < HEBREW_LEVELS.length - 1 && (
-                  <span className={cn("mx-1 h-[2px] flex-1 rounded-full", idx < currentLevelIdx ? "bg-lx-sand/80" : "bg-[rgba(246,230,204,0.15)]")} />
+                  <span className={cn("mx-1 h-[2px] flex-1 rounded-full", idx < currentLevelIdx ? "bg-lx-sand/80" : "bg-lx-cream/15")} />
                 )}
               </li>
             ))}
@@ -114,7 +114,7 @@ export default async function StudentProgressPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="lx-glass lx-rim p-5">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.5)]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/50">
               <BookOpen className="h-5 w-5 text-lx-sand" strokeWidth={1.5} />
             </span>
             <p className="font-display text-[40px] leading-none text-lx-text">{completedLessons.length}</p>
@@ -125,7 +125,7 @@ export default async function StudentProgressPage() {
 
         <div className="lx-glass lx-rim p-5">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.5)]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/50">
               <ClipboardList className="h-5 w-5 text-lx-glow" strokeWidth={1.5} />
             </span>
             <p className="font-display text-[40px] leading-none text-lx-text">{completedHomeworks.length}</p>
@@ -149,7 +149,7 @@ export default async function StudentProgressPage() {
               return (
                 <div key={attempt.id} className="flex items-center gap-3">
                   <span className="w-24 shrink-0 text-sm text-lx-cream">{getLevelLabel(attempt.level)}</span>
-                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[rgba(4,31,36,0.6)] shadow-[inset_0_0_0_1px_rgba(246,230,204,0.15)]">
+                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-lx-deep/60 shadow-[inset_0_0_0_1px_rgba(246,230,204,0.15)]">
                     <div
                       className={cn("h-full rounded-full", attempt.passed ? "bg-lx-glow shadow-[0_0_10px_rgba(131,198,190,0.5)]" : "bg-lx-coral")}
                       style={{ width: `${pct}%` }}
@@ -171,7 +171,7 @@ export default async function StudentProgressPage() {
           <p className="mb-3 flex items-center gap-2 font-display text-[24px] text-lx-text">
             <CheckCircle2 className="h-5 w-5 text-lx-glow" strokeWidth={1.5} /> Пройденные уроки
           </p>
-          <ul className="divide-y divide-[rgba(246,230,204,0.1)]">
+          <ul className="divide-y divide-lx-cream/10">
             {completedLessons.slice(0, 10).map((a) => (
               <li key={a.id} className="flex items-center gap-3 py-2.5 text-sm">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-lx-glow" />

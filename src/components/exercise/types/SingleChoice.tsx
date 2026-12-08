@@ -26,7 +26,7 @@ export default function SingleChoice({ content, correctAnswer, onAnswer, showRes
 
   return (
     <div className="space-y-3">
-      <p className="text-[16px] font-medium text-lx-text leading-relaxed">{nikud(content.question)}</p>
+      <p className="text-body font-medium text-lx-text leading-relaxed">{nikud(content.question)}</p>
       {content.questionHe && (
         <p className="font-hebrew text-[30px] font-medium leading-relaxed text-lx-text drop-shadow-[0_0_14px_rgba(246,220,170,0.25)]" dir="rtl">{nikud(content.questionHe)}</p>
       )}

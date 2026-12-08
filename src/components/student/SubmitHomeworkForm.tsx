@@ -53,7 +53,7 @@ export function SubmitHomeworkForm({ homeworkId, initialText = "" }: Props) {
         placeholder="Напишите ваш ответ здесь..."
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="w-full rounded-[14px] border border-[rgba(246,230,204,0.2)] bg-[rgba(4,31,36,0.55)] px-3.5 py-3 text-lx-text placeholder:text-lx-muted/70 focus:border-[rgba(246,230,204,0.45)] focus:outline-none focus:ring-2 focus:ring-[rgba(223,189,145,0.25)] text-[15px] resize-none"
+        className="w-full rounded-[14px] border border-lx-cream/20 bg-lx-deep/55 px-3.5 py-3 text-lx-text placeholder:text-lx-muted/70 focus:border-lx-cream/45 focus:outline-none focus:ring-2 focus:ring-lx-sand/25 text-[15px] resize-none"
       />
       <div className="flex flex-wrap items-center gap-2">
         <AttachButtons draft={att} />

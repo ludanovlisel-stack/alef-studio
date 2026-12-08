@@ -62,7 +62,7 @@ export default function RootLayout({
       <body className={`${manrope.variable} ${hebrew.variable} ${cormorant.variable} font-sans antialiased`}>
         {children}
         <PawTrail />
-        <Toaster position="top-right" theme="dark" toastOptions={{ className: "!rounded-2xl !border !border-[rgba(246,230,204,0.2)] !bg-[#0b3c40] !text-[#fff5e5]" }} />
+        <Toaster position="top-right" theme="dark" toastOptions={{ className: "!rounded-2xl !border !border-lx-cream/20 !bg-[#0b3c40] !text-lx-text" }} />
       </body>
     </html>
   );

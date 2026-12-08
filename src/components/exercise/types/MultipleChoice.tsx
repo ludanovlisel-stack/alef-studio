@@ -30,7 +30,7 @@ export default function MultipleChoice({ content, correctAnswer, onAnswer, showR
 
   return (
     <div className="space-y-3">
-      <p className="text-[16px] font-medium text-lx-text leading-relaxed">{nikud(content.question)}</p>
+      <p className="text-body font-medium text-lx-text leading-relaxed">{nikud(content.question)}</p>
       {content.questionHe && (
         <p className="hebrew-text text-[26px] text-lx-text" dir="rtl">{nikud(content.questionHe)}</p>
       )}

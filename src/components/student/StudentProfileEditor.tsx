@@ -18,7 +18,7 @@ interface Profile {
   goals: string
 }
 
-const row = "flex justify-between gap-4 py-2 border-b border-[rgba(246,230,204,0.1)]"
+const row = "flex justify-between gap-4 py-2 border-b border-lx-cream/10"
 
 /** Settings → «Мой профиль»: the student sees and corrects their own details (the e-mail they sign in with stays) */
 export function StudentProfileEditor({ email, initial }: { email: string; initial: Profile }) {
@@ -86,7 +86,7 @@ export function StudentProfileEditor({ email, initial }: { email: string; initia
             onChange={set("goals")}
             maxLength={1000}
             placeholder="Например: свободно говорить с семьёй, сдать экзамен, читать новости…"
-            className="w-full resize-y rounded-[14px] border border-[rgba(246,230,204,0.2)] bg-[rgba(4,31,36,0.55)] px-3.5 py-3 text-base text-lx-text placeholder:text-lx-muted/70 focus:border-[rgba(246,230,204,0.45)] focus:outline-none focus:ring-2 focus:ring-[rgba(223,189,145,0.25)] md:text-sm"
+            className="w-full resize-y rounded-[14px] border border-lx-cream/20 bg-lx-deep/55 px-3.5 py-3 text-base text-lx-text placeholder:text-lx-muted/70 focus:border-lx-cream/45 focus:outline-none focus:ring-2 focus:ring-lx-sand/25 md:text-sm"
           />
         </div>
       </div>

@@ -102,12 +102,12 @@ function NoteCard({
         ? "rounded-[14px] bg-[linear-gradient(160deg,#fbf1de,#efdcbb)] pt-5 text-[#1d3b39] shadow-[0_14px_30px_rgba(2,16,19,0.35)]"
         : "lx-glass text-lx-text",
     )}>
-      {fromTeacher && <Pin aria-hidden="true" className="absolute -top-2 start-5 h-5 w-5 rotate-12 fill-[#d89489] text-[#a45f55]" />}
+      {fromTeacher && <Pin aria-hidden="true" className="absolute -top-2 start-5 h-5 w-5 rotate-12 fill-lx-coral text-[#a45f55]" />}
       <div className="mb-2 flex items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {note.title && <h3 className={cn("text-[19px] leading-tight", fromTeacher ? "text-[#1d3b39]" : "text-lx-text")}>{note.title}</h3>}
           {note.tags.map((tag) => (
-            <span key={tag} className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", fromTeacher ? "bg-[rgba(29,59,57,0.1)]" : "bg-[rgba(246,230,204,0.1)] text-lx-cream")}>{tag}</span>
+            <span key={tag} className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", fromTeacher ? "bg-[rgba(29,59,57,0.1)]" : "bg-lx-cream/10 text-lx-cream")}>{tag}</span>
           ))}
         </div>
         <span className={cn("shrink-0 text-xs", fromTeacher ? "text-[#1d3b39]/60" : "text-lx-muted")}>{formatDate(note.updatedAt)}</span>

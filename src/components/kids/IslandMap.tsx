@@ -172,7 +172,7 @@ export function IslandMap({ isles, nextId, storeKey }: { isles: Isle[]; nextId: 
               y={-7.5}
               transform={`translate(${p.x} ${p.y}) rotate(${p.rot})`}
               filter={lit ? "url(#lx-paw-glow)" : undefined}
-              className={cn(lit ? "fill-[#ffd99a]" : "fill-[#fff5e5]/25", walking && "[animation:lx-paw-light_.5s_ease-out_both]")}
+              className={cn(lit ? "fill-[#ffd99a]" : "fill-lx-text/25", walking && "[animation:lx-paw-light_.5s_ease-out_both]")}
               style={walking ? { animationDelay: `${delay}ms` } : undefined}
             />
           )
@@ -282,7 +282,7 @@ function Island({ isle, index, state }: { isle: Isle; index: number; state: "don
           {isle.glyph.kind === "letters" ? (
             <span
               dir="rtl"
-              className={cn("relative font-hebrew text-[40px] font-semibold leading-none", state === "ahead" ? "text-[#f6e6cc]/70" : "text-[#ffe2a8]")}
+              className={cn("relative font-hebrew text-[40px] font-semibold leading-none", state === "ahead" ? "text-lx-cream/70" : "text-[#ffe2a8]")}
               style={{ textShadow: state === "ahead" ? "0 1px 0 rgba(0,0,0,.4)" : "0 0 12px rgba(255,196,110,.9), 0 1px 0 rgba(0,0,0,.4)" }}
             >
               {isle.glyph.text}
@@ -302,7 +302,7 @@ function Island({ isle, index, state }: { isle: Isle; index: number; state: "don
       {/* name and stars */}
       <span className="lx-glass relative mx-auto -mt-1 block w-max max-w-full rounded-2xl px-4 py-2 text-center">
         <span className="block text-[17px] font-semibold leading-tight text-lx-text">{isle.title}</span>
-        <span className="mt-0.5 block text-[16px] tracking-[2px]" aria-hidden="true">
+        <span className="mt-0.5 block text-body tracking-[2px]" aria-hidden="true">
           {[1, 2, 3].map((n) => <span key={n} className={n > isle.stars ? "opacity-25 grayscale" : ""}>⭐</span>)}
         </span>
         {state === "next" && (

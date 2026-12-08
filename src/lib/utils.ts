@@ -1,5 +1,16 @@
 import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/** The design-system tokens from globals.css, so cn() knows text-body is a size (not a colour) and rounded-card a radius */
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: ["label", "small", "body", "lead", "title", "h3", "h2", "h1", "display"],
+      radius: ["chip", "card", "panel"],
+      ease: ["soft"],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

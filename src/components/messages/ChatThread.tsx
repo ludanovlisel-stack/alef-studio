@@ -83,7 +83,7 @@ export function ChatThread({ studentId, viewerIsTeacher, myInitial, otherInitial
           <div className="flex flex-1 items-center justify-center gap-2 py-6 text-sm text-lx-muted"><Loader2 className="h-4 w-4 animate-spin" /> Загружаю…</div>
         ) : messages.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[rgba(246,230,204,0.3)] bg-[rgba(4,31,36,0.5)] text-lx-sand"><MessageCircle className="h-5 w-5" /></span>
+            <span className="flex h-12 w-12 items-center justify-center rounded-full border border-lx-cream/30 bg-lx-deep/50 text-lx-sand"><MessageCircle className="h-5 w-5" /></span>
             <p className="max-w-[34ch] text-sm text-lx-muted">{emptyText}</p>
           </div>
         ) : (
@@ -91,17 +91,17 @@ export function ChatThread({ studentId, viewerIsTeacher, myInitial, otherInitial
             const mine = m.fromTeacher === viewerIsTeacher
             return (
               <div key={m.id} className={cn("flex items-start gap-2.5", mine && "flex-row-reverse")}>
-                <span className={cn("mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold", mine ? "border border-[rgba(246,230,204,0.5)] bg-[radial-gradient(circle_at_35%_30%,#fff1d4,#dfbd91)] text-[#173c3a]" : "border border-[rgba(131,198,190,0.45)] bg-[rgba(40,124,121,0.45)] text-lx-text")}>
+                <span className={cn("mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold", mine ? "border border-lx-cream/50 bg-[radial-gradient(circle_at_35%_30%,#fff1d4,#dfbd91)] text-[#173c3a]" : "border border-lx-glow/45 bg-lx-teal/45 text-lx-text")}>
                   {mine ? myInitial : otherInitial}
                 </span>
                 <div className={cn("min-w-0 max-w-[85%]", mine && "text-end")}>
                   <div
                     dir="auto"
                     className={cn(
-                      "inline-block max-w-full whitespace-pre-wrap break-words rounded-[18px] border px-3.5 py-2.5 text-start text-[14px] leading-snug",
+                      "inline-block max-w-full whitespace-pre-wrap break-words rounded-[18px] border px-3.5 py-2.5 text-start text-small leading-snug",
                       mine
-                        ? "rounded-se-[6px] border-[rgba(246,230,204,0.5)] bg-[linear-gradient(160deg,#fbf0dc,#e9d1a8)] text-[#173c3a]"
-                        : "rounded-ss-[6px] border-[rgba(131,198,190,0.28)] bg-[linear-gradient(135deg,rgba(131,198,190,0.18),rgba(8,52,55,0.7))] text-lx-text",
+                        ? "rounded-se-[6px] border-lx-cream/50 bg-[linear-gradient(160deg,#fbf0dc,#e9d1a8)] text-[#173c3a]"
+                        : "rounded-ss-[6px] border-lx-glow/28 bg-[linear-gradient(135deg,rgba(131,198,190,0.18),rgba(8,52,55,0.7))] text-lx-text",
                     )}
                   >
                     {m.text}
@@ -118,7 +118,7 @@ export function ChatThread({ studentId, viewerIsTeacher, myInitial, otherInitial
       <AttachTray draft={att} className="mt-3" />
       <form
         onSubmit={(e) => { e.preventDefault(); send() }}
-        className="mt-3 flex items-end gap-1 rounded-[22px] border border-[rgba(246,230,204,0.22)] bg-[rgba(4,31,36,0.55)] ps-1 pe-1 py-1 focus-within:border-[rgba(246,230,204,0.5)]"
+        className="mt-3 flex items-end gap-1 rounded-[22px] border border-lx-cream/22 bg-lx-deep/55 ps-1 pe-1 py-1 focus-within:border-lx-cream/50"
       >
         <AttachButtons draft={att} className="mb-0.5" />
         <textarea

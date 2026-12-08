@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LexIvrit · концепция дизайн-системы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Hebrew:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Поверхности */
+    --surface-deep:#041f24; --surface:#062e32; --surface-raised:#0b3d40; --surface-panel:#10494b;
+    --glass:rgba(16,73,75,.55); --glass-border:rgba(246,230,204,.14);
+    /* Текст */
+    --text:#fff5e5; --text-muted:#c5dad4; --text-subtle:#9dbcb5;
+    /* Акценты */
+    --accent:#dfbd91; --on-accent:#142d2c; --accent-soft:rgba(223,189,145,.16);
+    --link:#83c6be; --teal:#287c79;
+    /* Состояния */
+    --success:#9fd6ae; --warning:#ecc57e; --danger:#e6a79c;
+    /* Фокус */
+    --focus:#f6e6cc;
+    /* Формы */
+    --r-sm:10px; --r-md:16px; --r-lg:24px; --r-full:999px;
+    /* Движение */
+    --t-fast:150ms; --t-base:240ms; --t-slow:420ms;
+    --ease-out:cubic-bezier(.22,.61,.36,1); --ease-in:cubic-bezier(.4,0,1,1);
+    /* Шрифты */
+    --font-display:"Cormorant Garamond",Georgia,serif;
+    --font-sans:Manrope,system-ui,sans-serif;
+    --font-hebrew:"Noto Sans Hebrew",Manrope,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--font-sans);font-size:16px;line-height:1.6;color:var(--text);
+    background:radial-gradient(1200px 600px at 80% -10%,rgba(223,189,145,.14),transparent 60%),
+               radial-gradient(900px 700px at -10% 30%,rgba(131,198,190,.10),transparent 60%),var(--surface-deep);}
+  .wrap{max-width:1080px;margin:0 auto;padding:48px 24px 96px}
+  .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:12px}
+  .eyebrow::before{content:"";width:40px;height:1px;background:currentColor;opacity:.6}
+  h1,h2,h3{font-family:var(--font-display);font-weight:500;margin:0;line-height:1.1}
+  h1{font-size:clamp(40px,6vw,64px)}
+  h2{font-size:clamp(30px,4vw,40px);margin-top:8px}
+  h3{font-size:24px}
+  p{margin:0}
+  .lead{font-size:18px;color:var(--text-muted);max-width:720px;margin-top:16px}
+  section{margin-top:72px}
+  .glass{background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--r-lg);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:24px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+  .muted{color:var(--text-muted)} .subtle{color:var(--text-subtle);font-size:14px}
+  ul.clean{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+  ul.clean li{display:flex;gap:10px;align-items:flex-start}
+  ul.clean li::before{content:"";flex:none;width:7px;height:7px;margin-top:9px;transform:rotate(45deg);background:var(--accent)}
+  .keep li::before{background:var(--success)}
+  .fix li::before{background:var(--danger)}
+  .num{font-family:var(--font-display);font-size:44px;line-height:1;color:var(--accent)}
+  /* Палитра */
+  .sw{border-radius:var(--r-md);overflow:hidden;border:1px solid var(--glass-border);background:var(--surface-raised)}
+  .sw .chip{height:76px;display:flex;align-items:flex-end;padding:10px 12px;font-size:13px;font-weight:600}
+  .sw .meta{padding:10px 12px;font-size:13px;color:var(--text-muted)}
+  .sw b{display:block;color:var(--text);font-weight:600;font-size:14px}
+  /* Типографика */
+  .scale-row{display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--glass-border)}
+  .scale-row:last-child{border-bottom:0}
+  .tag{font-size:12px;color:var(--text-subtle);font-variant-numeric:tabular-nums}
+  /* Кнопки и поля */
+  .btn{font:600 16px/1 var(--font-sans);min-height:48px;padding:0 24px;border-radius:var(--r-full);border:1px solid transparent;cursor:pointer;
+    display:inline-flex;align-items:center;gap:10px;color:var(--text);background:transparent;
+    transition:transform var(--t-fast) var(--ease-out),background-color var(--t-base) var(--ease-out),box-shadow var(--t-base) var(--ease-out),border-color var(--t-base) var(--ease-out)}
+  .btn:active{transform:scale(.97)}
+  .btn:focus-visible,.field input:focus-visible,.tab:focus-visible,.toggle:focus-visible,.navitem:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+  .btn-primary{background:linear-gradient(180deg,#f0d3a9,var(--accent));color:var(--on-accent);box-shadow:0 8px 24px -10px rgba(223,189,145,.7)}
+  .btn-primary:hover{box-shadow:0 10px 32px -8px rgba(223,189,145,.85)}
+  .btn-secondary{background:var(--glass);border-color:var(--glass-border)}
+  .btn-secondary:hover{border-color:rgba(246,230,204,.32);background:rgba(16,73,75,.8)}
+  .btn-ghost{color:var(--link);padding:0 12px}
+  .btn-ghost:hover{background:rgba(131,198,190,.1)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn .arr{transition:transform var(--t-base) var(--ease-out)}
+  .btn:hover .arr{transform:translateX(3px)}
+  [dir=rtl] .btn .arr{transform:scaleX(-1)}
+  [dir=rtl] .btn:hover .arr{transform:scaleX(-1) translateX(3px)}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .field{display:grid;gap:6px}
+  .field label{font-size:14px;font-weight:600}
+  .field input{font:16px var(--font-sans);color:var(--text);min-height:48px;padding:0 16px;border-radius:var(--r-md);
+    background:rgba(4,31,36,.6);border:1px solid var(--glass-border);transition:border-color var(--t-base) var(--ease-out)}
+  .field input::placeholder{color:var(--text-subtle)}
+  .field.err input{border-color:var(--danger)}
+  .field .help{font-size:13px;color:var(--text-subtle)}
+  .field.err .help{color:var(--danger)}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 12px;border-radius:var(--r-full);background:var(--accent-soft);color:var(--accent)}
+  .badge.ok{background:rgba(159,214,174,.14);color:var(--success)}
+  .badge.warn{background:rgba(236,197,126,.14);color:var(--warning)}
+  .badge.no{background:rgba(230,167,156,.14);color:var(--danger)}
+  .tabs{display:inline-flex;padding:4px;border-radius:var(--r-full);background:rgba(4,31,36,.6);border:1px solid var(--glass-border)}
+  .tab{font:600 14px var(--font-sans);color:var(--text-muted);min-height:40px;padding:0 18px;border:0;border-radius:var(--r-full);background:transparent;cursor:pointer;transition:background-color var(--t-base) var(--ease-out),color var(--t-base)}
+  .tab[aria-selected=true]{background:var(--surface-panel);color:var(--text)}
+  .toggle{width:48px;height:28px;border-radius:var(--r-full);border:1px solid var(--glass-border);background:rgba(4,31,36,.6);position:relative;cursor:pointer;flex:none}
+  .toggle::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:var(--text-muted);transition:inset-inline-start var(--t-base) var(--ease-out),background-color var(--t-base)}
+  .toggle[aria-checked=true]{background:var(--teal)}
+  .toggle[aria-checked=true]::after{inset-inline-start:23px;background:var(--text)}
+  .progress{height:8px;border-radius:var(--r-full);background:rgba(4,31,36,.7);overflow:hidden}
+  .progress i{display:block;height:100%;width:64%;border-radius:inherit;background:linear-gradient(90deg,var(--teal),var(--link))}
+  /* Упражнение: ответ */
+  .answer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid var(--glass-border);background:rgba(4,31,36,.45);cursor:pointer;transition:border-color var(--t-base),background-color var(--t-base)}
+  .answer:hover{border-color:rgba(246,230,204,.3)}
+  .answer.right{border-color:var(--success);background:rgba(159,214,174,.1);animation:glow 700ms var(--ease-out)}
+  .answer.wrong{border-color:var(--danger);background:rgba(230,167,156,.08);animation:nudge 320ms var(--ease-out)}
+  @keyframes glow{0%{box-shadow:0 0 0 0 rgba(159,214,174,.5)}100%{box-shadow:0 0 0 14px rgba(159,214,174,0)}}
+  @keyframes nudge{0%,100%{transform:translateX(0)}30%{transform:translateX(-5px)}60%{transform:translateX(4px)}}
+  /* Иврит */
+  .he{font-family:var(--font-hebrew);direction:rtl;unicode-bidi:isolate}
+  .nikud{font-size:1.35em;line-height:1.9}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .mock{border-radius:var(--r-md);border:1px solid var(--glass-border);background:rgba(4,31,36,.45);padding:16px;font-size:14px}
+  .mock .bar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-sm);background:var(--surface-panel)}
+  .mock .ic{width:28px;height:28px;border-radius:8px;background:var(--accent-soft);flex:none}
+  .bad .bar{padding-left:28px;text-align:left}
+  /* Мобильная навигация */
+  .phone{width:290px;max-width:100%;height:520px;border-radius:36px;border:1px solid var(--glass-border);background:var(--surface);position:relative;overflow:hidden;margin-inline:auto;
+    box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+  .phone .top{padding:20px 18px 0;display:flex;justify-content:space-between;align-items:center}
+  .phone .content{padding:14px 18px;display:grid;gap:10px}
+  .phone .card{border-radius:var(--r-md);background:var(--glass);border:1px solid var(--glass-border);padding:14px}
+  .bottomnav{position:absolute;inset-inline:10px;bottom:10px;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:22px;background:rgba(4,31,36,.92);border:1px solid var(--glass-border)}
+  .navitem{display:grid;justify-items:center;gap:3px;padding:6px 0;min-height:48px;border-radius:16px;font-size:11px;color:var(--text-subtle);border:0;background:transparent;font-family:var(--font-sans);cursor:pointer}
+  .navitem svg{width:22px;height:22px}
+  .navitem.on{color:var(--accent);background:var(--accent-soft)}
+  /* Шаги */
+  .steps{counter-reset:s;display:grid;gap:12px}
+  .step{display:grid;grid-template-columns:48px 1fr;gap:16px;align-items:start}
+  .step::before{counter-increment:s;content:counter(s);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
+    font-family:var(--font-display);font-size:24px;color:var(--on-accent);background:var(--accent)}
+  .note{border-inline-start:3px solid var(--accent);padding:12px 16px;background:var(--accent-soft);border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:15px}
+  [dir=rtl] .note{border-radius:var(--r-sm) 0 0 var(--r-sm)}
+  /* Появление при прокрутке */
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity var(--t-slow) var(--ease-out),transform var(--t-slow) var(--ease-out)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+    .reveal{opacity:1;transform:none}
+  }
+  @media (max-width:640px){
+    .wrap{padding:32px 16px 72px}
+    .compare{grid-template-columns:1fr}
+    .scale-row{grid-template-columns:76px 1fr}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header>
+    <div class="eyebrow">LexIvrit · дизайн-система · черновик на утверждение</div>
+    <h1 style="margin-top:16px">Вечерний сад, <em style="color:var(--accent)">собранный в систему</em></h1>
+    <p class="lead">Я предлагаю не менять характер сайта: тёмная бирюза, тёплый песок, стекло, лиса и арка остаются. Цель — навести порядок внутри. Будет меньше случайных оттенков и размеров, иврит будет вести себя правильно, а сайт станет удобнее с клавиатуры и на телефоне. Ученики ничего не потеряют: все функции остаются на месте.</p>
+  </header>
+
+  <section class="reveal">
+    <div class="eyebrow">Что я увидела</div>
+    <h2>Сейчас: красиво, но разнобой внутри</h2>
+    <div class="grid g4" style="margin-top:24px">
+      <div class="glass"><div class="num">58</div><p class="muted" style="margin-top:8px">разных размеров шрифта. Нужно 9.</p></div>
+      <div class="glass"><div class="num">263</div><p class="muted" style="margin-top:8px">разных полупрозрачных оттенков. Нужно около 20.</p></div>
+      <div class="glass"><div class="num">76</div><p class="muted" style="margin-top:8px">мест, где при работе с клавиатуры не видно, какой элемент выбран.</p></div>
+      <div class="glass"><div class="num">136</div><p class="muted" style="margin-top:8px">отступов «слева/справа». На иврите они встают не на ту сторону.</p></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="glass">
+        <h3>Оставляем</h3>
+        <ul class="clean keep">
+          <li>Палитру «бирюза + песок + сливки» и стеклянные панели</li>
+          <li>Шрифты: Cormorant для заголовков, Manrope для текста, Noto Sans Hebrew для иврита</li>
+          <li>Иллюстрации: арку, замок, лису. Это лицо студии, а не шаблон</li>
+          <li>Яркий детский режим для детей. Он живёт отдельно, его не трогаем</li>
+        </ul>
+      </div>
+      <div class="glass">
+        <h3>Исправляем</h3>
+        <ul class="clean fix">
+          <li>Три набора цветов сводим в один, где у каждого цвета понятная роль</li>
+          <li>Тёмно-бирюзовый как цвет текста читается плохо (контраст 2.9 при норме 4.5). Оставляем его только для заливок</li>
+          <li>Возвращаем видимую рамку выбора для работы с клавиатуры</li>
+          <li>Направление «влево/вправо» меняем на «к началу/к концу строки», чтобы иврит отражался сам</li>
+          <li>Базовых элементов всего 6, поэтому каждая страница рисует кнопки по-своему. Нужно около 15</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="eyebrow">Цвет</div>
+    <h2>Одна палитра, у каждого цвета своя работа</h2>
+    <p class="lead">Все пары «текст на фоне» проверены по норме доступности (не ниже 4.5). Цифра на карточке показывает, насколько цвет читается на основном фоне.</p>
+    <div class="grid g4" style="margin-top:24px">
+      <div class="sw"><div class="chip" style="background:#041f24">Глубина</div><div class="meta"><b>surface-deep</b>#041f24 · фон страницы</div></div>
+      <div class="sw"><div class="chip" style="background:#062e32">Фон</div><div class="meta"><b>surface</b>#062e32 · основной фон</div></div>
+      <div class="sw"><div class="chip" style="background:#10494b">Панель</div><div class="meta"><b>surface-panel</b>#10494b · карточки</div></div>
+      <div class="sw"><div class="chip" style="background:#287c79">Бирюза</div><div class="meta"><b>teal</b>#287c79 · только заливки</div></div>
+      <div class="sw"><div class="chip" style="background:#fff5e5;color:#142d2c">Текст · 13.5</div><div class="meta"><b>text</b>#fff5e5 · основной текст</div></div>
+      <div class="sw"><div class="chip" style="background:#c5dad4;color:#142d2c">Приглушённый · 9.9</div><div class="meta"><b>text-muted</b>#c5dad4 · описания</div></div>
+      <div class="sw"><div class="chip" style="background:#dfbd91;color:#142d2c">Песок · 8.2</div><div class="meta"><b>accent</b>#dfbd91 · главное действие</div></div>
+      <div class="sw"><div class="chip" style="background:#83c6be;color:#142d2c">Свечение · 7.5</div><div class="meta"><b>link</b>#83c6be · ссылки, «выбрано»</div></div>
+      <div class="sw"><div class="chip" style="background:#9fd6ae;color:#142d2c">Верно · 8.8</div><div class="meta"><b>success</b>#9fd6ae · правильный ответ</div></div>
+      <div class="sw"><div class="chip" style="background:#ecc57e;color:#142d2c">Внимание · 8.9</div><div class="meta"><b>warning</b>#ecc57e · напоминания</div></div>
+      <div class="sw"><div class="chip" style="background:#e6a79c;color:#142d2c">Ошибка · 7.2</div><div class="meta"><b>danger</b>#e6a79c · ошибки (теплее, чем сейчас)</div></div>
+      <div class="sw"><div class="chip" style="background:#f6e6cc;color:#142d2c">Рамка выбора</div><div class="meta"><b>focus</b>#f6e6cc · рамка для клавиатуры</div></div>
+    </div>
+    <p class="note" style="margin-top:16px">«Верно», «Внимание» и «Ошибка» никогда не передаются только цветом. Рядом всегда есть значок или слово, иначе ученики, которые плохо различают цвета, не поймут разницы.</p>
+  </section>
+
+  <section class="reveal">
+    <div class="eyebrow">Шрифты</div>
+    <h2>Девять размеров вместо пятидесяти восьми</h2>
+    <div class="glass" style="margin-top:24px">
+      <div class="scale-row"><span class="tag">Витрина · 64</span><span style="font-family:var(--font-display);font-size:clamp(40px,6vw,64px);line-height:1">LexIvrit</span></div>
+      <div class="scale-row"><span class="tag">Заголовок 1 · 48</span><span style="font-family:var(--font-display);font-size:clamp(34px,5vw,48px);line-height:1.1">Выберите свой маршрут</span></div>
+      <div class="scale-row"><span class="tag">Заголовок 2 · 36</span><span style="font-family:var(--font-display);font-size:clamp(28px,4vw,36px);line-height:1.15">Алфавит: буквы א–ה</span></div>
+      <div class="scale-row"><span class="tag">Заголовок 3 · 28</span><span style="font-family:var(--font-display);font-size:28px;line-height:1.2">План урока</span></div>
+      <div class="scale-row"><span class="tag">Подзаголовок · 22</span><span style="font-size:22px;font-weight:600;line-height:1.3">Упражнение 3 из 8</span></div>
+      <div class="scale-row"><span class="tag">Крупный · 18</span><span style="font-size:18px">Вводный текст раздела и важные пояснения.</span></div>
+      <div class="scale-row"><span class="tag">Основной · 16</span><span>Обычный текст. Его минимум 16 на телефоне, чтобы не приходилось увеличивать.</span></div>
+      <div class="scale-row"><span class="tag">Мелкий · 14</span><span style="font-size:14px" class="muted">Подписи к полям, даты, второстепенное.</span></div>
+      <div class="scale-row"><span class="tag">Метка · 12</span><span style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)">Направления обучения</span></div>
+    </div>
+    <p class="subtle" style="margin-top:12px">Крупные заголовки плавно уменьшаются на телефоне, а мелкий текст остаётся читаемым.</p>
+  </section>
+
+  <section class="reveal">
+    <div class="eyebrow">Иврит и направление письма</div>
+    <h2>Иврит справа налево, без «прыжков»</h2>
+    <div class="grid g2" style="margin-top:24px">
+      <div class="glass">
+        <p class="subtle">Слово урока с огласовками (никуд): крупнее и с увеличенным межстрочным интервалом</p>
+        <p class="he nikud" style="font-size:40px;margin-top:8px">שָׁלוֹם, מָה שְׁלוֹמְךָ?</p>
+        <p class="muted" style="margin-top:4px">Привет, как дела?</p>
+        <hr style="border:0;border-top:1px solid var(--glass-border);margin:16px 0">
+        <p class="subtle">Смешанная строка: русский текст со словом на иврите внутри</p>
+        <p style="margin-top:6px">Слово <span class="he" style="color:var(--accent)">סֵפֶר</span> значит «книга», множественное число — <span class="he" style="color:var(--accent)">סְפָרִים</span>.</p>
+      </div>
+      <div class="glass">
+        <p class="subtle">Одни и те же элементы в русском и в ивритском интерфейсе</p>
+        <div class="compare" style="margin-top:12px">
+          <div class="mock">
+            <div class="bar"><span class="ic"></span><span>Мои уроки</span></div>
+            <div class="row" style="margin-top:12px"><button class="btn btn-primary" style="min-height:40px;padding:0 16px;font-size:14px">Дальше <span class="arr">→</span></button></div>
+          </div>
+          <div class="mock" dir="rtl">
+            <div class="bar he"><span class="ic"></span><span>השיעורים שלי</span></div>
+            <div class="row" style="margin-top:12px"><button class="btn btn-primary he" style="min-height:40px;padding:0 16px;font-size:14px">הבא <span class="arr">→</span></button></div>
+          </div>
+        </div>
+        <p class="note" style="margin-top:16px">Значок, отступ и стрелка сами переходят на другую сторону, потому что заданы как «начало строки», а не как «слева».</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="eyebrow">Элементы</div>
+    <h2>Общий набор деталей для всех страниц</h2>
+    <p class="lead">Попробуйте нажимать Tab на клавиатуре: выбранный элемент обводится светлой рамкой. Сейчас на сайте во многих местах её не видно.</p>
+    <div class="grid g2" style="margin-top:24px">
+      <div class="glass">
+        <p class="subtle">Кнопки: главная, вторая, тихая, недоступная</p>
+        <div class="row" style="margin-top:12px">
+          <button class="btn btn-primary">Записаться <span class="arr">→</span></button>
+          <button class="btn btn-secondary">Подробнее</button>
+          <button class="btn btn-ghost">Отмена</button>
+          <button class="btn btn-secondary" disabled>Недоступно</button>
+        </div>
+        <p class="subtle" style="margin-top:20px">Метки</p>
+        <div class="row" style="margin-top:8px">
+          <span class="badge">Уровень Алеф</span>
+          <span class="badge ok">✓ Сдано</span>
+          <span class="badge warn">● На проверке</span>
+          <span class="badge no">✕ Не сдано</span>
+        </div>
+        <p class="subtle" style="margin-top:20px">Вкладки и переключатель</p>
+        <div class="row" style="margin-top:8px">
+          <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true">Слова урока</button><button class="tab" role="tab" aria-selected="false">Мои слова</button></div>
+          <button class="toggle" role="switch" aria-checked="true" aria-label="Показывать огласовки"></button><span class="muted" style="font-size:14px">Огласовки</span>
+        </div>
+        <p class="subtle" style="margin-top:20px">Прогресс курса · 64%</p>
+        <div class="progress" style="margin-top:8px" role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      </div>
+      <div class="glass">
+        <div class="field"><label for="e1">Email</label><input id="e1" placeholder="ваш@email.com"><span class="help">Подсказка стоит под полем, а не внутри него</span></div>
+        <div class="field err" style="margin-top:16px"><label for="e2">Пароль</label><input id="e2" type="password" value="12345" aria-invalid="true" aria-describedby="e2h"><span class="help" id="e2h">✕ Пароль слишком короткий: нужно хотя бы 8 знаков</span></div>
+        <p class="subtle" style="margin-top:20px">Ответ в упражнении: нажмите на вариант</p>
+        <div class="grid" style="margin-top:8px">
+          <div class="answer" tabindex="0" data-ok="1"><span class="he" style="font-size:20px">סֵפֶר</span><span class="subtle">книга</span></div>
+          <div class="answer" tabindex="0"><span class="he" style="font-size:20px">סַפָּר</span><span class="subtle">парикмахер</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="eyebrow">Движение</div>
+    <h2>Спокойная анимация, которая подсказывает, а не отвлекает</h2>
+    <div class="grid g3" style="margin-top:24px">
+      <div class="glass"><h3>Быстро · 0.15 с</h3><p class="muted" style="margin-top:8px">Отклик на нажатие: кнопка чуть «проседает», и сразу понятно, что клик принят.</p></div>
+      <div class="glass"><h3>Обычно · 0.24 с</h3><p class="muted" style="margin-top:8px">Наведение, переключатели, вкладки, раскрытие меню.</p></div>
+      <div class="glass"><h3>Плавно · 0.42 с</h3><p class="muted" style="margin-top:8px">Блоки мягко проявляются при прокрутке. Окна закрываются быстрее, чем открываются.</p></div>
+    </div>
+    <ul class="clean" style="margin-top:16px">
+      <li>Правильный ответ мягко светится, на неправильный вариант лёгкое покачивание. Никаких резких вспышек</li>
+      <li>Двигаются только положение и прозрачность, поэтому анимация не тормозит на слабых телефонах</li>
+      <li>Если в настройках телефона включено «уменьшить движение», анимация отключается полностью</li>
+    </ul>
+  </section>
+
+  <section class="reveal">
+    <div class="eyebrow">Телефон</div>
+    <h2>Кабинет на телефоне: всё главное под большим пальцем</h2>
+    <div class="grid g2" style="margin-top:24px;align-items:center">
+      <div class="phone" aria-label="Пример кабинета ученика на телефоне">
+        <div class="top"><span style="font-family:var(--font-display);font-size:22px">LexIvrit</span><span class="badge">Алеф</span></div>
+        <div class="content">
+          <div class="card"><p class="subtle">Следующий урок</p><p style="font-family:var(--font-display);font-size:22px;margin-top:4px">Буквы ו–ט</p><p class="subtle" style="margin-top:2px">Сегодня, 18:00</p></div>
+          <div class="card"><p class="subtle">Домашнее задание</p><p style="margin-top:4px;font-weight:600">2 упражнения осталось</p><div class="progress" style="margin-top:10px"><i></i></div></div>
+          <div class="card"><p class="subtle">Слово дня</p><p class="he nikud" style="font-size:26px">בַּיִת</p></div>
+        </div>
+        <nav class="bottomnav" aria-label="Главное меню">
+          <button class="navitem on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Главная</button>
+          <button class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"/><path d="M18 8h2v12"/></svg>Уроки</button>
+          <button class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.8 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Практика</button>
+          <button class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Календарь</button>
+          <button class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Ещё</button>
+        </nav>
+      </div>
+      <div>
+        <ul class="clean">
+          <li>Внизу не больше 5 пунктов, у каждого есть и значок, и подпись</li>
+          <li>Всё, что не поместилось, собрано в пункте «Ещё»: материалы, сообщения, настройки</li>
+          <li>Каждая кнопка не меньше 44×44, чтобы попадать пальцем с первого раза</li>
+          <li>Нижняя панель не перекрывает «полоску» на iPhone и последнюю кнопку страницы</li>
+          <li>В кабинетах ученика и преподавателя меню устроено одинаково, только пункты разные</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="eyebrow">Как будем внедрять</div>
+    <h2>По шагам, без поломок</h2>
+    <p class="lead">Каждый шаг я сначала показываю на тестовом сайте (staging) и только после вашего «да» выкладываю на основной.</p>
+    <div class="steps" style="margin-top:24px">
+      <div class="step"><div class="glass"><h3>Фундамент</h3><p class="muted" style="margin-top:6px">Одна палитра, шкала размеров, радиусы, скорости анимации — всё в одном месте. Внешне почти ничего не меняется, это подготовка.</p></div></div>
+      <div class="step"><div class="glass"><h3>Базовые элементы</h3><p class="muted" style="margin-top:6px">Кнопки, поля, метки, вкладки, окна и уведомления в одном стиле. Возвращаем рамку выбора для клавиатуры.</p></div></div>
+      <div class="step"><div class="glass"><h3>Иврит и телефон</h3><p class="muted" style="margin-top:6px">Переводим отступы на «начало/конец строки» и выравниваем нижнее меню на телефоне.</p></div></div>
+      <div class="step"><div class="glass"><h3>Страницы по очереди</h3><p class="muted" style="margin-top:6px">Главная и вход, потом кабинет ученика, урок и упражнения, потом кабинет преподавателя.</p></div></div>
+    </div>
+  </section>
+
+  <footer style="margin-top:72px" class="subtle">
+    <span class="he">סטודיו לעברית</span> · LexIvrit · черновик концепции. Эта страница сама собрана на предлагаемых цветах, шрифтах и элементах.
+  </footer>
+</main>
+<script>
+  // Проявление блоков при прокрутке
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  // Вкладки
+  document.querySelectorAll('.tabs').forEach(t => t.addEventListener('click', ev => {
+    const b = ev.target.closest('.tab'); if (!b) return;
+    t.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === b));
+  }));
+  // Переключатель
+  document.querySelectorAll('.toggle').forEach(t => t.addEventListener('click', () => t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true')));
+  // Ответы в упражнении
+  document.querySelectorAll('.answer').forEach(a => {
+    const pick = () => { a.classList.remove('right','wrong'); void a.offsetWidth; a.classList.add(a.dataset.ok ? 'right' : 'wrong'); };
+    a.addEventListener('click', pick);
+    a.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+  });
+  // Нижнее меню
+  document.querySelectorAll('.bottomnav').forEach(n => n.addEventListener('click', ev => {
+    const b = ev.target.closest('.navitem'); if (!b) return;
+    n.querySelectorAll('.navitem').forEach(x => { x.classList.toggle('on', x === b); x.toggleAttribute('aria-current', x === b); });
+  }));
+</script>
+</body>
+</html>

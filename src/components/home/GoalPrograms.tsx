@@ -80,7 +80,7 @@ export function GoalPrograms() {
 
       <div id={`${base}-panel`} role="tabpanel" aria-labelledby={`${base}-tab-${g.key}`} className="relative mt-5 overflow-hidden rounded-[22px] border border-[rgba(229,195,138,0.28)] bg-[linear-gradient(160deg,rgba(27,72,64,0.85),rgba(12,42,38,0.9))] p-5 shadow-[0_24px_60px_rgba(5,18,14,0.35)] sm:mt-6 sm:p-8">
         <span aria-hidden="true" className="pointer-events-none absolute -end-16 -top-16 h-56 w-56 rounded-full bg-[radial-gradient(closest-side,rgba(229,195,138,0.2),transparent)]" />
-        <p className="text-[12px] font-semibold uppercase tracking-[0.28em] text-[#E5C38A]">Пример программы</p>
+        <p className="text-label font-semibold uppercase tracking-[0.28em] text-[#E5C38A]">Пример программы</p>
         <p className="relative mt-2 font-display text-[24px] leading-snug text-lx-text sm:text-[30px]">Цель: {g.goal.charAt(0).toLowerCase() + g.goal.slice(1)}</p>
         {/* The plan as a path: stations joined by a dotted golden line, ending at the goal */}
         <ol className="relative mt-5 sm:mt-6">
@@ -89,7 +89,7 @@ export function GoalPrograms() {
               {i < g.items.length - 1 && (
                 <span aria-hidden="true" className="absolute bottom-0 start-[15px] top-8 border-s border-dashed border-[rgba(229,195,138,0.5)]" />
               )}
-              <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[rgba(229,195,138,0.7)] bg-[#123a35] font-display text-[16px] text-[#E5C38A] shadow-[0_0_14px_rgba(229,195,138,0.18)]">{i + 1}</span>
+              <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[rgba(229,195,138,0.7)] bg-[#123a35] font-display text-body text-[#E5C38A] shadow-[0_0_14px_rgba(229,195,138,0.18)]">{i + 1}</span>
               <span className="pt-1 leading-6">{it}</span>
             </li>
           ))}

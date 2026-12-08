@@ -32,9 +32,9 @@ export function YaelReview({ title, content, answers, estimate, essayText, essay
         </div>
         <ul className="grid gap-2">
           {score.sections.map((s, i) => (
-            <li key={i} className="rounded-[16px] border border-[rgba(246,230,204,0.14)] bg-[rgba(4,31,36,0.45)] px-4 py-3">
+            <li key={i} className="rounded-card border border-lx-cream/14 bg-lx-deep/45 px-4 py-3">
               <div className="flex justify-between text-sm"><span className="text-ink">Раздел {i + 1}</span><span className="font-semibold text-ink">{s.correct} / {s.total}</span></div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[rgba(4,31,36,0.6)] shadow-[inset_0_0_0_1px_rgba(246,230,204,0.15)]"><div className="h-full rounded-full bg-lx-glow" style={{ width: `${s.total ? (s.correct / s.total) * 100 : 0}%` }} /></div>
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-lx-deep/60 shadow-[inset_0_0_0_1px_rgba(246,230,204,0.15)]"><div className="h-full rounded-full bg-lx-glow" style={{ width: `${s.total ? (s.correct / s.total) * 100 : 0}%` }} /></div>
             </li>
           ))}
         </ul>
@@ -44,10 +44,10 @@ export function YaelReview({ title, content, answers, estimate, essayText, essay
         <h2 className="text-[24px] font-normal text-lx-text">Сочинение</h2>
         <p className="mt-1 font-hebrew text-[17px] text-ink-2" dir="rtl">{content.essay.topic}</p>
         {essayText
-          ? <p className="mt-3 whitespace-pre-wrap rounded-[14px] border border-[rgba(246,230,204,0.14)] bg-[rgba(4,31,36,0.45)] px-4 py-3 font-hebrew text-[18px] leading-relaxed text-ink" dir="rtl">{essayText}</p>
+          ? <p className="mt-3 whitespace-pre-wrap rounded-[14px] border border-lx-cream/14 bg-lx-deep/45 px-4 py-3 font-hebrew text-lead leading-relaxed text-ink" dir="rtl">{essayText}</p>
           : <p className="mt-3 text-sm text-ink-2">Сочинение не написано.</p>}
         {essayText && (reviewed
-          ? <div className="mt-3 rounded-[14px] border border-[rgba(131,198,190,0.45)] bg-[rgba(40,124,121,0.3)] px-4 py-3">
+          ? <div className="mt-3 rounded-[14px] border border-lx-glow/45 bg-lx-teal/30 px-4 py-3">
               <p className="text-sm font-semibold text-lx-text">Оценка преподавателя: {essayScore} / 10</p>
               {essayFeedback && <p className="mt-1 whitespace-pre-wrap text-sm text-lx-cream">{essayFeedback}</p>}
             </div>
@@ -65,20 +65,20 @@ export function YaelReview({ title, content, answers, estimate, essayText, essay
               return (
                 <li key={q.id}>
                   {newPassage && (
-                    <details className="mb-3 rounded-[16px] border border-[rgba(246,230,204,0.14)] bg-[rgba(4,31,36,0.45)] px-4 py-3">
+                    <details className="mb-3 rounded-card border border-lx-cream/14 bg-lx-deep/45 px-4 py-3">
                       <summary className="cursor-pointer text-sm font-medium text-ink">Текст {(q.passage ?? 0) + 1} — показать</summary>
                       <YaelPassage text={sec.passages[q.passage!]} className="mt-2 text-[17px] leading-[1.9]" />
                     </details>
                   )}
-                  <div className={cn("rounded-[16px] border-2 px-4 py-3", ok ? "border-[rgba(131,198,190,0.45)] bg-[rgba(40,124,121,0.12)]" : "border-[rgba(216,148,137,0.5)] bg-[rgba(216,148,137,0.07)]")}>
+                  <div className={cn("rounded-card border-2 px-4 py-3", ok ? "border-lx-glow/45 bg-lx-teal/12" : "border-lx-coral/50 bg-lx-coral/7")}>
                     <p className="text-xs text-ink-2">
                       {qi + 1}. {TYPE_LABEL[q.type].ru} · {ok ? "верно" : chosen === undefined ? "без ответа" : "ошибка"}
                     </p>
-                    <p className="mt-1 font-hebrew text-[18px] leading-relaxed text-ink" dir="rtl">{q.stem.split(BLANK).join(" ____ ")}</p>
+                    <p className="mt-1 font-hebrew text-lead leading-relaxed text-ink" dir="rtl">{q.stem.split(BLANK).join(" ____ ")}</p>
                     <ul className="mt-2 space-y-1" dir="rtl">
                       {q.options.map((o, k) => (
-                        <li key={k} className={cn("rounded-[10px] px-3 py-1.5 font-hebrew text-[16px]",
-                          k === q.answer ? "border border-[rgba(131,198,190,0.55)] bg-[rgba(40,124,121,0.35)] text-lx-text" : k === chosen ? "border border-[rgba(216,148,137,0.55)] bg-[rgba(216,148,137,0.14)] text-lx-coral line-through" : "text-ink-2")}>
+                        <li key={k} className={cn("rounded-chip px-3 py-1.5 font-hebrew text-body",
+                          k === q.answer ? "border border-lx-glow/55 bg-lx-teal/35 text-lx-text" : k === chosen ? "border border-lx-coral/55 bg-lx-coral/14 text-lx-coral line-through" : "text-ink-2")}>
                           {MARKS[k]} {o}
                         </li>
                       ))}

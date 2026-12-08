@@ -153,7 +153,7 @@ export function ShowDiagnostic({ levels: raw }: { levels: ShowLevel[] }) {
           <p className="text-xs text-ink-2">
             {finalLevel ? "Диагностика завершена" : `Уровень: ${level?.label ?? ""}${question && !between ? ` · ${DIAG_SECTIONS.find((s) => s.key === section)?.label} · задание ${qIdx + 1} из ${level.questions.length}` : ""}`}
           </p>
-          <h1 className="text-[22px] font-normal leading-tight tracking-[-0.03em] text-ink">Диагностика уровня иврита</h1>
+          <h1 className="text-title font-normal leading-tight tracking-[-0.03em] text-ink">Диагностика уровня иврита</h1>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="hidden text-xs text-ink-3 lg:inline">Размер текста</span>

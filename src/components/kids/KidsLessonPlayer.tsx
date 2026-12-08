@@ -94,20 +94,20 @@ export function KidsLessonPlayer({ lesson, game, preview = false, backHref = "/s
       <div className="flex min-h-[calc(100dvh-7rem)] flex-col items-center justify-center px-5 py-10 text-center">
         <span className="kids-bounce text-[110px] leading-none" aria-hidden="true">{lesson.emoji}</span>
         <h1 className="mt-6 text-[34px] font-semibold tracking-[-0.03em] text-ink">{lesson.title}</h1>
-        <p className="mt-1 text-[16px] text-ink-2">{parts.length} {parts.length === 1 ? "часть" : "части"} с разминками · около 45–60 минут</p>
+        <p className="mt-1 text-body text-ink-2">{parts.length} {parts.length === 1 ? "часть" : "части"} с разминками · около 45–60 минут</p>
         {saved ? (
           <div className="mt-8 flex flex-col items-center gap-3">
             <button type="button" onClick={() => begin(saved.part, saved.mistakes)}
-              className="ds-press inline-flex h-16 items-center gap-3 rounded-full lx-btn-sand px-10 text-[22px] font-semibold shadow-lg">
+              className="ds-press inline-flex h-16 items-center gap-3 rounded-full lx-btn-sand px-10 text-title font-semibold shadow-lg">
               Продолжить: часть {saved.part + 1} ▶
             </button>
-            <button type="button" onClick={() => { writeResume(lesson.id, null); begin(0, 0) }} className="text-[16px] font-medium text-ink-2 underline underline-offset-2">
+            <button type="button" onClick={() => { writeResume(lesson.id, null); begin(0, 0) }} className="text-body font-medium text-ink-2 underline underline-offset-2">
               Начать сначала
             </button>
           </div>
         ) : (
           <button type="button" onClick={() => begin(0, 0)}
-            className="ds-press mt-8 inline-flex h-16 items-center gap-3 rounded-full lx-btn-sand px-10 text-[22px] font-semibold shadow-lg">
+            className="ds-press mt-8 inline-flex h-16 items-center gap-3 rounded-full lx-btn-sand px-10 text-title font-semibold shadow-lg">
             Играть ▶
           </button>
         )}
@@ -141,10 +141,10 @@ export function KidsLessonPlayer({ lesson, game, preview = false, backHref = "/s
         </div>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <button type="button" onClick={() => router.refresh()}
-            className="ds-press inline-flex h-14 items-center rounded-full bg-sky-500 px-8 text-[18px] font-semibold text-white hover:bg-sky-600">
+            className="ds-press inline-flex h-14 items-center rounded-full bg-sky-500 px-8 text-lead font-semibold text-white hover:bg-sky-600">
             🔁 Ещё раз
           </button>
-          <Link href={backHref} className="ds-press inline-flex h-14 items-center rounded-full bg-amber-400 px-8 text-[18px] font-semibold text-ink hover:bg-amber-500">
+          <Link href={backHref} className="ds-press inline-flex h-14 items-center rounded-full bg-amber-400 px-8 text-lead font-semibold text-ink hover:bg-amber-500">
             🗺️ К урокам
           </Link>
         </div>
@@ -223,7 +223,7 @@ function Meet({ step, onNext }: { step: Extract<KidsStep, { kind: "meet" }>; onN
       </div>
       <Translit text={w.translit} className="mt-1 text-[20px]" />
       <p className="mt-1 text-[24px] text-ink">{w.ru}</p>
-      <button type="button" onClick={onNext} className="ds-press mt-8 inline-flex h-16 items-center rounded-full lx-btn-sand px-12 text-[22px] font-semibold shadow-lg">
+      <button type="button" onClick={onNext} className="ds-press mt-8 inline-flex h-16 items-center rounded-full lx-btn-sand px-12 text-title font-semibold shadow-lg">
         Дальше ▶
       </button>
     </div>
@@ -254,7 +254,7 @@ function PickPicture({ word, options, onRight, onWrong }: { word: KidsWord; opti
     <div className="flex w-full flex-col items-center">
       <Prompt>Найди картинку!</Prompt>
       <div className="flex flex-col items-center">
-        <HebrewWord word={word} className="text-[48px]" />
+        <HebrewWord word={word} className="text-h1" />
         <YoungTranslit text={word.translit} className="text-[20px]" />
       </div>
       <div className="mt-8 grid w-full max-w-xl grid-cols-3 gap-3 sm:gap-5">
@@ -265,7 +265,7 @@ function PickPicture({ word, options, onRight, onWrong }: { word: KidsWord; opti
             onClick={() => choose(o.he, o.he === word.he)}
             aria-label={o.ru}
             className={cn(
-              "ds-press flex aspect-square items-center justify-center rounded-[32px] border-4 text-[64px] shadow-sm transition-colors sm:text-[80px]",
+              "ds-press flex aspect-square items-center justify-center rounded-[32px] border-4 text-display shadow-sm transition-colors sm:text-[80px]",
               right === o.he ? "border-emerald-500 bg-emerald-100" : wrong.includes(o.he) ? "kids-shake border-rose-300 bg-rose-50 opacity-50" : cn("border-transparent", TILE_COLORS[i % TILE_COLORS.length]),
             )}
           >
@@ -290,13 +290,13 @@ function PickWord({ word, options, onRight, onWrong }: { word: KidsWord; options
               type="button"
               onClick={() => choose(o.he, o.he === word.he)}
               className={cn(
-                "ds-press flex h-16 flex-1 items-center justify-center rounded-[24px] border-4 bg-white shadow-sm",
+                "ds-press flex h-16 flex-1 items-center justify-center rounded-panel border-4 bg-white shadow-sm",
                 right === o.he ? "border-emerald-500 bg-emerald-50" : wrong.includes(o.he) ? "kids-shake border-rose-300 opacity-50" : "border-transparent",
               )}
             >
               <span className="flex flex-col items-center leading-tight">
                 <HebrewWord word={o} className="text-[34px]" />
-                <YoungTranslit text={o.translit} className="text-[14px]" />
+                <YoungTranslit text={o.translit} className="text-small" />
               </span>
             </button>
           </div>
@@ -357,7 +357,7 @@ function Pairs({ words, onDone, onWrong }: { words: KidsWord[]; onDone: () => vo
               )}
             >
               {shown
-                ? c.face === "picture" ? <span className="text-[44px] sm:text-[56px]">{c.word.emoji}</span> : <HebrewWord word={c.word} className="text-[22px] sm:text-[30px]" />
+                ? c.face === "picture" ? <span className="text-[44px] sm:text-[56px]">{c.word.emoji}</span> : <HebrewWord word={c.word} className="text-title sm:text-[30px]" />
                 : <span className="text-[30px] text-white">?</span>}
             </button>
           )
@@ -409,7 +409,7 @@ function Confetti() {
       {Array.from({ length: 18 }, (_, i) => (
         <span
           key={i}
-          className="kids-confetti absolute top-[-40px] text-[28px]"
+          className="kids-confetti absolute top-[-40px] text-h3"
           style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 6) * 0.25}s` }}
         >
           {bits[i % bits.length]}
@@ -444,7 +444,7 @@ function MeetLetter({ step, onNext }: { step: Extract<KidsLetterStep, { kind: "m
         <Glyph letter={l.letter} className="text-[130px]" />
       </div>
       <div className="mt-5 flex items-center gap-3">
-        <span className="text-[36px] font-semibold text-ink">{l.name}</span>
+        <span className="text-h2 font-semibold text-ink">{l.name}</span>
       </div>
       <p className="mt-1 text-[17px] text-ink-2">звук: {l.sound}</p>
       <div className="mt-5 flex items-center gap-4 rounded-[28px] bg-white/80 px-5 py-3 shadow-sm">
@@ -454,7 +454,7 @@ function MeetLetter({ step, onNext }: { step: Extract<KidsLetterStep, { kind: "m
           <p className="text-[15px] text-ink-2">{l.word.translit} — {l.word.ru}</p>
         </div>
       </div>
-      <button type="button" onClick={onNext} className="ds-press mt-7 inline-flex h-16 items-center rounded-full lx-btn-sand px-12 text-[22px] font-semibold shadow-lg">
+      <button type="button" onClick={onNext} className="ds-press mt-7 inline-flex h-16 items-center rounded-full lx-btn-sand px-12 text-title font-semibold shadow-lg">
         Дальше ▶
       </button>
     </div>
@@ -510,7 +510,7 @@ function NameLetter({ letter, options, onRight, onWrong }: { letter: KidsLetter;
               type="button"
               onClick={() => choose(o.letter, o.letter === letter.letter)}
               className={cn(
-                "ds-press flex h-16 flex-1 items-center justify-center rounded-[24px] border-4 bg-white text-[28px] font-semibold text-ink shadow-sm",
+                "ds-press flex h-16 flex-1 items-center justify-center rounded-panel border-4 bg-white text-h3 font-semibold text-ink shadow-sm",
                 right === o.letter ? "border-emerald-500 bg-emerald-50" : wrong.includes(o.letter) ? "kids-shake border-rose-300 opacity-50" : "border-transparent",
               )}
             >
@@ -588,7 +588,7 @@ function LetterPairs({ letters, onDone, onWrong }: { letters: KidsLetter[]; onDo
               )}
             >
               {shown
-                ? c.face === "letter" ? <Glyph letter={c.l.letter} className="text-[52px] sm:text-[64px]" /> : <span className="text-[44px] sm:text-[56px]">{c.l.word.emoji}</span>
+                ? c.face === "letter" ? <Glyph letter={c.l.letter} className="text-[52px] sm:text-display" /> : <span className="text-[44px] sm:text-[56px]">{c.l.word.emoji}</span>
                 : <span className="text-[30px] text-white">?</span>}
             </button>
           )
@@ -621,7 +621,7 @@ function LetterBalloons({ letter, options, onRight, onWrong }: { letter: KidsLet
             )}
             style={{ animationDelay: `${i * 0.35}s` }}
           >
-            <Glyph letter={o.letter} className="text-[48px] sm:text-[56px]" />
+            <Glyph letter={o.letter} className="text-h1 sm:text-[56px]" />
             <span className="absolute -bottom-5 left-1/2 h-5 w-px bg-ink-3" aria-hidden="true" />
           </button>
         ))}
@@ -675,11 +675,11 @@ function SayIt({ word, onNext }: { word: KidsWord; onNext: () => void }) {
       <Prompt>Скажи вслух! 🎤</Prompt>
       <div className="kids-pop flex h-40 w-40 items-center justify-center rounded-[36px] bg-rose-100 text-[96px] shadow-sm">{word.emoji}</div>
       <div className="mt-5 flex items-center gap-4">
-        <HebrewWord word={word} className="text-[48px]" />
+        <HebrewWord word={word} className="text-h1" />
       </div>
-      <Translit text={word.translit} className="mt-1 text-[22px]" />
+      <Translit text={word.translit} className="mt-1 text-title" />
       <button type="button" onClick={() => { chime(true); onNext() }}
-        className="ds-press mt-8 inline-flex h-16 items-center rounded-full lx-btn-sand px-10 text-[22px] font-semibold shadow-lg">
+        className="ds-press mt-8 inline-flex h-16 items-center rounded-full lx-btn-sand px-10 text-title font-semibold shadow-lg">
         Сказал(а)! ✓
       </button>
     </div>
@@ -734,7 +734,7 @@ function Trace({ letter, onNext }: { letter: KidsLetter; onNext: () => void }) {
       </div>
       <div className="mt-6 flex gap-3">
         <button type="button" onClick={() => canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height)}
-          className="ds-press inline-flex h-14 items-center rounded-full bg-white px-6 text-[18px] font-semibold text-ink shadow-sm">
+          className="ds-press inline-flex h-14 items-center rounded-full bg-white px-6 text-lead font-semibold text-ink shadow-sm">
           🧽 Стереть
         </button>
         <button type="button" onClick={() => { chime(true); onNext() }}
@@ -755,10 +755,10 @@ function LetterTrueFalse({ letter, shown, onRight, onWrong }: { letter: KidsLett
       <div className="flex items-center gap-4">
         <span className="kids-pop flex h-28 w-28 items-center justify-center rounded-[30px] bg-amber-100 text-[70px] shadow-sm" aria-hidden="true">{shown.word.emoji}</span>
         <div className="flex flex-col items-center gap-2">
-          <span className="font-hebrew text-[36px] font-semibold text-ink" dir="rtl">{shown.word.he}</span>
+          <span className="font-hebrew text-h2 font-semibold text-ink" dir="rtl">{shown.word.he}</span>
         </div>
       </div>
-      <p className="mt-5 text-[22px] text-ink">начинается с буквы</p>
+      <p className="mt-5 text-title text-ink">начинается с буквы</p>
       <Glyph letter={letter.letter} className="mt-2 text-[90px]" />
       <YesNo right={right} wrong={wrong} onPick={(yes) => choose(yes ? "yes" : "no", yes === isTrue)} />
     </div>
@@ -782,34 +782,34 @@ function BreakScreen({ brk, partDone, partsTotal, onContinue }: { brk: KidsBreak
 
   return (
     <div className="flex min-h-[calc(100dvh-7rem)] flex-col items-center justify-center px-5 py-10 text-center">
-      <p className="text-[28px] font-semibold text-ink">Часть {partDone} из {partsTotal} пройдена! 🎉</p>
+      <p className="text-h3 font-semibold text-ink">Часть {partDone} из {partsTotal} пройдена! 🎉</p>
       <p className="mt-1 text-[20px] text-ink-2">А теперь — разминка!</p>
 
       {brk.kind === "count" && (
         <>
-          <p className="mt-6 text-[22px] font-semibold text-ink">Прыгаем и считаем на иврите! 🤸</p>
+          <p className="mt-6 text-title font-semibold text-ink">Прыгаем и считаем на иврите! 🤸</p>
           <div className="mt-4 flex h-44 w-44 items-center justify-center rounded-full bg-amber-200 shadow-inner">
             {running
-              ? <span key={tick} className="kids-pop flex flex-col items-center"><span className="text-[64px] font-semibold leading-none text-ink">{tick + 1}</span><span className="font-hebrew text-[28px] text-ink" dir="rtl">{COUNT_HE[tick]}</span></span>
-              : <span className="text-[64px]" aria-hidden="true">🤸</span>}
+              ? <span key={tick} className="kids-pop flex flex-col items-center"><span className="text-display font-semibold leading-none text-ink">{tick + 1}</span><span className="font-hebrew text-h3 text-ink" dir="rtl">{COUNT_HE[tick]}</span></span>
+              : <span className="text-display" aria-hidden="true">🤸</span>}
           </div>
         </>
       )}
 
       {brk.kind === "air-draw" && (
         <>
-          <p className="mt-6 text-[22px] font-semibold text-ink">Нарисуй букву в воздухе большим пальцем! ✍️</p>
+          <p className="mt-6 text-title font-semibold text-ink">Нарисуй букву в воздухе большим пальцем! ✍️</p>
           <div className="mt-4 flex h-44 w-44 items-center justify-center rounded-full bg-sky-200 shadow-inner">
             {running
               ? <Glyph key={tick} letter={brk.letters[tick]} className="kids-pop text-[110px]" />
-              : <span className="text-[64px]" aria-hidden="true">✍️</span>}
+              : <span className="text-display" aria-hidden="true">✍️</span>}
           </div>
         </>
       )}
 
       {brk.kind === "find-home" && (
         <>
-          <p className="mt-6 max-w-md text-[22px] font-semibold text-ink">Найди дома что-нибудь из урока, принеси и назови на иврите! 🏃</p>
+          <p className="mt-6 max-w-md text-title font-semibold text-ink">Найди дома что-нибудь из урока, принеси и назови на иврите! 🏃</p>
           <div className="mt-4 flex max-w-md flex-wrap justify-center gap-2 text-[40px]">
             {brk.emojis.map((e, i) => <span key={i} className="kids-float" style={{ animationDelay: `${i * 0.2}s` }}>{e}</span>)}
           </div>
@@ -864,7 +864,7 @@ function SyllablesMeet({ letter, syllables, onNext }: { letter: KidsLetter; syll
           </div>
         ))}
       </div>
-      <button type="button" onClick={onNext} className="ds-press mt-8 inline-flex h-16 items-center rounded-full lx-btn-sand px-12 text-[22px] font-semibold shadow-lg">
+      <button type="button" onClick={onNext} className="ds-press mt-8 inline-flex h-16 items-center rounded-full lx-btn-sand px-12 text-title font-semibold shadow-lg">
         Дальше ▶
       </button>
     </div>
@@ -886,7 +886,7 @@ function ReadSyllable({ syllable, options, onRight, onWrong }: { syllable: KidsS
             type="button"
             onClick={() => { choose(o.he, o.he === syllable.he) }}
             className={cn(
-              "ds-press flex h-20 items-center justify-center rounded-[24px] border-4 bg-white text-[30px] font-semibold text-ink shadow-sm",
+              "ds-press flex h-20 items-center justify-center rounded-panel border-4 bg-white text-[30px] font-semibold text-ink shadow-sm",
               right === o.he ? "border-emerald-500 bg-emerald-50" : wrong.includes(o.he) ? "kids-shake border-rose-300 opacity-50" : "border-transparent",
             )}
           >
@@ -931,7 +931,7 @@ function ReadWord({ word, options, onRight, onWrong }: { word: KidsWord; options
       <div className="kids-pop rounded-[30px] bg-white px-8 py-4 shadow-sm">
         <HebrewWord word={word} className="text-[56px]" />
       </div>
-      {right && <p className="mt-2 text-[18px] text-ink-2">{word.translit} — {word.ru}</p>}
+      {right && <p className="mt-2 text-lead text-ink-2">{word.translit} — {word.ru}</p>}
       <div className="mt-8 grid w-full max-w-xl grid-cols-3 gap-3 sm:gap-5">
         {options.map((o, i) => (
           <button
@@ -940,7 +940,7 @@ function ReadWord({ word, options, onRight, onWrong }: { word: KidsWord; options
             onClick={() => { choose(o.he, o.he === word.he) }}
             aria-label={o.ru}
             className={cn(
-              "ds-press flex aspect-square items-center justify-center rounded-[32px] border-4 text-[64px] shadow-sm sm:text-[80px]",
+              "ds-press flex aspect-square items-center justify-center rounded-[32px] border-4 text-display shadow-sm sm:text-[80px]",
               right === o.he ? "border-emerald-500 bg-emerald-100" : wrong.includes(o.he) ? "kids-shake border-rose-300 bg-rose-50 opacity-50" : cn("border-transparent", TILE_COLORS[(i + 1) % TILE_COLORS.length]),
             )}
           >
@@ -988,7 +988,7 @@ function BuildPhrase({ phrase, onRight, onWrong }: { phrase: KidsWord; onRight: 
     <div className="flex w-full flex-col items-center text-center">
       <Prompt>Собери фразу!</Prompt>
       <div className="flex items-center gap-3">
-        <span className="text-[48px] leading-none" aria-hidden="true">{phrase.emoji}</span>
+        <span className="text-h1 leading-none" aria-hidden="true">{phrase.emoji}</span>
         <p className="text-[24px] font-semibold text-ink">«{phrase.ru}»</p>
       </div>
 
@@ -999,7 +999,7 @@ function BuildPhrase({ phrase, onRight, onWrong }: { phrase: KidsWord; onRight: 
           state === "right" ? "border-emerald-400 bg-emerald-50" : state === "wrong" ? "kids-shake border-rose-300 bg-rose-50" : "border-sky-300 bg-white/70",
         )}
       >
-        {placed.length === 0 && <span className="text-[16px] text-ink-3" dir="ltr">Нажимай на слова по порядку — справа налево</span>}
+        {placed.length === 0 && <span className="text-body text-ink-3" dir="ltr">Нажимай на слова по порядку — справа налево</span>}
         {placed.map((id) => (
           <span key={id} className="kids-pop rounded-[18px] bg-white px-4 py-2 shadow-sm">
             <span className="font-hebrew text-[32px] font-semibold text-ink">{cards.find((c) => c.id === id)!.text}</span>
@@ -1026,7 +1026,7 @@ function BuildPhrase({ phrase, onRight, onWrong }: { phrase: KidsWord; onRight: 
         ))}
       </div>
       {placed.length > 0 && state === "build" && (
-        <button type="button" onClick={() => setPlaced([])} className="mt-5 text-[16px] font-medium text-ink-2 underline underline-offset-2">
+        <button type="button" onClick={() => setPlaced([])} className="mt-5 text-body font-medium text-ink-2 underline underline-offset-2">
           Начать заново
         </button>
       )}

@@ -67,7 +67,7 @@ export function CourseAiWizard() {
         <section className="rounded-[20px] border border-line p-5">
           <p className="text-sm font-medium text-ink">План курса — проверьте и поправьте</p>
           <div className="mt-3 grid gap-2">
-            <input value={plan.title} onChange={(e) => setPlan({ ...plan, title: e.target.value })} placeholder="Название курса" className={cn(field, "text-[16px] font-medium")} />
+            <input value={plan.title} onChange={(e) => setPlan({ ...plan, title: e.target.value })} placeholder="Название курса" className={cn(field, "text-body font-medium")} />
             <textarea value={plan.description} onChange={(e) => setPlan({ ...plan, description: e.target.value })} rows={2} placeholder="Описание для ученика" className={field} />
           </div>
           <ol className="mt-4 space-y-2">

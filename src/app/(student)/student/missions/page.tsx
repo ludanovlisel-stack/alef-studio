@@ -35,7 +35,7 @@ export default async function MissionsMapPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-sky-700">Уровень {lvl.level}</p>
             <h1 className="font-display text-[30px] leading-tight text-lx-text">{lvl.name}</h1>
           </div>
-          <p className="text-[22px] font-semibold text-sky-700">{totalXp} XP</p>
+          <p className="text-title font-semibold text-sky-700">{totalXp} XP</p>
         </div>
         <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[linear-gradient(90deg,#f3d6a8,#dfbd91)]" style={{ width: `${pct}%` }} /></div>
         {lvl.to && <p className="mt-1 text-xs text-slate-500">до следующего уровня {lvl.to - totalXp} XP</p>}
@@ -64,13 +64,13 @@ export default async function MissionsMapPage() {
             return (
               <li key={m.id} className="relative">
                 <span className={cn("absolute -start-[34px] top-5 flex h-5 w-5 items-center justify-center rounded-full border-2",
-                  p ? "border-emerald-500 bg-emerald-500" : isNext ? "border-[#dfbd91] bg-[#dfbd91]/30" : "border-slate-300 bg-white")} aria-hidden="true" />
+                  p ? "border-emerald-500 bg-emerald-500" : isNext ? "border-lx-sand bg-lx-sand/30" : "border-slate-300 bg-white")} aria-hidden="true" />
                 <Link href={`/student/missions/${m.id}`}
-                  className={cn("ds-press flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm hover:shadow-md", isNext && "ring-2 ring-[#dfbd91]")}>
+                  className={cn("ds-press flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm hover:shadow-md", isNext && "ring-2 ring-lx-sand")}>
                   <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[30px]">{m.emoji}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">Миссия {i + 1}{m.place ? ` · ${m.place}` : ""}</span>
-                    <span className="block text-[18px] font-semibold text-slate-900">{m.title}</span>
+                    <span className="block text-lead font-semibold text-slate-900">{m.title}</span>
                     {p
                       ? <span className="text-sm text-emerald-700">Пройдена · {p.bestXp} XP · рекорд {p.bestRecord}</span>
                       : isNext ? <span className="lx-btn-sand mt-1 inline-flex h-7 items-center rounded-full px-3 text-sm font-semibold">Следующая — вперёд ▶</span> : <span className="text-sm text-slate-500">Ещё не пройдена</span>}

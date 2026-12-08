@@ -56,11 +56,11 @@ export function RateLesson({ lesson }: { lesson: { eventId: string; title: strin
   const shown = hover || stars
   return (
     <section className="lx-glass lx-rim relative mt-4 p-5 sm:p-6" aria-labelledby="rate-title">
-      <button type="button" onClick={skip} aria-label="Не сейчас" className="absolute end-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-lx-muted hover:bg-[rgba(246,230,204,0.1)] hover:text-lx-cream">
+      <button type="button" onClick={skip} aria-label="Не сейчас" className="absolute end-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-lx-muted hover:bg-lx-cream/10 hover:text-lx-cream">
         <X className="h-4 w-4" />
       </button>
       <h2 id="rate-title" className="pe-10 text-[26px] leading-tight text-lx-text">Как прошёл урок?</h2>
-      <p className="mt-1 text-[14px] text-lx-muted">
+      <p className="mt-1 text-small text-lx-muted">
         <span className="text-lx-cream">{lesson.title}</span> · <span className="first-letter:uppercase"><LocalDateTime iso={lesson.iso} /></span>
       </p>
 
@@ -78,7 +78,7 @@ export function RateLesson({ lesson }: { lesson: { eventId: string; title: strin
               className="rounded-lg p-1 transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lx-sand"
             >
               <Star
-                className={cn("h-9 w-9", n <= shown ? "fill-lx-sand text-lx-sand drop-shadow-[0_0_8px_rgba(223,189,145,0.45)]" : "text-[rgba(246,230,204,0.35)]")}
+                className={cn("h-9 w-9", n <= shown ? "fill-lx-sand text-lx-sand drop-shadow-[0_0_8px_rgba(223,189,145,0.45)]" : "text-lx-cream/35")}
                 strokeWidth={1.4}
               />
             </button>
@@ -89,14 +89,14 @@ export function RateLesson({ lesson }: { lesson: { eventId: string; title: strin
 
       {stars > 0 && (
         <div className="mt-4">
-          <label htmlFor="rate-comment" className="text-[14px] text-lx-cream">Комментарий — по желанию</label>
+          <label htmlFor="rate-comment" className="text-small text-lx-cream">Комментарий — по желанию</label>
           <textarea
             id="rate-comment"
             value={comment}
             onChange={(e) => setComment(e.target.value.slice(0, FEEDBACK_COMMENT_MAX))}
             rows={3}
             placeholder="Что понравилось, что было трудно, чего хочется больше…"
-            className="mt-1.5 w-full resize-none rounded-2xl border border-[rgba(246,230,204,0.22)] bg-[rgba(4,31,36,0.45)] px-4 py-3 text-[15px] text-lx-text placeholder:text-lx-muted/70 focus:border-lx-sand focus:outline-none"
+            className="mt-1.5 w-full resize-none rounded-2xl border border-lx-cream/22 bg-lx-deep/45 px-4 py-3 text-[15px] text-lx-text placeholder:text-lx-muted/70 focus:border-lx-sand focus:outline-none"
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button

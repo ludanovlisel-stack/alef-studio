@@ -42,11 +42,11 @@ export function PracticeSession({ section, tasks }: Props) {
       </div>
 
       <header className="mt-5 flex items-center gap-4">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.45)]">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/45">
           <Icon className="h-7 w-7 text-lx-sand drop-shadow-[0_0_8px_rgba(223,189,145,0.4)]" strokeWidth={1.4} />
         </span>
         <div className="min-w-0">
-          <h1 className="text-[36px] leading-tight text-lx-text sm:text-[42px]">{meta.title}</h1>
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-[42px]">{meta.title}</h1>
           <p className="mt-1.5 text-sm text-lx-muted">{meta.hint}</p>
         </div>
       </header>
@@ -63,7 +63,7 @@ export function PracticeSession({ section, tasks }: Props) {
         </div>
       ) : finished ? (
         <div className="lx-glass lx-rim mt-8 flex flex-col items-center px-6 py-10 text-center">
-          <span className="flex h-20 w-20 items-center justify-center rounded-full border border-[rgba(246,230,204,0.4)] bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.35),rgba(16,73,75,0.6))] shadow-[0_0_34px_rgba(223,189,145,0.35)]">
+          <span className="flex h-20 w-20 items-center justify-center rounded-full border border-lx-cream/40 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.35),rgba(16,73,75,0.6))] shadow-[0_0_34px_rgba(223,189,145,0.35)]">
             <Trophy className="h-9 w-9 text-lx-sand" strokeWidth={1.4} />
           </span>
           <h2 className="mt-4 text-[34px] text-lx-text">Верно {correct} из {tasks.length}</h2>
@@ -96,7 +96,7 @@ export function PracticeSession({ section, tasks }: Props) {
                     key={i}
                     className={cn(
                       "h-1.5 flex-1 rounded-full transition-colors",
-                      i in results ? (results[i] ? "bg-lx-glow" : "bg-lx-coral") : i === idx ? "bg-lx-sand" : "bg-[rgba(246,230,204,0.12)]",
+                      i in results ? (results[i] ? "bg-lx-glow" : "bg-lx-coral") : i === idx ? "bg-lx-sand" : "bg-lx-cream/12",
                     )}
                   />
                 ))}
@@ -117,7 +117,7 @@ export function PracticeSession({ section, tasks }: Props) {
             <Trophy className="h-6 w-6 shrink-0 text-lx-sand" strokeWidth={1.4} />
             <div className="min-w-[180px] flex-1">
               <p className="text-sm text-lx-cream">Прогресс практики: {answered} из {tasks.length}</p>
-              <div className="mt-2 h-2 overflow-hidden rounded-full border border-[rgba(246,230,204,0.18)] bg-[rgba(4,31,36,0.6)]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Прогресс практики">
+              <div className="mt-2 h-2 overflow-hidden rounded-full border border-lx-cream/18 bg-lx-deep/60" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Прогресс практики">
                 <div className="h-full rounded-full bg-[linear-gradient(90deg,#f6dcaa,#dfbd91)] shadow-[0_0_10px_rgba(246,220,170,0.6)] transition-[width] duration-300" style={{ width: `${Math.max(3, pct)}%` }} />
               </div>
             </div>

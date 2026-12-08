@@ -66,12 +66,12 @@ export default async function CourseDetailPage({ params }: Props) {
       {/* Header */}
       <div className="lx-glass lx-rim mb-6 p-5 sm:p-6">
         <div className="mb-2 flex items-center gap-2 text-xs">
-          <span className="rounded-full border border-[rgba(246,230,204,0.2)] px-2 py-0.5 font-semibold text-lx-cream">{getLevelLabel(course.level, "ru")}</span>
+          <span className="rounded-full border border-lx-cream/20 px-2 py-0.5 font-semibold text-lx-cream">{getLevelLabel(course.level, "ru")}</span>
           <span className="text-lx-muted">{publishedLessons.length} уроков</span>
         </div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h1 className="text-[34px] leading-tight text-lx-text">{course.titleRu}</h1>
-          {course.titleHe && <p className="font-hebrew text-[18px] text-lx-cream/80" dir="rtl">{course.titleHe}</p>}
+          {course.titleHe && <p className="font-hebrew text-lead text-lx-cream/80" dir="rtl">{course.titleHe}</p>}
         </div>
         {course.descriptionRu && <p className="mt-2 text-sm text-lx-muted">{course.descriptionRu}</p>}
 
@@ -82,7 +82,7 @@ export default async function CourseDetailPage({ params }: Props) {
               <span>Прогресс: {completedCount} из {publishedLessons.length} уроков</span>
               <span className="font-semibold text-lx-sand">{progress}%</span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-[rgba(4,31,36,0.6)]">
+            <div className="h-2 overflow-hidden rounded-full bg-lx-deep/60">
               <div className="h-full rounded-full bg-[linear-gradient(90deg,#f6e6cc,#dfbd91)] shadow-[0_0_10px_rgba(223,189,145,0.5)] transition-all" style={{ width: `${progress}%` }} />
             </div>
           </div>
@@ -130,15 +130,15 @@ function LessonRow({
   return (
     <div className={cn(
       "lx-glass group flex items-center gap-4 p-4 transition-colors",
-      unlocked ? "hover:border-[rgba(246,230,204,0.35)]" : "cursor-not-allowed opacity-60",
+      unlocked ? "hover:border-lx-cream/35" : "cursor-not-allowed opacity-60",
       current && "!border-[rgba(246,220,170,0.5)]",
     )}>
       <span className={cn(
         "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums",
-        done ? "border border-[rgba(131,198,190,0.5)] bg-[rgba(40,124,121,0.35)] text-lx-glow"
+        done ? "border border-lx-glow/50 bg-lx-teal/35 text-lx-glow"
           : current ? "lx-btn-sand shadow-[0_0_20px_rgba(246,220,170,0.45)]"
-          : unlocked ? "border border-[rgba(246,230,204,0.45)] bg-[#0b3a3d] text-lx-cream"
-          : "border border-[rgba(246,230,204,0.18)] bg-[rgba(4,31,36,0.7)] text-lx-muted",
+          : unlocked ? "border border-lx-cream/45 bg-[#0b3a3d] text-lx-cream"
+          : "border border-lx-cream/18 bg-lx-deep/70 text-lx-muted",
       )}>
         {done ? <CheckCircle2 className="h-5 w-5" /> : !unlocked ? <Lock className="h-4 w-4" /> : idx + 1}
       </span>
@@ -152,7 +152,7 @@ function LessonRow({
         </div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <p className="text-[15px] font-medium text-lx-text">{lesson.titleRu}</p>
-          {lesson.titleHe && <p className="font-hebrew text-[14px] text-lx-cream/75" dir="rtl">{lesson.titleHe}</p>}
+          {lesson.titleHe && <p className="font-hebrew text-small text-lx-cream/75" dir="rtl">{lesson.titleHe}</p>}
         </div>
         {lesson.descriptionRu && <p className="mt-0.5 line-clamp-1 text-xs text-lx-muted">{lesson.descriptionRu}</p>}
       </div>

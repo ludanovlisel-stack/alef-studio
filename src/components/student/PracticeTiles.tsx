@@ -43,7 +43,7 @@ export function PracticeTiles({ wordsCount, homeworkOpen, readingCount = 0 }: { 
             >
               <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-10 h-36 w-36 rounded-full bg-[radial-gradient(circle,rgba(246,220,170,0.16),transparent_70%)] transition-opacity group-hover:opacity-100" />
               <div className="flex items-start justify-between gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[rgba(246,230,204,0.25)] bg-[rgba(4,31,36,0.45)]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/45">
                   <Icon className="h-6 w-6 text-lx-sand drop-shadow-[0_0_8px_rgba(223,189,145,0.4)]" strokeWidth={1.4} />
                 </span>
                 <p className="font-hebrew text-end text-[15px] text-lx-cream/80" dir="rtl">{meta.he}</p>
@@ -53,7 +53,7 @@ export function PracticeTiles({ wordsCount, homeworkOpen, readingCount = 0 }: { 
                   <p className="font-display text-[25px] leading-tight text-lx-text">{meta.title}</p>
                   <p className="mt-1 text-sm text-lx-muted">{subtitle(s)}</p>
                 </div>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[rgba(246,230,204,0.4)] text-lx-cream transition-colors group-hover:bg-[rgba(246,230,204,0.12)]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-lx-cream/40 text-lx-cream transition-colors group-hover:bg-lx-cream/12">
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                 </span>
               </div>

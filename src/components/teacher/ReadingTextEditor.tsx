@@ -85,7 +85,7 @@ export function ReadingTextEditor({ initial }: { initial: Initial }) {
         <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> Практика учеников
       </Link>
       <div className="mt-5 flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-[28px] font-normal tracking-[-0.035em] text-ink">{initial.id ? "Текст для чтения" : "Новый текст для чтения"}</h1>
+        <h1 className="text-h3 font-normal tracking-[-0.035em] text-ink">{initial.id ? "Текст для чтения" : "Новый текст для чтения"}</h1>
         {initial.id && (
           <button type="button" onClick={remove} disabled={saving} className="ds-press inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-rose-700 hover:bg-rose-50">
             <Trash2 className="h-4 w-4" /> Удалить
@@ -94,7 +94,7 @@ export function ReadingTextEditor({ initial }: { initial: Initial }) {
       </div>
 
       {/* ---------- Level, topic, AI ---------- */}
-      <section className="mt-6 grid gap-4 rounded-[24px] border border-line p-5 sm:grid-cols-[180px_1fr]">
+      <section className="mt-6 grid gap-4 rounded-panel border border-line p-5 sm:grid-cols-[180px_1fr]">
         <label className="space-y-1.5">
           <span className="text-sm font-medium text-ink">Уровень</span>
           <select value={level} onChange={(e) => setLevel(e.target.value)} className={field}>
@@ -120,7 +120,7 @@ export function ReadingTextEditor({ initial }: { initial: Initial }) {
       </section>
 
       {/* ---------- Text ---------- */}
-      <section className="mt-4 rounded-[24px] border border-line p-5">
+      <section className="mt-4 rounded-panel border border-line p-5">
         <label className="block space-y-1.5">
           <span className="text-sm font-medium text-ink">Название (видят ученики)</span>
           <input value={title} onChange={(e) => setTitle(e.target.value)} className={field} />
@@ -152,7 +152,7 @@ export function ReadingTextEditor({ initial }: { initial: Initial }) {
       </section>
 
       {/* ---------- Questions ---------- */}
-      <section className="mt-4 rounded-[24px] border border-line p-5">
+      <section className="mt-4 rounded-panel border border-line p-5">
         <p className="text-sm font-medium text-ink">Вопросы на понимание</p>
         <p className="text-xs text-ink-2">Отметьте кружком правильный вариант. Варианты у ученика перемешиваются.</p>
         <ol className="mt-3 space-y-3">

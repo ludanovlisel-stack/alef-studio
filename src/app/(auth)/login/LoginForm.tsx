@@ -112,7 +112,7 @@ export function LoginForm({ contacts, next }: { contacts: TeacherContacts; next?
               </Button>
             </form>
 
-            <div className="mt-6 border-t border-[rgba(246,230,204,0.14)] pt-5">
+            <div className="mt-6 border-t border-lx-cream/14 pt-5">
               <p className="text-center text-sm text-lx-muted">Нет аккаунта? Обратитесь к преподавателю:</p>
               <div className="mt-3 flex flex-wrap justify-center gap-2">
                 {contacts.whatsapp && (

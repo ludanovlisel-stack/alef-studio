@@ -51,7 +51,7 @@ export default async function TeacherKidsPage() {
     <div className="mx-auto max-w-4xl px-5 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[28px] font-normal tracking-[-0.035em] text-ink">Детские уроки</h1>
+          <h1 className="text-h3 font-normal tracking-[-0.035em] text-ink">Детские уроки</h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-2">
             Уроки-игры для детей от 6 лет на 45–60 минут: три части с разминками, картинки, «найди картинку», «пары», «лопни шарик», «нарисуй букву» и звёзды за каждый урок. Если урок прервался, ребёнок продолжит с той же части.
             Дети видят их, если у ученика включён «Детский режим» (на странице ученика).
@@ -67,7 +67,7 @@ export default async function TeacherKidsPage() {
           : "Детский режим пока не включён ни у одного ученика."}
       </p>
 
-      <ul className="mt-5 divide-y divide-neutral-soft rounded-[24px] border border-line px-4">
+      <ul className="mt-5 divide-y divide-neutral-soft rounded-panel border border-line px-4">
         {lessons.length === 0 && <li className="py-6 text-center text-sm text-ink-2">Уроков пока нет.</li>}
         {lessons.map((l) => (
           <li key={l.id} className={cn("flex items-center gap-3 py-3", !l.isActive && "opacity-55")}>
@@ -88,7 +88,7 @@ export default async function TeacherKidsPage() {
 
       <div className="mt-10 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-[22px] font-normal tracking-[-0.03em] text-ink">Уроки по школьной программе и багрут</h2>
+          <h2 className="text-title font-normal tracking-[-0.03em] text-ink">Уроки по школьной программе и багрут</h2>
           <p className="mt-1 max-w-2xl text-sm text-ink-2">
             По программе Министерства образования для каждого класса א–יב и к багруту по ивриту (שאלון 281). Ученик видит уроки своего класса,
             а если готовится к багруту — ещё и уроки к экзамену по своей системе. Класс выбирается на странице ученика.
@@ -105,7 +105,7 @@ export default async function TeacherKidsPage() {
       </p>
       <div className="mt-4 space-y-3">
         {schoolGroups.filter((g) => g.items.length || g.key === "bagrut").map((g) => (
-          <section key={g.key} className="rounded-[24px] border border-line px-4 py-3">
+          <section key={g.key} className="rounded-panel border border-line px-4 py-3">
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-[15px] font-medium text-ink">{g.title} <span className="text-ink-3">· {g.items.length}</span></h3>
               <Link href={g.href} className="ds-press inline-flex h-8 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-medium text-ink hover:bg-neutral-soft"><Plus className="h-3.5 w-3.5" /> Урок</Link>
@@ -134,7 +134,7 @@ export default async function TeacherKidsPage() {
 
       <div className="mt-10 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-[22px] font-normal tracking-[-0.03em] text-ink">Миссии для 9–12 лет</h2>
+          <h2 className="text-title font-normal tracking-[-0.03em] text-ink">Миссии для 9–12 лет</h2>
           <p className="mt-1 max-w-2xl text-sm text-ink-2">
             «Путешествие по Израилю» с героями Ноамом и Майей: комикс, тренировка, диалог с выбором ответа, правило дня, чтение по ролям
             и испытание на 60 секунд. Очки опыта, уровни и значки. Видят ученики с детским режимом «9–12 лет».
@@ -144,7 +144,7 @@ export default async function TeacherKidsPage() {
           <Plus className="h-4 w-4" /> Новая миссия
         </Link>
       </div>
-      <ul className="mt-5 divide-y divide-neutral-soft rounded-[24px] border border-line px-4">
+      <ul className="mt-5 divide-y divide-neutral-soft rounded-panel border border-line px-4">
         {missions.length === 0 && <li className="py-6 text-center text-sm text-ink-2">Миссий пока нет.</li>}
         {missions.map((m) => (
           <li key={m.id} className={cn("flex items-center gap-3 py-3", !m.isActive && "opacity-55")}>

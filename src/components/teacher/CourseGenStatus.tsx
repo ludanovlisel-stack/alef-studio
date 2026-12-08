@@ -19,7 +19,7 @@ export function CourseGenStatus({ courseId, done, total, failed, waiting, stalle
   }, [waiting, router])
   if (!total) return null
   return (
-    <div className="mb-5 rounded-[16px] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+    <div className="mb-5 rounded-card border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
       {waiting > 0 ? (
         <p className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> ИИ пишет уроки: готово {done} из {total}. Страницу можно закрыть — работа идёт на сервере.</p>
       ) : (

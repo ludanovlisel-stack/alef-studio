@@ -92,7 +92,7 @@ interface Initial {
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="mt-4 rounded-[24px] border border-line p-5">
+    <section className="mt-4 rounded-panel border border-line p-5">
       <p className="text-sm font-medium text-ink">{title}</p>
       {hint && <p className="text-xs text-ink-2">{hint}</p>}
       <div className="mt-3">{children}</div>
@@ -126,7 +126,7 @@ function TasksEditor({ tasks, onChange }: { tasks: SchoolTask[]; onChange: (t: S
     <>
       <ol className="space-y-3">
         {tasks.map((t, i) => (
-          <li key={i} className="space-y-2 rounded-[16px] bg-neutral-soft/50 p-3">
+          <li key={i} className="space-y-2 rounded-card bg-neutral-soft/50 p-3">
             <div className="flex items-start gap-2">
               <span className="mt-2 w-6 shrink-0 text-xs tabular-nums text-ink-3">{i + 1}.</span>
               <div className="grid flex-1 gap-2 sm:grid-cols-2">
@@ -237,7 +237,7 @@ export function SchoolLessonEditor({ initial }: { initial: Initial }) {
       </Link>
       <div className="mt-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[28px] font-normal tracking-[-0.035em] text-ink">{initial.id ? "Урок по школьной программе" : "Новый урок по школьной программе"}</h1>
+          <h1 className="text-h3 font-normal tracking-[-0.035em] text-ink">{initial.id ? "Урок по школьной программе" : "Новый урок по школьной программе"}</h1>
           <p className="text-sm text-ink-2">Объяснение по-русски → примеры → задания с проверкой → текст с вопросами → письменное задание.</p>
         </div>
         {initial.id && (
@@ -247,7 +247,7 @@ export function SchoolLessonEditor({ initial }: { initial: Initial }) {
         )}
       </div>
 
-      <section className="mt-6 grid gap-4 rounded-[24px] border border-line p-5 sm:grid-cols-2">
+      <section className="mt-6 grid gap-4 rounded-panel border border-line p-5 sm:grid-cols-2">
         <label className="space-y-1.5"><span className="text-sm font-medium text-ink">Для кого</span>
           <select value={level} onChange={(e) => { setLevel(e.target.value); setTopicId("") }} className={field}>
             {GRADE_LETTERS.map((l, i) => <option key={l} value={i + 1}>{i + 1} класс ({l})</option>)}
@@ -280,7 +280,7 @@ export function SchoolLessonEditor({ initial }: { initial: Initial }) {
         </div>
       </section>
 
-      <section className="mt-4 grid gap-4 rounded-[24px] border border-line p-5 sm:grid-cols-[80px_1fr_100px]">
+      <section className="mt-4 grid gap-4 rounded-panel border border-line p-5 sm:grid-cols-[80px_1fr_100px]">
         <label className="space-y-1.5"><span className="text-sm font-medium text-ink">Значок</span>
           <input value={emoji} onChange={(e) => setEmoji(e.target.value)} className={cn(field, "text-center text-[24px]")} aria-label="Эмодзи урока" /></label>
         <label className="space-y-1.5"><span className="text-sm font-medium text-ink">Название</span>
@@ -298,7 +298,7 @@ export function SchoolLessonEditor({ initial }: { initial: Initial }) {
       <Section title="Примеры">
         <ol className="space-y-2">
           {c.examples.map((e, i) => (
-            <li key={i} className="grid gap-2 rounded-[16px] bg-neutral-soft/50 p-2.5 sm:grid-cols-[1.3fr_1fr_1fr_auto]">
+            <li key={i} className="grid gap-2 rounded-card bg-neutral-soft/50 p-2.5 sm:grid-cols-[1.3fr_1fr_1fr_auto]">
               <input dir="rtl" value={e.he} onChange={(ev) => patch("examples", c.examples.map((x, j) => (j === i ? { ...x, he: ev.target.value } : x)))} placeholder="Пример на иврите" className={he} />
               <input value={e.ru} onChange={(ev) => patch("examples", c.examples.map((x, j) => (j === i ? { ...x, ru: ev.target.value } : x)))} placeholder="Перевод" className={field} />
               <input value={e.note} onChange={(ev) => patch("examples", c.examples.map((x, j) => (j === i ? { ...x, note: ev.target.value } : x)))} placeholder="На что обратить внимание" className={field} />

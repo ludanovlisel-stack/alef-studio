@@ -29,7 +29,7 @@ export function Reveal({ children, className, as: Tag = "div", delay = 0, id }: 
       ref={ref as React.Ref<HTMLDivElement>}
       id={id}
       className={cn(
-        "motion-safe:transition-[opacity,transform] motion-safe:duration-[420ms] motion-safe:ease-[cubic-bezier(0.22,0.61,0.36,1)]",
+        "motion-safe:transition-[opacity,transform] motion-safe:duration-[420ms] motion-safe:ease-soft",
         shown ? "translate-y-0 opacity-100" : "motion-safe:translate-y-4 motion-safe:opacity-0",
         className,
       )}
