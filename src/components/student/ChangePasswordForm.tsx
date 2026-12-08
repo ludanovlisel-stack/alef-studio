@@ -4,6 +4,7 @@ import { PASSWORD_MIN } from "@/lib/password"
 import { useState, useTransition } from "react"
 import { changeOwnPassword } from "@/server/actions/students"
 import { toast } from "sonner"
+import { signOut } from "next-auth/react"
 import { Eye, EyeOff, Loader2, Check } from "lucide-react"
 
 export function ChangePasswordForm() {
@@ -18,8 +19,10 @@ export function ChangePasswordForm() {
     startTransition(async () => {
       const result = await changeOwnPassword(current, next)
       if (result.success) {
-        toast.success("Пароль успешно изменён")
+        // The change ends every sign-in, this one too
+        toast.success("Пароль изменён. Войдите с новым паролем")
         setCurrent(""); setNext(""); setOpen(false)
+        setTimeout(() => signOut({ callbackUrl: "/login" }), 1200)
       } else {
         toast.error(result.error ?? "Ошибка")
       }

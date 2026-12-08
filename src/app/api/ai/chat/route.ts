@@ -4,7 +4,7 @@
 export const maxDuration = 10
 
 import { NextRequest, NextResponse } from "next/server"
-import { edgeAuth } from "@/auth/edge"
+import { auth } from "@/auth"
 import Anthropic from "@anthropic-ai/sdk"
 
 const MODEL = "claude-haiku-5-5"
@@ -19,7 +19,7 @@ const HEBREW_TUTOR_SYSTEM = `Ты — ИИ-ассистент для препо�
 - Для примеров иврита используй транслитерацию в скобках`
 
 export async function POST(req: NextRequest) {
-  const session = await edgeAuth()
+  const session = await auth()
   if (!session?.user || session.user.role !== "TEACHER") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }

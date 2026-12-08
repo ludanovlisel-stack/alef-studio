@@ -5,6 +5,7 @@ import { recordLoginFailure, requestIp, tooManyLoginFailures } from "@/server/se
 import { db } from "@/server/db";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
+import { cache } from "react";
 import { verifyImpersonationToken, verifyTesterSwitchToken } from "@/lib/impersonation";
 import { testerSandbox } from "@/server/services/tester-access";
 
@@ -13,6 +14,11 @@ const loginSchema = z.object({
   // Any length here: old accounts may have short passwords; the length rule is for new passwords
   password: z.string().min(1).max(200),
 });
+
+/** The user's current session version; asked once per request however many times auth() runs */
+const sessionState = cache((id: string) =>
+  db.user.findUnique({ where: { id }, select: { sessionVersion: true, deletedAt: true } }),
+);
 
 /** Shown on the sign-in page as «слишком много попыток» */
 class TooManyAttempts extends CredentialsSignin {
@@ -30,6 +36,15 @@ export const authConfig: NextAuthConfig = {
         token.id = user.id;
         token.role = user.role;
         token.locale = user.locale;
+        token.sv = (await sessionState(user.id!))?.sessionVersion ?? 0;
+        return token;
+      }
+      // Every request: the account must still exist and no password change or closed access since this sign-in.
+      // Sign-ins made before this check existed carry no version and count as 0.
+      if (typeof token.id === "string") {
+        const row = await sessionState(token.id);
+        const version = typeof token.sv === "number" ? token.sv : 0;
+        if (!row || row.deletedAt || row.sessionVersion !== version) return null;
       }
       return token;
     },

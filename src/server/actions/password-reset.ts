@@ -81,7 +81,7 @@ export async function resetPasswordWithToken(token: string, password: string) {
   // Claim the link first, so it works only once
   const claimed = await db.passwordReset.updateMany({ where: { id: row.id, usedAt: null }, data: { usedAt: new Date() } })
   if (!claimed.count) return { success: false as const, error: "Ссылка уже использована. Попросите новую на странице входа." }
-  await db.user.update({ where: { id: row.userId }, data: { hashedPassword: await bcrypt.hash(pwd, 12) } })
+  await db.user.update({ where: { id: row.userId }, data: { hashedPassword: await bcrypt.hash(pwd, 12), sessionVersion: { increment: 1 } } })
   // Other links sent earlier stop working too
   await db.passwordReset.updateMany({ where: { userId: row.userId, usedAt: null }, data: { usedAt: new Date() } })
   return { success: true as const }

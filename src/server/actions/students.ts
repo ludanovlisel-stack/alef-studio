@@ -271,7 +271,8 @@ export async function resetStudentPassword(studentId: string, newPassword: strin
   const hashedPassword = await bcrypt.hash(newPassword, 12);
   await db.user.update({
     where: { id: student.userId },
-    data: { hashedPassword },
+    // Signs the student out everywhere: whoever knew the old password loses access at once
+    data: { hashedPassword, sessionVersion: { increment: 1 } },
   });
 
   revalidatePath(`/teacher/students/${studentId}`);
@@ -301,7 +302,8 @@ export async function changeOwnPassword(currentPassword: string, newPassword: st
   }
 
   const hashed = await bcrypt.hash(newPassword, 12);
-  await db.user.update({ where: { id: session.user.id }, data: { hashedPassword: hashed } });
+  // Signs out every device, this one too: the student signs in again with the new password
+  await db.user.update({ where: { id: session.user.id }, data: { hashedPassword: hashed, sessionVersion: { increment: 1 } } });
   return { success: true };
 }
 

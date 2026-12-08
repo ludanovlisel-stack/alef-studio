@@ -25,6 +25,8 @@ model User {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   deletedAt      DateTime?
+  /// Raised when the password changes or access is closed: every sign-in made before stops working
+  sessionVersion Int       @default(0)
 
   accounts        Account[]
   sessions        Session[]

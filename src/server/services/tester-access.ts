@@ -41,7 +41,7 @@ export async function setupTester(email: string, password: string, sourceAuthorI
   let teacherId: string
   let userId: string
   if (existing) {
-    await db.user.update({ where: { id: existing.userId }, data: { email: clean, hashedPassword, deletedAt: null } })
+    await db.user.update({ where: { id: existing.userId }, data: { email: clean, hashedPassword, deletedAt: null, sessionVersion: { increment: 1 } } })
     teacherId = existing.teacherId
     userId = existing.userId
   } else {
@@ -69,7 +69,11 @@ export async function setupTester(email: string, password: string, sourceAuthorI
 export async function disableTester() {
   const t = await testerAccount()
   if (!t) return
-  await db.user.update({ where: { id: t.userId }, data: { hashedPassword: null } })
+  // Ends the tester's open sessions too, and those of the test students she switched into
+  await db.$transaction([
+    db.user.update({ where: { id: t.userId }, data: { hashedPassword: null, sessionVersion: { increment: 1 } } }),
+    db.user.updateMany({ where: { studentProfile: { teacherId: t.teacherId } }, data: { sessionVersion: { increment: 1 } } }),
+  ])
 }
 
 async function ensureTestStudents(teacherId: string) {
