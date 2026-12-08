@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache"
 import { after } from "next/server"
-import { headers } from "next/headers"
 import { z } from "zod"
 import { auth } from "@/auth"
 import { db } from "@/server/db"
@@ -15,13 +14,6 @@ import { demoBlocked } from "@/server/services/demo"
 async function requireTeacher() {
   const session = await auth()
   return session?.user?.role === "TEACHER" ? session.user : null
-}
-
-async function origin() {
-  const h = await headers()
-  const host = h.get("x-forwarded-host") ?? h.get("host")
-  const proto = h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https")
-  return `${proto}://${host}`
 }
 
 const LEVELS = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"] as const
@@ -53,17 +45,19 @@ export async function createCourseAction(level: string, plan: z.input<typeof pla
   const parsed = planSchema.safeParse(plan)
   if (!parsed.success) return { success: false as const, error: parsed.error.issues[0]?.message ?? "Проверьте план" }
   const course = await createCourseFromPlan(user.id, level, parsed.data)
-  const base = await origin()
-  after(() => kickCourseGeneration(base, course.id))
+  after(() => kickCourseGeneration(course.id))
   revalidatePath("/teacher/course-list")
   return { success: true as const, data: { id: course.id } }
 }
 
 /** Restart the chain if it stopped (for example after a deploy) */
 export async function resumeCourseGeneration(courseId: string) {
+  // Courses are shared with real students: the test cabinet cannot write them
+  { const blocked = await demoBlocked(); if (blocked) return { success: false, error: blocked } }
   if (!(await requireTeacher())) return { success: false, error: "Нет доступа" }
-  const base = await origin()
-  after(() => kickCourseGeneration(base, courseId))
+  const course = await db.course.findFirst({ where: { id: courseId, deletedAt: null }, select: { id: true } })
+  if (!course) return { success: false, error: "Курс не найден" }
+  after(() => kickCourseGeneration(course.id))
   return { success: true }
 }
 

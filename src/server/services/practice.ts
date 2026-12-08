@@ -76,7 +76,10 @@ export async function getPracticeData(userId: string, { withExercises = true } =
   // Levels end at HE; an old YAEL value counts as HE
   const studentLevel = profile.currentLevel === "YAEL" ? "HE" : (profile.currentLevel ?? "ZERO")
   const levels = HEBREW_LEVELS.slice(0, Math.max(1, HEBREW_LEVELS.indexOf(studentLevel) + 1))
-  const levelLesson = { deletedAt: null, status: "PUBLISHED" as const, level: { in: [...levels] } }
+  // Lessons of the test (demo) teacher are for the tester only: real students never practise them
+  const demoAuthors = (await db.teacherProfile.findMany({ where: { isDemo: true }, select: { userId: true } })).map((t) => t.userId)
+  const notDemo: Prisma.LessonWhereInput = demoAuthors.length ? { OR: [{ authorId: null }, { authorId: { notIn: demoAuthors } }] } : {}
+  const levelLesson: Prisma.LessonWhereInput = { deletedAt: null, status: "PUBLISHED", level: { in: [...levels] }, ...notDemo }
 
   const cardSelect = { wordHe: true, wordHeVowels: true, translationRu: true, exampleHe: true, exampleRu: true } as const
   const exSelect = {
@@ -98,7 +101,10 @@ export async function getPracticeData(userId: string, { withExercises = true } =
     // The teacher's own practice tasks, up to the student's level
     withExercises
       ? db.exercise.findMany({
-          where: { isActive: true, practiceSection: { not: null }, level: { in: [...levels] } },
+          where: {
+            isActive: true, practiceSection: { not: null }, level: { in: [...levels] },
+            ...(demoAuthors.length ? { OR: [{ lessonId: null }, { lesson: notDemo }] } : {}),
+          },
           select: { ...exSelect, practiceSection: true },
           orderBy: { createdAt: "asc" },
         })
@@ -131,7 +137,7 @@ export async function getPracticeData(userId: string, { withExercises = true } =
   let grammarExercises = exercises.filter(isGrammarExercise)
   if (withExercises && grammarExercises.length < MIN_GRAMMAR) {
     const extra = await db.exercise.findMany({
-      where: { isActive: true, lesson: { deletedAt: null, status: "PUBLISHED", level: { in: levels.slice(-2) } } },
+      where: { isActive: true, lesson: { deletedAt: null, status: "PUBLISHED", level: { in: levels.slice(-2) }, ...notDemo } },
       select: exSelect,
       take: 800,
     })

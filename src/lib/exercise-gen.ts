@@ -6,6 +6,16 @@ import { exerciseMix, exercisesPrompt, isLetterLesson, type Kind, type LessonMat
 
 export const EXERCISE_MODEL = { model: "claude-sonnet-5-5", effort: "medium" as const }
 
+/** Most exercises and flashcards one request may ask for: each five exercises is a paid AI call */
+export const MAX_EXERCISES = 15
+export const MAX_FLASHCARDS = 25
+
+/** A count from the browser as a whole number within [min, max]; anything else gives the fallback */
+export function clampCount(value: unknown, min: number, max: number, fallback: number) {
+  const n = Math.floor(Number(value))
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback
+}
+
 /**
  * A lesson's exercises in a mix of kinds, easy to hard. The mix is split into parts of at most five kinds
  * (the API's limit on one schema), generated in parallel and joined back in order.
@@ -22,7 +32,7 @@ export async function generateLessonExercises(opts: {
   const context = (opts.context ?? "") + (existing.length
     ? `\n\nВ УРОКЕ УЖЕ ЕСТЬ ЭТИ УПРАЖНЕНИЯ. Не повторяй их вопросы и не задавай тот же вопрос другими словами — бери другие слова урока, другие фразы и другие стороны правила:\n${existing.map((e) => `- ${e}`).join("\n")}`
     : "")
-  const mix = exerciseMix(opts.count, opts.level, !!opts.material?.phrases.length, opts.exclude, isLetterLesson(opts.title, opts.topic))
+  const mix = exerciseMix(clampCount(opts.count, 1, MAX_EXERCISES, 8), opts.level, !!opts.material?.phrases.length, opts.exclude, isLetterLesson(opts.title, opts.topic))
   const parts = Math.ceil(mix.length / 5)
   const size = Math.ceil(mix.length / parts)
   const chunks = Array.from({ length: parts }, (_, i) => mix.slice(i * size, (i + 1) * size)).filter((c) => c.length)

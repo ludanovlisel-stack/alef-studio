@@ -18,10 +18,9 @@ export async function POST(req: NextRequest) {
     // Courses are shared with real students: the test cabinet cannot write them
     if (await isDemoTeacherUser(session.user.id)) return NextResponse.json({ error: DEMO_READONLY_ERROR }, { status: 403 })
   }
-  const origin = req.nextUrl.origin
   after(async () => {
     const more = await buildNextCourseLesson(courseId)
-    if (more) await kickCourseGeneration(origin, courseId)
+    if (more) await kickCourseGeneration(courseId)
   })
   return NextResponse.json({ ok: true }, { status: 202 })
 }

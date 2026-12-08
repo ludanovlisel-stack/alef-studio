@@ -12,7 +12,7 @@ import {
 import {
   asLessonMaterial, flashcardsPrompt, lessonContentPrompt, materialFromBlocks,
 } from "@/lib/lesson-method"
-import { generateLessonExercises } from "@/lib/exercise-gen"
+import { clampCount, generateLessonExercises, MAX_FLASHCARDS } from "@/lib/exercise-gen"
 import { asLessonWriter, asWriterEffort } from "@/lib/openai"
 import { earlierLessonWords, existingExercises } from "@/server/services/lesson-context"
 
@@ -151,7 +151,7 @@ export async function POST(req: NextRequest) {
             key: "flashcards",
             onProgress: () => send({ type: "progress", step: 3 }),
             prompt: flashcardsPrompt({
-              count: fcCount, title: lesson.titleRu, level, topic, material: asLessonMaterial(lesson.aiContext), context: contextBlock,
+              count: clampCount(fcCount, 1, MAX_FLASHCARDS, 15), title: lesson.titleRu, level, topic, material: asLessonMaterial(lesson.aiContext), context: contextBlock,
             }),
           })).filter(isCompleteFlashcard)
 

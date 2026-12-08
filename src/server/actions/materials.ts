@@ -44,7 +44,11 @@ const updateSchema = z.object({
 export async function updateMaterial(input: z.infer<typeof updateSchema>) {
   const data = updateSchema.parse(input)
   const { id, ...rest } = data
-  await editableMaterial(id)
+  const user = await editableMaterial(id)
+  // A public material shows up for every real student: the test cabinet cannot publish one
+  if (rest.isPublic && (await isDemoTeacherUser(user.id))) {
+    throw new Error("В демо-кабинете нельзя открыть материал всем ученикам: его увидят настоящие ученики.")
+  }
 
   await db.material.update({
     where: { id },

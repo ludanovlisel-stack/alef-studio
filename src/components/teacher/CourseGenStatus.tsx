@@ -27,7 +27,7 @@ export function CourseGenStatus({ courseId, done, total, failed, waiting, stalle
       )}
       {stalled && (
         <button type="button" disabled={pending}
-          onClick={() => start(async () => { await resumeCourseGeneration(courseId); toast.success("Продолжаю создавать уроки"); router.refresh() })}
+          onClick={() => start(async () => { const r = await resumeCourseGeneration(courseId); if (!r.success) { toast.error(r.error ?? "Не получилось"); return } toast.success("Продолжаю создавать уроки"); router.refresh() })}
           className="mt-2 font-medium underline underline-offset-2">
           Похоже, создание остановилось — продолжить
         </button>

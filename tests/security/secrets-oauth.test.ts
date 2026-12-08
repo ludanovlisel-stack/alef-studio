@@ -56,6 +56,18 @@ describe("секрет приложения обязателен", () => {
     expect(checkInternalToken("course:1", internalToken("course:2"))).toBe(false)
     expect(checkInternalToken("course:1", null)).toBe(false)
   })
+
+  it("внутренний токен истекает через 10 минут и не подделывается", () => {
+    const t0 = 1_800_000_000_000
+    const token = internalToken("course:1", t0)
+    expect(checkInternalToken("course:1", token, t0 + 9 * 60_000)).toBe(true)
+    expect(checkInternalToken("course:1", token, t0 + 11 * 60_000)).toBe(false)
+    // the time can't be moved: the signature covers it
+    const [, sig] = token.split(".")
+    expect(checkInternalToken("course:1", `${t0 + 60 * 60_000}.${sig}`, t0 + 61 * 60_000)).toBe(false)
+    // the old token without a time is not accepted
+    expect(checkInternalToken("course:1", sig, t0)).toBe(false)
+  })
 })
 
 describe("одноразовый state для входа через Google", () => {

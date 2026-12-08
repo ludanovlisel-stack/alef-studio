@@ -7,6 +7,7 @@ import { db } from "@/server/db"
 import { HEBREW_LEVELS } from "@/lib/utils"
 import { normalizeReading } from "@/lib/reading"
 import { generateReadingText } from "@/server/services/reading"
+import { demoBlocked } from "@/server/services/demo"
 
 async function requireTeacher() {
   const session = await auth()
@@ -47,6 +48,8 @@ const saveSchema = z.object({
 })
 
 export async function saveReadingText(input: z.input<typeof saveSchema>) {
+  // Reading texts are shared with real students: the test cabinet cannot change them
+  { const blocked = await demoBlocked(); if (blocked) return { success: false as const, error: blocked } }
   const user = await requireTeacher()
   if (!user) return { success: false as const, error: "Нет доступа" }
   const parsed = saveSchema.safeParse(input)
@@ -68,6 +71,7 @@ export async function saveReadingText(input: z.input<typeof saveSchema>) {
 }
 
 export async function setReadingTextActive(id: string, isActive: boolean) {
+  { const blocked = await demoBlocked(); if (blocked) return { success: false, error: blocked } }
   if (!(await requireTeacher())) return { success: false, error: "Нет доступа" }
   await db.readingText.update({ where: { id }, data: { isActive } })
   refresh(id)
@@ -75,6 +79,7 @@ export async function setReadingTextActive(id: string, isActive: boolean) {
 }
 
 export async function deleteReadingText(id: string) {
+  { const blocked = await demoBlocked(); if (blocked) return { success: false, error: blocked } }
   if (!(await requireTeacher())) return { success: false, error: "Нет доступа" }
   await db.readingText.delete({ where: { id } })
   refresh(id)

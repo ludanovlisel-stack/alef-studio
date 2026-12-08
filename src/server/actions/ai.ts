@@ -12,7 +12,7 @@ import {
 import {
   asLessonMaterial, flashcardsPrompt, lessonContentPrompt, materialFromBlocks,
 } from "@/lib/lesson-method"
-import { generateLessonExercises } from "@/lib/exercise-gen"
+import { clampCount, generateLessonExercises, MAX_EXERCISES, MAX_FLASHCARDS } from "@/lib/exercise-gen"
 import { asLessonWriter, asWriterEffort, chatgptAvailable } from "@/lib/openai"
 import { earlierLessonWords, existingExercises } from "@/server/services/lesson-context"
 
@@ -243,8 +243,8 @@ export async function createLessonFromChat(input: {
   }
 
   const level = input.level ?? "ZERO"
-  const exCount = input.exCount ?? 6
-  const fcCount = input.fcCount ?? 10
+  const exCount = clampCount(input.exCount, 1, MAX_EXERCISES, 6)
+  const fcCount = clampCount(input.fcCount, 1, MAX_FLASHCARDS, 10)
 
   const conversationText = input.conversation
     .map((m) => `${m.role === "user" ? "Преподаватель" : "ИИ"}: ${m.content}`)
@@ -400,8 +400,8 @@ export async function generateFullLesson(input: {
   }
 
   const levelDesc = LEVEL_LABELS[input.level] ?? input.level
-  const exCount = input.exCount ?? 8
-  const fcCount = input.fcCount ?? 15
+  const exCount = clampCount(input.exCount, 1, MAX_EXERCISES, 8)
+  const fcCount = clampCount(input.fcCount, 1, MAX_FLASHCARDS, 15)
 
   const contextBlock = input.materialContext
     ? `\n\nДополнительный материал от преподавателя (используй как контекст):\n${input.materialContext.slice(0, 6000)}`
