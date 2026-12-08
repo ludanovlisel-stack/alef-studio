@@ -13,6 +13,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:push": "prisma db push",
+    "db:harden": "prisma db execute --file prisma/sql/harden-supabase.sql",
     "db:seed": "dotenv run -f .env.local -- tsx prisma/seed.ts",
     "db:seed:courses": "dotenv run -f .env.local -- tsx prisma/seed-courses.ts",
     "db:fix:exercises": "dotenv run -f .env.local -- tsx prisma/fix-exercise-formats.ts",

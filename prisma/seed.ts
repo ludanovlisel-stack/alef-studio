@@ -8,8 +8,12 @@ const db = new PrismaClient({ adapter });
 async function main() {
   console.log("🌱 Starting seed...");
 
-  const teacherEmail = process.env.INITIAL_TEACHER_EMAIL ?? "ludanovliza@gmail.com";
-  const teacherPassword = process.env.INITIAL_TEACHER_PASSWORD ?? "AlefStudio2024!";
+  // No built-in defaults: the teacher account must never get a password that is written in the code
+  const teacherEmail = process.env.INITIAL_TEACHER_EMAIL?.trim().toLowerCase() ?? "";
+  const teacherPassword = process.env.INITIAL_TEACHER_PASSWORD ?? "";
+  if (!teacherEmail || teacherPassword.length < 12 || teacherPassword === "change-this-immediately") {
+    throw new Error("Задайте INITIAL_TEACHER_EMAIL и свой INITIAL_TEACHER_PASSWORD (не короче 12 символов) в .env.local");
+  }
 
   // Create teacher
   const existingTeacher = await db.user.findUnique({ where: { email: teacherEmail } });
@@ -756,13 +760,12 @@ async function main() {
 
   console.log("🎉 Seed completed!");
   console.log("");
-  console.log("📋 Login credentials:");
-  console.log(`   Email: ${teacherEmail}`);
-  console.log(`   Password: ${teacherPassword}`);
-  console.log("");
-  console.log("⚠️  Please change the password after first login!");
+  console.log(`📋 Teacher login: ${teacherEmail} (password from INITIAL_TEACHER_PASSWORD)`);
 }
 
 main()
-  .catch(console.error)
+  .catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  })
   .finally(() => db.$disconnect());

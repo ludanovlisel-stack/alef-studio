@@ -1,7 +1,9 @@
-import { NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { getBotToken, webhookSecret, telegramApi } from "@/lib/telegram"
+import { isDemoTeacherUser } from "@/server/services/demo"
+import { siteUrl } from "@/server/services/notify"
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!)
@@ -16,9 +18,9 @@ function page(title: string, lines: string[]) {
   )
 }
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   const session = await auth()
-  if (!session?.user || session.user.role !== "TEACHER") {
+  if (!session?.user || session.user.role !== "TEACHER" || (await isDemoTeacherUser(session.user.id))) {
     return page("Нет доступа", ["Откройте эту страницу, войдя на сайт как учитель."])
   }
 
@@ -31,7 +33,8 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const url = `${req.nextUrl.origin}/api/telegram/webhook`
+    // The address comes from the site settings, not from the request: the bot must point at the real site
+    const url = siteUrl("/api/telegram/webhook")
     await telegramApi(token, "setWebhook", {
       url,
       secret_token: webhookSecret(token),

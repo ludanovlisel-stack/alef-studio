@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { timingSafeEqual } from "node:crypto"
 import { db } from "@/server/db"
 import { notifyUser, quote, siteUrl } from "@/server/services/notify"
 import { eventStudent, isClassEvent, listGoogleEvents } from "@/lib/google-calendar"
@@ -19,10 +20,14 @@ export const maxDuration = 60
 const AHEAD_MIN = 20
 const EVENING_HOUR = 19
 
+// Only the pg_cron job, which sends the secret. Without CRON_SECRET nobody gets in:
+// the user-agent can be set by anyone, so it is not a check.
 function allowed(req: NextRequest) {
   const secret = process.env.CRON_SECRET?.trim()
-  if (secret) return req.headers.get("authorization") === `Bearer ${secret}`
-  return (req.headers.get("user-agent") ?? "").startsWith("vercel-cron")
+  if (!secret) return false
+  const got = Buffer.from(req.headers.get("authorization") ?? "")
+  const want = Buffer.from(`Bearer ${secret}`)
+  return got.length === want.length && timingSafeEqual(got, want)
 }
 
 interface Lesson {
