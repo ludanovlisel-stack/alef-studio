@@ -60,6 +60,13 @@ export function checkAnswer(
         const ca = correctAnswer as { answers: string[] }
         const ua = userAnswer as { answers: string[] }
         const given = ua?.answers ?? []
+        // Said aloud: a line counts when the recogniser heard enough of its words; the score is the share heard
+        if ((content as { spoken?: boolean } | null)?.spoken) {
+          const scores = ca.answers.map((ans, i) => compareSpoken(ans, given[i] ?? "").score)
+          const passed = scores.filter((sc) => sc >= SPOKEN_PASS).length
+          const score = scores.length ? Math.round(scores.reduce((x, y) => x + y, 0) / scores.length) : 0
+          return { isCorrect: scores.length > 0 && passed === scores.length, score }
+        }
         let hits = 0
         ca.answers.forEach((ans, i) => {
           if (sameAnswer(given[i], ans)) hits++

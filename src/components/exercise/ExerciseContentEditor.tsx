@@ -569,10 +569,11 @@ function VowelExerciseEditor({ initial, onChange }: { initial: { content?: unkno
 // ── 11. Dialogue ──────────────────────────────────────────────────────────────
 
 function DialogueEditor({ initial, onChange }: { initial: { content?: unknown; answer?: unknown }; onChange: (o: EditorOutput) => void }) {
-  const ic = initial.content as { lines?: { speaker: string; text: string; isBlank: boolean; blankIndex?: number }[]; context?: string } | undefined
+  const ic = initial.content as { lines?: { speaker: string; text: string; isBlank: boolean; blankIndex?: number }[]; context?: string; spoken?: boolean } | undefined
 
   type Line = { speaker: string; text: string; isBlank: boolean; hint?: string }
   const [context, setContext] = useState(ic?.context ?? "")
+  const [spoken, setSpoken] = useState(!!ic?.spoken)
   const [lines, setLines] = useState<Line[]>(ic?.lines?.map((l) => ({ speaker: l.speaker, text: l.text, isBlank: l.isBlank, hint: (l as Line).hint })) ?? [
     { speaker: "א", text: "", isBlank: false },
     { speaker: "ב", text: "", isBlank: true },
@@ -588,8 +589,8 @@ function DialogueEditor({ initial, onChange }: { initial: { content?: unknown; a
       ...l,
       blankIndex: l.isBlank ? lines.filter((ll, j) => j < i && ll.isBlank).length : undefined,
     }))
-    onChange({ content: { lines: linesWithIndex, context: context || undefined }, correctAnswer: { answers: blanks } })
-  }, [lines, context])
+    onChange({ content: { lines: linesWithIndex, context: context || undefined, spoken: spoken || undefined }, correctAnswer: { answers: blanks } })
+  }, [lines, context, spoken])
 
   return (
     <div className="space-y-4">
@@ -634,6 +635,16 @@ function DialogueEditor({ initial, onChange }: { initial: { content?: unknown; a
         </Button>
         <HintText>Отметьте «пропуск» для реплик, которые ученик должен заполнить</HintText>
       </div>
+      <label className="flex items-start gap-2 rounded-md border p-3 text-sm">
+        <input type="checkbox" checked={spoken} onChange={(e) => setSpoken(e.target.checked)} className="mt-0.5" />
+        <span>
+          <span className="font-medium">Разговорная практика: ученик отвечает голосом</span>
+          <span className="block text-xs text-muted-foreground">
+            Реплики собеседника озвучиваются, а на месте пропусков ученик говорит ответ вслух. Подсказка по-русски — что сказать;
+            иврит ученик может открыть сам. Ответ засчитывается, если узнано 80% слов.
+          </span>
+        </span>
+      </label>
     </div>
   )
 }

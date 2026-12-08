@@ -4,8 +4,11 @@ import { useState } from "react"
 import type { DialogueContent, DialogueAnswer } from "@/types/exercise"
 import { sameAnswer } from "@/lib/exercise-check"
 import { cn } from "@/lib/utils"
+import SpokenDialogue from "./SpokenDialogue"
 
 interface Props {
+  /** For the voiced lines of a spoken dialogue */
+  exerciseId?: string
   content: DialogueContent
   correctAnswer: DialogueAnswer
   onAnswer: (answer: unknown) => void
@@ -14,7 +17,12 @@ interface Props {
   disabled?: boolean
 }
 
-export default function Dialogue({ content, correctAnswer, onAnswer, showResult, userAnswer, disabled }: Props) {
+export default function Dialogue(props: Props) {
+  if (props.content.spoken && props.exerciseId) return <SpokenDialogue {...props} exerciseId={props.exerciseId} />
+  return <TypedDialogue {...props} />
+}
+
+function TypedDialogue({ content, correctAnswer, onAnswer, showResult, userAnswer, disabled }: Props) {
   const blanks = content.lines.filter((l) => l.isBlank)
   const [answers, setAnswers] = useState<string[]>(userAnswer?.answers ?? Array(blanks.length).fill(""))
 

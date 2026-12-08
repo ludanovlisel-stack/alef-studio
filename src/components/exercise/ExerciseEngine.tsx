@@ -112,7 +112,7 @@ export default function ExerciseEngine({
       case "VERB_FORM":        return <VerbForm         key={key} {...sharedProps} />
       case "LETTER_EXERCISE":  return <LetterExercise   key={key} {...sharedProps} />
       case "VOWEL_EXERCISE":   return <VowelExercise    key={key} {...sharedProps} />
-      case "DIALOGUE":         return <Dialogue         key={key} {...sharedProps} />
+      case "DIALOGUE":         return <Dialogue         key={key} {...sharedProps} exerciseId={exercise.id} />
       case "WRITTEN":          return <Written          key={key} {...sharedProps} />
       case "SENTENCE_BUILD":   return <SentenceBuild    key={key} {...sharedProps} />
       case "LISTENING":        return <Listening        key={key} {...sharedProps} />

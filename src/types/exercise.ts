@@ -89,6 +89,8 @@ export interface DialogueContent {
     hint?: string
   }>
   context?: string
+  /** The student says their lines aloud (checked by speech recognition); the other speaker is voiced */
+  spoken?: boolean
 }
 
 export interface WrittenContent {
