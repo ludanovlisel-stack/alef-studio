@@ -10,6 +10,7 @@ import { createCourseFromPlan, planCourse } from "@/server/services/lesson-build
 import { kickCourseGeneration } from "@/server/services/course-gen"
 import { proofreadLessonById, transformLesson } from "@/server/services/lesson-fix"
 import { demoBlocked } from "@/server/services/demo"
+import { spendAi } from "@/server/services/ai-quota"
 
 async function requireTeacher() {
   const session = await auth()
@@ -21,6 +22,7 @@ const LEVELS = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"] as c
 /** A draft syllabus for the teacher to edit before any lesson is written */
 export async function planCourseAction(level: string, count: number, focus: string) {
   if (!(await requireTeacher())) return { success: false as const, error: "Нет доступа" }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
   if (!LEVELS.includes(level as never)) return { success: false as const, error: "Выберите уровень" }
   if (!process.env.ANTHROPIC_API_KEY) return { success: false as const, error: "ИИ не настроен" }
   try {
@@ -44,6 +46,7 @@ export async function createCourseAction(level: string, plan: z.input<typeof pla
   if (!LEVELS.includes(level as never)) return { success: false as const, error: "Выберите уровень" }
   const parsed = planSchema.safeParse(plan)
   if (!parsed.success) return { success: false as const, error: parsed.error.issues[0]?.message ?? "Проверьте план" }
+  { const over = await spendAi(parsed.data.lessons.length); if (over) return { success: false as const, error: over } }
   const course = await createCourseFromPlan(user.id, level, parsed.data)
   after(() => kickCourseGeneration(course.id))
   revalidatePath("/teacher/course-list")
@@ -57,6 +60,7 @@ export async function resumeCourseGeneration(courseId: string) {
   if (!(await requireTeacher())) return { success: false, error: "Нет доступа" }
   const course = await db.course.findFirst({ where: { id: courseId, deletedAt: null }, select: { id: true } })
   if (!course) return { success: false, error: "Курс не найден" }
+  { const over = await spendAi(); if (over) return { success: false, error: over } }
   after(() => kickCourseGeneration(course.id))
   return { success: true }
 }
@@ -76,6 +80,7 @@ async function ownLesson(lessonId: string) {
 export async function proofreadLesson(lessonId: string) {
   const l = await ownLesson(lessonId)
   if (!l) return { success: false as const, error: "Урок не найден" }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
   if (!process.env.ANTHROPIC_API_KEY) return { success: false as const, error: "ИИ не настроен" }
   try {
     const data = await proofreadLessonById(l.id)

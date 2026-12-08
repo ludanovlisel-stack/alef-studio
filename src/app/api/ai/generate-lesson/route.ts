@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/auth"
+import { spendAi } from "@/server/services/ai-quota"
 
 export async function POST(req: NextRequest) {
   const session = await auth()
   if (session?.user?.role !== "TEACHER") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }
+  { const over = await spendAi(); if (over) return NextResponse.json({ error: over }, { status: 429 }) }
 
   const apiKey = process.env.OPENAI_API_KEY
   if (!apiKey) {

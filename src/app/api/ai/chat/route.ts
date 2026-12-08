@@ -6,6 +6,7 @@ export const maxDuration = 10
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/auth"
 import Anthropic from "@anthropic-ai/sdk"
+import { spendAi } from "@/server/services/ai-quota"
 
 const MODEL = "claude-haiku-5-5"
 
@@ -18,22 +19,67 @@ const HEBREW_TUTOR_SYSTEM = `Ты — ИИ-ассистент для препо�
 - Будь кратким и точным
 - Для примеров иврита используй транслитерацию в скобках`
 
+const MAX_MESSAGES = 40
+const MAX_TEXT_CHARS = 40_000
+const MAX_IMAGES = 4
+const MAX_IMAGE_BASE64 = 7_000_000 // about 5 MB
+const MAX_CONTEXT_CHARS = 4_000
+
+type RawMessage = { role: string; content: unknown }
+
+/** The latest messages that fit the caps: text cut to the total budget, at most a few pictures, nothing oversized */
+function capConversation(raw: unknown): RawMessage[] {
+  if (!Array.isArray(raw)) return []
+  let textLeft = MAX_TEXT_CHARS
+  let imagesLeft = MAX_IMAGES
+  const out: RawMessage[] = []
+  // Newest first, so the question being asked is always kept
+  for (const m of raw.slice(-MAX_MESSAGES).reverse()) {
+    if (!m || typeof m !== "object") continue
+    const { role, content } = m as RawMessage
+    if (role !== "user" && role !== "assistant") continue
+    if (typeof content === "string") {
+      if (textLeft <= 0) break
+      out.push({ role, content: content.slice(0, textLeft) })
+      textLeft -= Math.min(content.length, textLeft)
+    } else if (Array.isArray(content)) {
+      const blocks: unknown[] = []
+      for (const b of content as Array<{ type?: string; text?: unknown; source?: { data?: unknown } }>) {
+        if (b?.type === "image") {
+          const data = b.source?.data
+          if (imagesLeft > 0 && typeof data === "string" && data.length <= MAX_IMAGE_BASE64) { blocks.push(b); imagesLeft-- }
+        } else if (typeof b?.text === "string" && textLeft > 0) {
+          blocks.push({ type: "text", text: b.text.slice(0, textLeft) })
+          textLeft -= Math.min(b.text.length, textLeft)
+        }
+      }
+      if (blocks.length) out.push({ role, content: blocks })
+    }
+  }
+  return out.reverse()
+}
+
 export async function POST(req: NextRequest) {
   const session = await auth()
   if (!session?.user || session.user.role !== "TEACHER") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }
+  { const over = await spendAi(); if (over) return NextResponse.json({ error: over }, { status: 429 }) }
 
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey) {
     return NextResponse.json({ error: "ANTHROPIC_API_KEY not configured" }, { status: 503 })
   }
 
-  const { messages, systemPrompt, studentContext } = await req.json()
+  // The instructions are always ours: the browser may add a student's context, never replace them.
+  // The conversation is capped so one request can't send an unbounded amount of text or pictures.
+  const body = (await req.json().catch(() => null)) as { messages?: unknown; studentContext?: unknown } | null
+  const studentContext = typeof body?.studentContext === "string" ? body.studentContext.slice(0, MAX_CONTEXT_CHARS) : ""
+  const messages = capConversation(body?.messages)
+  if (!messages.length) return NextResponse.json({ error: "Пустое сообщение" }, { status: 400 })
   const client = new Anthropic({ apiKey })
 
-  const system = systemPrompt
-    ?? (studentContext ? `${HEBREW_TUTOR_SYSTEM}\n\n${studentContext}` : HEBREW_TUTOR_SYSTEM)
+  const system = studentContext ? `${HEBREW_TUTOR_SYSTEM}\n\n${studentContext}` : HEBREW_TUTOR_SYSTEM
 
   // Normalize messages: string content stays as-is, array content (with images) passes through
   type ImageMediaType = "image/jpeg" | "image/png" | "image/gif" | "image/webp"

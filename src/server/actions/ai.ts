@@ -15,6 +15,7 @@ import {
 import { clampCount, generateLessonExercises, MAX_EXERCISES, MAX_FLASHCARDS } from "@/lib/exercise-gen"
 import { asLessonWriter, asWriterEffort, chatgptAvailable } from "@/lib/openai"
 import { earlierLessonWords, existingExercises } from "@/server/services/lesson-context"
+import { spendAi } from "@/server/services/ai-quota"
 
 /** Which AIs can write lesson texts: ChatGPT only once its key is set in the site's settings */
 export async function getLessonWriters() {
@@ -80,6 +81,7 @@ export async function generateLessonContent(input: {
   if (!session?.user || session.user.role !== "TEACHER") {
     return { success: false as const, error: "Нет доступа" }
   }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
 
   const lesson = await db.lesson.findUnique({
     where: { id: input.lessonId },
@@ -135,6 +137,7 @@ export async function generateExercises(input: {
   if (!session?.user || session.user.role !== "TEACHER") {
     return { success: false as const, error: "Нет доступа" }
   }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
 
   const lesson = await db.lesson.findUnique({
     where: { id: input.lessonId },
@@ -172,6 +175,7 @@ export async function generateFlashcards(input: {
   if (!session?.user || session.user.role !== "TEACHER") {
     return { success: false as const, error: "Нет доступа" }
   }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
 
   const lesson = await db.lesson.findUnique({
     where: { id: input.lessonId },
@@ -241,6 +245,7 @@ export async function createLessonFromChat(input: {
   if (!session?.user || session.user.role !== "TEACHER") {
     return { success: false as const, error: "Нет доступа" }
   }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
 
   const level = input.level ?? "ZERO"
   const exCount = clampCount(input.exCount, 1, MAX_EXERCISES, 6)
@@ -390,6 +395,7 @@ export async function generateFullLesson(input: {
   if (!session?.user || session.user.role !== "TEACHER") {
     return { success: false as const, error: "Нет доступа" }
   }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
 
   const lesson = await db.lesson.findUnique({
     where: { id: input.lessonId },

@@ -10,6 +10,7 @@ import { generateYaelTest, rewriteYaelQuestion, writeEssayTopic } from "@/server
 import { chatgptAvailable } from "@/lib/openai"
 import { openOrStartExam, saveExamProgress, submitExam, topUpTests } from "@/server/services/yael-exam"
 import { currentTeacherId, demoBlocked } from "@/server/services/demo"
+import { spendAi } from "@/server/services/ai-quota"
 
 async function requireTeacher() {
   const session = await auth()
@@ -79,6 +80,7 @@ export async function reviewYaelEssay(attemptId: string, essayScore: number, ess
 export async function generateYaelTestDraft(themes: string[], wish = "") {
   { const blocked = await demoBlocked(); if (blocked) return { success: false as const, error: blocked } }
   if (!(await requireTeacher())) return { success: false as const, error: "Нет доступа" }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
   if (!chatgptAvailable()) return { success: false as const, error: "ChatGPT не подключён" }
   const count = await db.yaelTest.count()
   const list = themes.map((t) => t.trim()).filter(Boolean).slice(0, 3)
@@ -158,6 +160,7 @@ export async function deleteYaelQuestion(testId: string, questionId: string) {
 export async function redoYaelQuestionWithChatGPT(testId: string, questionId: string, wish: string) {
   { const blocked = await demoBlocked(); if (blocked) return { success: false as const, error: blocked } }
   if (!(await requireTeacher())) return { success: false as const, error: "Нет доступа" }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
   if (!chatgptAvailable()) return { success: false as const, error: "ChatGPT не подключён" }
   const test = await db.yaelTest.findUnique({ where: { id: testId } })
   if (!test) return { success: false as const, error: "Тест не найден" }
@@ -209,6 +212,7 @@ export async function updateYaelEssayTopic(testId: string, topic: string) {
 export async function newEssayTopicWithChatGPT(wish: string) {
   { const blocked = await demoBlocked(); if (blocked) return { success: false as const, error: blocked } }
   if (!(await requireTeacher())) return { success: false as const, error: "Нет доступа" }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
   if (!chatgptAvailable()) return { success: false as const, error: "ChatGPT не подключён" }
   const used = await db.yaelTest.findMany({ select: { content: true } })
   const avoid = used.map((r) => normalizeYael(r.content).essay.topic).filter(Boolean)

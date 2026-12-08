@@ -7,6 +7,7 @@ import { db } from "@/server/db"
 import { normalizeMission } from "@/lib/missions"
 import { generateMission } from "@/server/services/missions"
 import { demoBlocked } from "@/server/services/demo"
+import { spendAi } from "@/server/services/ai-quota"
 
 async function requireTeacher() {
   const session = await auth()
@@ -40,6 +41,7 @@ export async function saveMissionProgress(missionId: string, xp: number, record:
 
 export async function generateMissionDraft(place: string, topic: string, rule: string) {
   if (!(await requireTeacher())) return { success: false as const, error: "Нет доступа" }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
   if (!place.trim() || !topic.trim()) return { success: false as const, error: "Напишите место и тему" }
   if (!process.env.ANTHROPIC_API_KEY) return { success: false as const, error: "ИИ не настроен" }
   try {

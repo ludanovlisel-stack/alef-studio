@@ -7,6 +7,7 @@ import { z } from "zod"
 import { currentTeacherId, demoBlocked } from "@/server/services/demo"
 import { HEBREW_LEVELS } from "@/lib/utils"
 import { gradeWriting, rewriteQuestion, writeLevelQuestions } from "@/server/services/diagnostic-ai"
+import { spendAi } from "@/server/services/ai-quota"
 
 export async function adjustStudentLevel(input: {
   diagSessionId: string
@@ -160,6 +161,7 @@ function asLevel(level: string) {
 export async function draftLevelWithChatGPT(level: string, wish: string) {
   const denied = await canEditQuestions()
   if (denied) return { success: false as const, error: denied }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
   const lv = asLevel(level)
   if (!lv) return { success: false as const, error: "Неизвестный уровень" }
   try {
@@ -202,6 +204,7 @@ export async function saveDraftedQuestions(level: string, questions: QuestionInp
 export async function redoQuestionWithChatGPT(level: string, current: QuestionInput, wish: string, exceptId: string | null) {
   const denied = await canEditQuestions()
   if (denied) return { success: false as const, error: denied }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
   const lv = asLevel(level)
   if (!lv) return { success: false as const, error: "Неизвестный уровень" }
   const others = await db.diagnosticQuestion.findMany({
@@ -228,6 +231,7 @@ export async function redoQuestionWithChatGPT(level: string, current: QuestionIn
 export async function gradeShowWriting(questionId: string, text: string) {
   const session = await auth()
   if (session?.user?.role !== "TEACHER") return { success: false as const, error: "Нет доступа" }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
   const body = text.trim()
   if (!body) return { success: false as const, error: "Текст пустой" }
   const q = await db.diagnosticQuestion.findUnique({ where: { id: questionId }, select: { level: true, textRu: true, textHe: true, correctAnswer: true, type: true } })

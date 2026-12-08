@@ -8,6 +8,7 @@ import { HEBREW_LEVELS } from "@/lib/utils"
 import { normalizeReading } from "@/lib/reading"
 import { generateReadingText } from "@/server/services/reading"
 import { demoBlocked } from "@/server/services/demo"
+import { spendAi } from "@/server/services/ai-quota"
 
 async function requireTeacher() {
   const session = await auth()
@@ -25,6 +26,7 @@ function refresh(id?: string) {
 /** Draft a passage with the AI for the editor; the teacher reviews it before saving */
 export async function generateReadingDraft(level: string, topic: string) {
   if (!(await requireTeacher())) return { success: false as const, error: "Нет доступа" }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
   const lvl = levelSchema.safeParse(level)
   if (!lvl.success || !topic.trim()) return { success: false as const, error: "Укажите уровень и тему" }
   if (!process.env.ANTHROPIC_API_KEY) return { success: false as const, error: "ИИ не настроен" }

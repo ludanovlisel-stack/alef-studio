@@ -8,6 +8,7 @@ import { normalizeKidsWords } from "@/lib/kids"
 import { lessonLetters } from "@/lib/kids-letters"
 import { generateKidsLesson, generateKidsPhrases } from "@/server/services/kids"
 import { currentTeacherId, demoBlocked } from "@/server/services/demo"
+import { spendAi } from "@/server/services/ai-quota"
 
 async function requireTeacher() {
   const session = await auth()
@@ -59,6 +60,7 @@ export async function setStudentKidAge(studentId: string, kidAge: "young" | "old
 
 export async function generateKidsPhrasesDraft(words: Array<{ he: string; translit: string; ru: string; emoji: string }>) {
   if (!(await requireTeacher())) return { success: false as const, error: "Нет доступа" }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
   const list = normalizeKidsWords(words)
   if (list.length < 3) return { success: false as const, error: "Сначала добавьте хотя бы 3 слова" }
   if (!process.env.ANTHROPIC_API_KEY) return { success: false as const, error: "ИИ не настроен" }
@@ -72,6 +74,7 @@ export async function generateKidsPhrasesDraft(words: Array<{ he: string; transl
 
 export async function generateKidsDraft(topic: string) {
   if (!(await requireTeacher())) return { success: false as const, error: "Нет доступа" }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
   if (!topic.trim()) return { success: false as const, error: "Напишите тему" }
   if (!process.env.ANTHROPIC_API_KEY) return { success: false as const, error: "ИИ не настроен" }
   try {
@@ -85,6 +88,7 @@ export async function generateKidsDraft(topic: string) {
 /** The whole word lesson from one topic: title, picture, 10 words and phrases for readers; nothing is saved */
 export async function generateKidsFullDraft(topic: string) {
   if (!(await requireTeacher())) return { success: false as const, error: "Нет доступа" }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
   if (!topic.trim()) return { success: false as const, error: "Напишите тему" }
   if (!process.env.ANTHROPIC_API_KEY) return { success: false as const, error: "ИИ не настроен" }
   try {

@@ -21,7 +21,10 @@ export async function generateFullLessonSteps(
       body: JSON.stringify({ ...body, step, effort }),
     })
     if (!response.ok || !response.body) {
-      throw new Error(await response.text().catch(() => "Ошибка сервера"))
+      const text = await response.text().catch(() => "")
+      let message = text
+      try { message = (JSON.parse(text) as { error?: string }).error ?? text } catch { /* plain text */ }
+      throw new Error(message || "Ошибка сервера")
     }
     const reader = response.body.getReader()
     const decoder = new TextDecoder()

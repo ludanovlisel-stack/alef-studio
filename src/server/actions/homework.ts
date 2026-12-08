@@ -11,6 +11,7 @@ import { notifyUser, quote, teacherUserIdOf } from "@/server/services/notify"
 import { linkAttachments } from "@/server/services/attachments"
 import { homeworkDraft, lessonsForHomework } from "@/server/services/homework-gen"
 import { homeworkExercises, type HomeworkAnswers, type HomeworkExerciseResult } from "@/lib/homework-exercises"
+import { spendAi } from "@/server/services/ai-quota"
 
 // ── Teacher: create ─────────────────────────────────────────────────────────
 
@@ -92,6 +93,7 @@ export async function generateHomeworkDraft(studentId: string, lessonIds: string
   const allowed = new Set((await lessonsForHomework(student.id)).map((l) => l.id))
   const ids = lessonIds.filter((id) => allowed.has(id)).slice(0, 5)
   if (!ids.length) return { success: false as const, error: "Выберите хотя бы один урок ученика" }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
   try {
     const draft = await homeworkDraft({ level: student.currentLevel, lessonIds: ids, count: 8 })
     if (!draft.exercises.length) return { success: false as const, error: "ИИ не смог составить упражнения — попробуйте ещё раз" }

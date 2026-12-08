@@ -8,6 +8,7 @@ import { findTopic, normalizeTrack } from "@/lib/school-curriculum"
 import { normalizeSchoolContent } from "@/lib/school-lessons"
 import { generateSchoolLesson } from "@/server/services/school-lessons"
 import { currentTeacherId, demoBlocked } from "@/server/services/demo"
+import { spendAi } from "@/server/services/ai-quota"
 
 async function requireTeacher() {
   const session = await auth()
@@ -56,6 +57,7 @@ export async function saveSchoolProgress(lessonId: string, score: number) {
 
 export async function generateSchoolLessonDraft(input: { grade: number; bagrut: boolean; track: string | null; topicId: string | null; topic: string; wishes: string }) {
   if (!(await requireTeacher())) return { success: false as const, error: "Нет доступа" }
+  { const over = await spendAi(); if (over) return { success: false as const, error: over } }
   const known = findTopic(input.topicId)
   const topic = (input.topic.trim() || known?.title || "").slice(0, 200)
   if (!topic) return { success: false as const, error: "Выберите тему" }

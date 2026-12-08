@@ -15,6 +15,7 @@ import {
 import { clampCount, generateLessonExercises, MAX_FLASHCARDS } from "@/lib/exercise-gen"
 import { asLessonWriter, asWriterEffort } from "@/lib/openai"
 import { earlierLessonWords, existingExercises } from "@/server/services/lesson-context"
+import { spendAi } from "@/server/services/ai-quota"
 
 const MODEL = "claude-sonnet-5-5"
 const MODEL_FAST = "claude-haiku-5-5"
@@ -34,6 +35,7 @@ export async function POST(req: NextRequest) {
   if (!session?.user || session.user.role !== "TEACHER") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }
+  { const over = await spendAi(); if (over) return NextResponse.json({ error: over }, { status: 429 }) }
 
   if (!process.env.ANTHROPIC_API_KEY) {
     return NextResponse.json({ error: "ANTHROPIC_API_KEY not configured" }, { status: 503 })
