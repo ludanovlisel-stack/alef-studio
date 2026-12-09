@@ -34,7 +34,7 @@ export default function MultipleChoice({ content, correctAnswer, onAnswer, showR
       {content.questionHe && (
         <p className="hebrew-text text-[26px] text-lx-text" dir="rtl">{nikud(content.questionHe)}</p>
       )}
-      <p className="text-xs text-lx-muted">Выберите все правильные ответы</p>
+      <p className="text-label text-lx-muted">Выберите все правильные ответы</p>
       <div className="space-y-2 mt-2">
         {content.options.map((opt) => {
           const isSelected = selected.has(opt)

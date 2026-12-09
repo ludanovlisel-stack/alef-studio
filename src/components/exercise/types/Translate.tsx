@@ -28,8 +28,8 @@ export default function Translate({ content, correctAnswer, onAnswer, showResult
 
   return (
     <div className="space-y-4">
-      <div className="bg-muted/40 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground mb-1">
+      <div className="bg-lx-deep/42 rounded-card p-4 border border-lx-cream/14">
+        <p className="text-label text-lx-muted mb-1">
           {content.sourceLang === "he" ? "Иврит" : "Русский"} → {content.targetLang === "he" ? "Иврит" : "Русский"}
         </p>
         <p
@@ -38,11 +38,11 @@ export default function Translate({ content, correctAnswer, onAnswer, showResult
         >
           {content.source}
         </p>
-        {content.hint && <p className="text-xs text-muted-foreground mt-2 italic">{content.hint}</p>}
+        {content.hint && <p className="text-label text-lx-muted mt-2 italic">{content.hint}</p>}
       </div>
 
       <div className="flex items-center gap-2">
-        <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0 rtl:-scale-x-100" />
+        <ArrowRight className="w-4 h-4 text-lx-muted shrink-0 rtl:-scale-x-100" />
         <input
           type="text"
           value={value}
@@ -51,17 +51,17 @@ export default function Translate({ content, correctAnswer, onAnswer, showResult
           dir={content.targetLang === "he" ? "rtl" : undefined}
           placeholder={content.targetLang === "he" ? "כתוב בעברית..." : "Введите перевод..."}
           className={cn(
-            "flex-1 px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-ring",
+            "flex-1 rounded-card border px-4 py-2.5 text-body transition-[border-color,background-color] duration-240 ease-soft",
             content.targetLang === "he" && "hebrew-text text-right",
-            showResult && isCorrect && "border-green-500 bg-green-50 text-green-800",
-            showResult && !isCorrect && "border-red-400 bg-red-50 text-red-800",
-            !showResult && "border-input bg-background"
+            showResult && isCorrect && "border-lx-glow/75 bg-lx-teal/35 text-lx-text",
+            showResult && !isCorrect && "border-lx-coral/75 bg-lx-coral/16 text-lx-text",
+            !showResult && "border-lx-cream/22 bg-lx-deep/55"
           )}
         />
       </div>
 
       {showResult && !isCorrect && (
-        <div className="text-sm text-muted-foreground">
+        <div className="text-small text-lx-muted">
           <span className="font-medium">Правильно: </span>
           <span className={cn(content.targetLang === "he" && "hebrew-text")} dir={content.targetLang === "he" ? "rtl" : undefined}>
             {correctAnswer.answer}

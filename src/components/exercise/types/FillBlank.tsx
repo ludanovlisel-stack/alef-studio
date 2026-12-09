@@ -30,9 +30,9 @@ export default function FillBlank({ content, correctAnswer, onAnswer, showResult
   return (
     <div className="space-y-4">
       {content.textRu && (
-        <p className="text-sm text-muted-foreground italic">{content.textRu}</p>
+        <p className="text-small text-lx-muted italic">{content.textRu}</p>
       )}
-      <div className="text-lg leading-loose flex flex-wrap items-center gap-1 font-medium">
+      <div className="text-lead leading-loose flex flex-wrap items-center gap-1 font-medium">
         {parts.map((part, i) => (
           <span key={i} className="flex items-center gap-1 flex-wrap">
             {part && <span className="hebrew-text" dir="rtl">{part}</span>}
@@ -44,13 +44,12 @@ export default function FillBlank({ content, correctAnswer, onAnswer, showResult
                 disabled={disabled || !!showResult}
                 dir="rtl"
                 className={cn(
-                  "inline-block w-28 px-2 py-1 border rounded text-center text-base hebrew-text",
-                  "focus:outline-none focus:ring-1 focus:ring-ring",
+                  "inline-block w-28 rounded-chip border px-2 py-1 text-center text-base hebrew-text",
                   showResult && sameAnswer(values[i], correctAnswer.answers[i])
-                    ? "border-green-500 bg-green-50 text-green-800"
+                    ? "border-lx-glow/75 bg-lx-teal/35 text-lx-text"
                     : showResult
-                    ? "border-red-400 bg-red-50 text-red-800"
-                    : "border-primary/40 bg-background"
+                    ? "border-lx-coral/75 bg-lx-coral/16 text-lx-text"
+                    : "border-lx-sand/40 bg-lx-deep/55"
                 )}
               />
             )}
@@ -58,7 +57,7 @@ export default function FillBlank({ content, correctAnswer, onAnswer, showResult
         ))}
       </div>
       {showResult && (
-        <div className="text-sm text-muted-foreground mt-2">
+        <div className="text-small text-lx-muted mt-2">
           <span className="font-medium">Правильный ответ: </span>
           <span className="hebrew-text" dir="rtl">{correctAnswer.answers.join(", ")}</span>
         </div>

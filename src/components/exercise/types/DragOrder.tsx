@@ -61,10 +61,10 @@ export default function DragOrder({ content, correctAnswer, onAnswer, showResult
   return (
     <div className="space-y-4">
       {content.instruction && (
-        <p className="text-sm text-muted-foreground">{content.instruction}</p>
+        <p className="text-small text-lx-muted">{content.instruction}</p>
       )}
       {content.instructionHe && (
-        <p className="text-sm text-muted-foreground hebrew-text" dir="rtl">{content.instructionHe}</p>
+        <p className="text-sm text-lx-muted hebrew-text" dir="rtl">{content.instructionHe}</p>
       )}
       <div className="space-y-2">
         {order.map((word, idx) => {
@@ -79,20 +79,20 @@ export default function DragOrder({ content, correctAnswer, onAnswer, showResult
               onDragOver={(e) => onDragOver(e, idx)}
               onDragEnd={onDragEnd}
               className={cn(
-                "flex items-center gap-3 px-4 py-3 rounded-lg border text-sm",
-                isCorrect && "border-green-500 bg-green-50 text-green-800",
-                isWrong && "border-red-400 bg-red-50 text-red-800",
-                !showResult && dragging === idx && "opacity-50 border-primary",
-                !showResult && dragging !== idx && "border-border bg-card hover:border-primary/40",
+                "flex items-center gap-3 px-4 py-3 rounded-chip border text-small",
+                isCorrect && "border-lx-glow/75 bg-lx-teal/35 text-lx-text",
+                isWrong && "border-lx-coral/75 bg-lx-coral/16 text-lx-text",
+                !showResult && dragging === idx && "opacity-50 border-lx-sand",
+                !showResult && dragging !== idx && "border-lx-cream/18 bg-lx-deep/42 hover:border-lx-sand/40",
                 !disabled && !showResult && "cursor-grab active:cursor-grabbing"
               )}
             >
               {!showResult && (
-                <GripVertical className="w-4 h-4 text-muted-foreground shrink-0" />
+                <GripVertical className="w-4 h-4 text-lx-muted shrink-0" />
               )}
               <span className="hebrew-text font-medium" dir="rtl">{word}</span>
               {showResult && (
-                <span className="text-xs text-muted-foreground ml-auto">
+                <span className="text-label text-lx-muted ml-auto">
                   {isCorrect ? "✓" : `→ ${correctAnswer.order[idx]}`}
                 </span>
               )}
@@ -104,7 +104,7 @@ export default function DragOrder({ content, correctAnswer, onAnswer, showResult
         <button
           type="button"
           onClick={reset}
-          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          className="flex items-center gap-1.5 text-label text-lx-muted hover:text-lx-text transition-colors"
         >
           <RotateCcw className="w-3 h-3" />
           Перемешать заново

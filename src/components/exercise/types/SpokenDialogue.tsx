@@ -87,10 +87,10 @@ export default function SpokenDialogue({ exerciseId, content, correctAnswer, onA
   return (
     <div className="space-y-4">
       {content.context && (
-        <p className="border-s-2 border-lx-sand/60 ps-3 text-sm italic text-lx-cream/85">{content.context}</p>
+        <p className="border-s-2 border-lx-sand/60 ps-3 text-small italic text-lx-cream/85">{content.context}</p>
       )}
       {!done && (
-        <p className="text-sm text-lx-cream/85">
+        <p className="text-small text-lx-cream/85">
           Слушайте собеседника и отвечайте вслух: нажмите «Записать», скажите свою реплику и нажмите «Стоп».
         </p>
       )}
@@ -106,9 +106,9 @@ export default function SpokenDialogue({ exerciseId, content, correctAnswer, onA
 
           return (
             <div key={i} className="flex items-start gap-3">
-              <span className="flex w-20 shrink-0 items-center justify-end gap-2 pt-2 text-xs font-semibold text-lx-sand">
+              <span className="flex w-20 shrink-0 items-center justify-end gap-2 pt-2 text-label font-semibold text-lx-sand">
                 <span className="truncate">{line.speaker}</span>
-                <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-lx-cream/45 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.45),rgba(16,73,75,0.7))] text-[11px] text-lx-text">
+                <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-lx-cream/45 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.45),rgba(16,73,75,0.7))] text-label text-lx-text">
                   {line.speaker?.trim().charAt(0)}
                 </span>
               </span>
@@ -139,7 +139,7 @@ export default function SpokenDialogue({ exerciseId, content, correctAnswer, onA
                     !check && "border-dashed border-lx-sand/55 bg-lx-deep/55",
                   )}
                 >
-                  {line.hint && <p className="text-sm text-lx-cream/90">{line.hint}</p>}
+                  {line.hint && <p className="text-small text-lx-cream/90">{line.hint}</p>}
                   {reveal ? (
                     <p dir="rtl" lang="he" className="text-[19px] hebrew-text leading-[1.7] text-lx-text">
                       {(check?.words ?? expected.split(/\s+/).map((text) => ({ text, ok: null as boolean | null }))).map((w, k) => (
@@ -154,13 +154,13 @@ export default function SpokenDialogue({ exerciseId, content, correctAnswer, onA
                     <button
                       type="button"
                       onClick={() => setShown({ ...shown, [i]: true })}
-                      className="inline-flex items-center gap-1.5 text-xs text-lx-sand underline-offset-4 hover:underline"
+                      className="inline-flex items-center gap-1.5 text-label text-lx-sand underline-offset-4 hover:underline"
                     >
                       <Eye className="h-3.5 w-3.5" aria-hidden="true" /> Подсказка на иврите
                     </button>
                   )}
                   {said && (
-                    <p className="text-xs text-lx-muted">
+                    <p className="text-label text-lx-muted">
                       Распознано: «<span dir="rtl" lang="he">{said}</span>»{check ? ` — узнано ${check.right} из ${check.total} слов` : ""}
                     </p>
                   )}
@@ -171,14 +171,14 @@ export default function SpokenDialogue({ exerciseId, content, correctAnswer, onA
                         <button
                           type="button"
                           onClick={() => setStep(i + 1)}
-                          className="inline-flex h-12 items-center gap-1.5 rounded-full border border-lx-glow/60 px-5 text-[15px] font-semibold text-lx-text"
+                          className="inline-flex h-12 items-center gap-1.5 rounded-full border border-lx-glow/60 px-5 text-body font-semibold text-lx-text"
                         >
                           Дальше <ChevronLeft className="h-4 w-4 rotate-180 rtl:-scale-x-100" aria-hidden="true" />
                         </button>
                       )}
                     </div>
                   )}
-                  {isCurrent && voice.error && <p role="alert" className="text-sm text-lx-coral">{voice.error}</p>}
+                  {isCurrent && voice.error && <p role="alert" className="text-small text-lx-coral">{voice.error}</p>}
                 </div>
               )}
             </div>
@@ -192,16 +192,16 @@ export default function SpokenDialogue({ exerciseId, content, correctAnswer, onA
             type="button"
             onClick={() => setStep(current + 1)}
             disabled={locked}
-            className="inline-flex h-11 items-center gap-1.5 rounded-full border border-lx-glow/60 px-5 text-[15px] font-semibold text-lx-text disabled:opacity-50"
+            className="inline-flex h-11 items-center gap-1.5 rounded-full border border-lx-glow/60 px-5 text-body font-semibold text-lx-text disabled:opacity-50"
           >
             Дальше <ChevronLeft className="h-4 w-4 rotate-180 rtl:-scale-x-100" aria-hidden="true" />
           </button>
-          {audioError && <span className="text-xs text-lx-muted">Звук не включился — нажмите на динамик рядом с репликой</span>}
+          {audioError && <span className="text-label text-lx-muted">Звук не включился — нажмите на динамик рядом с репликой</span>}
         </div>
       )}
 
       {done && !showResult && (
-        <p className="text-sm text-lx-cream/85">Диалог закончен. Нажмите «Проверить», чтобы увидеть результат.</p>
+        <p className="text-small text-lx-cream/85">Диалог закончен. Нажмите «Проверить», чтобы увидеть результат.</p>
       )}
     </div>
   )

@@ -22,18 +22,18 @@ export default function VowelExercise({ content, correctAnswer, onAnswer, showRe
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">{content.instruction}</p>
+      <p className="text-small text-lx-muted">{content.instruction}</p>
 
-      <div className="bg-muted/40 rounded-lg p-5 text-center border border-border">
+      <div className="bg-lx-deep/42 rounded-card p-5 text-center border border-lx-cream/14">
         <p className="hebrew-nikud text-5xl font-bold tracking-widest text-foreground" dir="rtl">
           {content.wordWithoutVowels}
         </p>
-        <p className="text-xs text-muted-foreground mt-2">Слово без огласовок</p>
+        <p className="text-label text-lx-muted mt-2">Слово без огласовок</p>
       </div>
 
       {options.length > 0 ? (
         <div className="space-y-2">
-          <p className="text-sm text-muted-foreground">Выберите слово с правильными огласовками:</p>
+          <p className="text-small text-lx-muted">Выберите слово с правильными огласовками:</p>
           <div className="grid grid-cols-2 gap-2">
             {options.map((opt) => {
               const selected = value === opt
@@ -47,11 +47,11 @@ export default function VowelExercise({ content, correctAnswer, onAnswer, showRe
                   dir="rtl"
                   className={cn(
                     "px-3 py-3 border-2 rounded-lg hebrew-nikud text-3xl transition-all",
-                    showResult && right && "border-green-500 bg-green-50 text-green-800",
-                    showResult && selected && !right && "border-red-400 bg-red-50 text-red-800",
-                    !showResult && selected && "border-primary bg-primary/10",
-                    !showResult && !selected && "border-border hover:border-primary/50",
-                    showResult && !selected && !right && "border-border opacity-60"
+                    showResult && right && "border-lx-glow/75 bg-lx-teal/35 text-lx-text",
+                    showResult && selected && !right && "border-lx-coral/75 bg-lx-coral/16 text-lx-text",
+                    !showResult && selected && "border-lx-sand bg-lx-sand/14",
+                    !showResult && !selected && "border-lx-cream/18 hover:border-lx-cream/42",
+                    showResult && !selected && !right && "border-lx-cream/18 opacity-60"
                   )}
                 >
                   {opt}
@@ -62,7 +62,7 @@ export default function VowelExercise({ content, correctAnswer, onAnswer, showRe
         </div>
       ) : (
         <div className="space-y-2">
-          <p className="text-sm text-muted-foreground">Введите слово с огласовками (никуд):</p>
+          <p className="text-small text-lx-muted">Введите слово с огласовками (никуд):</p>
           <input
             type="text"
             value={value}
@@ -70,11 +70,10 @@ export default function VowelExercise({ content, correctAnswer, onAnswer, showRe
             disabled={disabled || !!showResult}
             dir="rtl"
             className={cn(
-              "w-full px-3 py-2.5 border rounded-lg hebrew-nikud text-2xl text-right text-center",
-              "focus:outline-none focus:ring-1 focus:ring-ring",
-              showResult && isCorrect && "border-green-500 bg-green-50 text-green-800",
-              showResult && !isCorrect && "border-red-400 bg-red-50 text-red-800",
-              !showResult && "border-input bg-background"
+              "w-full rounded-card border px-4 py-2.5 transition-[border-color,background-color] duration-240 ease-soft hebrew-nikud text-2xl text-right text-center",
+              showResult && isCorrect && "border-lx-glow/75 bg-lx-teal/35 text-lx-text",
+              showResult && !isCorrect && "border-lx-coral/75 bg-lx-coral/16 text-lx-text",
+              !showResult && "border-lx-cream/22 bg-lx-deep/55"
             )}
           />
         </div>
@@ -82,8 +81,8 @@ export default function VowelExercise({ content, correctAnswer, onAnswer, showRe
 
       {showResult && (
         <div className="text-center">
-          <p className="text-xs text-muted-foreground mb-1">Правильно:</p>
-          <p className="hebrew-nikud text-3xl font-bold text-green-700" dir="rtl">
+          <p className="text-label text-lx-muted mb-1">Правильно:</p>
+          <p className="hebrew-nikud text-3xl font-bold text-lx-glow" dir="rtl">
             {correctAnswer.answer}
           </p>
         </div>

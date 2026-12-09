@@ -58,18 +58,18 @@ export default function SentenceBuild({ content, correctAnswer, onAnswer, showRe
   return (
     <div className="space-y-4">
       {content.instruction && (
-        <p className="text-sm text-muted-foreground">{content.instruction}</p>
+        <p className="text-small text-lx-muted">{content.instruction}</p>
       )}
 
       {/* Sentence area */}
       <div dir={sentenceDir} className={cn(
-        "min-h-14 p-3 rounded-lg border-2 border-dashed flex flex-wrap gap-2 items-start",
-        showResult && isCorrect && "border-green-400 bg-green-50",
-        showResult && !isCorrect && "border-red-400 bg-red-50",
-        !showResult && "border-primary/30 bg-muted/20"
+        "min-h-14 p-3 rounded-chip border-2 border-dashed flex flex-wrap gap-2 items-start",
+        showResult && isCorrect && "border-lx-glow/60 bg-lx-teal/25",
+        showResult && !isCorrect && "border-lx-coral/75 bg-lx-coral/16",
+        !showResult && "border-lx-sand/30 bg-lx-deep/30"
       )}>
         {sentence.length === 0 && (
-          <p dir="ltr" className="text-sm text-muted-foreground">Нажимайте на слова ниже, чтобы составить предложение</p>
+          <p dir="ltr" className="text-small text-lx-muted">Нажимайте на слова ниже, чтобы составить предложение</p>
         )}
         {sentence.map((word, idx) => (
           <button
@@ -79,9 +79,9 @@ export default function SentenceBuild({ content, correctAnswer, onAnswer, showRe
             disabled={disabled || !!showResult}
             className={cn(
               "px-3 py-1.5 rounded-md border text-sm font-medium flex items-center gap-1.5 hebrew-text",
-              showResult && isCorrect && "border-green-500 bg-green-100 text-green-800",
-              showResult && !isCorrect && "border-red-400 bg-red-100 text-red-800",
-              !showResult && "border-primary bg-primary/10 hover:bg-primary/20"
+              showResult && isCorrect && "border-lx-glow/75 bg-lx-teal/35 text-lx-text",
+              showResult && !isCorrect && "border-lx-coral/75 bg-lx-coral/16 text-lx-text",
+              !showResult && "border-lx-sand bg-lx-sand/14 hover:bg-lx-sand/22"
             )}
             dir="rtl"
           >
@@ -100,7 +100,7 @@ export default function SentenceBuild({ content, correctAnswer, onAnswer, showRe
               type="button"
               onClick={() => addWord(word, idx)}
               disabled={disabled}
-              className="px-3 py-1.5 rounded-md border border-border bg-card hover:border-primary/50 hover:bg-muted/50 text-sm hebrew-text transition-colors"
+              className="px-3 py-1.5 rounded-md border border-lx-cream/18 bg-lx-deep/42 hover:border-lx-cream/42 hover:bg-lx-cream/6 text-sm hebrew-text transition-colors"
               dir="rtl"
             >
               {word}
@@ -110,7 +110,7 @@ export default function SentenceBuild({ content, correctAnswer, onAnswer, showRe
       )}
 
       {showResult && (
-        <div className="text-sm text-muted-foreground">
+        <div className="text-small text-lx-muted">
           <span className="font-medium">Правильно: </span>
           <span className="hebrew-text" dir="rtl">{correctStr}</span>
         </div>
@@ -120,7 +120,7 @@ export default function SentenceBuild({ content, correctAnswer, onAnswer, showRe
         <button
           type="button"
           onClick={reset}
-          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+          className="flex items-center gap-1.5 text-label text-lx-muted hover:text-lx-text"
         >
           <RotateCcw className="w-3 h-3" /> Начать заново
         </button>

@@ -10,7 +10,7 @@ export default function VoiceButton({ voice, disabled, again }: { voice: Voice; 
   const { engine, phase, seconds, start, stop } = voice
   if (engine === "none") {
     return (
-      <p className="text-sm text-lx-coral">
+      <p className="text-small text-lx-coral">
         В этом браузере проверка голоса не работает. Откройте сайт в Chrome (на компьютере или Android) или в Safari на iPhone.
       </p>
     )
@@ -20,7 +20,7 @@ export default function VoiceButton({ voice, disabled, again }: { voice: Voice; 
       <button
         type="button"
         onClick={stop}
-        className="inline-flex h-12 items-center gap-2 rounded-full border border-lx-coral/70 bg-lx-coral/18 px-5 text-[15px] font-semibold text-lx-text"
+        className="inline-flex h-12 items-center gap-2 rounded-full border border-lx-coral/70 bg-lx-coral/18 px-5 text-body font-semibold text-lx-text"
       >
         <Square className="h-4 w-4 fill-current text-lx-coral" aria-hidden="true" />
         Стоп
@@ -34,7 +34,7 @@ export default function VoiceButton({ voice, disabled, again }: { voice: Voice; 
       type="button"
       onClick={start}
       disabled={disabled || engine === "loading" || phase === "working"}
-      className="inline-flex h-12 items-center gap-2 rounded-full border border-lx-sand/55 bg-lx-sand/12 px-5 text-[15px] font-semibold text-lx-text transition-colors hover:bg-lx-sand/20 disabled:opacity-50"
+      className="inline-flex h-12 items-center gap-2 rounded-full border border-lx-sand/55 bg-lx-sand/12 px-5 text-body font-semibold text-lx-text transition-colors hover:bg-lx-sand/20 disabled:opacity-50"
     >
       {phase === "working" || engine === "loading" ? (
         <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />

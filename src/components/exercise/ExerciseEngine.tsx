@@ -7,7 +7,7 @@ import { checkAnswer } from "@/lib/exercise-check"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { EXERCISE_TYPE_LABELS } from "@/types/exercise"
-import { CheckCircle2, XCircle, Loader2, ChevronRight, Send } from "lucide-react"
+import { CheckCircle2, XCircle, ChevronRight, Send } from "lucide-react"
 import { cn } from "@/lib/utils"
 import SingleChoice from "./types/SingleChoice"
 import MultipleChoice from "./types/MultipleChoice"
@@ -122,24 +122,24 @@ export default function ExerciseEngine({
   }
 
   return (
-    <div className="overflow-hidden rounded-[20px] border border-lx-cream/16 bg-lx-deep/32">
+    <div className="overflow-hidden rounded-card border border-lx-cream/16 bg-lx-deep/32">
       {/* Header */}
       <div className="flex items-center justify-between gap-3 border-b border-lx-cream/10 px-5 py-3.5">
         <div>
           {exercise.titleRu && (
-            <h3 className="text-[21px] font-normal leading-tight text-lx-text">{nikud(exercise.titleRu)}</h3>
+            <h3 className="text-title font-normal leading-tight text-lx-text">{nikud(exercise.titleRu)}</h3>
           )}
-          <p className="mt-0.5 text-xs text-lx-muted">
+          <p className="mt-0.5 text-label text-lx-muted">
             {EXERCISE_TYPE_LABELS[exercise.type]}
           </p>
         </div>
         {isPreview && (
-          <span className="shrink-0 rounded-full border border-lx-sand/50 px-2.5 py-0.5 text-xs font-semibold text-lx-sand">
+          <span className="shrink-0 rounded-full border border-lx-sand/50 px-2.5 py-0.5 text-label font-semibold text-lx-sand">
             Предпросмотр
           </span>
         )}
         {exercise.durationSeconds && (
-          <span className="shrink-0 text-xs text-lx-muted">
+          <span className="shrink-0 text-label text-lx-muted">
             ~{Math.ceil(exercise.durationSeconds / 60)} мин
           </span>
         )}
@@ -148,11 +148,11 @@ export default function ExerciseEngine({
       {/* Body */}
       <div className="p-4 sm:p-5">
         {exercise.instructions && (
-          <p className="mb-4 text-sm italic text-lx-cream/85">{nikud(exercise.instructions)}</p>
+          <p className="mb-4 text-small italic text-lx-cream/85">{nikud(exercise.instructions)}</p>
         )}
 
         {renderExercise() ?? (
-          <p className="text-muted-foreground text-sm">Тип упражнения не поддерживается</p>
+          <p className="text-lx-muted text-small">Тип упражнения не поддерживается</p>
         )}
       </div>
 
@@ -161,7 +161,7 @@ export default function ExerciseEngine({
         {result ? (
           <div className="space-y-3">
             <div role="status" className={cn(
-              "flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-[15px] font-semibold text-lx-text",
+              "flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-body font-semibold text-lx-text",
               result.pending
                 ? "border-lx-sand/50 bg-lx-sand/12"
                 : result.isCorrect
@@ -177,12 +177,12 @@ export default function ExerciseEngine({
               )}
             </div>
             {result.explanation && (
-              <p className="text-sm text-lx-cream/85">{nikud(result.explanation)}</p>
+              <p className="text-small text-lx-cream/85">{nikud(result.explanation)}</p>
             )}
             {showNext && onNext && (
-              <Button size="sm" onClick={onNext} paw>
+              <Button onClick={onNext} paw>
                 Следующее упражнение
-                <ChevronRight className="w-4 h-4 ms-1 rtl:-scale-x-100" />
+                <ChevronRight className="rtl:-scale-x-100" />
               </Button>
             )}
           </div>
@@ -190,11 +190,11 @@ export default function ExerciseEngine({
           <Button
             type="button"
             onClick={handleSubmit}
-            disabled={submitting || userAnswer === null}
-            size="sm"
-            className="w-full sm:w-auto"
+            disabled={userAnswer === null}
+            loading={submitting}
+            paw
+            className="w-full sm:w-auto sm:px-8"
           >
-            {submitting && <Loader2 className="w-4 h-4 me-2 animate-spin" />}
             Проверить
           </Button>
         )}

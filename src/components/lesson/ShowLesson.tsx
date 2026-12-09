@@ -34,7 +34,7 @@ export function ShowLesson({ lesson }: { lesson: Lesson }) {
 
   const controls = (
     <div className="flex items-center gap-1.5">
-      <span className="hidden text-xs text-ink-3 lg:inline">Размер текста</span>
+      <span className="hidden text-label text-ink-3 lg:inline">Размер текста</span>
       <button type="button" className={button} onClick={() => change(size - 1)} disabled={size === 0} aria-label="Мельче" title="Мельче">
         <Minus className="h-4 w-4" />
       </button>

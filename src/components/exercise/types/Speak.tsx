@@ -31,15 +31,15 @@ export default function Speak({ content, correctAnswer, onAnswer, showResult, di
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-lx-cream/85">Нажмите «Записать», скажите фразу вслух и нажмите «Стоп».</p>
+      <p className="text-small text-lx-cream/85">Нажмите «Записать», скажите фразу вслух и нажмите «Стоп».</p>
 
-      <div className="rounded-2xl border border-lx-cream/14 bg-lx-deep/35 px-4 py-5 text-center">
+      <div className="rounded-card border border-lx-cream/14 bg-lx-deep/35 px-4 py-5 text-center">
         <p dir="rtl" lang="he" className="font-hebrew text-h3 leading-[1.6] text-lx-text sm:text-[32px]">
           {(result?.words ?? phrase.split(/\s+/).map((text) => ({ text, ok: null as boolean | null }))).map((w, i) => (
             <span key={i}>
               <span
                 className={cn(
-                  "rounded-md px-0.5 transition-colors",
+                  "rounded-chip px-0.5 transition-colors",
                   w.ok === true && "text-lx-glow",
                   w.ok === false && "text-lx-coral underline decoration-wavy decoration-1 underline-offset-[6px]",
                 )}
@@ -49,17 +49,17 @@ export default function Speak({ content, correctAnswer, onAnswer, showResult, di
             </span>
           ))}
         </p>
-        {content.ru && <p className="mt-1 text-sm text-lx-muted">{content.ru}</p>}
+        {content.ru && <p className="mt-1 text-small text-lx-muted">{content.ru}</p>}
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
         <VoiceButton voice={voice} disabled={disabled || !!showResult} again={!!heard} />
       </div>
 
-      {voice.error && <p role="alert" className="text-sm text-lx-coral">{voice.error}</p>}
+      {voice.error && <p role="alert" className="text-small text-lx-coral">{voice.error}</p>}
 
       {result && (
-        <div className="space-y-1 text-sm" aria-live="polite">
+        <div className="space-y-1 text-small" aria-live="polite">
           <p className="text-lx-text">
             Узнано слов: <strong>{result.right} из {result.total}</strong>
           </p>

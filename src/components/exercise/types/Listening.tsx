@@ -27,15 +27,15 @@ export default function Listening({ content, correctAnswer, onAnswer, showResult
     <div className="space-y-4">
       {/* Audio player (if URL provided) */}
       {content.audioUrl ? (
-        <div className="bg-muted/40 rounded-lg p-4 border border-border flex items-center gap-3">
-          <Volume2 className="w-5 h-5 text-primary shrink-0" />
+        <div className="bg-lx-deep/42 rounded-card p-4 border border-lx-cream/14 flex items-center gap-3">
+          <Volume2 className="w-5 h-5 text-lx-sand shrink-0" />
           <audio controls src={content.audioUrl} className="flex-1 h-8">
             Ваш браузер не поддерживает аудио
           </audio>
         </div>
       ) : (
-        <div className="bg-muted/40 rounded-lg p-4 border border-border">
-          <p className="text-xs text-muted-foreground mb-2">Текст для прослушивания:</p>
+        <div className="bg-lx-deep/42 rounded-card p-4 border border-lx-cream/14">
+          <p className="text-label text-lx-muted mb-2">Текст для прослушивания:</p>
           <p className="hebrew-text text-lg font-medium text-foreground" dir="rtl">
             {content.transcript ?? "— аудио файл не прикреплён —"}
           </p>
@@ -64,17 +64,17 @@ export default function Listening({ content, correctAnswer, onAnswer, showResult
                 }}
                 disabled={disabled || !!showResult}
                 className={cn(
-                  "w-full text-left px-4 py-3 rounded-lg border text-sm transition-all",
-                  isCorrectShown && "border-green-500 bg-green-50 text-green-800",
-                  isWrong && "border-red-400 bg-red-50 text-red-800",
-                  isSelected && !showResult && "border-primary bg-primary text-primary-foreground font-semibold shadow-sm",
-                  !isSelected && !showResult && "border-border hover:border-primary/50 hover:bg-muted/50",
+                  "ds-press w-full rounded-card border px-4 py-3 text-start text-body",
+                  isCorrectShown && "border-lx-glow/75 bg-lx-teal/35 text-lx-text",
+                  isWrong && "border-lx-coral/75 bg-lx-coral/16 text-lx-text",
+                  isSelected && !showResult && "lx-btn-sand font-semibold",
+                  !isSelected && !showResult && "border-lx-cream/18 bg-lx-deep/42 text-lx-text hover:border-lx-cream/42 hover:bg-lx-cream/6",
                   (disabled || showResult) && "cursor-default"
                 )}
               >
                 <span className="flex items-center gap-2">
-                  {isCorrectShown && <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />}
-                  {isWrong && <XCircle className="w-4 h-4 text-red-500 shrink-0" />}
+                  {isCorrectShown && <CheckCircle2 className="w-4 h-4 text-lx-glow shrink-0" />}
+                  {isWrong && <XCircle className="w-4 h-4 text-lx-coral shrink-0" />}
                   {nikud(opt)}
                 </span>
               </button>
@@ -89,17 +89,16 @@ export default function Listening({ content, correctAnswer, onAnswer, showResult
           disabled={disabled || !!showResult}
           placeholder="Введите ответ..."
           className={cn(
-            "w-full px-3 py-2.5 border rounded-lg text-sm",
-            "focus:outline-none focus:ring-1 focus:ring-ring",
-            showResult && isCorrectInput && "border-green-500 bg-green-50 text-green-800",
-            showResult && !isCorrectInput && "border-red-400 bg-red-50 text-red-800",
-            !showResult && "border-input bg-background"
+            "w-full rounded-card border px-4 py-2.5 transition-[border-color,background-color] duration-240 ease-soft text-small",
+            showResult && isCorrectInput && "border-lx-glow/75 bg-lx-teal/35 text-lx-text",
+            showResult && !isCorrectInput && "border-lx-coral/75 bg-lx-coral/16 text-lx-text",
+            !showResult && "border-lx-cream/22 bg-lx-deep/55"
           )}
         />
       )}
 
       {showResult && !isCorrectInput && !hasOptions && (
-        <div className="text-sm text-muted-foreground">
+        <div className="text-small text-lx-muted">
           <span className="font-medium">Правильно: </span>{correctAnswer.answer}
         </div>
       )}

@@ -45,7 +45,7 @@ export default function Matching({ content, correctAnswer, onAnswer, showResult,
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
+      <p className="text-small text-lx-muted">
         {selectedLeft ? `Выбрано: «${selectedLeft}» — теперь нажмите на пару справа` : "Нажмите на левый элемент, затем на правый"}
       </p>
       <div className="grid grid-cols-2 gap-3">
@@ -65,18 +65,18 @@ export default function Matching({ content, correctAnswer, onAnswer, showResult,
                 disabled={disabled || !!showResult}
                 className={cn(
                   "w-full text-left px-3 py-2.5 rounded-lg border text-sm transition-all hebrew-text",
-                  isCorrect && "border-green-500 bg-green-50 text-green-800",
-                  isWrong && "border-red-400 bg-red-50 text-red-800",
-                  isSelected && !showResult && "border-primary bg-primary/10 font-medium",
-                  isMatched && !showResult && !isSelected && "border-primary/40 bg-primary/5",
-                  !isMatched && !showResult && !isSelected && "border-border hover:border-primary/50",
+                  isCorrect && "border-lx-glow/75 bg-lx-teal/35 text-lx-text",
+                  isWrong && "border-lx-coral/75 bg-lx-coral/16 text-lx-text",
+                  isSelected && !showResult && "border-lx-sand bg-lx-sand/14 font-medium",
+                  isMatched && !showResult && !isSelected && "border-lx-sand/40 bg-lx-sand/8",
+                  !isMatched && !showResult && !isSelected && "border-lx-cream/18 hover:border-lx-cream/42",
                   (disabled || showResult) && "cursor-default"
                 )}
                 dir="rtl"
               >
                 <span className="flex items-center gap-1.5">
-                  {isCorrect && <CheckCircle2 className="w-3.5 h-3.5 text-green-600 shrink-0" />}
-                  {isWrong && <XCircle className="w-3.5 h-3.5 text-red-500 shrink-0" />}
+                  {isCorrect && <CheckCircle2 className="w-3.5 h-3.5 text-lx-glow shrink-0" />}
+                  {isWrong && <XCircle className="w-3.5 h-3.5 text-lx-coral shrink-0" />}
                   {left}
                 </span>
               </button>
@@ -98,11 +98,11 @@ export default function Matching({ content, correctAnswer, onAnswer, showResult,
                 disabled={disabled || !!showResult}
                 className={cn(
                   "w-full text-left px-3 py-2.5 rounded-lg border text-sm transition-all hebrew-text",
-                  isCorrect && "border-green-500 bg-green-50 text-green-800",
-                  isWrong && "border-red-400 bg-red-50 text-red-800",
-                  isUsed && !showResult && "border-primary/40 bg-primary/5",
-                  !isUsed && !showResult && "border-border hover:border-primary/50 hover:bg-muted/50",
-                  selectedLeft && !isUsed && !showResult && "hover:border-primary hover:bg-primary/5",
+                  isCorrect && "border-lx-glow/75 bg-lx-teal/35 text-lx-text",
+                  isWrong && "border-lx-coral/75 bg-lx-coral/16 text-lx-text",
+                  isUsed && !showResult && "border-lx-sand/40 bg-lx-sand/8",
+                  !isUsed && !showResult && "border-lx-cream/18 bg-lx-deep/42 text-lx-text hover:border-lx-cream/42 hover:bg-lx-cream/6",
+                  selectedLeft && !isUsed && !showResult && "hover:border-lx-sand hover:bg-lx-sand/8",
                   (disabled || showResult) && "cursor-default"
                 )}
                 dir="rtl"
@@ -115,7 +115,7 @@ export default function Matching({ content, correctAnswer, onAnswer, showResult,
       </div>
       {/* Connections summary */}
       {matches.size > 0 && !showResult && (
-        <div className="text-xs text-muted-foreground">
+        <div className="text-label text-lx-muted">
           Совпадений: {matches.size} / {content.pairs.length}
         </div>
       )}
