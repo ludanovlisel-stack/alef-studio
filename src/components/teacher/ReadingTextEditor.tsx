@@ -82,13 +82,13 @@ export function ReadingTextEditor({ initial }: { initial: Initial }) {
 
   return (
     <div className="mx-auto max-w-4xl px-5 py-6 sm:px-8 sm:py-8">
-      <Link href={BACK} className="ds-press inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-ink hover:bg-neutral-soft">
+      <Link href={BACK} className="ds-press inline-flex h-11 items-center gap-2 rounded-full border border-line px-4 text-small font-medium text-ink hover:bg-neutral-soft">
         <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> Практика учеников
       </Link>
       <div className="mt-5 flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-h3 font-normal tracking-[-0.035em] text-ink">{initial.id ? "Текст для чтения" : "Новый текст для чтения"}</h1>
+        <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">{initial.id ? "Текст для чтения" : "Новый текст для чтения"}</h1>
         {initial.id && (
-          <button type="button" onClick={remove} disabled={saving} className="ds-press inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-rose-700 hover:bg-rose-50">
+          <button type="button" onClick={remove} disabled={saving} className="ds-press inline-flex h-11 items-center gap-2 rounded-full border border-line px-4 text-small font-medium text-rose-700 hover:bg-rose-50">
             <Trash2 className="h-4 w-4" /> Удалить
           </button>
         )}
@@ -97,13 +97,13 @@ export function ReadingTextEditor({ initial }: { initial: Initial }) {
       {/* ---------- Level, topic, AI ---------- */}
       <section className="mt-6 grid gap-4 rounded-panel border border-line p-5 sm:grid-cols-[180px_1fr]">
         <label className="space-y-1.5">
-          <span className="text-sm font-medium text-ink">Уровень</span>
+          <span className="text-small font-medium text-ink">Уровень</span>
           <select value={level} onChange={(e) => setLevel(e.target.value)} className={field}>
             {HEBREW_LEVELS.map((l) => <option key={l} value={l}>{getLevelLabel(l, "ru")}</option>)}
           </select>
         </label>
         <label className="space-y-1.5">
-          <span className="text-sm font-medium text-ink">Тема</span>
+          <span className="text-small font-medium text-ink">Тема</span>
           <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Например: «Утро в Тель-Авиве»" className={field} />
         </label>
         <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
@@ -111,27 +111,27 @@ export function ReadingTextEditor({ initial }: { initial: Initial }) {
             type="button"
             onClick={generate}
             disabled={generating}
-            className="ds-press inline-flex h-10 items-center gap-2 rounded-full bg-lavgray px-5 text-sm font-medium text-ink hover:brightness-95 disabled:opacity-60"
+            className="ds-press inline-flex h-11 items-center gap-2 rounded-full bg-lavgray px-5 text-small font-medium text-ink hover:brightness-95 disabled:opacity-60"
           >
             {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
             {generating ? "ИИ пишет текст… (до минуты)" : "Написать текст с ИИ"}
           </button>
-          <span className="text-xs text-ink-2">ИИ напишет текст под уровень и вопросы к нему. Потом всё можно поправить вручную.</span>
+          <span className="text-label text-ink-2">ИИ напишет текст под уровень и вопросы к нему. Потом всё можно поправить вручную.</span>
         </div>
       </section>
 
       {/* ---------- Text ---------- */}
       <section className="mt-4 rounded-panel border border-line p-5">
         <label className="block space-y-1.5">
-          <span className="text-sm font-medium text-ink">Название (видят ученики)</span>
+          <span className="text-small font-medium text-ink">Название (видят ученики)</span>
           <input value={title} onChange={(e) => setTitle(e.target.value)} className={field} />
         </label>
 
-        <p className="mt-5 text-sm font-medium text-ink">Текст — по одному предложению</p>
-        <p className="text-xs text-ink-2">Ученик нажимает на предложение и видит чтение и перевод.</p>
+        <p className="mt-5 text-small font-medium text-ink">Текст — по одному предложению</p>
+        <p className="text-label text-ink-2">Ученик нажимает на предложение и видит чтение и перевод.</p>
         <ol className="mt-3 space-y-3">
           {sentences.map((s, i) => (
-            <li key={i} className="grid gap-2 rounded-[18px] bg-neutral-soft/50 p-3 sm:grid-cols-[1fr_auto]">
+            <li key={i} className="grid gap-2 rounded-card bg-neutral-soft/50 p-3 sm:grid-cols-[1fr_auto]">
               <div className="grid gap-2">
                 <input dir="rtl" value={s.he} onChange={(e) => setSentence(i, { he: e.target.value })} placeholder="Предложение на иврите" className={cn(field, "font-hebrew text-lg")} />
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -147,18 +147,18 @@ export function ReadingTextEditor({ initial }: { initial: Initial }) {
           ))}
         </ol>
         <button type="button" onClick={() => setSentences((l) => [...l, emptySentence()])}
-          className="ds-press mt-3 inline-flex h-9 items-center gap-2 rounded-full border border-line px-4 text-sm text-ink hover:bg-neutral-soft">
+          className="ds-press mt-3 inline-flex h-9 items-center gap-2 rounded-full border border-line px-4 text-small text-ink hover:bg-neutral-soft">
           <Plus className="h-4 w-4" /> Предложение
         </button>
       </section>
 
       {/* ---------- Questions ---------- */}
       <section className="mt-4 rounded-panel border border-line p-5">
-        <p className="text-sm font-medium text-ink">Вопросы на понимание</p>
-        <p className="text-xs text-ink-2">Отметьте кружком правильный вариант. Варианты у ученика перемешиваются.</p>
+        <p className="text-small font-medium text-ink">Вопросы на понимание</p>
+        <p className="text-label text-ink-2">Отметьте кружком правильный вариант. Варианты у ученика перемешиваются.</p>
         <ol className="mt-3 space-y-3">
           {questions.map((q, i) => (
-            <li key={i} className="rounded-[18px] bg-neutral-soft/50 p-3">
+            <li key={i} className="rounded-card bg-neutral-soft/50 p-3">
               <div className="flex gap-2">
                 <input value={q.question} onChange={(e) => setQuestion(i, { question: e.target.value })} placeholder={`Вопрос ${i + 1}`} className={field} />
                 <button type="button" onClick={() => setQuestions((l) => l.filter((_, j) => j !== i))} aria-label="Удалить вопрос"
@@ -196,7 +196,7 @@ export function ReadingTextEditor({ initial }: { initial: Initial }) {
                   </div>
                 ))}
                 {q.options.length < 5 && (
-                  <button type="button" onClick={() => setQuestion(i, { options: [...q.options, ""] })} className="text-xs font-medium text-ink-2 hover:text-ink">
+                  <button type="button" onClick={() => setQuestion(i, { options: [...q.options, ""] })} className="text-label font-medium text-ink-2 hover:text-ink">
                     + вариант
                   </button>
                 )}
@@ -205,17 +205,17 @@ export function ReadingTextEditor({ initial }: { initial: Initial }) {
           ))}
         </ol>
         <button type="button" onClick={() => setQuestions((l) => [...l, emptyQuestion()])}
-          className="ds-press mt-3 inline-flex h-9 items-center gap-2 rounded-full border border-line px-4 text-sm text-ink hover:bg-neutral-soft">
+          className="ds-press mt-3 inline-flex h-9 items-center gap-2 rounded-full border border-line px-4 text-small text-ink hover:bg-neutral-soft">
           <Plus className="h-4 w-4" /> Вопрос
         </button>
       </section>
 
       <div className="mt-5 flex flex-wrap items-center gap-4">
         <button type="button" onClick={save} disabled={saving || generating}
-          className="ds-press inline-flex h-11 items-center gap-2 rounded-full bg-ink px-6 text-sm font-medium text-white hover:bg-ink-hover disabled:opacity-60">
+          className="ds-press inline-flex h-11 items-center gap-2 rounded-full bg-ink px-6 text-small font-medium text-white hover:bg-ink-hover disabled:opacity-60">
           {saving && <Loader2 className="h-4 w-4 animate-spin" />} Сохранить текст
         </button>
-        <label className="flex items-center gap-2 text-sm text-ink">
+        <label className="flex items-center gap-2 text-small text-ink">
           <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} className="h-4 w-4 accent-[#171717]" />
           Показывать ученикам
         </label>

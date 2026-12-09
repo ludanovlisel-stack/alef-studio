@@ -43,8 +43,8 @@ export async function TeacherPracticeView({ sectionParam }: { sectionParam?: str
 
   return (
     <div className="mx-auto max-w-4xl px-5 py-6 sm:px-8 sm:py-8">
-      <h1 className="text-h3 font-normal tracking-[-0.035em] text-ink">Практика учеников</h1>
-      <p className="mt-1 max-w-2xl text-sm text-ink-2">
+      <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Практика учеников</h1>
+      <p className="mt-1 max-w-2xl text-small text-ink-2">
         Здесь вы наполняете разделы «Практики», которые ученики видят у себя. Ваши задания показываются в первую очередь,
         автоматические добавляются до 10 вопросов — их можно отключить в каждом разделе.
       </p>
@@ -56,18 +56,18 @@ export async function TeacherPracticeView({ sectionParam }: { sectionParam?: str
             href={`/teacher/practice?section=${s}`}
             aria-current={s === section ? "page" : undefined}
             className={cn(
-              "ds-press inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors",
+              "ds-press inline-flex h-11 items-center gap-2 rounded-full border px-4 text-small font-medium transition-colors",
               s === section ? "border-ink bg-ink text-white" : "border-line text-ink hover:bg-neutral-soft",
             )}
           >
             <SectionIcon section={s} className="h-4 w-4" />
             {PRACTICE_META[s].title}
-            <span className={cn("text-xs tabular-nums", s === section ? "text-white/70" : "text-ink-3")}>{countOf(s)}</span>
+            <span className={cn("text-label tabular-nums", s === section ? "text-white/70" : "text-ink-3")}>{countOf(s)}</span>
           </Link>
         ))}
         <Link
           href="/teacher/homework"
-          className="ds-press inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-ink-2 hover:bg-neutral-soft"
+          className="ds-press inline-flex h-11 items-center gap-2 rounded-full border border-line px-4 text-small font-medium text-ink-2 hover:bg-neutral-soft"
         >
           <SectionIcon section="homework" className="h-4 w-4" /> Домашние задания ↗
         </Link>
@@ -78,29 +78,29 @@ export async function TeacherPracticeView({ sectionParam }: { sectionParam?: str
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 id="texts-title" className="text-title font-normal tracking-[-0.03em] text-ink">Тексты для чтения</h2>
-              <p className="mt-0.5 text-sm text-ink-2">
+              <p className="mt-0.5 text-small text-ink-2">
                 Ученик выбирает текст своего уровня, читает (по нажатию — чтение и перевод предложения) и отвечает на вопросы.
               </p>
             </div>
             <Link
               href="/teacher/practice/reading/new"
-              className="ds-press inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-hover"
+              className="ds-press inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-small font-medium text-white hover:bg-ink-hover"
             >
               <Plus className="h-4 w-4" /> Добавить текст
             </Link>
           </div>
           {texts.length === 0 ? (
-            <p className="mt-4 text-sm text-ink-2">Текстов пока нет.</p>
+            <p className="mt-4 text-small text-ink-2">Текстов пока нет.</p>
           ) : (
             <ul className="mt-4 divide-y divide-amber-200/60">
               {texts.map((t) => (
                 <li key={t.id} className={cn("flex items-center gap-3 py-2.5", !t.isActive && "opacity-55")}>
-                  <span className="inline-flex h-7 min-w-[64px] items-center justify-center rounded-full bg-white px-2.5 text-xs font-medium text-ink">
+                  <span className="inline-flex h-7 min-w-[64px] items-center justify-center rounded-full bg-white px-2.5 text-label font-medium text-ink">
                     {getLevelLabel(t.level, "ru")}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-ink">{t.title}</p>
-                    <p className="truncate text-xs text-ink-2">
+                    <p className="truncate text-small font-medium text-ink">{t.title}</p>
+                    <p className="truncate text-label text-ink-2">
                       {t.sentences.length} предл. · {t.questions.length} вопр.
                       {t.sentences[0] ? <> · <span className="font-hebrew" dir="rtl">{nikud(t.sentences[0].he)}</span></> : null}
                     </p>
@@ -120,7 +120,7 @@ export async function TeacherPracticeView({ sectionParam }: { sectionParam?: str
               <SectionIcon section={section} className="h-5 w-5 text-lx-sand" /> {meta.title}
               <span className="font-hebrew text-base text-ink-3" dir="rtl">{meta.he}</span>
             </h2>
-            <p className="mt-0.5 text-sm text-ink-2">
+            <p className="mt-0.5 text-small text-ink-2">
               {tasks.length
                 ? `Ваших заданий: ${tasks.length}${activeCount !== tasks.length ? `, из них показываются ${activeCount}` : ""}`
                 : "Своих заданий пока нет"}
@@ -128,23 +128,23 @@ export async function TeacherPracticeView({ sectionParam }: { sectionParam?: str
           </div>
           <Link
             href={`/teacher/exercises/new?section=${section}`}
-            className="ds-press inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-hover"
+            className="ds-press inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-small font-medium text-white hover:bg-ink-hover"
           >
             <Plus className="h-4 w-4" /> Добавить задание
           </Link>
         </div>
 
-        <div className="mt-5 rounded-[18px] bg-neutral-soft/60 p-4">
+        <div className="mt-5 rounded-card bg-neutral-soft/60 p-4">
           <PracticeAutoToggle section={section} enabled={auto[section]} />
-          <p className="mt-2 text-sm text-ink-2">Откуда берутся: {PRACTICE_AUTO_SOURCE[section]}.</p>
+          <p className="mt-2 text-small text-ink-2">Откуда берутся: {PRACTICE_AUTO_SOURCE[section]}.</p>
           {(section === "words" || section === "reading" || section === "speaking") && (
-            <p className="mt-1 text-sm text-ink-2">
+            <p className="mt-1 text-small text-ink-2">
               Слова и фразы для них можно поправить в{" "}
               <Link href="/teacher/flashcards" className="font-medium text-ink underline underline-offset-2">карточках слов</Link>.
             </p>
           )}
           {!auto[section] && !activeCount && (
-            <p className="mt-2 text-sm font-medium text-rose-700">
+            <p className="mt-2 text-small font-medium text-rose-700">
               Сейчас раздел у учеников пустой: добавьте задания или включите автоматические.
             </p>
           )}
@@ -155,10 +155,10 @@ export async function TeacherPracticeView({ sectionParam }: { sectionParam?: str
             {tasks.map((t) => (
               <li key={t.id} className={cn("flex items-center gap-3 py-3", !t.isActive && "opacity-55")}>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-ink">
+                  <p className="truncate text-small font-medium text-ink">
                     {nikud(t.titleRu || EXERCISE_TYPE_LABELS[t.type as ExerciseType])}
                   </p>
-                  <p className="truncate text-xs text-ink-2">
+                  <p className="truncate text-label text-ink-2">
                     {EXERCISE_TYPE_LABELS[t.type as ExerciseType]} · {getLevelLabel(t.level, "ru")}
                     {taskPreview(t.content) ? <> · {nikud(taskPreview(t.content))}</> : null}
                   </p>

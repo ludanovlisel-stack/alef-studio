@@ -76,9 +76,9 @@ export default function NewExercisePage() {
             Назад
           </Button>
         </Link>
-        <h1 className="text-2xl font-bold text-foreground">{practiceSection ? "Новое задание для практики" : "Новое упражнение"}</h1>
+        <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">{practiceSection ? "Новое задание для практики" : "Новое упражнение"}</h1>
         {practiceSection && (
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 text-small text-muted-foreground">
             Раздел «{PRACTICE_META[practiceSection].title}» {PRACTICE_META[practiceSection].emoji} — ученики увидят его в «Практике»
           </p>
         )}
@@ -94,7 +94,7 @@ export default function NewExercisePage() {
                   key={type}
                   type="button"
                   onClick={() => setForm((f) => ({ ...f, type }))}
-                  className={`text-start px-3 py-2.5 rounded-lg border text-sm transition-colors ${
+                  className={`text-start px-3 py-2.5 rounded-chip border text-small transition-colors ${
                     form.type === type
                       ? "border-primary bg-primary/5 font-medium"
                       : "border-border hover:border-primary/40"
@@ -113,7 +113,7 @@ export default function NewExercisePage() {
                 id="level"
                 value={form.level}
                 onChange={(e) => setForm((f) => ({ ...f, level: e.target.value as typeof f.level }))}
-                className="w-full px-3 py-2 border border-input bg-background rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                className="w-full px-3 py-2 border border-input bg-background rounded-chip text-small focus:outline-none focus:ring-1 focus:ring-ring"
               >
                 {HEBREW_LEVELS.map((l) => (
                   <option key={l} value={l}>{getLevelLabel(l, "ru")}</option>
@@ -171,13 +171,13 @@ export default function NewExercisePage() {
 
       {step === "content" && (
         <div className="space-y-5">
-          <div className="bg-muted/40 rounded-lg p-3 text-sm flex items-center gap-2">
+          <div className="bg-muted/40 rounded-chip p-3 text-small flex items-center gap-2">
             <span className="font-medium">{EXERCISE_TYPE_LABELS[form.type]}</span>
             <span className="text-muted-foreground">· {getLevelLabel(form.level, "ru")}</span>
             <button
               type="button"
               onClick={() => setStep("meta")}
-              className="ms-auto text-xs text-primary hover:underline"
+              className="ms-auto text-label text-primary hover:underline"
             >
               Изменить
             </button>

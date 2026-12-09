@@ -31,7 +31,7 @@ export function LessonsSearch({ defaultValue, tab }: LessonsSearchProps) {
         defaultValue={defaultValue}
         onChange={(e) => handleChange(e.target.value)}
         placeholder="Поиск по названию..."
-        className="w-full ps-10 pe-4 py-2.5 rounded-xl border bg-white text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-violet-200"
+        className="w-full ps-10 pe-4 py-2.5 rounded-card border bg-white text-small placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-violet-200"
       />
     </div>
   );

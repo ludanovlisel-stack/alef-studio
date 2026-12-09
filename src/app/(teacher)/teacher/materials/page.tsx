@@ -46,8 +46,8 @@ export default async function MaterialsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-5 pb-10">
       <div className="pt-1">
-        <h1 className="text-[38px] leading-tight text-lx-text">Библиотека</h1>
-        <p className="mt-1 text-sm text-lx-muted">Выбери, что потренировать на уроке.</p>
+        <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Библиотека</h1>
+        <p className="mt-1 text-small text-lx-muted">Выбери, что потренировать на уроке.</p>
       </div>
 
       {/* Мои материалы — teacher's uploaded files */}
@@ -55,12 +55,12 @@ export default async function MaterialsPage() {
         href="/teacher/materials/list"
         className="lx-glass lx-rim group flex items-center gap-4 p-4 transition-transform duration-200 hover:-translate-y-0.5"
       >
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/45">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-card border border-lx-cream/25 bg-lx-deep/45">
           <Folder className="h-5 w-5 text-lx-sand" strokeWidth={1.5} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-lx-text">Мои материалы</p>
-          <p className="text-sm text-lx-muted">Файлы, ссылки и тексты преподавателя</p>
+          <p className="text-small text-lx-muted">Файлы, ссылки и тексты преподавателя</p>
         </div>
         <ChevronRight className="h-5 w-5 shrink-0 text-lx-cream/70 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
       </Link>
@@ -75,16 +75,16 @@ export default async function MaterialsPage() {
           >
             <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-10 h-32 w-32 rounded-full bg-[radial-gradient(circle,rgba(246,220,170,0.14),transparent_70%)]" />
             <div className="flex items-start justify-between gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/45">
+              <span className="flex h-11 w-11 items-center justify-center rounded-card border border-lx-cream/25 bg-lx-deep/45">
                 <Icon className="h-5 w-5 text-lx-sand drop-shadow-[0_0_8px_rgba(223,189,145,0.4)]" strokeWidth={1.4} />
               </span>
               <p className="font-hebrew text-end text-small text-lx-cream/80" dir="rtl">{labelHe}</p>
             </div>
             <div className="mt-3 flex items-end justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-display text-[23px] leading-tight text-lx-text">{label}</p>
+                <p className="font-display text-title leading-tight text-lx-text">{label}</p>
                 {counts[countKey] > 0 && (
-                  <p className="mt-0.5 text-xs text-lx-muted">
+                  <p className="mt-0.5 text-label text-lx-muted">
                     {counts[countKey]} {unit}
                   </p>
                 )}

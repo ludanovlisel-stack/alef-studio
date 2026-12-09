@@ -60,14 +60,14 @@ export default async function StudentsPage({
     <div className="p-5 max-w-2xl mx-auto space-y-5 pb-10">
       {/* Header */}
       <div className="pt-1">
-        <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-foreground">Ученики</h1>
-        <p className="text-sm text-muted-foreground mt-1">Профили, учебные цели и материалы учеников.</p>
+        <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Ученики</h1>
+        <p className="text-small text-muted-foreground mt-1">Профили, учебные цели и материалы учеников.</p>
       </div>
 
       {/* Section header + add button */}
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold">Профили учеников</h2>
-        <Button asChild className="bg-gray-900 hover:bg-gray-800 text-white rounded-xl font-semibold" size="sm">
+        <h2 className="text-body font-semibold">Профили учеников</h2>
+        <Button asChild className="bg-gray-900 hover:bg-gray-800 text-white rounded-card font-semibold" size="sm">
           <Link href="/teacher/students/new">
             <PlusCircle className="h-4 w-4" />
             Новый ученик
@@ -86,7 +86,7 @@ export default async function StudentsPage({
           <Link
             key={key}
             href={key === "all" ? "/teacher/students" : `/teacher/students?filter=${key}`}
-            className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+            className={`px-3 py-1.5 rounded-full text-small font-medium border transition-colors ${
               filter === key
                 ? key === "archived"
                   ? "bg-orange-100 border-orange-300 text-orange-800"
@@ -100,16 +100,16 @@ export default async function StudentsPage({
       </div>
 
       {students.length === 0 ? (
-        <div className="text-center py-16 bg-white border rounded-2xl">
+        <div className="text-center py-16 bg-white border rounded-card">
           {isArchived ? (
             <div className="space-y-2">
               <Archive className="h-10 w-10 mx-auto text-muted-foreground/40" />
-              <p className="text-muted-foreground text-sm">Нет архивных учеников</p>
+              <p className="text-muted-foreground text-small">Нет архивных учеников</p>
             </div>
           ) : (
             <>
-              <p className="text-muted-foreground text-sm mb-4">Добавьте первого ученика</p>
-              <Button asChild className="bg-gray-900 hover:bg-gray-800 text-white rounded-xl" size="sm">
+              <p className="text-muted-foreground text-small mb-4">Добавьте первого ученика</p>
+              <Button asChild className="bg-gray-900 hover:bg-gray-800 text-white rounded-card" size="sm">
                 <Link href="/teacher/students/new">
                   <PlusCircle className="h-4 w-4" />
                   Добавить ученика
@@ -126,23 +126,23 @@ export default async function StudentsPage({
             return (
               <div
                 key={student.id}
-                className={`bg-white border rounded-2xl p-4 shadow-sm flex flex-col gap-3 ${isArchived ? "opacity-80" : ""}`}
+                className={`bg-white border rounded-card p-4 shadow-sm flex flex-col gap-3 ${isArchived ? "opacity-80" : ""}`}
               >
                 {/* Avatar + name */}
                 <Link href={`/teacher/students/${student.id}`} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
                   <div className="h-9 w-9 rounded-full bg-violet-100 flex items-center justify-center shrink-0">
-                    <span className="text-sm font-bold text-violet-700">
+                    <span className="text-small font-bold text-violet-700">
                       {student.firstName.charAt(0)}
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <p className="font-semibold text-sm truncate">{student.firstName}</p>
-                    <p className="text-xs text-muted-foreground truncate">{student.user.email}</p>
+                    <p className="font-semibold text-small truncate">{student.firstName}</p>
+                    <p className="text-label text-muted-foreground truncate">{student.user.email}</p>
                   </div>
                 </Link>
 
                 {/* Program type */}
-                <p className="text-xs text-muted-foreground leading-snug">
+                <p className="text-label text-muted-foreground leading-snug">
                   {getProgramType(student.currentLevel, student.isMinor)}
                 </p>
 
@@ -151,7 +151,7 @@ export default async function StudentsPage({
                 ) : (
                   <>
                     {/* Progress */}
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-label text-muted-foreground">
                       Пройдено уроков{" "}
                       <span className="font-semibold text-foreground">
                         {completed} / {total}
@@ -161,7 +161,7 @@ export default async function StudentsPage({
                     {/* Select button */}
                     <Link
                       href={`/teacher/students/${student.id}`}
-                      className="lx-btn-ghost rounded-full py-2 text-center text-sm font-semibold"
+                      className="ds-press lx-btn-ghost rounded-full py-2 text-center text-small font-semibold"
                     >
                       Выбрать
                     </Link>

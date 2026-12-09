@@ -52,15 +52,15 @@ export default async function MarketingOverview() {
 
   return (
     <div className="space-y-5">
-      <section className="lx-glass lx-rim rounded-2xl p-4 md:p-5">
+      <section className="lx-glass lx-rim rounded-card p-4 md:p-5">
         <h2 className="font-semibold mb-3">Требуется моё внимание</h2>
         {attention.length === 0 ? (
-          <p className="text-sm text-muted-foreground flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Сейчас ничего не ждёт вашего решения.</p>
+          <p className="text-small text-muted-foreground flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Сейчас ничего не ждёт вашего решения.</p>
         ) : (
           <ul className="space-y-2">
             {attention.map((a) => (
               <li key={a.text}>
-                <Link href={a.href} className="flex items-start gap-2 text-sm hover:underline">
+                <Link href={a.href} className="flex items-start gap-2 text-small hover:underline">
                   <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-amber-400" /> {a.text}
                 </Link>
               </li>
@@ -77,13 +77,13 @@ export default async function MarketingOverview() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="lx-glass lx-rim rounded-2xl p-4 md:p-5">
+        <section className="lx-glass lx-rim rounded-card p-4 md:p-5">
           <h2 className="font-semibold mb-1">Воронка заявок</h2>
-          <p className="text-xs text-muted-foreground mb-3">Посетители сайта: данных пока нет — счётчик появится на следующем этапе.</p>
+          <p className="text-label text-muted-foreground mb-3">Посетители сайта: данных пока нет — счётчик появится на следующем этапе.</p>
           {inquiries.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Заявок пока нет.</p>
+            <p className="text-small text-muted-foreground">Заявок пока нет.</p>
           ) : (
-            <ul className="space-y-1.5 text-sm">
+            <ul className="space-y-1.5 text-small">
               {FUNNEL_STAGES.map((st) => (
                 <li key={st} className="flex justify-between gap-3"><span>{FUNNEL_LABEL[st]}</span><b>{staged.filter((i) => i.stage === st).length}</b></li>
               ))}
@@ -91,13 +91,13 @@ export default async function MarketingOverview() {
           )}
         </section>
 
-        <section className="lx-glass lx-rim rounded-2xl p-4 md:p-5">
+        <section className="lx-glass lx-rim rounded-card p-4 md:p-5">
           <h2 className="font-semibold mb-1">Откуда заявки (30 дней)</h2>
-          <p className="text-xs text-muted-foreground mb-3">Источник записывается с новых заявок: метка utm в ссылке или сайт, с которого пришёл человек.</p>
+          <p className="text-label text-muted-foreground mb-3">Источник записывается с новых заявок: метка utm в ссылке или сайт, с которого пришёл человек.</p>
           {last30.length === 0 ? (
-            <p className="text-sm text-muted-foreground">За 30 дней заявок не было.</p>
+            <p className="text-small text-muted-foreground">За 30 дней заявок не было.</p>
           ) : (
-            <ul className="space-y-1.5 text-sm">
+            <ul className="space-y-1.5 text-small">
               {[...bySource.entries()].sort((a, b) => b[1] - a[1]).map(([src, n]) => (
                 <li key={src} className="flex justify-between gap-3"><span className="truncate">{src}</span><b>{n}</b></li>
               ))}
@@ -105,12 +105,12 @@ export default async function MarketingOverview() {
           )}
         </section>
 
-        <section className="lx-glass lx-rim rounded-2xl p-4 md:p-5">
+        <section className="lx-glass lx-rim rounded-card p-4 md:p-5">
           <h2 className="font-semibold mb-3">Публикации</h2>
           {postGroups.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Публикаций пока нет. <Link href="/teacher/marketing/posts" className="underline">Создать первую</Link></p>
+            <p className="text-small text-muted-foreground">Публикаций пока нет. <Link href="/teacher/marketing/posts" className="underline">Создать первую</Link></p>
           ) : (
-            <ul className="space-y-1.5 text-sm">
+            <ul className="space-y-1.5 text-small">
               {(Object.keys(POST_STATUS_LABEL) as PostStatus[]).filter((k) => posts[k]).map((k) => (
                 <li key={k} className="flex justify-between gap-3"><span>{POST_STATUS_LABEL[k]}</span><b>{posts[k]}</b></li>
               ))}
@@ -118,9 +118,9 @@ export default async function MarketingOverview() {
           )}
         </section>
 
-        <section className="lx-glass lx-rim rounded-2xl p-4 md:p-5">
+        <section className="lx-glass lx-rim rounded-card p-4 md:p-5">
           <h2 className="font-semibold mb-3">Первые шаги</h2>
-          <ul className="space-y-2 text-sm">
+          <ul className="space-y-2 text-small">
             {setup.map((x) => (
               <li key={x.text} className="flex items-start gap-2">
                 {x.done ? <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-emerald-500" /> : <Circle className="h-4 w-4 mt-0.5 shrink-0 opacity-50" />}
@@ -136,10 +136,10 @@ export default async function MarketingOverview() {
 
 function Stat({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div className="lx-glass lx-rim rounded-2xl p-4">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="text-2xl font-semibold mt-1">{value}</div>
-      <div className="text-xs text-muted-foreground mt-1">{hint}</div>
+    <div className="lx-glass lx-rim rounded-card p-4">
+      <div className="text-label text-muted-foreground">{label}</div>
+      <div className="text-title font-semibold mt-1">{value}</div>
+      <div className="text-label text-muted-foreground mt-1">{hint}</div>
     </div>
   )
 }

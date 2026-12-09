@@ -20,8 +20,8 @@ export default async function NewCoursePage() {
             К курсам
           </Button>
         </Link>
-        <h1 className="text-2xl font-bold text-foreground">Новый курс</h1>
-        <p className="text-muted-foreground text-sm mt-1">Создайте учебный курс и добавьте в него уроки</p>
+        <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Новый курс</h1>
+        <p className="text-muted-foreground text-small mt-1">Создайте учебный курс и добавьте в него уроки</p>
       </div>
 
       <CourseForm />

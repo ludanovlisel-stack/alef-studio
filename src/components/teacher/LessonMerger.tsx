@@ -80,7 +80,7 @@ export function LessonMerger({ lessons }: LessonMergerProps) {
         variant="outline"
         size="sm"
         onClick={() => setOpen(true)}
-        className="rounded-xl border-violet-200 text-violet-700 hover:bg-violet-50 hover:border-violet-300 shrink-0"
+        className="rounded-card border-violet-200 text-violet-700 hover:bg-violet-50 hover:border-violet-300 shrink-0"
       >
         <GitMerge className="h-4 w-4" />
         Объединить
@@ -89,7 +89,7 @@ export function LessonMerger({ lessons }: LessonMergerProps) {
   }
 
   return (
-    <div className="bg-violet-50 border border-violet-200 rounded-2xl p-5 space-y-4">
+    <div className="bg-violet-50 border border-violet-200 rounded-card p-5 space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <GitMerge className="h-5 w-5 text-violet-600" />
@@ -97,13 +97,13 @@ export function LessonMerger({ lessons }: LessonMergerProps) {
         </div>
         <button
           onClick={handleClose}
-          className="p-1 rounded-lg text-violet-400 hover:text-violet-600 hover:bg-violet-100 transition-colors"
+          className="p-1 rounded-chip text-violet-400 hover:text-violet-600 hover:bg-violet-100 transition-colors"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      <p className="text-sm text-violet-700">
+      <p className="text-small text-violet-700">
         Выберите уроки для объединения. Содержимое соединится в один новый черновик.
       </p>
 
@@ -112,7 +112,7 @@ export function LessonMerger({ lessons }: LessonMergerProps) {
         {lessons.map((lesson) => (
           <label
             key={lesson.id}
-            className="flex items-center gap-3 p-3 bg-white border rounded-xl cursor-pointer hover:border-violet-300 transition-colors select-none"
+            className="flex items-center gap-3 p-3 bg-white border rounded-card cursor-pointer hover:border-violet-300 transition-colors select-none"
           >
             <input
               type="checkbox"
@@ -120,21 +120,21 @@ export function LessonMerger({ lessons }: LessonMergerProps) {
               onChange={() => toggleLesson(lesson.id)}
               className="accent-violet-600 h-4 w-4 shrink-0"
             />
-            <span className="text-sm font-medium flex-1 truncate">{lesson.titleRu}</span>
-            <span className="text-xs text-muted-foreground shrink-0">{lesson.level}</span>
+            <span className="text-small font-medium flex-1 truncate">{lesson.titleRu}</span>
+            <span className="text-label text-muted-foreground shrink-0">{lesson.level}</span>
           </label>
         ))}
       </div>
 
       {selectedIds.size > 0 && (
-        <p className="text-xs text-violet-600 font-medium">
+        <p className="text-label text-violet-600 font-medium">
           Выбрано: {selectedIds.size} урок{selectedIds.size === 1 ? "" : selectedIds.size < 5 ? "а" : "ов"}
         </p>
       )}
 
       {/* New title */}
       <div>
-        <label className="block text-sm font-medium text-violet-800 mb-1.5">
+        <label className="block text-small font-medium text-violet-800 mb-1.5">
           Название нового урока
         </label>
         <input
@@ -142,13 +142,13 @@ export function LessonMerger({ lessons }: LessonMergerProps) {
           value={newTitle}
           onChange={(e) => setNewTitle(e.target.value)}
           placeholder="Например: Комбинированный урок"
-          className="w-full px-3 py-2 text-sm border border-violet-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-400 bg-white"
+          className="w-full px-3 py-2 text-small border border-violet-200 rounded-card focus:outline-none focus:ring-2 focus:ring-violet-400 bg-white"
         />
       </div>
 
       {/* Options */}
       <div className="flex flex-wrap gap-4">
-        <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+        <label className="flex items-center gap-2 text-small cursor-pointer select-none">
           <input
             type="checkbox"
             checked={copyExercises}
@@ -157,7 +157,7 @@ export function LessonMerger({ lessons }: LessonMergerProps) {
           />
           Копировать упражнения
         </label>
-        <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+        <label className="flex items-center gap-2 text-small cursor-pointer select-none">
           <input
             type="checkbox"
             checked={copyFlashcards}
@@ -168,19 +168,19 @@ export function LessonMerger({ lessons }: LessonMergerProps) {
         </label>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-small text-red-600">{error}</p>}
 
       <div className="flex gap-3">
         <Button
           onClick={handleMerge}
           disabled={loading || selectedIds.size < 2}
-          className="bg-violet-600 hover:bg-violet-700 text-white rounded-xl"
+          className="bg-violet-600 hover:bg-violet-700 text-white rounded-card"
         >
           {loading
             ? "Объединяю..."
             : `Объединить${selectedIds.size > 1 ? ` (${selectedIds.size})` : ""}`}
         </Button>
-        <Button variant="outline" onClick={handleClose} disabled={loading} className="rounded-xl">
+        <Button variant="outline" onClick={handleClose} disabled={loading} className="rounded-card">
           Отмена
         </Button>
       </div>

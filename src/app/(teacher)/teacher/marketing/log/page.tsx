@@ -50,13 +50,13 @@ export default async function MarketingLogPage() {
   const rows = await db.auditLog.findMany({ where: { action: { startsWith: "MKT_" } }, orderBy: { createdAt: "desc" }, take: 200 })
   if (!rows.length) return <p className="text-muted-foreground">Журнал пуст: раздел ещё ничего не делал.</p>
   return (
-    <div className="lx-glass lx-rim rounded-2xl divide-y divide-[rgba(245,233,213,0.08)]">
+    <div className="lx-glass lx-rim rounded-card divide-y divide-[rgba(245,233,213,0.08)]">
       {rows.map((r) => (
-        <div key={r.id} className="px-4 py-2.5 text-sm flex flex-wrap gap-x-3 gap-y-0.5">
+        <div key={r.id} className="px-4 py-2.5 text-small flex flex-wrap gap-x-3 gap-y-0.5">
           <span className="text-muted-foreground w-32 shrink-0">{when.format(r.createdAt)}</span>
           <span className="font-medium">{LABEL[r.action] ?? r.action}</span>
           <span className="text-muted-foreground break-words">{details(r.after)}</span>
-          {!r.userId && <span className="text-xs text-muted-foreground">(автоматически)</span>}
+          {!r.userId && <span className="text-label text-muted-foreground">(автоматически)</span>}
         </div>
       ))}
     </div>

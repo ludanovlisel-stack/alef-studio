@@ -45,17 +45,17 @@ export default function LessonExercisesList({ lessonId, initialExercises }: Prop
   }
 
   return (
-    <div className="bg-card border rounded-xl overflow-hidden mt-6">
+    <div className="bg-card border rounded-card overflow-hidden mt-6">
       <div className="px-5 py-4 border-b flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">Упражнения</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <h2 className="text-small font-semibold text-foreground">Упражнения</h2>
+          <p className="text-label text-muted-foreground mt-0.5">
             {exercises.length > 0 ? `${exercises.length} упражнений` : "Упражнений нет"}
           </p>
         </div>
         <Link
           href={`/teacher/exercises/new?lessonId=${lessonId}`}
-          className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
+          className="inline-flex items-center gap-1.5 text-small px-3 py-1.5 bg-primary text-primary-foreground rounded-chip hover:bg-primary/90 transition-colors font-medium"
         >
           <Plus className="w-4 h-4" />
           Добавить
@@ -64,10 +64,10 @@ export default function LessonExercisesList({ lessonId, initialExercises }: Prop
 
       {exercises.length === 0 ? (
         <div className="py-10 text-center">
-          <p className="text-sm text-muted-foreground">Нет упражнений — добавьте первое</p>
+          <p className="text-small text-muted-foreground">Нет упражнений — добавьте первое</p>
           <Link
             href={`/teacher/exercises/new?lessonId=${lessonId}`}
-            className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline mt-2"
+            className="inline-flex items-center gap-1.5 text-small text-primary hover:underline mt-2"
           >
             <Plus className="w-3.5 h-3.5" /> Создать упражнение
           </Link>
@@ -77,23 +77,23 @@ export default function LessonExercisesList({ lessonId, initialExercises }: Prop
           {exercises.map((ex, idx) => (
             <div key={ex.id} className="flex items-center gap-3 px-5 py-3 hover:bg-muted/20 group">
               <GripVertical className="w-4 h-4 text-muted-foreground/40 shrink-0" />
-              <div className="w-6 h-6 rounded-full bg-muted text-muted-foreground text-xs flex items-center justify-center font-medium shrink-0">
+              <div className="w-6 h-6 rounded-full bg-muted text-muted-foreground text-label flex items-center justify-center font-medium shrink-0">
                 {idx + 1}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <Badge variant="outline" className="text-xs shrink-0">
+                  <Badge variant="outline" className="text-label shrink-0">
                     {EXERCISE_TYPE_LABELS[ex.type] ?? ex.type}
                   </Badge>
-                  <Badge variant="secondary" className="text-xs shrink-0">
+                  <Badge variant="secondary" className="text-label shrink-0">
                     {getLevelLabel(ex.level)}
                   </Badge>
                 </div>
-                <p className="text-sm font-medium text-foreground truncate mt-0.5">
+                <p className="text-small font-medium text-foreground truncate mt-0.5">
                   {ex.titleRu ?? "Без названия"}
                 </p>
                 {ex.instructions && (
-                  <p className="text-xs text-muted-foreground line-clamp-1">{ex.instructions}</p>
+                  <p className="text-label text-muted-foreground line-clamp-1">{ex.instructions}</p>
                 )}
               </div>
               <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
@@ -108,13 +108,13 @@ export default function LessonExercisesList({ lessonId, initialExercises }: Prop
                     <button
                       onClick={() => handleDelete(ex.id)}
                       disabled={isPending}
-                      className="text-xs px-2 py-1 bg-destructive text-destructive-foreground rounded hover:bg-destructive/90 transition-colors"
+                      className="text-label px-2 py-1 bg-destructive text-destructive-foreground rounded hover:bg-destructive/90 transition-colors"
                     >
                       Удалить
                     </button>
                     <button
                       onClick={() => setConfirmDelete(null)}
-                      className="text-xs px-2 py-1 rounded border hover:bg-muted transition-colors"
+                      className="text-label px-2 py-1 rounded border hover:bg-muted transition-colors"
                     >
                       Отмена
                     </button>

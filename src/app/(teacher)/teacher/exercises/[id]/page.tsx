@@ -95,8 +95,8 @@ export default function EditExercisePage() {
         </Link>
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Редактировать упражнение</h1>
-            <p className="text-muted-foreground text-sm mt-1">{EXERCISE_TYPE_LABELS[exercise.type as ExerciseType]}</p>
+            <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Редактировать упражнение</h1>
+            <p className="text-muted-foreground text-small mt-1">{EXERCISE_TYPE_LABELS[exercise.type as ExerciseType]}</p>
           </div>
           <Button variant="outline" size="sm" onClick={handleDelete} className="text-red-600 hover:text-red-700 hover:border-red-300">
             <Trash2 className="w-4 h-4 me-1" />
@@ -112,7 +112,7 @@ export default function EditExercisePage() {
             <select
               value={form.level}
               onChange={(e) => setForm((f) => ({ ...f, level: e.target.value as typeof f.level }))}
-              className="w-full px-3 py-2 border border-input bg-background rounded-md text-sm focus:outline-none"
+              className="w-full px-3 py-2 border border-input bg-background rounded-chip text-small focus:outline-none"
             >
               {HEBREW_LEVELS.map((l) => <option key={l} value={l}>{getLevelLabel(l, "ru")}</option>)}
             </select>
@@ -138,7 +138,7 @@ export default function EditExercisePage() {
         </div>
 
         <div className="pt-2 border-t border-border">
-          <p className="text-sm font-medium text-foreground mb-4">Содержание упражнения</p>
+          <p className="text-small font-medium text-foreground mb-4">Содержание упражнения</p>
           <ExerciseContentEditor
             type={exercise.type as ExerciseType}
             initialContent={content}

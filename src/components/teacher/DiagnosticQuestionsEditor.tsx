@@ -80,14 +80,14 @@ function fromDraft(d: Draft): TaskInput {
 function TaskView({ t, n, showPassage }: { t: TaskInput; n: number; showPassage: boolean }) {
   return (
     <div className="min-w-0 flex-1 space-y-2">
-      <p className="flex flex-wrap items-center gap-2 text-sm font-medium" dir="auto">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium">{n}</span>
-        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-normal text-muted-foreground">{KINDS.find((k) => k.key === t.kind)?.label}</span>
+      <p className="flex flex-wrap items-center gap-2 text-small font-medium" dir="auto">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-label font-medium">{n}</span>
+        <span className="rounded-full bg-muted px-2 py-0.5 text-label font-normal text-muted-foreground">{KINDS.find((k) => k.key === t.kind)?.label}</span>
         {t.textRu}
       </p>
       {showPassage && t.passage && (
-        <details className="rounded-lg bg-muted/50 px-3 py-2">
-          <summary className="cursor-pointer text-xs text-muted-foreground">Текст для чтения</summary>
+        <details className="rounded-chip bg-muted/50 px-3 py-2">
+          <summary className="cursor-pointer text-label text-muted-foreground">Текст для чтения</summary>
           <p className="hebrew-text mt-2 whitespace-pre-line text-base leading-relaxed" dir="rtl">{t.passage}</p>
         </details>
       )}
@@ -95,21 +95,21 @@ function TaskView({ t, n, showPassage }: { t: TaskInput; n: number; showPassage:
       {t.kind === "choice" ? (
         <ul className="flex flex-wrap gap-1.5">
           {t.options.map((o) => (
-            <li key={o} dir="auto" className={`rounded-full px-2.5 py-0.5 text-xs ${o === t.correctAnswer ? "bg-emerald-100 font-medium text-emerald-800" : "bg-muted text-muted-foreground"}`}>
+            <li key={o} dir="auto" className={`rounded-full px-2.5 py-0.5 text-label ${o === t.correctAnswer ? "bg-emerald-100 font-medium text-emerald-800" : "bg-muted text-muted-foreground"}`}>
               {o === t.correctAnswer && <Check className="mr-1 inline h-3 w-3" />}{o}
             </li>
           ))}
         </ul>
       ) : t.kind === "fill" ? (
-        <p className="text-xs">
+        <p className="text-label">
           <span className="text-muted-foreground">Ответ: </span>
           <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-medium text-emerald-800" dir="auto">{t.correctAnswer}</span>
           {t.accepted.length > 0 && <span className="text-muted-foreground" dir="auto"> · тоже верно: {t.accepted.join(", ")}</span>}
         </p>
       ) : (
-        <p className="text-xs text-muted-foreground" dir="auto"><span className="font-medium">На что смотрит ChatGPT при проверке:</span> {t.correctAnswer}</p>
+        <p className="text-label text-muted-foreground" dir="auto"><span className="font-medium">На что смотрит ChatGPT при проверке:</span> {t.correctAnswer}</p>
       )}
-      {t.explanation && <p className="text-xs text-muted-foreground" dir="auto">{t.explanation}</p>}
+      {t.explanation && <p className="text-label text-muted-foreground" dir="auto">{t.explanation}</p>}
     </div>
   )
 }
@@ -124,7 +124,7 @@ function Sections<T>({ items, task, render }: { items: T[]; task: (x: T) => Task
         if (!list.length) return null
         return (
           <section key={s.key} className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{s.label} · {s.weight} баллов</h3>
+            <h3 className="text-label font-semibold uppercase tracking-widest text-muted-foreground">{s.label} · {s.weight} баллов</h3>
             {list.map((x, i) => {
               const t = task(x)
               const showPassage = s.key === "READING" && (i === 0 || task(list[i - 1]).passage !== t.passage)
@@ -220,10 +220,10 @@ export function DiagnosticQuestionsEditor({ levels, questions, readOnly }: {
   }
 
   const field = `${fieldClass} py-2.5`
-  const chip = (on: boolean) => `rounded-full border px-3 py-1 text-xs ${on ? "lx-btn-sand border-transparent" : "lx-btn-ghost"}`
+  const chip = (on: boolean) => `ds-press rounded-full border px-3 py-1 text-label ${on ? "lx-btn-sand border-transparent" : "lx-btn-ghost"}`
 
   const form = (
-    <div className="space-y-3 rounded-xl border border-primary/40 bg-card p-4">
+    <div className="space-y-3 rounded-card border border-primary/40 bg-card p-4">
       <div className="flex flex-wrap gap-1.5">
         {KINDS.map((k) => (
           <button key={k.key} type="button" className={chip(draft.kind === k.key)}
@@ -243,16 +243,16 @@ export function DiagnosticQuestionsEditor({ levels, questions, readOnly }: {
       </div>
       {draft.section === "READING" && draft.kind !== "writing" && (
         <label className="block space-y-1">
-          <span className="text-xs text-muted-foreground">Текст для чтения — у всех вопросов к одному тексту он должен совпадать</span>
+          <span className="text-label text-muted-foreground">Текст для чтения — у всех вопросов к одному тексту он должен совпадать</span>
           <textarea className={`${field} hebrew-text`} dir="rtl" rows={6} value={draft.passage} onChange={(e) => setDraft({ ...draft, passage: e.target.value })} />
         </label>
       )}
       <label className="block space-y-1">
-        <span className="text-xs text-muted-foreground">Задание (по-русски)</span>
+        <span className="text-label text-muted-foreground">Задание (по-русски)</span>
         <textarea className={field} rows={2} dir="auto" value={draft.textRu} onChange={(e) => setDraft({ ...draft, textRu: e.target.value })} />
       </label>
       <label className="block space-y-1">
-        <span className="text-xs text-muted-foreground">
+        <span className="text-label text-muted-foreground">
           {draft.kind === "fill" ? "Предложение на иврите, место пропуска — ___" : draft.kind === "writing" ? "Тема на иврите" : draft.section === "READING" ? "Вопрос к тексту на иврите" : "Текст на иврите под заданием (если нужен)"}
         </span>
         <input className={`${field} hebrew-text`} dir="rtl" value={draft.textHe} onChange={(e) => setDraft({ ...draft, textHe: e.target.value })} />
@@ -260,7 +260,7 @@ export function DiagnosticQuestionsEditor({ levels, questions, readOnly }: {
 
       {draft.kind === "choice" && (
         <div className="space-y-1.5">
-          <span className="text-xs text-muted-foreground">Варианты ответа — кружком отметьте правильный</span>
+          <span className="text-label text-muted-foreground">Варианты ответа — кружком отметьте правильный</span>
           {draft.options.map((o, i) => (
             <div key={i} className="flex items-center gap-2">
               <input type="radio" name="correct" checked={draft.correct === i} onChange={() => setDraft({ ...draft, correct: i })}
@@ -276,7 +276,7 @@ export function DiagnosticQuestionsEditor({ levels, questions, readOnly }: {
             </div>
           ))}
           {draft.options.length < 6 && (
-            <button type="button" className="text-xs text-primary hover:underline" onClick={() => setDraft({ ...draft, options: [...draft.options, ""] })}>
+            <button type="button" className="text-label text-primary hover:underline" onClick={() => setDraft({ ...draft, options: [...draft.options, ""] })}>
               + ещё вариант
             </button>
           )}
@@ -285,31 +285,31 @@ export function DiagnosticQuestionsEditor({ levels, questions, readOnly }: {
       {draft.kind === "fill" && (
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block space-y-1">
-            <span className="text-xs text-muted-foreground">Правильный ответ</span>
+            <span className="text-label text-muted-foreground">Правильный ответ</span>
             <input className={`${field} hebrew-text`} dir="rtl" value={draft.correctAnswer} onChange={(e) => setDraft({ ...draft, correctAnswer: e.target.value })} />
           </label>
           <label className="block space-y-1">
-            <span className="text-xs text-muted-foreground">Тоже верно (другие написания, каждое с новой строки)</span>
+            <span className="text-label text-muted-foreground">Тоже верно (другие написания, каждое с новой строки)</span>
             <textarea className={`${field} hebrew-text`} dir="rtl" rows={2} value={draft.acceptedText} onChange={(e) => setDraft({ ...draft, acceptedText: e.target.value })} />
           </label>
-          <p className="text-xs text-muted-foreground sm:col-span-2">Огласовки и знаки препинания при проверке не учитываются.</p>
+          <p className="text-label text-muted-foreground sm:col-span-2">Огласовки и знаки препинания при проверке не учитываются.</p>
         </div>
       )}
       {draft.kind === "writing" && (
         <label className="block space-y-1">
-          <span className="text-xs text-muted-foreground">На что смотреть при проверке (ChatGPT ставит оценку от 0 до 100, вы видите текст и оценку)</span>
+          <span className="text-label text-muted-foreground">На что смотреть при проверке (ChatGPT ставит оценку от 0 до 100, вы видите текст и оценку)</span>
           <textarea className={field} rows={2} value={draft.correctAnswer} onChange={(e) => setDraft({ ...draft, correctAnswer: e.target.value })}
             placeholder="Например: 3–4 предложения о вчерашнем дне, глаголы в прошедшем времени, связки כי, אבל, אחר כך" />
         </label>
       )}
       {draft.kind !== "writing" && (
         <label className="block space-y-1">
-          <span className="text-xs text-muted-foreground">Пояснение после ответа (если нужно)</span>
+          <span className="text-label text-muted-foreground">Пояснение после ответа (если нужно)</span>
           <textarea className={field} rows={2} dir="auto" value={draft.explanation} onChange={(e) => setDraft({ ...draft, explanation: e.target.value })} />
         </label>
       )}
-      <div className="space-y-2 rounded-lg bg-muted/50 p-3">
-        <span className="text-xs text-muted-foreground">Переделать с ChatGPT: напишите, что изменить (или оставьте пустым)</span>
+      <div className="space-y-2 rounded-chip bg-muted/50 p-3">
+        <span className="text-label text-muted-foreground">Переделать с ChatGPT: напишите, что изменить (или оставьте пустым)</span>
         <div className="flex flex-col gap-2 sm:flex-row">
           <input className={field} value={redoWish} placeholder="Например: сделай сложнее, проверь будущее время, другой вопрос к тексту"
             onChange={(e) => setRedoWish(e.target.value)} />
@@ -330,15 +330,15 @@ export function DiagnosticQuestionsEditor({ levels, questions, readOnly }: {
   )
 
   const card = (q: DiagnosticQuestionRow, n: number, showPassage: boolean) => editing === q.id ? <div key={q.id}>{form}</div> : (
-    <div key={q.id} className={`rounded-xl border bg-card p-4 ${q.isActive ? "" : "opacity-60"}`}>
+    <div key={q.id} className={`rounded-card border bg-card p-4 ${q.isActive ? "" : "opacity-60"}`}>
       <div className="flex items-start gap-3">
         <TaskView t={toTask(q)} n={n} showPassage={showPassage} />
         {!readOnly && (
           <div className="flex shrink-0 gap-1">
-            <button type="button" title="Изменить" aria-label="Изменить" className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" onClick={() => startEdit(q)} disabled={pending}>
+            <button type="button" title="Изменить" aria-label="Изменить" className="rounded-chip p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" onClick={() => startEdit(q)} disabled={pending}>
               <Pencil className="h-4 w-4" />
             </button>
-            <button type="button" title={q.isActive ? "Выключить из теста" : "Вернуть в тест"} aria-label={q.isActive ? "Выключить из теста" : "Вернуть в тест"} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" onClick={() => toggle(q)} disabled={pending}>
+            <button type="button" title={q.isActive ? "Выключить из теста" : "Вернуть в тест"} aria-label={q.isActive ? "Выключить из теста" : "Вернуть в тест"} className="rounded-chip p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" onClick={() => toggle(q)} disabled={pending}>
               {q.isActive ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
@@ -355,39 +355,39 @@ export function DiagnosticQuestionsEditor({ levels, questions, readOnly }: {
           return (
             <button key={l.value} type="button" role="tab" aria-selected={level === l.value}
               onClick={() => { setLevel(l.value); setEditing(null); setDrafted(null); setAiOpen(false) }}
-              className={`rounded-full border px-3 py-1.5 text-sm ${level === l.value ? "lx-btn-sand border-transparent" : "lx-btn-ghost"}`}>
+              className={`ds-press rounded-full border px-3 py-1.5 text-small ${level === l.value ? "lx-btn-sand border-transparent" : "lx-btn-ghost"}`}>
               {l.label} <span className="opacity-70">· {n}</span>
             </button>
           )
         })}
       </div>
 
-      <p className="text-sm text-muted-foreground">
+      <p className="text-small text-muted-foreground">
         Тест уровня устроен как экзамен окончания ульпана: язык — 40 баллов, понимание текста — 30, письмо — 30.
         Ученик переходит на следующий уровень, если набрал от {DIAG_PASS} баллов из 100. Сейчас на этом уровне заданий: {active.length}.
       </p>
 
       {!readOnly && (
-        <div className="rounded-xl border border-violet-200 bg-violet-50/50 p-4 space-y-3 dark:border-violet-900 dark:bg-violet-950/20">
+        <div className="rounded-card border border-violet-200 bg-violet-50/50 p-4 space-y-3 dark:border-violet-900 dark:bg-violet-950/20">
           {!aiOpen ? (
             <Button size="sm" variant="outline" onClick={() => setAiOpen(true)}>
               <Sparkles className="mr-1.5 h-4 w-4" /> Написать тест уровня с ChatGPT
             </Button>
           ) : drafted ? (
             <>
-              <p className="text-sm font-medium">ChatGPT написал {drafted.length} заданий для уровня. Они ещё не сохранены — посмотрите их:</p>
+              <p className="text-small font-medium">ChatGPT написал {drafted.length} заданий для уровня. Они ещё не сохранены — посмотрите их:</p>
               <Sections items={drafted.map((t, i) => ({ t, i }))} task={(x) => x.t} render={(x, n, showPassage) => (
-                <div key={x.i} className="rounded-xl border bg-card p-3">
+                <div key={x.i} className="rounded-card border bg-card p-3">
                   <div className="flex items-start gap-3">
                     <TaskView t={x.t} n={n} showPassage={showPassage} />
-                    <button type="button" title="Убрать это задание" aria-label="Убрать это задание" className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    <button type="button" title="Убрать это задание" aria-label="Убрать это задание" className="rounded-chip p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
                       onClick={() => setDrafted(drafted.filter((_, j) => j !== x.i))}>
                       <X className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
               )} />
-              <p className="text-xs text-muted-foreground">Отдельное задание потом можно поправить карандашом или переделать с ChatGPT.</p>
+              <p className="text-label text-muted-foreground">Отдельное задание потом можно поправить карандашом или переделать с ChatGPT.</p>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" onClick={() => saveDrafted("replace")} disabled={pending || drafted.length === 0}>Заменить ими задания уровня</Button>
                 <Button size="sm" variant="outline" onClick={() => saveDrafted("add")} disabled={pending || drafted.length === 0}>Добавить к уровню</Button>
@@ -399,7 +399,7 @@ export function DiagnosticQuestionsEditor({ levels, questions, readOnly }: {
             </>
           ) : (
             <>
-              <p className="text-sm font-medium">
+              <p className="text-small font-medium">
                 ChatGPT напишет весь тест уровня по образцу экзамена ульпана: задания на язык, текст с вопросами и задание на письмо.
                 Сначала вы их посмотрите, сохраняются они только по вашей кнопке.
               </p>
@@ -427,7 +427,7 @@ export function DiagnosticQuestionsEditor({ levels, questions, readOnly }: {
 
       {off.length > 0 && (
         <section className="space-y-2 pt-2">
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Выключенные — в тест не попадают</h2>
+          <h2 className="text-label font-semibold uppercase tracking-widest text-muted-foreground">Выключенные — в тест не попадают</h2>
           {off.map((q, i) => card(q, i + 1, sectionOf(q.section) === "READING"))}
         </section>
       )}

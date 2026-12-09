@@ -50,7 +50,7 @@ export default function ExerciseContentEditor({ type, initialContent, initialAns
     case "LISTENING":
       return <ListeningEditor initial={{ content: initialContent, answer: initialAnswer }} onChange={onChange} />
     default:
-      return <p className="text-muted-foreground text-sm">Тип упражнения не поддерживается</p>
+      return <p className="text-muted-foreground text-small">Тип упражнения не поддерживается</p>
   }
 }
 
@@ -59,14 +59,14 @@ export default function ExerciseContentEditor({ type, initialContent, initialAns
 function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-sm">{label}</Label>
+      <Label className="text-small">{label}</Label>
       {children}
     </div>
   )
 }
 
 function HintText({ children }: { children: string }) {
-  return <p className="text-xs text-muted-foreground mt-1">{children}</p>
+  return <p className="text-label text-muted-foreground mt-1">{children}</p>
 }
 
 // ── 1. Single Choice ──────────────────────────────────────────────────────────
@@ -98,7 +98,7 @@ function SingleChoiceEditor({ initial, onChange }: { initial: { content?: unknow
         <Input value={questionHe} onChange={(e) => setQuestionHe(e.target.value)} dir="rtl" placeholder="בחר את התרגום הנכון..." className="text-right" />
       </FieldRow>
       <div className="space-y-1.5">
-        <Label className="text-sm">Варианты ответа</Label>
+        <Label className="text-small">Варианты ответа</Label>
         {options.map((opt, i) => (
           <div key={i} className="flex gap-2 items-center">
             <input
@@ -169,7 +169,7 @@ function MultipleChoiceEditor({ initial, onChange }: { initial: { content?: unkn
         <Input value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Отметьте все правильные варианты..." />
       </FieldRow>
       <div className="space-y-1.5">
-        <Label className="text-sm">Варианты ответа</Label>
+        <Label className="text-small">Варианты ответа</Label>
         {options.map((opt, i) => (
           <div key={i} className="flex gap-2 items-center">
             <input
@@ -253,10 +253,10 @@ function FillBlankEditor({ initial, onChange }: { initial: { content?: unknown; 
       </FieldRow>
       {blankCount > 0 && (
         <div className="space-y-2">
-          <Label className="text-sm">Правильные ответы</Label>
+          <Label className="text-small">Правильные ответы</Label>
           {Array.from({ length: blankCount }).map((_, i) => (
             <div key={i} className="flex gap-2 items-center">
-              <span className="text-xs text-muted-foreground w-20 shrink-0">Пропуск {i + 1}:</span>
+              <span className="text-label text-muted-foreground w-20 shrink-0">Пропуск {i + 1}:</span>
               <Input
                 value={answers[i] ?? ""}
                 onChange={(e) => {
@@ -290,7 +290,7 @@ function MatchingEditor({ initial, onChange }: { initial: { content?: unknown; a
 
   return (
     <div className="space-y-3">
-      <Label className="text-sm">Пары для сопоставления</Label>
+      <Label className="text-small">Пары для сопоставления</Label>
       {pairs.map((p, i) => (
         <div key={i} className="flex gap-2 items-center">
           <Input value={p.left} onChange={(e) => { const n = [...pairs]; n[i] = { ...n[i], left: e.target.value }; setPairs(n) }} placeholder="Слово (рус)" className="flex-1" />
@@ -329,7 +329,7 @@ function DragOrderEditor({ initial, onChange }: { initial: { content?: unknown; 
         <Input value={instruction} onChange={(e) => setInstruction(e.target.value)} placeholder="Расставьте слова в правильном порядке" />
       </FieldRow>
       <div className="space-y-1.5">
-        <Label className="text-sm">Слова (в правильном порядке)</Label>
+        <Label className="text-small">Слова (в правильном порядке)</Label>
         {words.map((w, i) => (
           <div key={i} className="flex gap-2 items-center">
             <GripVertical className="w-4 h-4 text-muted-foreground shrink-0" />
@@ -384,7 +384,7 @@ function TranslateEditor({ initial, onChange }: { initial: { content?: unknown; 
         <select
           value={sourceLang}
           onChange={(e) => setSourceLang(e.target.value as "ru" | "he")}
-          className="w-full px-3 py-2 border border-input bg-background rounded-md text-sm focus:outline-none"
+          className="w-full px-3 py-2 border border-input bg-background rounded-chip text-small focus:outline-none"
         >
           <option value="ru">Русский → Иврит</option>
           <option value="he">Иврит → Русский</option>
@@ -503,7 +503,7 @@ function LetterExerciseEditor({ initial, onChange }: { initial: { content?: unkn
   return (
     <div className="space-y-4">
       <FieldRow label="Режим">
-        <select value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className="w-full px-3 py-2 border border-input bg-background rounded-md text-sm">
+        <select value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className="w-full px-3 py-2 border border-input bg-background rounded-chip text-small">
           <option value="identify">Определить букву</option>
           <option value="write">Написать букву</option>
           <option value="order">Упорядочить</option>
@@ -557,7 +557,7 @@ function VowelExerciseEditor({ initial, onChange }: { initial: { content?: unkno
           onChange={(e) => setWrong(e.target.value)}
           dir="rtl"
           rows={3}
-          className="w-full px-3 py-2 border border-input bg-background rounded-md text-lg text-right"
+          className="w-full px-3 py-2 border border-input bg-background rounded-chip text-lead text-right"
           placeholder="שַׁלוֹם"
         />
       </FieldRow>
@@ -598,7 +598,7 @@ function DialogueEditor({ initial, onChange }: { initial: { content?: unknown; a
         <Input value={context} onChange={(e) => setContext(e.target.value)} placeholder="На рынке, Тель-Авив..." />
       </FieldRow>
       <div className="space-y-2">
-        <Label className="text-sm">Реплики диалога</Label>
+        <Label className="text-small">Реплики диалога</Label>
         {lines.map((line, i) => (
           <div key={i} className="space-y-1">
           <div className="flex gap-2 items-start">
@@ -612,7 +612,7 @@ function DialogueEditor({ initial, onChange }: { initial: { content?: unknown; a
             />
             <div className="flex items-center gap-1 shrink-0">
               <input type="checkbox" checked={line.isBlank} onChange={(e) => { const n = [...lines]; n[i] = { ...n[i], isBlank: e.target.checked }; setLines(n) }} id={`blank-${i}`} />
-              <label htmlFor={`blank-${i}`} className="text-xs text-muted-foreground">пропуск</label>
+              <label htmlFor={`blank-${i}`} className="text-label text-muted-foreground">пропуск</label>
             </div>
             {lines.length > 2 && (
               <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" onClick={() => setLines(lines.filter((_, j) => j !== i))}>
@@ -624,7 +624,7 @@ function DialogueEditor({ initial, onChange }: { initial: { content?: unknown; a
             <Input
               value={line.hint ?? ""}
               onChange={(e) => { const n = [...lines]; n[i] = { ...n[i], hint: e.target.value || undefined }; setLines(n) }}
-              className="ml-[4.5rem] w-[calc(100%-4.5rem)] h-8 text-xs"
+              className="ml-[4.5rem] w-[calc(100%-4.5rem)] h-8 text-label"
               placeholder="Подсказка ученику по-русски (необязательно)"
             />
           )}
@@ -635,11 +635,11 @@ function DialogueEditor({ initial, onChange }: { initial: { content?: unknown; a
         </Button>
         <HintText>Отметьте «пропуск» для реплик, которые ученик должен заполнить</HintText>
       </div>
-      <label className="flex items-start gap-2 rounded-md border p-3 text-sm">
+      <label className="flex items-start gap-2 rounded-chip border p-3 text-small">
         <input type="checkbox" checked={spoken} onChange={(e) => setSpoken(e.target.checked)} className="mt-0.5" />
         <span>
           <span className="font-medium">Разговорная практика: ученик отвечает голосом</span>
-          <span className="block text-xs text-muted-foreground">
+          <span className="block text-label text-muted-foreground">
             Реплики собеседника озвучиваются, а на месте пропусков ученик говорит ответ вслух. Подсказка по-русски — что сказать;
             иврит ученик может открыть сам. Ответ засчитывается, если узнано 80% слов.
           </span>
@@ -689,7 +689,7 @@ function WrittenEditor({ initial, onChange }: { initial: { content?: unknown; an
           onChange={(e) => setSampleAnswer(e.target.value)}
           dir="rtl"
           rows={4}
-          className="w-full px-3 py-2 border border-input bg-background rounded-md text-sm text-right resize-none focus:outline-none focus:ring-1 focus:ring-ring"
+          className="w-full px-3 py-2 border border-input bg-background rounded-chip text-small text-right resize-none focus:outline-none focus:ring-1 focus:ring-ring"
           placeholder="המשפחה שלי גדולה..."
         />
         <HintText>Ученик видит образец только после проверки</HintText>
@@ -735,7 +735,7 @@ function SentenceBuildEditor({ initial, onChange }: { initial: { content?: unkno
           onChange={(e) => setAlts(e.target.value)}
           rows={3}
           dir="rtl"
-          className="w-full px-3 py-2 border border-input bg-background rounded-md text-sm text-right resize-none focus:outline-none"
+          className="w-full px-3 py-2 border border-input bg-background rounded-chip text-small text-right resize-none focus:outline-none"
           placeholder="אני הולכת לבית הספר כל יום"
         />
       </FieldRow>
@@ -775,7 +775,7 @@ function ListeningEditor({ initial, onChange }: { initial: { content?: unknown; 
           onChange={(e) => setTranscript(e.target.value)}
           dir="rtl"
           rows={3}
-          className="w-full px-3 py-2 border border-input bg-background rounded-md text-sm text-right resize-none focus:outline-none"
+          className="w-full px-3 py-2 border border-input bg-background rounded-chip text-small text-right resize-none focus:outline-none"
           placeholder="Текст на иврите..."
         />
       </FieldRow>
@@ -784,7 +784,7 @@ function ListeningEditor({ initial, onChange }: { initial: { content?: unknown; 
       </FieldRow>
       <div className="flex items-center gap-2">
         <input type="checkbox" id="use-opts" checked={useOptions} onChange={(e) => setUseOptions(e.target.checked)} />
-        <label htmlFor="use-opts" className="text-sm">Добавить варианты ответа</label>
+        <label htmlFor="use-opts" className="text-small">Добавить варианты ответа</label>
       </div>
       {useOptions && (
         <div className="space-y-1.5">

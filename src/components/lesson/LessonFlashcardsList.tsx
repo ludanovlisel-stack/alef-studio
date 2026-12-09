@@ -92,17 +92,17 @@ export default function LessonFlashcardsList({ lessonId, initialFlashcards }: Pr
   }
 
   return (
-    <div className="bg-card border rounded-xl overflow-hidden mt-6">
+    <div className="bg-card border rounded-card overflow-hidden mt-6">
       <div className="px-5 py-4 border-b flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">Карточки для запоминания</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <h2 className="text-small font-semibold text-foreground">Карточки для запоминания</h2>
+          <p className="text-label text-muted-foreground mt-0.5">
             {cards.length > 0 ? `${cards.length} карточек` : "Карточек нет"}
           </p>
         </div>
         <Link
           href={`/teacher/ai?lessonId=${lessonId}`}
-          className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
+          className="inline-flex items-center gap-1.5 text-small px-3 py-1.5 bg-primary text-primary-foreground rounded-chip hover:bg-primary/90 transition-colors font-medium"
         >
           <Plus className="w-4 h-4" />
           Добавить через ИИ
@@ -112,10 +112,10 @@ export default function LessonFlashcardsList({ lessonId, initialFlashcards }: Pr
       {cards.length === 0 ? (
         <div className="py-10 text-center">
           <CreditCard className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-30" />
-          <p className="text-sm text-muted-foreground">Нет карточек — создайте через ИИ-помощник</p>
+          <p className="text-small text-muted-foreground">Нет карточек — создайте через ИИ-помощник</p>
           <Link
             href={`/teacher/ai?lessonId=${lessonId}`}
-            className="inline-flex items-center gap-1 text-sm text-primary hover:underline mt-2"
+            className="inline-flex items-center gap-1 text-small text-primary hover:underline mt-2"
           >
             <Plus className="w-3.5 h-3.5" /> Создать карточки
           </Link>
@@ -127,7 +127,7 @@ export default function LessonFlashcardsList({ lessonId, initialFlashcards }: Pr
               <div key={card.id} className="px-5 py-4 bg-muted/20">
                 <div className="grid grid-cols-2 gap-3 mb-3">
                   <div>
-                    <label className="text-xs font-medium text-muted-foreground block mb-1">
+                    <label className="text-label font-medium text-muted-foreground block mb-1">
                       Слово (иврит) *
                     </label>
                     <input
@@ -138,17 +138,17 @@ export default function LessonFlashcardsList({ lessonId, initialFlashcards }: Pr
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-muted-foreground block mb-1">
+                    <label className="text-label font-medium text-muted-foreground block mb-1">
                       Перевод (рус) *
                     </label>
                     <input
                       value={editForm.translationRu}
                       onChange={(e) => setEditForm((f) => ({ ...f, translationRu: e.target.value }))}
-                      className="w-full text-sm px-3 py-1.5 border rounded-lg bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+                      className="w-full text-small px-3 py-1.5 border rounded-chip bg-background focus:outline-none focus:ring-1 focus:ring-ring"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-muted-foreground block mb-1">
+                    <label className="text-label font-medium text-muted-foreground block mb-1">
                       С огласовками (опц.)
                     </label>
                     <input
@@ -159,18 +159,18 @@ export default function LessonFlashcardsList({ lessonId, initialFlashcards }: Pr
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-muted-foreground block mb-1">
+                    <label className="text-label font-medium text-muted-foreground block mb-1">
                       Часть речи (опц.)
                     </label>
                     <input
                       value={editForm.partOfSpeech ?? ""}
                       onChange={(e) => setEditForm((f) => ({ ...f, partOfSpeech: e.target.value || null }))}
                       placeholder="сущ., гл., прил. …"
-                      className="w-full text-sm px-3 py-1.5 border rounded-lg bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+                      className="w-full text-small px-3 py-1.5 border rounded-chip bg-background focus:outline-none focus:ring-1 focus:ring-ring"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-muted-foreground block mb-1">
+                    <label className="text-label font-medium text-muted-foreground block mb-1">
                       Пример на иврите (опц.)
                     </label>
                     <input
@@ -181,13 +181,13 @@ export default function LessonFlashcardsList({ lessonId, initialFlashcards }: Pr
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-muted-foreground block mb-1">
+                    <label className="text-label font-medium text-muted-foreground block mb-1">
                       Перевод примера (опц.)
                     </label>
                     <input
                       value={editForm.exampleRu ?? ""}
                       onChange={(e) => setEditForm((f) => ({ ...f, exampleRu: e.target.value || null }))}
-                      className="w-full text-sm px-3 py-1.5 border rounded-lg bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+                      className="w-full text-small px-3 py-1.5 border rounded-chip bg-background focus:outline-none focus:ring-1 focus:ring-ring"
                     />
                   </div>
                 </div>
@@ -195,14 +195,14 @@ export default function LessonFlashcardsList({ lessonId, initialFlashcards }: Pr
                   <button
                     onClick={() => handleSave(card.id)}
                     disabled={isPending}
-                    className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 text-label px-3 py-1.5 bg-primary text-primary-foreground rounded-chip hover:bg-primary/90 transition-colors font-medium disabled:opacity-50"
                   >
                     <Check className="w-3.5 h-3.5" />
                     Сохранить
                   </button>
                   <button
                     onClick={() => setEditing(null)}
-                    className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 border rounded-lg hover:bg-muted transition-colors"
+                    className="inline-flex items-center gap-1.5 text-label px-3 py-1.5 border rounded-chip hover:bg-muted transition-colors"
                   >
                     <X className="w-3.5 h-3.5" />
                     Отмена
@@ -216,13 +216,13 @@ export default function LessonFlashcardsList({ lessonId, initialFlashcards }: Pr
                     <span className="text-base font-medium hebrew-text" dir="rtl">
                       {card.wordHe}
                     </span>
-                    <span className="text-sm text-muted-foreground">— {card.translationRu}</span>
+                    <span className="text-small text-muted-foreground">— {card.translationRu}</span>
                     {card.partOfSpeech && (
-                      <span className="text-xs text-muted-foreground italic">{card.partOfSpeech}</span>
+                      <span className="text-label text-muted-foreground italic">{card.partOfSpeech}</span>
                     )}
                   </div>
                   {card.exampleHe && (
-                    <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                    <p className="text-label text-muted-foreground mt-0.5 truncate">
                       <span className="hebrew-text" dir="rtl">{card.exampleHe}</span>
                       {card.exampleRu && <span> · {card.exampleRu}</span>}
                     </p>
@@ -241,13 +241,13 @@ export default function LessonFlashcardsList({ lessonId, initialFlashcards }: Pr
                       <button
                         onClick={() => handleDelete(card.id)}
                         disabled={isPending}
-                        className="text-xs px-2 py-1 bg-destructive text-destructive-foreground rounded hover:bg-destructive/90 transition-colors"
+                        className="text-label px-2 py-1 bg-destructive text-destructive-foreground rounded hover:bg-destructive/90 transition-colors"
                       >
                         Удалить
                       </button>
                       <button
                         onClick={() => setConfirmDelete(null)}
-                        className="text-xs px-2 py-1 rounded border hover:bg-muted transition-colors"
+                        className="text-label px-2 py-1 rounded border hover:bg-muted transition-colors"
                       >
                         Отмена
                       </button>

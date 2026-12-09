@@ -28,8 +28,8 @@ export default async function ExercisesPage() {
     <div className="p-6 max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Упражнения</h1>
-          <p className="text-muted-foreground text-sm mt-1">{exercises.length} упражнений</p>
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Упражнения</h1>
+          <p className="text-muted-foreground text-small mt-1">{exercises.length} упражнений</p>
         </div>
         <Link href="/teacher/exercises/new">
           <Button>
@@ -42,7 +42,7 @@ export default async function ExercisesPage() {
       {exercises.length === 0 ? (
         <div className="text-center py-20">
           <BookOpen className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-40" />
-          <h2 className="text-lg font-medium text-foreground mb-2">Нет упражнений</h2>
+          <h2 className="text-lead font-medium text-foreground mb-2">Нет упражнений</h2>
           <p className="text-muted-foreground mb-6">Создайте упражнение для уроков</p>
           <Link href="/teacher/exercises/new">
             <Button>
@@ -56,25 +56,25 @@ export default async function ExercisesPage() {
           {exercises.map((ex) => (
             <div
               key={ex.id}
-              className="flex items-center gap-4 p-4 bg-card border border-border rounded-lg hover:border-primary/40 transition-colors"
+              className="flex items-center gap-4 p-4 bg-card border border-border rounded-chip hover:border-primary/40 transition-colors"
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <Badge variant="outline" className="text-xs">
+                  <Badge variant="outline" className="text-label">
                     {EXERCISE_TYPE_LABELS[ex.type as ExerciseType] ?? ex.type}
                   </Badge>
-                  <Badge variant="secondary" className="text-xs">
+                  <Badge variant="secondary" className="text-label">
                     {getLevelLabel(ex.level, "ru")}
                   </Badge>
                   {ex.lessonId && (
-                    <span className="text-xs text-muted-foreground">· привязан к уроку</span>
+                    <span className="text-label text-muted-foreground">· привязан к уроку</span>
                   )}
                 </div>
-                <p className="font-medium text-foreground text-sm truncate">
+                <p className="font-medium text-foreground text-small truncate">
                   {ex.titleRu ?? "Без названия"}
                 </p>
                 {ex.instructions && (
-                  <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{ex.instructions}</p>
+                  <p className="text-label text-muted-foreground line-clamp-1 mt-0.5">{ex.instructions}</p>
                 )}
               </div>
               <Link href={`/teacher/exercises/${ex.id}`}>

@@ -78,10 +78,10 @@ export default async function LessonsPage({
     <div className="p-5 max-w-2xl mx-auto space-y-5 pb-10">
       {/* Header */}
       <div className="pt-1 flex items-center justify-between gap-3">
-        <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-foreground">Мои уроки</h1>
+        <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Мои уроки</h1>
         <div className="flex items-center gap-2 shrink-0">
           <LessonMerger lessons={allLessonsForMerger} />
-          <Button asChild className="bg-gray-900 hover:bg-gray-800 text-white rounded-xl font-semibold" size="sm">
+          <Button asChild className="bg-gray-900 hover:bg-gray-800 text-white rounded-card font-semibold" size="sm">
             <Link href="/teacher/lessons/new">
               <Plus className="h-4 w-4" />
               Новый урок
@@ -91,12 +91,12 @@ export default async function LessonsPage({
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 p-1 bg-muted rounded-xl">
+      <div className="flex gap-1 p-1 bg-muted rounded-card">
         {(["all", "done", "new", "archive"] as Tab[]).map((t) => (
           <Link
             key={t}
             href={`/teacher/lessons?tab=${t}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
-            className={`flex-1 text-center text-sm font-medium py-1.5 rounded-lg transition-all ${
+            className={`flex-1 text-center text-small font-medium py-1.5 rounded-chip transition-all ${
               tab === t
                 ? "lx-btn-sand"
                 : "text-muted-foreground hover:text-foreground"
@@ -112,12 +112,12 @@ export default async function LessonsPage({
 
       {/* Lesson list */}
       {lessons.length === 0 ? (
-        <div className="text-center py-16 bg-white border rounded-2xl">
-          <p className="text-muted-foreground text-sm">
+        <div className="text-center py-16 bg-white border rounded-card">
+          <p className="text-muted-foreground text-small">
             {q ? "Уроки не найдены" : tab === "archive" ? "Нет архивных уроков" : "Нет уроков"}
           </p>
           {tab === "all" && !q && (
-            <Button asChild className="mt-4 bg-gray-900 hover:bg-gray-800 text-white rounded-xl" size="sm">
+            <Button asChild className="mt-4 bg-gray-900 hover:bg-gray-800 text-white rounded-card" size="sm">
               <Link href="/teacher/lessons/new">
                 <Plus className="h-4 w-4" />
                 Создать первый урок
@@ -134,13 +134,13 @@ export default async function LessonsPage({
             const isArchived = lesson.status === "ARCHIVED"
 
             return (
-              <div key={lesson.id} className="flex items-center gap-1 bg-white border rounded-2xl hover:shadow-sm transition-all pr-2">
+              <div key={lesson.id} className="flex items-center gap-1 bg-white border rounded-card hover:shadow-sm transition-all pr-2">
               <Link
                 href={`/teacher/lessons/${lesson.id}`}
                 className="flex flex-1 min-w-0 items-center gap-3 p-4 group"
               >
                 {/* Number */}
-                <span className="text-sm font-bold text-muted-foreground/50 w-7 shrink-0 tabular-nums">
+                <span className="text-small font-bold text-muted-foreground/50 w-7 shrink-0 tabular-nums">
                   {num}
                 </span>
 
@@ -153,7 +153,7 @@ export default async function LessonsPage({
 
                 {/* Title */}
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate group-hover:text-violet-600 transition-colors">
+                  <p className="text-small font-medium truncate group-hover:text-violet-600 transition-colors">
                     {lesson.titleRu}
                   </p>
                   {lesson.titleHe && (
@@ -165,7 +165,7 @@ export default async function LessonsPage({
 
                 {/* Duration */}
                 {lesson.durationMinutes && (
-                  <span className="text-xs text-muted-foreground shrink-0 items-center gap-1 hidden sm:flex">
+                  <span className="text-label text-muted-foreground shrink-0 items-center gap-1 hidden sm:flex">
                     <Clock className="h-3 w-3" />
                     {lesson.durationMinutes} мин
                   </span>
@@ -173,7 +173,7 @@ export default async function LessonsPage({
 
                 {/* Badge */}
                 <span
-                  className={`text-xs font-semibold rounded-full px-2.5 py-0.5 shrink-0 ${
+                  className={`text-label font-semibold rounded-full px-2.5 py-0.5 shrink-0 ${
                     isPublished
                       ? "bg-emerald-50 text-emerald-700 border border-emerald-100"
                       : isArchived

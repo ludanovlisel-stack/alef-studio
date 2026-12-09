@@ -118,45 +118,45 @@ export default async function StudentProfilePage({ params }: Props) {
       {/* Back */}
       <Link
         href={isArchived ? "/teacher/students?filter=archived" : "/teacher/students"}
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        className="inline-flex items-center gap-1 text-small text-muted-foreground hover:text-foreground transition-colors"
       >
         <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> {isArchived ? "Архив учеников" : "Все ученики"}
       </Link>
 
       {/* Archived banner */}
       {isArchived && (
-        <div className="flex items-center justify-between gap-4 bg-orange-50 border border-orange-200 rounded-xl px-4 py-3">
+        <div className="flex items-center justify-between gap-4 bg-orange-50 border border-orange-200 rounded-card px-4 py-3">
           <div className="flex items-center gap-2 text-orange-800">
             <Archive className="w-4 h-4 shrink-0" />
-            <span className="text-sm font-medium">Ученик в архиве — вход в систему заблокирован</span>
+            <span className="text-small font-medium">Ученик в архиве — вход в систему заблокирован</span>
           </div>
           <UnarchiveStudentButton studentId={student.id} />
         </div>
       )}
 
       {/* Header */}
-      <div className="bg-card border rounded-xl p-6">
+      <div className="bg-card border rounded-card p-6">
         <div className="flex items-start gap-5">
           <div className="h-16 w-16 rounded-full bg-gradient-to-br from-violet-400 to-indigo-500 flex items-center justify-center shrink-0 shadow-sm">
-            <span className="text-white text-2xl font-bold">{initials}</span>
+            <span className="text-white text-title font-bold">{initials}</span>
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <h1 className="text-2xl font-bold text-foreground">{fullName}</h1>
+              <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">{fullName}</h1>
               <Badge className={LEVEL_COLORS[student.currentLevel] ?? ""}>
                 {getLevelLabel(student.currentLevel)}
               </Badge>
               {student.isActive ? (
-                <span className="inline-flex items-center gap-1 text-xs text-green-600 font-medium">
+                <span className="inline-flex items-center gap-1 text-label text-green-600 font-medium">
                   <span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block" />
                   Активен
                 </span>
               ) : (
-                <span className="text-xs text-muted-foreground">Неактивен</span>
+                <span className="text-label text-muted-foreground">Неактивен</span>
               )}
             </div>
-            <p className="text-sm text-muted-foreground">{student.user.email}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-small text-muted-foreground">{student.user.email}</p>
+            <p className="text-label text-muted-foreground mt-0.5">
               Ученик с {formatDate(student.enrolledAt)}
             </p>
           </div>
@@ -179,30 +179,30 @@ export default async function StudentProfilePage({ params }: Props) {
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
-        <div className="bg-card border rounded-xl p-4 text-center">
+        <div className="bg-card border rounded-card p-4 text-center">
           <BookOpen className="w-5 h-5 mx-auto mb-2 text-violet-500" />
-          <p className="text-2xl font-bold">{student._count.lessonAssignments}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">уроков назначено</p>
+          <p className="text-title font-bold">{student._count.lessonAssignments}</p>
+          <p className="text-label text-muted-foreground mt-0.5">уроков назначено</p>
         </div>
-        <div className="bg-card border rounded-xl p-4 text-center">
+        <div className="bg-card border rounded-card p-4 text-center">
           <ClipboardList className="w-5 h-5 mx-auto mb-2 text-blue-500" />
-          <p className="text-2xl font-bold">{doneHomeworks}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">заданий всего</p>
+          <p className="text-title font-bold">{doneHomeworks}</p>
+          <p className="text-label text-muted-foreground mt-0.5">заданий всего</p>
           {pendingHomeworks > 0 && (
-            <p className="text-xs text-orange-600 font-medium mt-1">{pendingHomeworks} на проверке</p>
+            <p className="text-label text-orange-600 font-medium mt-1">{pendingHomeworks} на проверке</p>
           )}
         </div>
-        <div className="bg-card border rounded-xl p-4 text-center">
+        <div className="bg-card border rounded-card p-4 text-center">
           <Target className="w-5 h-5 mx-auto mb-2 text-green-500" />
-          <p className="text-2xl font-bold">{student._count.diagnostics}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">диагностик</p>
+          <p className="text-title font-bold">{student._count.diagnostics}</p>
+          <p className="text-label text-muted-foreground mt-0.5">диагностик</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Contacts */}
-        <div className="bg-card border rounded-xl p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-foreground">Контакты</h2>
+        <div className="bg-card border rounded-card p-5 space-y-3">
+          <h2 className="text-small font-semibold text-foreground">Контакты</h2>
           <InfoRow icon={<Mail className="w-4 h-4" />} label="Email" value={student.user.email} />
           {student.phone && (
             <InfoRow icon={<Phone className="w-4 h-4" />} label="Телефон" value={student.phone} />
@@ -214,13 +214,13 @@ export default async function StudentProfilePage({ params }: Props) {
             <InfoRow icon={<MessageCircle className="w-4 h-4" />} label="WhatsApp" value={student.whatsapp} />
           )}
           {!student.phone && !student.telegram && !student.whatsapp && (
-            <p className="text-sm text-muted-foreground">Только email</p>
+            <p className="text-small text-muted-foreground">Только email</p>
           )}
         </div>
 
         {/* Details */}
-        <div className="bg-card border rounded-xl p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-foreground">О ученике</h2>
+        <div className="bg-card border rounded-card p-5 space-y-3">
+          <h2 className="text-small font-semibold text-foreground">О ученике</h2>
           {student.dateOfBirth && (
             <InfoRow icon={<Calendar className="w-4 h-4" />} label="Дата рождения" value={formatDate(student.dateOfBirth)} />
           )}
@@ -253,11 +253,11 @@ export default async function StudentProfilePage({ params }: Props) {
       </div>
 
       {/* Lesson ratings: what the student said after the lessons, seen only by the teacher */}
-      <div className="bg-card border rounded-xl p-5">
+      <div className="bg-card border rounded-card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-sm font-semibold text-foreground">⭐ Оценки уроков</h2>
+          <h2 className="text-small font-semibold text-foreground">⭐ Оценки уроков</h2>
           {student.lessonFeedback.length > 0 && (
-            <span className="text-xs text-muted-foreground">
+            <span className="text-label text-muted-foreground">
               Средняя: {(student.lessonFeedback.reduce((a, f) => a + f.stars, 0) / student.lessonFeedback.length).toFixed(1)} из 5
               {student.lessonFeedback.length === 10 ? " (последние 10)" : ""}
             </span>
@@ -267,67 +267,67 @@ export default async function StudentProfilePage({ params }: Props) {
           <ul className="mt-3 divide-y">
             {student.lessonFeedback.map((f) => (
               <li key={f.id} className="py-2.5">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-small">
                   <span className="text-amber-500 tracking-wider" aria-label={`${f.stars} из 5`}>{"★".repeat(f.stars)}<span className="text-muted-foreground/40">{"★".repeat(5 - f.stars)}</span></span>
                   <span className="text-muted-foreground">{formatDate(f.event.startAt)} · {f.event.title}</span>
                 </div>
-                {f.comment && <p className="mt-1 text-sm text-foreground whitespace-pre-line break-words">{f.comment}</p>}
+                {f.comment && <p className="mt-1 text-small text-foreground whitespace-pre-line break-words">{f.comment}</p>}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-sm text-muted-foreground">Ученик ещё не оценивал уроки. После урока в его кабинете появится вопрос «Как прошёл урок?».</p>
+          <p className="mt-2 text-small text-muted-foreground">Ученик ещё не оценивал уроки. После урока в его кабинете появится вопрос «Как прошёл урок?».</p>
         )}
       </div>
 
       {/* Password reset */}
-      <div className="bg-card border rounded-xl p-5">
-        <h2 className="text-sm font-semibold text-foreground mb-1">Пароль ученика</h2>
-        <p className="text-xs text-muted-foreground mb-3">
+      <div className="bg-card border rounded-card p-5">
+        <h2 className="text-small font-semibold text-foreground mb-1">Пароль ученика</h2>
+        <p className="text-label text-muted-foreground mb-3">
           Если ученик не может войти — задайте новый пароль и сообщите ему
         </p>
         <ResetStudentPasswordForm studentId={student.id} />
       </div>
 
       {/* Student access */}
-      <div className="bg-card border rounded-xl p-5">
-        <h2 className="text-sm font-semibold text-foreground mb-1">🔑 Доступ ученика</h2>
-        <p className="text-xs text-muted-foreground mb-3">
+      <div className="bg-card border rounded-card p-5">
+        <h2 className="text-small font-semibold text-foreground mb-1">🔑 Доступ ученика</h2>
+        <p className="text-label text-muted-foreground mb-3">
           Создайте временную ссылку, чтобы зайти в кабинет этого ученика
         </p>
         <StudentAccessButton studentId={student.id} studentEmail={student.user.email} />
       </div>
 
       {/* YAEL exam preparation */}
-      <div className="bg-card border rounded-xl p-5">
-        <h2 className="text-sm font-semibold text-foreground mb-1">🎓 Готовится к YAEL / YAELNET</h2>
-        <p className="text-xs text-muted-foreground mb-3">
+      <div className="bg-card border rounded-card p-5">
+        <h2 className="text-small font-semibold text-foreground mb-1">🎓 Готовится к YAEL / YAELNET</h2>
+        <p className="text-label text-muted-foreground mb-3">
           Ученик увидит тренировочные экзамены в формате YAEL. <Link href="/teacher/yael" className="underline">Тесты и результаты →</Link>
         </p>
         <YaelPrepToggle studentId={student.id} on={student.yaelPrep} />
       </div>
 
       {/* Israeli school grade and the bagrut */}
-      <div className="bg-card border rounded-xl p-5">
-        <h2 className="text-sm font-semibold text-foreground mb-1">🏫 Израильская школа и багрут</h2>
-        <p className="text-xs text-muted-foreground mb-3">
+      <div className="bg-card border rounded-card p-5">
+        <h2 className="text-small font-semibold text-foreground mb-1">🏫 Израильская школа и багрут</h2>
+        <p className="text-label text-muted-foreground mb-3">
           Ученик увидит уроки по программе своего класса и, если готовится к багруту, уроки к экзамену по ивриту. Старые детские уроки остаются как были. <Link href="/teacher/kids" className="underline">Уроки по программе →</Link>
         </p>
         <SchoolGradeControl studentId={student.id} grade={student.schoolGrade} bagrutTrack={student.bagrutTrack} />
       </div>
 
       {/* Kid mode */}
-      <div className="bg-card border rounded-xl p-5">
-        <h2 className="text-sm font-semibold text-foreground mb-1">🧸 Детский режим (дети от 6 лет)</h2>
-        <p className="text-xs text-muted-foreground mb-3">
+      <div className="bg-card border rounded-card p-5">
+        <h2 className="text-small font-semibold text-foreground mb-1">🧸 Детский режим (дети от 6 лет)</h2>
+        <p className="text-label text-muted-foreground mb-3">
           Вместо обычного кабинета ученик видит простые уроки-игры с картинками. <Link href="/teacher/kids" className="underline">Детские уроки →</Link>
         </p>
         <KidModeToggle studentId={student.id} isKid={student.isKid} kidAge={student.kidAge} />
       </div>
 
       {/* Change level */}
-      <div className="bg-card border rounded-xl p-5">
-        <h2 className="text-sm font-semibold text-foreground mb-3">Уровень иврита</h2>
+      <div className="bg-card border rounded-card p-5">
+        <h2 className="text-small font-semibold text-foreground mb-3">Уровень иврита</h2>
         <StudentLevelForm studentId={student.id} currentLevel={student.currentLevel} />
       </div>
 
@@ -346,9 +346,9 @@ export default async function StudentProfilePage({ params }: Props) {
       />
 
       {/* Recent homeworks */}
-      <div className="bg-card border rounded-xl p-5">
+      <div className="bg-card border rounded-card p-5">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-semibold text-foreground">Последние задания</h2>
+          <h2 className="text-small font-semibold text-foreground">Последние задания</h2>
           <Button asChild variant="outline" size="sm">
             <Link href={`/teacher/homework?studentId=${student.id}`}>
               Все задания
@@ -357,7 +357,7 @@ export default async function StudentProfilePage({ params }: Props) {
         </div>
 
         {student.homeworks.length === 0 ? (
-          <div className="text-center py-6 text-sm text-muted-foreground">
+          <div className="text-center py-6 text-small text-muted-foreground">
             Заданий пока нет.{" "}
             <Link href={`/teacher/homework/new?studentId=${student.id}`} className="text-primary hover:underline">
               Создать первое
@@ -372,20 +372,20 @@ export default async function StudentProfilePage({ params }: Props) {
                 <Link
                   key={hw.id}
                   href={`/teacher/homework/${hw.id}`}
-                  className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors group"
+                  className="flex items-center gap-3 p-3 rounded-chip hover:bg-muted/50 transition-colors group"
                 >
-                  <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium shrink-0 ${cfg.color}`}>
+                  <span className={`inline-flex items-center gap-1 text-label px-2 py-0.5 rounded-full font-medium shrink-0 ${cfg.color}`}>
                     <Icon className="w-3 h-3" />
                     {cfg.label}
                   </span>
-                  <span className="flex-1 text-sm font-medium truncate group-hover:text-primary transition-colors">
+                  <span className="flex-1 text-small font-medium truncate group-hover:text-primary transition-colors">
                     {hw.title}
                   </span>
                   {hw.lesson && (
-                    <span className="text-xs text-muted-foreground shrink-0 hidden sm:block">{hw.lesson.titleRu}</span>
+                    <span className="text-label text-muted-foreground shrink-0 hidden sm:block">{hw.lesson.titleRu}</span>
                   )}
                   {hw.dueDate && (
-                    <span className="text-xs text-muted-foreground shrink-0">
+                    <span className="text-label text-muted-foreground shrink-0">
                       до {new Date(hw.dueDate).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}
                     </span>
                   )}
@@ -397,18 +397,18 @@ export default async function StudentProfilePage({ params }: Props) {
       </div>
 
       {/* Danger zone */}
-      <div className="border border-destructive/20 rounded-xl p-5 space-y-4">
-        <h2 className="text-sm font-semibold text-destructive">Опасная зона</h2>
+      <div className="border border-destructive/20 rounded-card p-5 space-y-4">
+        <h2 className="text-small font-semibold text-destructive">Опасная зона</h2>
         {!isArchived && (
           <div>
-            <p className="text-xs text-muted-foreground mb-2">
+            <p className="text-label text-muted-foreground mb-2">
               Архивировать — ученик пропадёт из списка, данные сохранятся.
             </p>
             <ArchiveStudentButton studentId={student.id} />
           </div>
         )}
         <div>
-          <p className="text-xs text-muted-foreground mb-2">
+          <p className="text-label text-muted-foreground mb-2">
             Удалить навсегда — все данные будут уничтожены, email освободится для повторной регистрации.
           </p>
           <DeleteStudentButton studentId={student.id} studentName={student.firstName} />
@@ -431,8 +431,8 @@ function InfoRow({
     <div className="flex items-start gap-2.5">
       <span className="text-muted-foreground mt-0.5 shrink-0">{icon}</span>
       <div className="min-w-0">
-        <p className="text-xs text-muted-foreground leading-none mb-0.5">{label}</p>
-        <p className="text-sm text-foreground break-words">{value}</p>
+        <p className="text-label text-muted-foreground leading-none mb-0.5">{label}</p>
+        <p className="text-small text-foreground break-words">{value}</p>
       </div>
     </div>
   )

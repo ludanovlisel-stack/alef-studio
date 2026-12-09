@@ -36,7 +36,7 @@ export default function TeacherProfileForm({ teacherId, initialData }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 bg-card border border-border rounded-xl p-5">
+    <form onSubmit={handleSubmit} className="space-y-5 bg-card border border-border rounded-card p-5">
       <div>
         <Label htmlFor="phone">Телефон</Label>
         <Input id="phone" name="phone" defaultValue={initialData.phone} className="mt-1.5" placeholder="+972 50 000 0000" />
@@ -52,7 +52,7 @@ export default function TeacherProfileForm({ teacherId, initialData }: Props) {
       <div>
         <Label htmlFor="meetLink">Постоянная ссылка на урок</Label>
         <Input id="meetLink" name="meetLink" type="url" defaultValue={initialData.meetLink} className="mt-1.5" placeholder="https://zoom.us/j/... или https://meet.google.com/..." />
-        <p className="mt-1.5 text-xs text-muted-foreground">Zoom или Google Meet. Ученик увидит кнопку «Перейти на урок» за 15 минут до начала. Оставьте пустым — кнопки не будет.</p>
+        <p className="mt-1.5 text-label text-muted-foreground">Zoom или Google Meet. Ученик увидит кнопку «Перейти на урок» за 15 минут до начала. Оставьте пустым — кнопки не будет.</p>
       </div>
       <div>
         <Label htmlFor="website">Сайт</Label>
@@ -65,7 +65,7 @@ export default function TeacherProfileForm({ teacherId, initialData }: Props) {
           name="bio"
           defaultValue={initialData.bio}
           rows={4}
-          className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+          className="mt-1.5 w-full rounded-chip border border-input bg-background px-3 py-2 text-small resize-none focus:outline-none focus:ring-2 focus:ring-ring"
           placeholder="Опыт преподавания, образование, подход к обучению..."
         />
       </div>
@@ -76,7 +76,7 @@ export default function TeacherProfileForm({ teacherId, initialData }: Props) {
             id="timezone"
             name="timezone"
             defaultValue={initialData.timezone}
-            className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            className="mt-1.5 w-full rounded-chip border border-input bg-background px-3 py-2 text-small focus:outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="Asia/Jerusalem">Израиль (UTC+2/3)</option>
             <option value="Europe/Moscow">Москва (UTC+3)</option>
@@ -91,7 +91,7 @@ export default function TeacherProfileForm({ teacherId, initialData }: Props) {
             id="currency"
             name="currency"
             defaultValue={initialData.currency}
-            className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            className="mt-1.5 w-full rounded-chip border border-input bg-background px-3 py-2 text-small focus:outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="ILS">ILS (шекель)</option>
             <option value="USD">USD (доллар)</option>

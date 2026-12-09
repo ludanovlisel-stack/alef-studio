@@ -22,13 +22,13 @@ export default async function TeacherNotificationsPage() {
             Назад
           </Button>
         </Link>
-        <h1 className="text-2xl font-bold text-foreground">Уведомления</h1>
-        <p className="text-sm text-muted-foreground mt-1">Что происходит на сайте — сразу в вашем Telegram</p>
+        <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Уведомления</h1>
+        <p className="text-small text-muted-foreground mt-1">Что происходит на сайте — сразу в вашем Telegram</p>
       </div>
 
       <TelegramNotifications role="teacher" />
 
-      <p className="text-xs text-muted-foreground mt-4">
+      <p className="text-label text-muted-foreground mt-4">
         Ученики могут подключить уведомления у себя в «Настройках»: им приходят ваши ответы в переписке,
         новые и проверенные домашние задания и напоминания об уроках.
       </p>

@@ -45,7 +45,7 @@ export function AdjustLevelForm({
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-muted-foreground">
+      <p className="text-label text-muted-foreground">
         Диагностика определила: <span className="font-medium text-foreground">{getLevelLabel(diagFinalLevel, "ru")}</span>
         {currentLevel !== diagFinalLevel && (
           <> · Текущий уровень: <span className="font-medium text-foreground">{getLevelLabel(currentLevel, "ru")}</span></>
@@ -56,7 +56,7 @@ export function AdjustLevelForm({
         <select
           value={level}
           onChange={(e) => setLevel(e.target.value)}
-          className="w-full h-10 ps-3 pe-9 bg-background border border-input rounded-lg text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
+          className="w-full h-10 ps-3 pe-9 bg-background border border-input rounded-chip text-small appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
         >
           {LEVELS.map((l) => (
             <option key={l} value={l}>{getLevelLabel(l, "ru")}</option>
@@ -70,7 +70,7 @@ export function AdjustLevelForm({
         onChange={(e) => setNote(e.target.value)}
         placeholder="Комментарий (необязательно)..."
         rows={2}
-        className="w-full px-3 py-2 bg-background border border-input rounded-lg text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+        className="w-full px-3 py-2 bg-background border border-input rounded-chip text-small resize-none focus:outline-none focus:ring-2 focus:ring-ring"
       />
 
       <Button

@@ -33,8 +33,8 @@ export default async function NewHomeworkPage({ searchParams }: { searchParams: 
   return (
     <div className="p-6 max-w-2xl mx-auto">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-foreground">Новое задание</h1>
-        <p className="text-sm text-muted-foreground mt-1">Назначьте домашнее задание ученику</p>
+        <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Новое задание</h1>
+        <p className="text-small text-muted-foreground mt-1">Назначьте домашнее задание ученику</p>
       </div>
       <NewHomeworkForm
         students={students.map((s) => ({

@@ -64,15 +64,15 @@ export default async function LessonEditorPage({ params }: PageProps) {
             </Button>
           </Link>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-[30px] leading-tight text-lx-text">{lesson.titleRu}</h1>
+            <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">{lesson.titleRu}</h1>
             <span
-              className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+              className={`text-label font-medium px-2 py-0.5 rounded-full ${
                 statusColors[lesson.status] ?? statusColors.DRAFT
               }`}
             >
               {statusLabels[lesson.status] ?? "Черновик"}
             </span>
-            <Badge variant="outline" className="text-xs">
+            <Badge variant="outline" className="text-label">
               {getLevelLabel(lesson.level, "ru")}
             </Badge>
           </div>

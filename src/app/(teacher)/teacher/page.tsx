@@ -26,7 +26,7 @@ export default async function TeacherDashboard({
     return (
       <div className="lx-glass lx-rim flex min-h-full items-center justify-center p-8">
         <div className="max-w-2xl space-y-4 text-center">
-          <h1 className="text-h2 text-lx-text">Добро пожаловать в LexIvrit</h1>
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Добро пожаловать в LexIvrit</h1>
           <p className="text-lx-muted">Профиль преподавателя ещё не настроен.</p>
           <Button asChild paw><Link href="/teacher/settings">Настроить профиль</Link></Button>
         </div>

@@ -42,8 +42,8 @@ export default async function TeacherSettingsPage() {
   return (
     <div className="p-6 max-w-2xl mx-auto">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-foreground">Настройки</h1>
-        <p className="text-sm text-muted-foreground mt-1">
+        <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Настройки</h1>
+        <p className="text-small text-muted-foreground mt-1">
           {session.user.email}
         </p>
       </div>
@@ -51,13 +51,13 @@ export default async function TeacherSettingsPage() {
       <div className="space-y-2">
         {sections.map((s) => (
           <Link key={s.href} href={s.href}>
-            <div className="flex items-center gap-4 p-4 bg-card border border-border rounded-xl hover:border-primary/40 hover:shadow-sm transition-all group">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-4 p-4 bg-card border border-border rounded-card hover:border-primary/40 hover:shadow-sm transition-all group">
+              <div className="w-10 h-10 rounded-card bg-primary/10 flex items-center justify-center shrink-0">
                 <s.icon className="w-5 h-5 text-primary" />
               </div>
               <div className="flex-1">
                 <p className="font-medium text-foreground">{s.title}</p>
-                <p className="text-sm text-muted-foreground">{s.description}</p>
+                <p className="text-small text-muted-foreground">{s.description}</p>
               </div>
               <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors rtl:-scale-x-100" />
             </div>

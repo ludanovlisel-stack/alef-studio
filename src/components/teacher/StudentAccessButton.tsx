@@ -39,7 +39,7 @@ export function StudentAccessButton({ studentId, studentEmail }: StudentAccessBu
 
   return (
     <div className="space-y-3">
-      <div className="text-sm">
+      <div className="text-small">
         <span className="text-muted-foreground">Email ученика: </span>
         <span className="font-medium">{studentEmail}</span>
       </div>
@@ -50,19 +50,19 @@ export function StudentAccessButton({ studentId, studentEmail }: StudentAccessBu
           variant="outline"
           onClick={handleGenerate}
           disabled={loading}
-          className="rounded-xl border-violet-200 text-violet-700 hover:bg-violet-50"
+          className="rounded-card border-violet-200 text-violet-700 hover:bg-violet-50"
         >
           <Key className="h-4 w-4 me-2" />
           {loading ? "Генерирую…" : "Создать ссылку для входа"}
         </Button>
       ) : (
-        <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 space-y-3">
+        <div className="bg-violet-50 border border-violet-200 rounded-card p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-medium text-violet-800">Ссылка действует 15 минут</p>
+            <p className="text-label font-medium text-violet-800">Ссылка действует 15 минут</p>
             <button
               onClick={handleGenerate}
               disabled={loading}
-              className="text-xs text-violet-500 hover:text-violet-700 flex items-center gap-1"
+              className="text-label text-violet-500 hover:text-violet-700 flex items-center gap-1"
             >
               <RefreshCw className="h-3 w-3" />
               Обновить
@@ -73,13 +73,13 @@ export function StudentAccessButton({ studentId, studentEmail }: StudentAccessBu
             <input
               readOnly
               value={link}
-              className="flex-1 text-xs bg-white border border-violet-200 rounded-lg px-3 py-2 font-mono truncate"
+              className="flex-1 text-label bg-white border border-violet-200 rounded-chip px-3 py-2 font-mono truncate"
             />
             <Button
               size="sm"
               variant="outline"
               onClick={handleCopy}
-              className="shrink-0 rounded-lg border-violet-200"
+              className="shrink-0 rounded-chip border-violet-200"
               title="Скопировать"
             >
               {copied ? (
@@ -92,14 +92,14 @@ export function StudentAccessButton({ studentId, studentEmail }: StudentAccessBu
               size="sm"
               variant="outline"
               onClick={() => window.open(link, "_blank")}
-              className="shrink-0 rounded-lg border-violet-200"
+              className="shrink-0 rounded-chip border-violet-200"
               title="Открыть в новой вкладке"
             >
               <ExternalLink className="h-4 w-4" />
             </Button>
           </div>
 
-          <p className="text-xs text-violet-600">
+          <p className="text-label text-violet-600">
             💡 Откройте в режиме инкогнито — иначе ваша сессия учителя заменится на сессию ученика
           </p>
         </div>

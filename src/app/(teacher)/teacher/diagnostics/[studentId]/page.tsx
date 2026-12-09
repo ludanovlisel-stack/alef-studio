@@ -61,7 +61,7 @@ export default async function StudentDiagnosticPage({ params }: Props) {
   return (
     <div className="p-6 max-w-3xl mx-auto">
       {/* Back */}
-      <Link href="/teacher/diagnostics" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-5 transition-colors">
+      <Link href="/teacher/diagnostics" className="inline-flex items-center gap-1 text-small text-muted-foreground hover:text-foreground mb-5 transition-colors">
         <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" />
         Все диагностики
       </Link>
@@ -69,12 +69,12 @@ export default async function StudentDiagnosticPage({ params }: Props) {
       {/* Student header */}
       <div className="flex items-start justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary text-lg">
+          <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary text-lead">
             {displayName?.charAt(0)?.toUpperCase() ?? "?"}
           </div>
           <div>
-            <h1 className="text-xl font-bold text-foreground">{displayName}</h1>
-            <p className="text-sm text-muted-foreground">
+            <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">{displayName}</h1>
+            <p className="text-small text-muted-foreground">
               Текущий уровень: <span className="font-medium text-foreground">{getLevelLabel(student.currentLevel, "ru")}</span>
             </p>
           </div>
@@ -82,14 +82,14 @@ export default async function StudentDiagnosticPage({ params }: Props) {
       </div>
 
       {!latestDiag ? (
-        <div className="bg-card border rounded-xl p-8 text-center text-muted-foreground">
+        <div className="bg-card border rounded-card p-8 text-center text-muted-foreground">
           <Clock className="w-10 h-10 mx-auto mb-3 opacity-30" />
           <p>Ученик ещё не проходил диагностику</p>
         </div>
       ) : (
         <>
           {/* Latest diagnostic summary */}
-          <div className="bg-card border rounded-xl p-5 mb-6">
+          <div className="bg-card border rounded-card p-5 mb-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-semibold text-foreground">Последняя диагностика</h2>
               <div className="flex items-center gap-2">
@@ -106,30 +106,30 @@ export default async function StudentDiagnosticPage({ params }: Props) {
             </div>
 
             <div className="grid grid-cols-2 gap-3 mb-4">
-              <div className="bg-muted/50 rounded-lg p-3">
-                <div className="text-xs text-muted-foreground mb-1">Дата</div>
-                <div className="text-sm font-medium">
+              <div className="bg-muted/50 rounded-chip p-3">
+                <div className="text-label text-muted-foreground mb-1">Дата</div>
+                <div className="text-small font-medium">
                   {new Date(latestDiag.startedAt).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })}
                 </div>
               </div>
-              <div className="bg-muted/50 rounded-lg p-3">
-                <div className="text-xs text-muted-foreground mb-1">Уровней проверено</div>
-                <div className="text-sm font-medium">{latestDiag.attempts.filter((a) => a.completedAt).length}</div>
+              <div className="bg-muted/50 rounded-chip p-3">
+                <div className="text-label text-muted-foreground mb-1">Уровней проверено</div>
+                <div className="text-small font-medium">{latestDiag.attempts.filter((a) => a.completedAt).length}</div>
               </div>
               {latestDiag.finalLevel && (
-                <div className="bg-muted/50 rounded-lg p-3">
-                  <div className="text-xs text-muted-foreground mb-1">Итоговый уровень</div>
-                  <div className="text-sm font-semibold text-primary">{getLevelLabel(latestDiag.finalLevel, "ru")}</div>
+                <div className="bg-muted/50 rounded-chip p-3">
+                  <div className="text-label text-muted-foreground mb-1">Итоговый уровень</div>
+                  <div className="text-small font-semibold text-primary">{getLevelLabel(latestDiag.finalLevel, "ru")}</div>
                 </div>
               )}
               {latestDiag.adjustedLevel && (
-                <div className="bg-violet-50 dark:bg-violet-950/20 rounded-lg p-3 border border-violet-200 dark:border-violet-800">
-                  <div className="text-xs text-muted-foreground mb-1">Скорректирован учителем</div>
-                  <div className="text-sm font-semibold text-violet-700 dark:text-violet-300">
+                <div className="bg-violet-50 dark:bg-violet-950/20 rounded-chip p-3 border border-violet-200 dark:border-violet-800">
+                  <div className="text-label text-muted-foreground mb-1">Скорректирован учителем</div>
+                  <div className="text-small font-semibold text-violet-700 dark:text-violet-300">
                     {getLevelLabel(latestDiag.adjustedLevel, "ru")}
                   </div>
                   {latestDiag.adjustmentNote && (
-                    <p className="text-xs text-muted-foreground mt-1 italic">{latestDiag.adjustmentNote}</p>
+                    <p className="text-label text-muted-foreground mt-1 italic">{latestDiag.adjustmentNote}</p>
                   )}
                 </div>
               )}
@@ -138,19 +138,19 @@ export default async function StudentDiagnosticPage({ params }: Props) {
             {/* Level-by-level breakdown */}
             {latestDiag.attempts.length > 0 && (
               <div className="space-y-2">
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">По уровням</h3>
+                <h3 className="text-label font-semibold text-muted-foreground uppercase tracking-wide">По уровням</h3>
                 {latestDiag.attempts.filter((a) => a.completedAt).map((attempt) => {
                   const pct = attempt.total > 0 ? Math.round((attempt.score / attempt.total) * 100) : 0
                   return (
                     <div key={attempt.id} className="flex items-center gap-3">
-                      <span className="text-sm font-medium w-24 shrink-0">{getLevelLabel(attempt.level, "ru")}</span>
+                      <span className="text-small font-medium w-24 shrink-0">{getLevelLabel(attempt.level, "ru")}</span>
                       <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all ${attempt.passed ? "bg-green-500" : "bg-red-400"}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                      <span className="text-sm tabular-nums w-14 text-right">
+                      <span className="text-small tabular-nums w-14 text-right">
                         {attempt.score}/{attempt.total}
                       </span>
                       {attempt.passed ? (
@@ -167,7 +167,7 @@ export default async function StudentDiagnosticPage({ params }: Props) {
 
           {/* Adjust level form */}
           {latestDiag.status === "COMPLETED" && (
-            <div className="bg-card border rounded-xl p-5 mb-6">
+            <div className="bg-card border rounded-card p-5 mb-6">
               <div className="flex items-center gap-2 mb-4">
                 <TrendingUp className="w-4 h-4 text-primary" />
                 <h2 className="font-semibold text-foreground">Скорректировать уровень</h2>
@@ -188,7 +188,7 @@ export default async function StudentDiagnosticPage({ params }: Props) {
             <div className="space-y-4">
               <h2 className="font-semibold text-foreground">Детали ответов</h2>
               {latestDiag.attempts.filter((a) => a.completedAt).map((attempt) => (
-                <details key={attempt.id} className="bg-card border rounded-xl overflow-hidden">
+                <details key={attempt.id} className="bg-card border rounded-card overflow-hidden">
                   <summary className="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-muted/30 transition-colors list-none">
                     <div className="flex items-center gap-3">
                       {attempt.passed ? (
@@ -196,8 +196,8 @@ export default async function StudentDiagnosticPage({ params }: Props) {
                       ) : (
                         <XCircle className="w-4 h-4 text-red-400" />
                       )}
-                      <span className="font-medium text-sm">{getLevelLabel(attempt.level, "ru")}</span>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="font-medium text-small">{getLevelLabel(attempt.level, "ru")}</span>
+                      <span className="text-label text-muted-foreground">
                         {attempt.total === 100 ? `${attempt.score} баллов из 100` : `${attempt.score}/${attempt.total} правильных`}
                       </span>
                     </div>
@@ -207,21 +207,21 @@ export default async function StudentDiagnosticPage({ params }: Props) {
                     {attempt.answers.map((ans, i) => ans.question.type === "WRITTEN" ? (
                       <div key={ans.id} className="px-4 py-3 space-y-2">
                         <div className="flex items-start gap-3">
-                          <span className="text-xs text-muted-foreground w-5 shrink-0 mt-0.5">{i + 1}.</span>
-                          <p className="flex-1 text-sm text-foreground">Письмо: {ans.question.textRu}</p>
-                          <span className={`text-sm font-medium tabular-nums ${ans.points === null ? "text-muted-foreground" : ans.isCorrect ? "text-green-600" : "text-red-500"}`}>
+                          <span className="text-label text-muted-foreground w-5 shrink-0 mt-0.5">{i + 1}.</span>
+                          <p className="flex-1 text-small text-foreground">Письмо: {ans.question.textRu}</p>
+                          <span className={`text-small font-medium tabular-nums ${ans.points === null ? "text-muted-foreground" : ans.isCorrect ? "text-green-600" : "text-red-500"}`}>
                             {ans.points === null ? "без оценки" : `${ans.points} из 100`}
                           </span>
                         </div>
                         <p className="hebrew-text whitespace-pre-line rounded-lg bg-muted/50 px-3 py-2 text-base" dir="rtl">{ans.answer}</p>
-                        {ans.feedback && <p className="text-xs text-muted-foreground">ChatGPT: {ans.feedback}</p>}
+                        {ans.feedback && <p className="text-label text-muted-foreground">ChatGPT: {ans.feedback}</p>}
                       </div>
                     ) : (
                       <div key={ans.id} className="px-4 py-3 flex items-start gap-3">
-                        <span className="text-xs text-muted-foreground w-5 shrink-0 mt-0.5">{i + 1}.</span>
+                        <span className="text-label text-muted-foreground w-5 shrink-0 mt-0.5">{i + 1}.</span>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm text-foreground line-clamp-2">{ans.question.textRu}</p>
-                          <div className="flex items-center gap-3 mt-1 text-xs">
+                          <p className="text-small text-foreground line-clamp-2">{ans.question.textRu}</p>
+                          <div className="flex items-center gap-3 mt-1 text-label">
                             <span className={ans.isCorrect ? "text-green-600" : "text-red-500"}>
                               Ответ: «{ans.answer}»
                             </span>
@@ -248,10 +248,10 @@ export default async function StudentDiagnosticPage({ params }: Props) {
           {/* History — older diagnostics */}
           {student.diagnostics.length > 1 && (
             <div className="mt-8">
-              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">История диагностик</h2>
+              <h2 className="text-small font-semibold text-muted-foreground uppercase tracking-wide mb-3">История диагностик</h2>
               <div className="space-y-2">
                 {student.diagnostics.slice(1).map((d) => (
-                  <div key={d.id} className="flex items-center gap-3 px-4 py-3 bg-muted/30 rounded-lg text-sm text-muted-foreground">
+                  <div key={d.id} className="flex items-center gap-3 px-4 py-3 bg-muted/30 rounded-chip text-small text-muted-foreground">
                     <span>{new Date(d.startedAt).toLocaleDateString("ru-RU")}</span>
                     <span>·</span>
                     <span>{d.status === "COMPLETED" ? `Итог: ${getLevelLabel(d.finalLevel ?? "ZERO", "ru")}` : d.status}</span>

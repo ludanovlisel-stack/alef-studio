@@ -26,7 +26,7 @@ export function UnarchiveStudentButton({ studentId }: { studentId: string }) {
     <button
       onClick={handleUnarchive}
       disabled={isPending}
-      className="flex items-center gap-1.5 text-sm font-semibold py-2 border border-violet-300 text-violet-700 bg-violet-50 rounded-xl hover:bg-violet-100 transition-colors justify-center disabled:opacity-50"
+      className="flex items-center gap-1.5 text-small font-semibold py-2 border border-violet-300 text-violet-700 bg-violet-50 rounded-card hover:bg-violet-100 transition-colors justify-center disabled:opacity-50"
     >
       {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArchiveRestore className="h-4 w-4" />}
       Восстановить

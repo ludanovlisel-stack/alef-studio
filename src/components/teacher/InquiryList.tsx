@@ -58,8 +58,8 @@ export function InquiryList({ inquiries }: { inquiries: InquiryItem[] }) {
     <div className="p-6 space-y-6">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Заявки на пробный урок</h1>
-          <p className="text-muted-foreground text-sm mt-1">
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Заявки на пробный урок</h1>
+          <p className="text-muted-foreground text-small mt-1">
             Заявки из формы «Записаться на занятие» на главной странице сайта. Новые также приходят в Telegram. Этап заявки (связалась, пробное, ученик) отмечайте кнопками внизу карточки.
           </p>
         </div>
@@ -70,7 +70,7 @@ export function InquiryList({ inquiries }: { inquiries: InquiryItem[] }) {
           <button
             key={f.key}
             onClick={() => setFilter(f.key)}
-            className={`h-10 rounded-full px-4 text-sm font-medium ${filter === f.key ? "lx-btn-sand" : "lx-btn-ghost"}`}
+            className={`ds-press h-11 rounded-full px-4 text-small font-medium ${filter === f.key ? "lx-btn-sand" : "lx-btn-ghost"}`}
           >
             {f.label}
             {f.key === "open" ? ` (${open.length})` : ` (${inquiries.length})`}
@@ -133,20 +133,20 @@ function InquiryCard({ inquiry }: { inquiry: InquiryItem }) {
       <CardContent className="p-4 space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div className="font-semibold text-base">{inquiry.name}</div>
-            <div className="text-xs text-muted-foreground">{dateFmt.format(new Date(inquiry.createdAt))}</div>
+            <div className="font-semibold text-body">{inquiry.name}</div>
+            <div className="text-label text-muted-foreground">{dateFmt.format(new Date(inquiry.createdAt))}</div>
           </div>
-          <span className={`text-xs px-2 py-1 rounded-full border whitespace-nowrap ${STAGE_CLASS[stage]}`}>
+          <span className={`text-label px-2 py-1 rounded-full border whitespace-nowrap ${STAGE_CLASS[stage]}`}>
             {FUNNEL_LABEL[stage]}
           </span>
         </div>
 
-        <div className="space-y-1 text-sm">
+        <div className="space-y-1 text-small">
           {(inquiry.source || inquiry.utmCampaign) && (
-            <div className="text-xs text-muted-foreground">Откуда: <b className="text-foreground">{[inquiry.source, inquiry.utmCampaign].filter(Boolean).join(" · ")}</b></div>
+            <div className="text-label text-muted-foreground">Откуда: <b className="text-foreground">{[inquiry.source, inquiry.utmCampaign].filter(Boolean).join(" · ")}</b></div>
           )}
           {contactMethodLabel(inquiry.contactMethod) && (
-            <div className="text-xs text-muted-foreground">Удобный способ связи: <b className="text-foreground">{contactMethodLabel(inquiry.contactMethod)}</b></div>
+            <div className="text-label text-muted-foreground">Удобный способ связи: <b className="text-foreground">{contactMethodLabel(inquiry.contactMethod)}</b></div>
           )}
           {inquiry.email && (
             <a href={`mailto:${inquiry.email}`} className="flex items-center gap-2 text-primary hover:underline break-all">
@@ -176,14 +176,14 @@ function InquiryCard({ inquiry }: { inquiry: InquiryItem }) {
         </div>
 
         {(inquiry.message || inquiry.goals) && (
-          <div className="text-sm bg-muted/50 rounded-lg p-3 space-y-1">
+          <div className="text-small bg-muted/50 rounded-chip p-3 space-y-1">
             {inquiry.message && <div>{inquiry.message}</div>}
             {inquiry.goals && <div><span className="text-muted-foreground">Цели: </span>{inquiry.goals}</div>}
           </div>
         )}
 
         <textarea
-          className="w-full border rounded-lg px-3 py-2 text-sm bg-background min-h-[60px] resize-y"
+          className="w-full border rounded-chip px-3 py-2 text-small bg-background min-h-[60px] resize-y"
           placeholder="Ваша заметка: когда связались, о чём договорились…"
           value={note}
           onChange={(e) => setNote(e.target.value)}
@@ -196,7 +196,7 @@ function InquiryCard({ inquiry }: { inquiry: InquiryItem }) {
               key={s}
               disabled={pending || s === stage}
               onClick={() => changeStage(s)}
-              className={`text-xs px-3 py-1.5 rounded-lg border ${s === stage ? STAGE_CLASS[s] + " font-semibold" : "bg-background hover:bg-muted"} disabled:cursor-default`}
+              className={`text-label px-3 py-1.5 rounded-chip border ${s === stage ? STAGE_CLASS[s] + " font-semibold" : "bg-background hover:bg-muted"} disabled:cursor-default`}
             >
               {FUNNEL_LABEL[s]}
             </button>
@@ -204,11 +204,11 @@ function InquiryCard({ inquiry }: { inquiry: InquiryItem }) {
         </div>
 
         {(stage === "TRIAL_BOOKED" || trialAt) && (
-          <label className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+          <label className="flex items-center gap-2 text-label text-muted-foreground flex-wrap">
             Пробное занятие (время Израиля):
             <input
               type="datetime-local"
-              className="border rounded-lg px-2 py-1 text-sm bg-background text-foreground"
+              className="border rounded-chip px-2 py-1 text-small bg-background text-foreground"
               value={trialAt}
               disabled={pending}
               onChange={(e) => setTrialAt(e.target.value)}

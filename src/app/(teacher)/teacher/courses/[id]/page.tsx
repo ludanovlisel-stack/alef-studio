@@ -65,15 +65,15 @@ export default async function CourseEditorPage({ params }: PageProps) {
             </Button>
           </Link>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl font-bold text-foreground">{course.titleRu}</h1>
+            <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">{course.titleRu}</h1>
             <span
-              className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+              className={`text-label font-medium px-2 py-0.5 rounded-full ${
                 course.isPublished ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"
               }`}
             >
               {course.isPublished ? "Опубликован" : "Черновик"}
             </span>
-            <Badge variant="outline" className="text-xs">
+            <Badge variant="outline" className="text-label">
               {getLevelLabel(course.level, "ru")}
             </Badge>
           </div>
@@ -82,7 +82,7 @@ export default async function CourseEditorPage({ params }: PageProps) {
           )}
         </div>
 
-        <div className="flex items-center gap-2 text-sm text-muted-foreground shrink-0 mt-8">
+        <div className="flex items-center gap-2 text-small text-muted-foreground shrink-0 mt-8">
           <Users className="w-4 h-4" />
           <span>{course._count.enrollments} учеников</span>
         </div>

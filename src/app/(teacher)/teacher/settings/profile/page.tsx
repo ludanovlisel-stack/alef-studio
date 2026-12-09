@@ -27,8 +27,8 @@ export default async function TeacherProfilePage() {
             Назад
           </Button>
         </Link>
-        <h1 className="text-2xl font-bold text-foreground">Профиль</h1>
-        <p className="text-sm text-muted-foreground mt-1">{teacher.user.email}</p>
+        <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Профиль</h1>
+        <p className="text-small text-muted-foreground mt-1">{teacher.user.email}</p>
       </div>
 
       <TeacherProfileForm

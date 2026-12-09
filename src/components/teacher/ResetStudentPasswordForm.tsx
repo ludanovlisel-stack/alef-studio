@@ -29,7 +29,7 @@ export function ResetStudentPasswordForm({ studentId }: { studentId: string }) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border bg-background hover:bg-muted transition-colors"
+        className="flex items-center gap-2 px-4 py-2 text-small font-medium rounded-chip border bg-background hover:bg-muted transition-colors"
       >
         <KeyRound className="w-4 h-4" />
         Сменить пароль ученику
@@ -39,7 +39,7 @@ export function ResetStudentPasswordForm({ studentId }: { studentId: string }) {
 
   return (
     <div className="mt-3 space-y-3 border-t pt-3">
-      <p className="text-xs text-muted-foreground">Введите новый пароль — не менее {PASSWORD_MIN} символов. Ученик выйдет из кабинета на всех устройствах, а его Telegram отвяжется.</p>
+      <p className="text-label text-muted-foreground">Введите новый пароль — не менее {PASSWORD_MIN} символов. Ученик выйдет из кабинета на всех устройствах, а его Telegram отвяжется.</p>
       <div className="flex gap-2">
         <div className="relative flex-1">
           <input
@@ -47,7 +47,7 @@ export function ResetStudentPasswordForm({ studentId }: { studentId: string }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Новый пароль"
-            className="w-full px-3 py-1.5 pe-9 text-sm rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full px-3 py-1.5 pe-9 text-small rounded-chip border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
           <button
             type="button"
@@ -60,14 +60,14 @@ export function ResetStudentPasswordForm({ studentId }: { studentId: string }) {
         <button
           onClick={handleSave}
           disabled={isPending || password.length < PASSWORD_MIN}
-          className="flex items-center gap-1 px-3 py-1.5 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+          className="flex items-center gap-1 px-3 py-1.5 text-small rounded-chip bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
         >
           {isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
           Сохранить
         </button>
         <button
           onClick={() => { setOpen(false); setPassword("") }}
-          className="px-3 py-1.5 text-sm rounded-lg border hover:bg-muted transition-colors"
+          className="px-3 py-1.5 text-small rounded-chip border hover:bg-muted transition-colors"
         >
           Отмена
         </button>

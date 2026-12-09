@@ -150,7 +150,7 @@ export default function LessonEditor({
       disabled={disabled}
       title={title}
       className={cn(
-        "p-1.5 rounded text-sm transition-colors",
+        "p-1.5 rounded text-small transition-colors",
         active
           ? "bg-primary/10 text-primary"
           : "text-muted-foreground hover:text-foreground hover:bg-accent",
@@ -164,7 +164,7 @@ export default function LessonEditor({
   const Divider = () => <div className="w-px h-5 bg-border mx-1" />
 
   return (
-    <div className="border border-border rounded-lg overflow-hidden bg-card">
+    <div className="border border-border rounded-chip overflow-hidden bg-card">
       {!readOnly && (
         <div className="flex items-center gap-0.5 px-3 py-2 border-b border-border bg-muted/30 flex-wrap">
           {/* Undo / Redo */}
@@ -310,7 +310,7 @@ export default function LessonEditor({
       <EditorContent editor={editor} />
 
       {!readOnly && (
-        <div className="px-4 py-2 border-t border-border bg-muted/20 flex items-center gap-4 text-xs text-muted-foreground">
+        <div className="px-4 py-2 border-t border-border bg-muted/20 flex items-center gap-4 text-label text-muted-foreground">
           <span>{editor.storage.characterCount?.characters?.() ?? 0} символов</span>
           <span>{editor.storage.characterCount?.words?.() ?? 0} слов</span>
           <span className="ms-auto">Автосохранение включено</span>

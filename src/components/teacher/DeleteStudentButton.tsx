@@ -29,7 +29,7 @@ export function DeleteStudentButton({ studentId, studentName }: { studentId: str
     return (
       <button
         onClick={() => setConfirmOpen(true)}
-        className="flex items-center gap-1.5 text-sm font-medium px-3 py-1.5 rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10 transition-colors"
+        className="flex items-center gap-1.5 text-small font-medium px-3 py-1.5 rounded-chip border border-destructive/40 text-destructive hover:bg-destructive/10 transition-colors"
       >
         <Trash2 className="w-3.5 h-3.5" />
         Удалить навсегда
@@ -38,15 +38,15 @@ export function DeleteStudentButton({ studentId, studentName }: { studentId: str
   }
 
   return (
-    <div className="mt-3 p-4 border border-destructive/30 rounded-xl bg-red-50 space-y-3">
+    <div className="mt-3 p-4 border border-destructive/30 rounded-card bg-red-50 space-y-3">
       <div className="flex items-start gap-2 text-destructive">
         <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-        <p className="text-sm font-medium">
+        <p className="text-small font-medium">
           Удаление необратимо. Все данные ученика будут уничтожены: уроки, задания, прогресс, аккаунт.
           После удаления можно заново зарегистрировать с тем же email.
         </p>
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-label text-muted-foreground">
         Введите <strong>УДАЛИТЬ</strong>, чтобы подтвердить:
       </p>
       <input
@@ -54,20 +54,20 @@ export function DeleteStudentButton({ studentId, studentName }: { studentId: str
         value={confirmText}
         onChange={(e) => setConfirmText(e.target.value)}
         placeholder="УДАЛИТЬ"
-        className="w-full px-3 py-1.5 text-sm rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-destructive/30"
+        className="w-full px-3 py-1.5 text-small rounded-chip border bg-white focus:outline-none focus:ring-2 focus:ring-destructive/30"
       />
       <div className="flex gap-2">
         <button
           onClick={handleDelete}
           disabled={isPending || confirmText !== "УДАЛИТЬ"}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 text-small rounded-chip bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50 transition-colors"
         >
           {isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
           Удалить {studentName}
         </button>
         <button
           onClick={() => { setConfirmOpen(false); setConfirmText("") }}
-          className="px-3 py-1.5 text-sm rounded-lg border hover:bg-muted transition-colors"
+          className="px-3 py-1.5 text-small rounded-chip border hover:bg-muted transition-colors"
         >
           Отмена
         </button>

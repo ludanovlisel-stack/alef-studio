@@ -121,11 +121,11 @@ export function NewHomeworkForm({ students, lessons, initialStudentId }: Props) 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {/* Back */}
-      <Link href="/teacher/homework" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
+      <Link href="/teacher/homework" className="inline-flex items-center gap-1 text-small text-muted-foreground hover:text-foreground transition-colors">
         <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> Назад
       </Link>
 
-      <div className="bg-card border rounded-xl p-5 space-y-4">
+      <div className="bg-card border rounded-card p-5 space-y-4">
         {/* Student */}
         <div className="space-y-1.5">
           <Label htmlFor="student">Ученик</Label>
@@ -133,7 +133,7 @@ export function NewHomeworkForm({ students, lessons, initialStudentId }: Props) 
             id="student"
             value={form.studentId}
             onChange={(e) => changeStudent(e.target.value)}
-            className="w-full border border-border rounded-lg px-3 py-2 text-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full border border-border rounded-chip px-3 py-2 text-small bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
           >
             {students.map((s) => (
               <option key={s.id} value={s.id}>{s.name}</option>
@@ -143,31 +143,31 @@ export function NewHomeworkForm({ students, lessons, initialStudentId }: Props) 
       </div>
 
       {/* AI draft */}
-      <div className="bg-card border border-primary/30 rounded-xl p-5 space-y-4">
+      <div className="bg-card border border-primary/30 rounded-card p-5 space-y-4">
         <div>
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-primary" />
-            <h2 className="text-base font-semibold">Составить с ИИ по пройденным урокам</h2>
+            <h2 className="text-body font-semibold">Составить с ИИ по пройденным урокам</h2>
           </div>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-small text-muted-foreground mt-1">
             Отметьте уроки — ИИ составит упражнения на повторение (они проверяются сами) и небольшое письменное задание.
             Вы всё посмотрите и поправите перед отправкой.
           </p>
         </div>
 
         {studentLessons === null ? (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" /> Загружаю уроки ученика…</div>
+          <div className="flex items-center gap-2 text-small text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" /> Загружаю уроки ученика…</div>
         ) : studentLessons.length === 0 ? (
-          <p className="text-sm text-muted-foreground">У этого ученика пока нет назначенных уроков.</p>
+          <p className="text-small text-muted-foreground">У этого ученика пока нет назначенных уроков.</p>
         ) : (
-          <div className="max-h-64 overflow-y-auto space-y-1 border border-border rounded-lg p-2">
+          <div className="max-h-64 overflow-y-auto space-y-1 border border-border rounded-chip p-2">
             {studentLessons.map((l) => (
-              <label key={l.id} className="flex items-center gap-3 px-2 py-1.5 rounded hover:bg-muted/50 cursor-pointer text-sm">
+              <label key={l.id} className="flex items-center gap-3 px-2 py-1.5 rounded hover:bg-muted/50 cursor-pointer text-small">
                 <input type="checkbox" checked={chosen.includes(l.id)} onChange={() => toggle(l.id)} className="w-4 h-4 accent-primary" />
                 <span className="flex-1 min-w-0">{l.titleRu} <span className="text-muted-foreground">({getLevelLabel(l.level, "ru")})</span></span>
                 {l.passedAt
-                  ? <span className="text-xs text-green-700 shrink-0">пройден {passedDate.format(new Date(l.passedAt))}</span>
-                  : <span className="text-xs text-muted-foreground shrink-0">не пройден</span>}
+                  ? <span className="text-label text-green-700 shrink-0">пройден {passedDate.format(new Date(l.passedAt))}</span>
+                  : <span className="text-label text-muted-foreground shrink-0">не пройден</span>}
               </label>
             ))}
           </div>
@@ -182,14 +182,14 @@ export function NewHomeworkForm({ students, lessons, initialStudentId }: Props) 
 
         {exercises.length > 0 && (
           <div className="space-y-2">
-            <p className="text-sm font-medium">Упражнения ({exercises.length}) — проверяются автоматически</p>
+            <p className="text-small font-medium">Упражнения ({exercises.length}) — проверяются автоматически</p>
             {exercises.map((ex, i) => (
-              <div key={ex.key} className="border border-border rounded-lg">
+              <div key={ex.key} className="border border-border rounded-chip">
                 <div className="flex items-center gap-2 px-3 py-2">
-                  <span className="text-xs text-muted-foreground w-5">{i + 1}.</span>
+                  <span className="text-label text-muted-foreground w-5">{i + 1}.</span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm truncate">{ex.titleRu}</p>
-                    <p className="text-xs text-muted-foreground">{EXERCISE_TYPE_LABELS[ex.type as ExerciseType] ?? ex.type}</p>
+                    <p className="text-small truncate">{ex.titleRu}</p>
+                    <p className="text-label text-muted-foreground">{EXERCISE_TYPE_LABELS[ex.type as ExerciseType] ?? ex.type}</p>
                   </div>
                   <button type="button" onClick={() => setOpen(open === ex.key ? null : ex.key)}
                     className="p-1.5 rounded text-muted-foreground hover:text-foreground" title="Посмотреть" aria-label="Посмотреть упражнение">
@@ -211,7 +211,7 @@ export function NewHomeworkForm({ students, lessons, initialStudentId }: Props) 
         )}
       </div>
 
-      <div className="bg-card border rounded-xl p-5 space-y-4">
+      <div className="bg-card border rounded-card p-5 space-y-4">
         {/* Title */}
         <div className="space-y-1.5">
           <Label htmlFor="title">Название задания *</Label>
@@ -232,7 +232,7 @@ export function NewHomeworkForm({ students, lessons, initialStudentId }: Props) 
             placeholder="Опишите что нужно сделать..."
             value={form.instructions}
             onChange={(e) => set("instructions", e.target.value)}
-            className="w-full border border-border rounded-lg px-3 py-2 text-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 resize-y"
+            className="w-full border border-border rounded-chip px-3 py-2 text-small bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 resize-y"
           />
         </div>
 
@@ -244,7 +244,7 @@ export function NewHomeworkForm({ students, lessons, initialStudentId }: Props) 
               id="lesson"
               value={form.lessonId}
               onChange={(e) => set("lessonId", e.target.value)}
-              className="w-full border border-border rounded-lg px-3 py-2 text-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full border border-border rounded-chip px-3 py-2 text-small bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
             >
               <option value="">— Без урока —</option>
               {lessons.map((l) => (

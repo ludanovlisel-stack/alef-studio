@@ -72,13 +72,13 @@ export default function EnrollmentPanel({ studentId, enrollments, availableCours
   }
 
   return (
-    <div className="bg-card border rounded-xl p-5">
+    <div className="bg-card border rounded-card p-5">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
+        <h2 className="text-small font-semibold text-foreground flex items-center gap-2">
           <GraduationCap className="w-4 h-4 text-muted-foreground" />
           Курсы
           {activeEnrollments.length > 0 && (
-            <span className="text-xs text-muted-foreground font-normal">({activeEnrollments.length})</span>
+            <span className="text-label text-muted-foreground font-normal">({activeEnrollments.length})</span>
           )}
         </h2>
         {notEnrolled.length > 0 && (
@@ -92,22 +92,22 @@ export default function EnrollmentPanel({ studentId, enrollments, availableCours
 
       {/* Add panel */}
       {showAdd && (
-        <div className="mb-4 p-4 bg-muted/40 border border-border rounded-xl">
-          <p className="text-xs font-medium text-muted-foreground mb-3 uppercase tracking-wide">
+        <div className="mb-4 p-4 bg-muted/40 border border-border rounded-card">
+          <p className="text-label font-medium text-muted-foreground mb-3 uppercase tracking-wide">
             Доступные курсы
           </p>
           <div className="space-y-2 max-h-60 overflow-y-auto">
             {notEnrolled.map((course) => (
               <div
                 key={course.id}
-                className="flex items-center justify-between gap-3 px-3 py-2.5 bg-card border border-border rounded-lg"
+                className="flex items-center justify-between gap-3 px-3 py-2.5 bg-card border border-border rounded-chip"
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <Badge variant="outline" className="text-xs shrink-0">
+                  <Badge variant="outline" className="text-label shrink-0">
                     {getLevelLabel(course.level, "ru")}
                   </Badge>
-                  <span className="text-sm font-medium truncate">{course.titleRu}</span>
-                  <span className="text-xs text-muted-foreground shrink-0">
+                  <span className="text-small font-medium truncate">{course.titleRu}</span>
+                  <span className="text-label text-muted-foreground shrink-0">
                     {course._count.lessons} ур.
                   </span>
                 </div>
@@ -126,30 +126,30 @@ export default function EnrollmentPanel({ studentId, enrollments, availableCours
 
       {/* Active enrollments */}
       {activeEnrollments.length === 0 ? (
-        <div className="text-center py-8 border-2 border-dashed border-border rounded-xl">
+        <div className="text-center py-8 border-2 border-dashed border-border rounded-card">
           <BookOpen className="w-8 h-8 mx-auto mb-2 text-muted-foreground opacity-40" />
-          <p className="text-sm text-muted-foreground">Ученик не записан ни на один курс</p>
+          <p className="text-small text-muted-foreground">Ученик не записан ни на один курс</p>
         </div>
       ) : (
         <div className="space-y-2">
           {activeEnrollments.map((e) => (
             <div
               key={e.courseId}
-              className="flex items-center gap-3 p-3 bg-muted/30 border border-border rounded-xl"
+              className="flex items-center gap-3 p-3 bg-muted/30 border border-border rounded-card"
             >
-              <Badge variant="outline" className="text-xs shrink-0">
+              <Badge variant="outline" className="text-label shrink-0">
                 {getLevelLabel(e.course.level, "ru")}
               </Badge>
               <Link
                 href={`/teacher/courses/${e.courseId}`}
-                className="flex-1 text-sm font-medium hover:text-primary transition-colors truncate"
+                className="flex-1 text-small font-medium hover:text-primary transition-colors truncate"
               >
                 {e.course.titleRu}
               </Link>
-              <span className="text-xs text-muted-foreground shrink-0">
+              <span className="text-label text-muted-foreground shrink-0">
                 {e.course._count.lessons} ур.
               </span>
-              <span className="text-xs text-muted-foreground shrink-0">
+              <span className="text-label text-muted-foreground shrink-0">
                 с {new Date(e.enrolledAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}
               </span>
               <Button

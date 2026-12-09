@@ -83,8 +83,8 @@ export default function NewStudentPage() {
           </Link>
         </Button>
         <div>
-          <h1 className="page-title">Добавить ученика</h1>
-          <p className="text-muted-foreground text-sm">Создайте аккаунт для нового ученика</p>
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Добавить ученика</h1>
+          <p className="text-muted-foreground text-small">Создайте аккаунт для нового ученика</p>
         </div>
       </div>
 
@@ -92,7 +92,7 @@ export default function NewStudentPage() {
         {/* Personal Info */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Личная информация</CardTitle>
+            <CardTitle className="text-body">Личная информация</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -156,7 +156,7 @@ export default function NewStudentPage() {
         {/* Account */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Аккаунт</CardTitle>
+            <CardTitle className="text-body">Аккаунт</CardTitle>
             <CardDescription>Данные для входа в личный кабинет</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -193,7 +193,7 @@ export default function NewStudentPage() {
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-label text-muted-foreground">
                 Сообщите ученику этот пароль. Они смогут изменить его в настройках.
               </p>
             </div>
@@ -203,7 +203,7 @@ export default function NewStudentPage() {
         {/* Level */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Начальный уровень</CardTitle>
+            <CardTitle className="text-body">Начальный уровень</CardTitle>
             <CardDescription>
               Выберите приблизительный уровень или оставьте «A0» для диагностики
             </CardDescription>
@@ -216,7 +216,7 @@ export default function NewStudentPage() {
                   type="button"
                   onClick={() => handleChange("currentLevel", level)}
                   className={cn(
-                    "p-3 rounded-lg border-2 text-sm font-medium transition-all",
+                    "p-3 rounded-chip border-2 text-small font-medium transition-all",
                     form.currentLevel === level
                       ? `${levelColors[level]} border-current`
                       : "border-transparent bg-muted/50 hover:bg-muted"
@@ -232,11 +232,11 @@ export default function NewStudentPage() {
         {/* Goals */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Цели обучения</CardTitle>
+            <CardTitle className="text-body">Цели обучения</CardTitle>
           </CardHeader>
           <CardContent>
             <textarea
-              className="w-full min-h-[100px] p-3 rounded-lg border bg-background text-sm resize-none focus:outline-none focus:ring-1 focus:ring-ring"
+              className="w-full min-h-[100px] p-3 rounded-chip border bg-background text-small resize-none focus:outline-none focus:ring-1 focus:ring-ring"
               value={form.goals}
               onChange={(e) => handleChange("goals", e.target.value)}
               placeholder="Например: хочу читать на иврите, подготовиться к YAEL, переехать в Израиль..."
@@ -259,7 +259,7 @@ export default function NewStudentPage() {
                 <Label htmlFor="isMinor" className="cursor-pointer">
                   Несовершеннолетний ученик
                 </Label>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-label text-muted-foreground">
                   Для учеников до 18 лет требуется контактная информация родителя/опекуна
                 </p>
               </div>

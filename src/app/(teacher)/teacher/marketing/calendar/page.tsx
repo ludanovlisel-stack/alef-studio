@@ -39,30 +39,30 @@ export default async function MarketingCalendarPage() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
+      <p className="text-small text-muted-foreground">
         План: {s.postsPerWeek} публикаций в неделю. Дату ставьте на странице <Link href="/teacher/marketing/posts" className="underline">«Публикации»</Link>.
         {undated > 0 && <> Утверждённых без даты: <b className="text-foreground">{undated}</b>.</>}
         {" "}Публикация на страницу Facebook и в Telegram по расписанию появится на следующем этапе; пока дата — это напоминание для вас.
       </p>
-      {items.length === 0 && <p className="text-sm text-muted-foreground">На эти пять недель ничего не запланировано.</p>}
+      {items.length === 0 && <p className="text-small text-muted-foreground">На эти пять недель ничего не запланировано.</p>}
       {Array.from({ length: 5 }, (_, w) => {
         const week = days.slice(w * 7, w * 7 + 7)
         const count = week.reduce((n, d) => n + (byDay.get(d)?.length ?? 0), 0)
         return (
           <section key={w} className="space-y-2">
-            <div className="text-xs text-muted-foreground">
+            <div className="text-label text-muted-foreground">
               {dayLabel(week[0])} — {dayLabel(week[6])}: {count} из {s.postsPerWeek}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-7 gap-2">
               {week.map((d, i) => (
-                <div key={d} className={`lx-glass lx-rim rounded-xl p-2 min-h-[84px] ${d === today ? "ring-2 ring-[rgba(229,195,138,0.6)]" : ""} ${d < today ? "opacity-60" : ""}`}>
-                  <div className="text-[11px] text-muted-foreground">{WEEKDAYS[i]}, {dayLabel(d)}</div>
+                <div key={d} className={`lx-glass lx-rim rounded-card p-2 min-h-[84px] ${d === today ? "ring-2 ring-[rgba(229,195,138,0.6)]" : ""} ${d < today ? "opacity-60" : ""}`}>
+                  <div className="text-label text-muted-foreground">{WEEKDAYS[i]}, {dayLabel(d)}</div>
                   <ul className="mt-1 space-y-1">
                     {(byDay.get(d) ?? []).map(({ p, at }) => (
-                      <li key={p.id} className="text-xs leading-snug">
+                      <li key={p.id} className="text-label leading-snug">
                         <span className="text-muted-foreground">{time(at)}</span>{" "}
                         <span className="font-medium break-words">{p.title}</span>
-                        <div className="text-[10px] text-muted-foreground">
+                        <div className="text-label text-muted-foreground">
                           {POST_STATUS_LABEL[p.status as PostStatus] ?? p.status} · {PLATFORMS.find((x) => x.key === p.platform)?.label ?? p.platform}
                         </div>
                       </li>

@@ -25,7 +25,7 @@ export function StudentSelector({ students, selectedId, basePath }: StudentSelec
       <select
         defaultValue={selectedId}
         onChange={(e) => router.push(`${basePath}?student=${e.target.value}`)}
-        className="appearance-none bg-white border rounded-xl ps-3 pe-8 py-2 text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-200"
+        className="appearance-none bg-white border rounded-card ps-3 pe-8 py-2 text-small font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-200"
       >
         {students.map((s) => (
           <option key={s.id} value={s.id}>

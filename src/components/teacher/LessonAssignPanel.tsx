@@ -83,11 +83,11 @@ export function LessonAssignPanel({ studentId, allLessons, assignments: initialA
   }
 
   return (
-    <div className="bg-card border rounded-xl p-5">
+    <div className="bg-card border rounded-card p-5">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">Уроки ученика</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <h2 className="text-small font-semibold text-foreground">Уроки ученика</h2>
+          <p className="text-label text-muted-foreground mt-0.5">
             {assignments.length} назначено{assignments.length > 1 ? " · порядок меняется стрелками ↑↓" : ""}
           </p>
         </div>
@@ -95,7 +95,7 @@ export function LessonAssignPanel({ studentId, allLessons, assignments: initialA
           size="sm"
           variant="outline"
           onClick={() => setOpen((v) => !v)}
-          className="rounded-xl text-xs gap-1"
+          className="rounded-card text-label gap-1"
         >
           {open ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
           {open ? "Скрыть" : "Добавить урок"}
@@ -106,7 +106,7 @@ export function LessonAssignPanel({ studentId, allLessons, assignments: initialA
       {assignments.length > 0 ? (
         <div className="space-y-1.5 mb-3">
           {assignments.map((a, idx) => (
-            <div key={a.lessonId} className="flex items-center gap-2 p-2 rounded-lg bg-muted/40">
+            <div key={a.lessonId} className="flex items-center gap-2 p-2 rounded-chip bg-muted/40">
               <div className="flex flex-col shrink-0">
                 <button
                   type="button"
@@ -129,13 +129,13 @@ export function LessonAssignPanel({ studentId, allLessons, assignments: initialA
                   <ArrowDown className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <span className="text-xs text-muted-foreground w-5 text-center font-mono shrink-0">{idx + 1}</span>
-              <span className="flex-1 text-sm truncate">{a.lesson.titleRu}</span>
-              <Badge variant="secondary" className="text-xs shrink-0">
+              <span className="text-label text-muted-foreground w-5 text-center font-mono shrink-0">{idx + 1}</span>
+              <span className="flex-1 text-small truncate">{a.lesson.titleRu}</span>
+              <Badge variant="secondary" className="text-label shrink-0">
                 {getLevelLabel(a.lesson.level, "ru")}
               </Badge>
               {a.lesson.status !== "PUBLISHED" && (
-                <Badge variant="outline" className="text-xs text-orange-600 border-orange-200 shrink-0">
+                <Badge variant="outline" className="text-label text-orange-600 border-orange-200 shrink-0">
                   черновик
                 </Badge>
               )}
@@ -151,24 +151,24 @@ export function LessonAssignPanel({ studentId, allLessons, assignments: initialA
           ))}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground mb-3">Уроков пока не назначено</p>
+        <p className="text-small text-muted-foreground mb-3">Уроков пока не назначено</p>
       )}
 
       {/* Add panel */}
       {open && (
-        <div className="border border-dashed rounded-xl p-3 space-y-1.5">
-          <p className="text-xs text-muted-foreground mb-2">Выберите урок для добавления:</p>
+        <div className="border border-dashed rounded-card p-3 space-y-1.5">
+          <p className="text-label text-muted-foreground mb-2">Выберите урок для добавления:</p>
           {available.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Все уроки уже назначены</p>
+            <p className="text-small text-muted-foreground">Все уроки уже назначены</p>
           ) : (
             available.map((lesson) => (
-              <div key={lesson.id} className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/40">
+              <div key={lesson.id} className="flex items-center gap-2 p-2 rounded-chip hover:bg-muted/40">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm truncate">{lesson.titleRu}</p>
+                  <p className="text-small truncate">{lesson.titleRu}</p>
                   <div className="flex items-center gap-1.5 mt-0.5">
-                    <Badge variant="secondary" className="text-xs">{getLevelLabel(lesson.level, "ru")}</Badge>
+                    <Badge variant="secondary" className="text-label">{getLevelLabel(lesson.level, "ru")}</Badge>
                     {lesson.status !== "PUBLISHED" && (
-                      <span className="text-xs text-orange-500">черновик — ученик не увидит</span>
+                      <span className="text-label text-orange-500">черновик — ученик не увидит</span>
                     )}
                   </div>
                 </div>
@@ -177,7 +177,7 @@ export function LessonAssignPanel({ studentId, allLessons, assignments: initialA
                   variant="outline"
                   onClick={() => handleAssign(lesson)}
                   disabled={pending}
-                  className="shrink-0 rounded-lg h-7 px-2"
+                  className="shrink-0 rounded-chip h-7 px-2"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </Button>

@@ -19,8 +19,8 @@ export default async function TeacherYaelAttemptPage({ params }: { params: Promi
   if (!a) notFound()
   return (
     <div className="mx-auto max-w-4xl px-5 py-6 sm:px-8 sm:py-8">
-      <Link href="/teacher/yael" className="text-sm font-medium text-ink-2 underline underline-offset-2">← YAEL / YAELNET</Link>
-      <p className="mt-3 text-sm font-medium text-ink">{a.student.firstName} {a.student.lastName}</p>
+      <Link href="/teacher/yael" className="text-small font-medium text-ink-2 underline underline-offset-2">← YAEL / YAELNET</Link>
+      <p className="mt-3 text-small font-medium text-ink">{a.student.firstName} {a.student.lastName}</p>
       {a.essayText && <EssayGradeForm attemptId={a.id} score={a.essayScore} feedback={a.essayFeedback} />}
       <YaelReview
         title={a.test.title}

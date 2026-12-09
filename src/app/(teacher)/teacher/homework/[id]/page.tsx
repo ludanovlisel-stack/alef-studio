@@ -51,14 +51,14 @@ export default async function HomeworkDetailPage({ params }: Props) {
 
   return (
     <div className="p-6 max-w-2xl mx-auto">
-      <Link href="/teacher/homework" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-5 transition-colors">
+      <Link href="/teacher/homework" className="inline-flex items-center gap-1 text-small text-muted-foreground hover:text-foreground mb-5 transition-colors">
         <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> Все задания
       </Link>
 
       {/* Header */}
-      <div className="bg-card border rounded-xl p-5 mb-5">
+      <div className="bg-card border rounded-card p-5 mb-5">
         <div className="flex items-start justify-between gap-4 mb-3">
-          <h1 className="text-xl font-bold text-foreground">{hw.title}</h1>
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">{hw.title}</h1>
           <Badge className={
             hw.status === "SUBMITTED" ? "bg-orange-100 text-orange-700 hover:bg-orange-100" :
             hw.status === "REVIEWED" ? "bg-green-100 text-green-700 hover:bg-green-100" :
@@ -68,7 +68,7 @@ export default async function HomeworkDetailPage({ params }: Props) {
           </Badge>
         </div>
 
-        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+        <div className="flex flex-wrap gap-4 text-small text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <User className="w-3.5 h-3.5" />
             {displayName}
@@ -89,12 +89,12 @@ export default async function HomeworkDetailPage({ params }: Props) {
 
         {hw.instructions && (
           <div className="mt-4 pt-4 border-t border-border">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{exercises.length ? "Письменное задание" : "Инструкция"}</p>
-            <p className="text-sm text-foreground whitespace-pre-wrap">{hw.instructions}</p>
+            <p className="text-label font-semibold text-muted-foreground uppercase tracking-wide mb-2">{exercises.length ? "Письменное задание" : "Инструкция"}</p>
+            <p className="text-small text-foreground whitespace-pre-wrap">{hw.instructions}</p>
           </div>
         )}
         {exercises.length > 0 && (
-          <p className="text-xs text-muted-foreground mt-3">+ {exercises.length} упражнений с автопроверкой{hw.isAiGenerated ? " (составлены ИИ)" : ""}</p>
+          <p className="text-label text-muted-foreground mt-3">+ {exercises.length} упражнений с автопроверкой{hw.isAiGenerated ? " (составлены ИИ)" : ""}</p>
         )}
       </div>
 
@@ -104,8 +104,8 @@ export default async function HomeworkDetailPage({ params }: Props) {
 
       {/* Submission */}
       {submissionText !== null ? (
-        <div className="bg-card border rounded-xl p-5 mb-5">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">
+        <div className="bg-card border rounded-card p-5 mb-5">
+          <p className="text-label font-semibold text-muted-foreground uppercase tracking-wide mb-3">
             Ответ ученика
             {hw.submittedAt && (
               <span className="normal-case font-normal ms-2">
@@ -113,33 +113,33 @@ export default async function HomeworkDetailPage({ params }: Props) {
               </span>
             )}
           </p>
-          <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed bg-muted/40 rounded-lg p-4">
+          <p className="text-small text-foreground whitespace-pre-wrap leading-relaxed bg-muted/40 rounded-chip p-4">
             {submissionText || <span className="text-muted-foreground italic">{hw.attachments.length ? "Ответ — во вложениях" : "Ученик не написал текст"}</span>}
           </p>
           <AttachmentList items={hw.attachments.map(toAttachmentView)} tone="light" className="mt-3" />
         </div>
       ) : (
-        <div className="bg-muted/30 border border-dashed rounded-xl p-6 text-center text-sm text-muted-foreground mb-5">
+        <div className="bg-muted/30 border border-dashed rounded-card p-6 text-center text-small text-muted-foreground mb-5">
           Ученик ещё не сдал задание
         </div>
       )}
 
       {/* Review form or existing review */}
       {hw.status === "REVIEWED" ? (
-        <div className="bg-card border rounded-xl p-5">
+        <div className="bg-card border rounded-card p-5">
           <div className="flex items-center gap-2 mb-3">
             <CheckCircle2 className="w-4 h-4 text-green-500" />
-            <p className="text-sm font-semibold text-foreground">Проверено</p>
-            {hw.score !== null && <span className="text-sm text-muted-foreground">· {hw.score}/100</span>}
+            <p className="text-small font-semibold text-foreground">Проверено</p>
+            {hw.score !== null && <span className="text-small text-muted-foreground">· {hw.score}/100</span>}
           </div>
           {hw.feedback && (
-            <p className="text-sm text-foreground whitespace-pre-wrap">{hw.feedback}</p>
+            <p className="text-small text-foreground whitespace-pre-wrap">{hw.feedback}</p>
           )}
           <ReviewHomeworkForm homeworkId={hw.id} initialFeedback={hw.feedback ?? ""} initialScore={hw.score ?? undefined} />
         </div>
       ) : hw.submission ? (
-        <div className="bg-card border rounded-xl p-5">
-          <p className="text-sm font-semibold text-foreground mb-4">Оставить отзыв</p>
+        <div className="bg-card border rounded-card p-5">
+          <p className="text-small font-semibold text-foreground mb-4">Оставить отзыв</p>
           <ReviewHomeworkForm homeworkId={hw.id} />
         </div>
       ) : null}

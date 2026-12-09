@@ -24,8 +24,8 @@ export default async function TeacherMessagesPage({ searchParams }: Props) {
   return (
     <div className="flex h-full min-h-[calc(100dvh-8rem)] flex-col p-4 sm:p-6 md:min-h-0">
       <div className="mb-4">
-        <h1 className="text-2xl font-bold text-foreground">Сообщения</h1>
-        <p className="text-sm text-muted-foreground mt-1">Переписка с учениками</p>
+        <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Сообщения</h1>
+        <p className="text-small text-muted-foreground mt-1">Переписка с учениками</p>
       </div>
       <MessagesWorkspace
         conversations={conversations}

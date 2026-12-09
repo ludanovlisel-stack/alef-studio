@@ -115,31 +115,31 @@ export default async function MaterialsListPage({
           <ArrowLeft className="h-5 w-5 rtl:-scale-x-100" />
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Мои материалы</h1>
-          <p className="text-sm text-muted-foreground">Файлы, ссылки и тексты для занятий</p>
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Мои материалы</h1>
+          <p className="text-small text-muted-foreground">Файлы, ссылки и тексты для занятий</p>
         </div>
       </div>
 
       {/* Upload zone */}
-      <div className="rounded-2xl border bg-white p-4 shadow-sm">
-        <h2 className="text-sm font-semibold mb-3">Загрузить файлы</h2>
+      <div className="rounded-card border bg-white p-4 shadow-sm">
+        <h2 className="text-small font-semibold mb-3">Загрузить файлы</h2>
         <MaterialUpload />
       </div>
 
       {/* Folder chips / hint */}
       {allFolders.length === 0 && materials.length > 0 && (
-        <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/40 rounded-xl px-4 py-2.5">
+        <div className="flex items-center gap-2 text-label text-muted-foreground bg-muted/40 rounded-card px-4 py-2.5">
           <Folder className="w-3.5 h-3.5 shrink-0" />
           <span>Нажмите <strong>«В папку»</strong> рядом с любым материалом, чтобы создать первую папку</span>
         </div>
       )}
       {allFolders.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Папки</p>
+          <p className="text-label font-semibold text-muted-foreground uppercase tracking-wide">Папки</p>
           <div className="flex flex-wrap gap-2">
             <Link
               href="/teacher/materials/list"
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-small font-medium border transition-colors ${
                 !folderFilter
                   ? "lx-btn-sand border-transparent"
                   : "lx-btn-ghost"
@@ -151,7 +151,7 @@ export default async function MaterialsListPage({
               <Link
                 key={f}
                 href={`/teacher/materials/list?folder=${encodeURIComponent(f)}`}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-small font-medium border transition-colors ${
                   folderFilter === f
                     ? "lx-btn-sand border-transparent"
                     : "lx-btn-ghost"
@@ -167,7 +167,7 @@ export default async function MaterialsListPage({
             ))}
             <Link
               href="/teacher/materials/list?folder=__none__"
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-small font-medium border transition-colors ${
                 folderFilter === "__none__"
                   ? "lx-btn-sand border-transparent"
                   : "lx-btn-ghost"
@@ -189,20 +189,20 @@ export default async function MaterialsListPage({
             name="search"
             defaultValue={search}
             placeholder="Название, имя файла или папка"
-            className="w-full ps-9 pe-4 py-2 rounded-xl border bg-white text-sm"
+            className="w-full ps-9 pe-4 py-2 rounded-card border bg-white text-small"
           />
         </div>
         <select
           name="level"
           defaultValue={level ?? ""}
-          className="rounded-xl border bg-white px-3 py-2 text-sm"
+          className="rounded-card border bg-white px-3 py-2 text-small"
         >
           <option value="">Все уровни</option>
           {levels.map((l) => (
             <option key={l} value={l}>{getLevelLabel(l)}</option>
           ))}
         </select>
-        <button type="submit" className="bg-foreground text-background px-4 py-2 rounded-xl text-sm font-medium">
+        <button type="submit" className="bg-foreground text-background px-4 py-2 rounded-card text-small font-medium">
           Найти
         </button>
       </form>
@@ -212,7 +212,7 @@ export default async function MaterialsListPage({
         <div className="text-center py-16 text-muted-foreground">
           <File className="mx-auto h-12 w-12 mb-3 opacity-30" />
           <p>Материалы не найдены</p>
-          <p className="text-sm">Загрузите первый файл выше</p>
+          <p className="text-small">Загрузите первый файл выше</p>
         </div>
       ) : showGrouped ? (
         /* Grouped by folder */
@@ -225,7 +225,7 @@ export default async function MaterialsListPage({
                     <Folder className="h-4 w-4 text-violet-500 shrink-0" />
                     <Link
                       href={`/teacher/materials/list?folder=${encodeURIComponent(folder)}`}
-                      className="text-sm font-semibold text-foreground hover:text-violet-600 transition-colors"
+                      className="text-small font-semibold text-foreground hover:text-violet-600 transition-colors"
                     >
                       {folder}
                     </Link>
@@ -233,10 +233,10 @@ export default async function MaterialsListPage({
                 ) : (
                   <>
                     <File className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <span className="text-sm font-semibold text-muted-foreground">Без папки</span>
+                    <span className="text-small font-semibold text-muted-foreground">Без папки</span>
                   </>
                 )}
-                <span className="text-xs text-muted-foreground">({items.length})</span>
+                <span className="text-label text-muted-foreground">({items.length})</span>
               </div>
               <div className="space-y-2">
                 {items.map((m) => <MaterialRow key={m.id} m={m} allFolders={allFolders} />)}
@@ -259,19 +259,19 @@ function MaterialRow({ m, allFolders }: {
   allFolders: string[]
 }) {
   return (
-    <div className="flex items-center gap-2 p-4 bg-white border rounded-2xl hover:shadow-sm transition-all group">
+    <div className="flex items-center gap-2 p-4 bg-white border rounded-card hover:shadow-sm transition-all group">
       <Link
         href={`/teacher/materials/${m.id}`}
         className="flex items-center gap-3 flex-1 min-w-0"
       >
-        <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-card bg-muted flex items-center justify-center shrink-0">
           {TYPE_ICONS[m.type] ?? <File className="h-4 w-4" />}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-medium text-sm truncate group-hover:text-violet-600 transition-colors">
+          <p className="font-medium text-small truncate group-hover:text-violet-600 transition-colors">
             {m.title}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-label text-muted-foreground">
             {TYPE_LABELS[m.type] ?? m.type}
             {m.level ? ` · ${getLevelLabel(m.level)}` : ""}
             {formatSize(m.fileSize) ? ` · ${formatSize(m.fileSize)}` : ""}

@@ -52,16 +52,16 @@ export default async function TeacherDiagnosticsPage() {
   return (
     <div className="p-5 max-w-2xl mx-auto space-y-6 pb-10">
       <div className="pt-1">
-        <h1 className="text-3xl font-bold tracking-tight">Диагностика учеников</h1>
-        <p className="text-muted-foreground text-sm mt-1">
+        <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Диагностика учеников</h1>
+        <p className="text-muted-foreground text-small mt-1">
           Результаты вступительного теста и корректировка уровня
         </p>
         <div className="flex flex-wrap gap-2 mt-4">
           {/* For a trial lesson in Google Meet: the test on a shared screen, nothing saved */}
-          <a href="/show/diagnostic" target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+          <a href="/show/diagnostic" target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-chip bg-primary px-3 py-2 text-small font-medium text-primary-foreground hover:bg-primary/90">
             <Presentation className="h-4 w-4" /> Провести с учеником
           </a>
-          <Link href="/teacher/diagnostics/questions" className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium hover:bg-muted">
+          <Link href="/teacher/diagnostics/questions" className="inline-flex items-center gap-2 rounded-chip border px-3 py-2 text-small font-medium hover:bg-muted">
             <ListChecks className="h-4 w-4" /> Вопросы диагностики
           </Link>
         </div>
@@ -70,7 +70,7 @@ export default async function TeacherDiagnosticsPage() {
       {/* Completed */}
       {done.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground px-1">
+          <h2 className="text-label font-semibold uppercase tracking-widest text-muted-foreground px-1">
             Прошли тест — {done.length}
           </h2>
           {done.map((student) => {
@@ -81,7 +81,7 @@ export default async function TeacherDiagnosticsPage() {
             return (
               <div
                 key={student.id}
-                className="bg-white border rounded-2xl p-4 space-y-3"
+                className="bg-white border rounded-card p-4 space-y-3"
               >
                 {/* Header row */}
                 <div className="flex items-center gap-3">
@@ -89,18 +89,18 @@ export default async function TeacherDiagnosticsPage() {
                     <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm">
+                    <p className="font-semibold text-small">
                       {student.firstName} {student.lastName}
                     </p>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-label text-muted-foreground">
                         AI-уровень:{" "}
                         <strong className="text-foreground">
                           {getLevelLabel(diag.finalLevel ?? student.currentLevel, "ru")}
                         </strong>
                       </span>
                       {wasAdjusted && (
-                        <span className="text-xs text-violet-600 font-medium">
+                        <span className="text-label text-violet-600 font-medium">
                           → скорректирован до{" "}
                           <strong>{getLevelLabel(diag.adjustedLevel!, "ru")}</strong>
                         </span>
@@ -108,7 +108,7 @@ export default async function TeacherDiagnosticsPage() {
                     </div>
                   </div>
                   {diag.completedAt && (
-                    <span className="text-xs text-muted-foreground shrink-0">
+                    <span className="text-label text-muted-foreground shrink-0">
                       {new Date(diag.completedAt).toLocaleDateString("ru-RU", {
                         day: "numeric",
                         month: "short",
@@ -123,7 +123,7 @@ export default async function TeacherDiagnosticsPage() {
                     {diag.attempts.map((att, i) => (
                       <span
                         key={i}
-                        className={`text-xs px-2.5 py-1 rounded-full font-medium ${
+                        className={`text-label px-2.5 py-1 rounded-full font-medium ${
                           att.passed
                             ? "bg-emerald-50 text-emerald-700 border border-emerald-100"
                             : "bg-red-50 text-red-700 border border-red-100"
@@ -150,7 +150,7 @@ export default async function TeacherDiagnosticsPage() {
       {/* Not done */}
       {pending.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground px-1">
+          <h2 className="text-label font-semibold uppercase tracking-widest text-muted-foreground px-1">
             Ещё не прошли — {pending.length}
           </h2>
           {pending.map((student) => {
@@ -159,7 +159,7 @@ export default async function TeacherDiagnosticsPage() {
             return (
               <div
                 key={student.id}
-                className="bg-white border rounded-2xl p-4 flex items-center gap-3"
+                className="bg-white border rounded-card p-4 flex items-center gap-3"
               >
                 <div className="h-9 w-9 rounded-full bg-muted flex items-center justify-center shrink-0">
                   {isInProgress ? (
@@ -169,10 +169,10 @@ export default async function TeacherDiagnosticsPage() {
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm">
+                  <p className="font-semibold text-small">
                     {student.firstName} {student.lastName}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-label text-muted-foreground">
                     {isInProgress ? "Тест в процессе" : "Тест не начат"}
                   </p>
                 </div>
@@ -183,7 +183,7 @@ export default async function TeacherDiagnosticsPage() {
       )}
 
       {students.length === 0 && (
-        <div className="text-center py-16 text-muted-foreground text-sm">
+        <div className="text-center py-16 text-muted-foreground text-small">
           Нет активных учеников
         </div>
       )}

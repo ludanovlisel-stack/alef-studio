@@ -38,14 +38,14 @@ export default async function LessonPreviewPage({ params }: PageProps) {
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
+              <span className="text-label font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
                 Предпросмотр
               </span>
-              <Badge variant="outline" className="text-xs">
+              <Badge variant="outline" className="text-label">
                 {getLevelLabel(lesson.level, "ru")}
               </Badge>
             </div>
-            <h1 className="text-2xl font-bold text-foreground">{lesson.titleRu}</h1>
+            <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">{lesson.titleRu}</h1>
             {lesson.titleHe && (
               <p className="text-muted-foreground text-lg hebrew-text mt-1" dir="rtl">
                 {lesson.titleHe}
@@ -55,7 +55,7 @@ export default async function LessonPreviewPage({ params }: PageProps) {
               <p className="text-muted-foreground mt-2">{lesson.descriptionRu}</p>
             )}
           </div>
-          <div className="flex items-center gap-1.5 text-muted-foreground text-sm">
+          <div className="flex items-center gap-1.5 text-muted-foreground text-small">
             <Clock className="w-4 h-4" />
             <span>{lesson.durationMinutes} мин</span>
           </div>
@@ -64,7 +64,7 @@ export default async function LessonPreviewPage({ params }: PageProps) {
         {lesson.tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mt-3">
             {lesson.tags.map((tag) => (
-              <Badge key={tag} variant="secondary" className="text-xs">
+              <Badge key={tag} variant="secondary" className="text-label">
                 {tag}
               </Badge>
             ))}

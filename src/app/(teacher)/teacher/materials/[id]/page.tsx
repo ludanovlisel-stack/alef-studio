@@ -48,7 +48,7 @@ export default async function MaterialDetailPage({ params }: Props) {
     <div className="p-6 max-w-3xl mx-auto space-y-6">
       <Link
         href="/teacher/materials"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        className="inline-flex items-center gap-1 text-small text-muted-foreground hover:text-foreground transition-colors"
       >
         <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" /> Все материалы
       </Link>
@@ -57,8 +57,8 @@ export default async function MaterialDetailPage({ params }: Props) {
       <MaterialEditForm material={material} allFolders={allFolders} />
 
       {/* Assign to students */}
-      <div className="bg-card border rounded-xl p-5">
-        <h2 className="text-sm font-semibold text-foreground mb-3">Назначить ученикам</h2>
+      <div className="bg-card border rounded-card p-5">
+        <h2 className="text-small font-semibold text-foreground mb-3">Назначить ученикам</h2>
         <AssignMaterialForm materialId={id} students={studentsWithAssignment} />
       </div>
     </div>

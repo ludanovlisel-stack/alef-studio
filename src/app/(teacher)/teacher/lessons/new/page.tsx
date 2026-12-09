@@ -21,7 +21,7 @@ const STEPS = ["Текст урока", "Упражнения разных ви�
 
 // Same look as the Input component (rounded, surface colour)
 const inputClass =
-  "w-full px-4 py-2 border border-line bg-surface rounded-2xl text-sm placeholder:text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20"
+  "w-full px-4 py-2 border border-line bg-surface rounded-card text-small placeholder:text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20"
 
 export default function NewLessonPage() {
   const router = useRouter()
@@ -117,8 +117,8 @@ export default function NewLessonPage() {
             К урокам
           </Button>
         </Link>
-        <h1 className="text-2xl font-bold text-foreground">Новый урок</h1>
-        <p className="text-muted-foreground text-sm mt-1">
+        <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Новый урок</h1>
+        <p className="text-muted-foreground text-small mt-1">
           {mode === "ai"
             ? "ИИ напишет текст урока, упражнения разных видов и карточки — потом всё можно поправить в редакторе"
             : "Заполните основные данные, затем добавьте контент в редакторе"}
@@ -126,7 +126,7 @@ export default function NewLessonPage() {
       </div>
 
       {/* Mode switch */}
-      <div className="grid grid-cols-2 gap-2 p-1 mb-6 bg-muted rounded-xl">
+      <div className="grid grid-cols-2 gap-2 p-1 mb-6 bg-muted rounded-card">
         {([
           { value: "ai", label: "С помощью ИИ", icon: Sparkles },
           { value: "manual", label: "Вручную", icon: PenLine },
@@ -137,7 +137,7 @@ export default function NewLessonPage() {
             disabled={loading}
             onClick={() => setMode(value)}
             className={cn(
-              "flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-colors",
+              "flex items-center justify-center gap-2 py-2 rounded-chip text-small font-medium transition-colors",
               mode === value ? "lx-btn-sand" : "text-muted-foreground hover:text-foreground"
             )}
           >
@@ -148,14 +148,14 @@ export default function NewLessonPage() {
       </div>
 
       {generating ? (
-        <div className="border rounded-xl p-6 bg-card space-y-4">
+        <div className="border rounded-card p-6 bg-card space-y-4">
           <div className="flex items-center gap-2 font-medium">
             <Sparkles className="w-5 h-5 text-primary" />
             Создаю урок «{form.titleRu}»
           </div>
           <ul className="space-y-3">
             {STEPS.map((label, i) => (
-              <li key={label} className="flex items-center gap-3 text-sm">
+              <li key={label} className="flex items-center gap-3 text-small">
                 {step > i ? (
                   <CheckCircle2 className="w-5 h-5 text-green-600" />
                 ) : step === i ? (
@@ -167,14 +167,14 @@ export default function NewLessonPage() {
               </li>
             ))}
           </ul>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-label text-muted-foreground">
             Обычно это занимает 1–2 минуты. Не закрывайте страницу — когда урок будет готов, откроется редактор.
           </p>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-5">
           {failed && (
-            <div className="flex gap-3 p-4 border border-red-200 bg-red-50 rounded-xl text-sm">
+            <div className="flex gap-3 p-4 border border-red-200 bg-red-50 rounded-card text-small">
               <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
               <div className="space-y-2">
                 <p className="text-red-800">Урок создан, но ИИ не закончил: {failed.error}</p>
@@ -207,7 +207,7 @@ export default function NewLessonPage() {
                 rows={3}
                 className={cn(inputClass, "resize-none")}
               />
-              <p className="text-xs text-muted-foreground">Можно оставить пустым — тогда ИИ возьмёт тему из названия</p>
+              <p className="text-label text-muted-foreground">Можно оставить пустым — тогда ИИ возьмёт тему из названия</p>
             </div>
           ) : (
             <>
@@ -270,7 +270,7 @@ export default function NewLessonPage() {
             <>
               <div className="space-y-2">
                 <Label>Кто пишет текст урока</Label>
-                <div className="grid grid-cols-2 gap-2 p-1 bg-muted rounded-xl">
+                <div className="grid grid-cols-2 gap-2 p-1 bg-muted rounded-card">
                   {([
                     { value: "claude", label: "Claude" },
                     { value: "chatgpt", label: "ChatGPT" },
@@ -281,7 +281,7 @@ export default function NewLessonPage() {
                       disabled={loading || (value === "chatgpt" && !chatgptReady)}
                       onClick={() => setWriter(value)}
                       className={cn(
-                        "py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
+                        "py-2 rounded-chip text-small font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
                         writer === value ? "lx-btn-sand" : "text-muted-foreground hover:text-foreground"
                       )}
                     >
@@ -289,7 +289,7 @@ export default function NewLessonPage() {
                     </button>
                   ))}
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-label text-muted-foreground">
                   {chatgptReady
                     ? "Упражнения и карточки в любом случае делает Claude — по тексту урока"
                     : "ChatGPT пока не подключён: нужен ключ OpenAI в настройках сайта"}
@@ -320,18 +320,18 @@ export default function NewLessonPage() {
                   />
                 </div>
               </div>
-              <p className="text-xs text-muted-foreground -mt-2">
+              <p className="text-label text-muted-foreground -mt-2">
                 Упражнения будут разных видов: соответствие, пропуски, перевод, огласовки, диалог, найди ошибку и другие
               </p>
 
               {materials.length > 0 && (
-                <details className="border rounded-lg p-3">
-                  <summary className="text-sm cursor-pointer select-none">
+                <details className="border rounded-chip p-3">
+                  <summary className="text-small cursor-pointer select-none">
                     Опереться на мои материалы{materialIds.length ? ` (выбрано: ${materialIds.length})` : ""}
                   </summary>
                   <div className="mt-3 space-y-1.5 max-h-56 overflow-y-auto">
                     {materials.map((m) => (
-                      <label key={m.id} className="flex items-center gap-2 text-sm">
+                      <label key={m.id} className="flex items-center gap-2 text-small">
                         <input
                           type="checkbox"
                           checked={materialIds.includes(m.id)}
