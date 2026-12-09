@@ -19,8 +19,8 @@ export default async function StudentLessonsPage() {
   return (
     <div className="p-4 sm:p-7">
       <header className="mx-auto mb-2 max-w-3xl">
-        <h1 className="text-[38px] text-lx-text sm:text-[44px]">Мои уроки</h1>
-        <p className="mt-1 text-sm text-lx-muted">
+        <h1 className="text-h2 text-lx-text sm:text-h1">Мои уроки</h1>
+        <p className="mt-1 text-small text-lx-muted">
           Открыто уроков: {openCount} из {lessons.length}. Новый урок открывается в день занятия
         </p>
       </header>

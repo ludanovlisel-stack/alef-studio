@@ -46,19 +46,19 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-8">
-      <Link href="/student/homework" className="lx-btn-ghost mb-5 inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium">
+      <Link href="/student/homework" className="ds-press lx-btn-ghost mb-5 inline-flex h-11 items-center gap-2 rounded-full px-4 text-small font-medium">
         <ChevronLeft className="w-4 h-4 rtl:rotate-180" /> Все задания
       </Link>
 
       {/* Header */}
       <div className="lx-glass lx-rim mb-5 p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4 mb-3">
-          <h1 className="text-[32px] leading-tight text-lx-text sm:text-[38px]">{hw.title}</h1>
-          {isReviewed && <span className="shrink-0 rounded-full border border-lx-glow/50 px-3 py-1 text-xs font-semibold text-lx-glow">Проверено</span>}
-          {isSubmitted && <span className="shrink-0 rounded-full border border-lx-sand/50 px-3 py-1 text-xs font-semibold text-lx-sand">Ждёт проверки</span>}
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">{hw.title}</h1>
+          {isReviewed && <span className="shrink-0 rounded-full border border-lx-glow/50 px-3 py-1 text-label font-semibold text-lx-glow">Проверено</span>}
+          {isSubmitted && <span className="shrink-0 rounded-full border border-lx-sand/50 px-3 py-1 text-label font-semibold text-lx-sand">Ждёт проверки</span>}
         </div>
 
-        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+        <div className="flex flex-wrap gap-4 text-small text-muted-foreground">
           {hw.lesson && (
             <Link href={`/student/lessons/${hw.lesson.id}`} className="flex items-center gap-1.5 text-lx-cream transition-colors hover:text-lx-text">
               <BookOpen className="w-3.5 h-3.5" />
@@ -76,7 +76,7 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
         {hw.instructions && (
           <div className="mt-4 pt-4 border-t border-lx-cream/14">
             <p className="text-label font-semibold text-lx-sand/85 uppercase tracking-[0.16em] mb-2">{exercises.length ? "Письменное задание" : "Задание"}</p>
-            <p className="text-[15px] text-lx-text whitespace-pre-wrap leading-relaxed">{hw.instructions}</p>
+            <p className="text-body text-lx-text whitespace-pre-wrap leading-relaxed">{hw.instructions}</p>
           </div>
         )}
       </div>
@@ -86,13 +86,13 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
         <div className="lx-glass mb-5 p-5 !border-lx-glow/45 bg-[linear-gradient(135deg,rgba(40,124,121,0.32),rgba(8,52,55,0.86))]">
           <div className="flex items-center gap-2 mb-3">
             <CheckCircle2 className="w-4 h-4 text-lx-glow" />
-            <p className="text-sm font-semibold text-lx-text">Задание проверено</p>
+            <p className="text-small font-semibold text-lx-text">Задание проверено</p>
             {hw.score !== null && (
-              <span className="text-sm font-semibold text-lx-glow">· {hw.score}/100</span>
+              <span className="text-small font-semibold text-lx-glow">· {hw.score}/100</span>
             )}
           </div>
           {hw.feedback && (
-            <p className="text-[15px] text-lx-cream whitespace-pre-wrap leading-relaxed">{hw.feedback}</p>
+            <p className="text-body text-lx-cream whitespace-pre-wrap leading-relaxed">{hw.feedback}</p>
           )}
         </div>
       )}
@@ -112,13 +112,13 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
               </span>
             )}
           </p>
-          <p className="text-[15px] text-lx-text whitespace-pre-wrap leading-relaxed rounded-card border border-lx-cream/14 bg-lx-deep/45 p-4">
+          <p className="text-body text-lx-text whitespace-pre-wrap leading-relaxed rounded-card border border-lx-cream/14 bg-lx-deep/45 p-4">
             {submissionText || <span className="text-muted-foreground italic">{hw.attachments.length ? "Ответ — во вложениях" : "Ответ без текста"}</span>}
           </p>
           <AttachmentList items={hw.attachments.map(toAttachmentView)} className="mt-3" />
           {!isReviewed && (
             <div className="mt-4 pt-4 border-t border-lx-cream/14">
-              <p className="text-xs text-lx-muted mb-3">Хотите изменить ответ?</p>
+              <p className="text-label text-lx-muted mb-3">Хотите изменить ответ?</p>
               <SubmitHomeworkForm homeworkId={hw.id} initialText={submissionText} />
             </div>
           )}

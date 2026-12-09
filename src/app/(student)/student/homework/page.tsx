@@ -34,20 +34,20 @@ export default async function StudentHomeworkPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-8">
       <header className="flex items-center gap-4">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/45">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-card border border-lx-cream/25 bg-lx-deep/45">
           <ClipboardList className="h-7 w-7 text-lx-sand drop-shadow-[0_0_8px_rgba(223,189,145,0.4)]" strokeWidth={1.4} />
         </span>
         <div className="min-w-0">
-          <h1 className="text-h2 leading-tight text-lx-text sm:text-[42px]">Домашние задания</h1>
-          <p className="mt-1.5 text-sm text-lx-muted">Задания от преподавателя</p>
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Домашние задания</h1>
+          <p className="mt-1.5 text-small text-lx-muted">Задания от преподавателя</p>
         </div>
       </header>
 
       {homeworks.length === 0 ? (
         <div className="lx-glass lx-rim mt-8 flex flex-col items-center px-6 py-14 text-center">
           <ClipboardList className="mb-4 h-12 w-12 text-lx-sand/50" strokeWidth={1.2} />
-          <p className="text-[24px] text-lx-text font-display">Заданий пока нет</p>
-          <p className="mt-1 text-sm text-lx-muted">Преподаватель ещё не назначил домашние задания</p>
+          <p className="text-title text-lx-text font-display">Заданий пока нет</p>
+          <p className="mt-1 text-small text-lx-muted">Преподаватель ещё не назначил домашние задания</p>
         </div>
       ) : (
         <div className="mt-8 space-y-8">
@@ -132,10 +132,10 @@ function Row({ href, tone, icon: Icon, title, badge, children }: {
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[15px] font-medium text-lx-text">{title}</span>
-          {badge && <span className="rounded-full border border-lx-coral/50 px-2 py-0.5 text-xs font-semibold text-lx-coral">{badge}</span>}
+          <span className="text-body font-medium text-lx-text">{title}</span>
+          {badge && <span className="rounded-full border border-lx-coral/50 px-2 py-0.5 text-label font-semibold text-lx-coral">{badge}</span>}
         </div>
-        {children && <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-lx-muted">{children}</div>}
+        {children && <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-lx-muted">{children}</div>}
       </div>
       <ChevronRight className="h-4 w-4 shrink-0 text-lx-cream/60 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
     </Link>

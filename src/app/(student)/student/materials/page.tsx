@@ -37,12 +37,12 @@ export default async function StudentMaterialsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-5 py-6 sm:px-8 sm:py-8">
       <header className="flex items-center gap-4">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/45">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-card border border-lx-cream/25 bg-lx-deep/45">
           <Library className="h-7 w-7 text-lx-sand drop-shadow-[0_0_8px_rgba(223,189,145,0.4)]" strokeWidth={1.4} />
         </span>
         <div className="min-w-0">
-          <h1 className="text-h2 leading-tight text-lx-text sm:text-[42px]">Материалы</h1>
-          <p className="mt-1.5 text-sm text-lx-muted">
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Материалы</h1>
+          <p className="mt-1.5 text-small text-lx-muted">
             {total > 0 ? `${total} материалов доступно` : "Материалов пока нет"}
           </p>
         </div>

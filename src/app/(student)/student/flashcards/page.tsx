@@ -37,13 +37,13 @@ export default async function StudentFlashcardsPage() {
     return (
       <div className="mx-auto max-w-2xl p-5 sm:p-7">
         <div className="mb-6">
-          <h1 className="text-[38px] text-lx-text sm:text-[44px]">Личный словарь</h1>
-          <p className="mt-1 text-sm text-lx-muted">Флеш-карточки для запоминания слов</p>
+          <h1 className="text-h2 text-lx-text sm:text-h1">Личный словарь</h1>
+          <p className="mt-1 text-small text-lx-muted">Флеш-карточки для запоминания слов</p>
         </div>
         <div className="text-center py-20">
           <CreditCard className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-40" />
           <p className="text-muted-foreground mb-3">Карточки появятся после прохождения уроков</p>
-          <Link href="/student/courses" className="text-sm text-primary hover:underline inline-flex items-center gap-1">
+          <Link href="/student/courses" className="text-small text-primary hover:underline inline-flex items-center gap-1">
             <BookOpen className="w-4 h-4" /> Перейти к курсам
           </Link>
         </div>
@@ -65,23 +65,23 @@ export default async function StudentFlashcardsPage() {
   return (
     <div className="mx-auto max-w-2xl p-5 sm:p-7">
       <div className="mb-6">
-        <h1 className="text-[38px] text-lx-text sm:text-[44px]">Личный словарь</h1>
-        <p className="mt-1 text-sm text-lx-muted">Флеш-карточки для запоминания слов</p>
+        <h1 className="text-h2 text-lx-text sm:text-h1">Личный словарь</h1>
+        <p className="mt-1 text-small text-lx-muted">Флеш-карточки для запоминания слов</p>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3 mb-6">
         <div className="lx-glass p-4 text-center">
-          <div className="font-display text-[34px] leading-none text-lx-coral">{dueCards.length}</div>
-          <div className="mt-1.5 text-xs text-lx-muted">Повторить</div>
+          <div className="font-display text-h2 leading-none text-lx-coral">{dueCards.length}</div>
+          <div className="mt-1.5 text-label text-lx-muted">Повторить</div>
         </div>
         <div className="lx-glass p-4 text-center">
-          <div className="font-display text-[34px] leading-none text-lx-sand">{newCards.length}</div>
-          <div className="mt-1.5 text-xs text-lx-muted">Новых</div>
+          <div className="font-display text-h2 leading-none text-lx-sand">{newCards.length}</div>
+          <div className="mt-1.5 text-label text-lx-muted">Новых</div>
         </div>
         <div className="lx-glass p-4 text-center">
-          <div className="font-display text-[34px] leading-none text-lx-glow">{learnedCards.length}</div>
-          <div className="mt-1.5 text-xs text-lx-muted">Выучено</div>
+          <div className="font-display text-h2 leading-none text-lx-glow">{learnedCards.length}</div>
+          <div className="mt-1.5 text-label text-lx-muted">Выучено</div>
         </div>
       </div>
 
@@ -89,16 +89,16 @@ export default async function StudentFlashcardsPage() {
         <FlashcardStudyClient cards={studyQueue} />
       ) : (
         <div className="lx-glass lx-rim py-16 text-center">
-          <div className="text-4xl mb-3">🎉</div>
+          <div className="text-h2 mb-3">🎉</div>
           <p className="mb-1 font-display text-h3 text-lx-text">На сегодня всё готово!</p>
-          <p className="text-sm text-muted-foreground">Следующее повторение запланировано автоматически</p>
+          <p className="text-small text-muted-foreground">Следующее повторение запланировано автоматически</p>
         </div>
       )}
 
       {/* All cards list */}
       {learnedCards.length > 0 && (
         <div className="mt-8">
-          <h2 className="mb-3 text-[24px] text-lx-text">Все слова ({flashcards.length})</h2>
+          <h2 className="mb-3 text-title text-lx-text">Все слова ({flashcards.length})</h2>
           <div className="space-y-2">
             {flashcards.map((f) => {
               const prog = f.progress[0]
@@ -107,13 +107,13 @@ export default async function StudentFlashcardsPage() {
                   <span className="hebrew-text w-24 flex-shrink-0 text-right text-xl text-lx-text" dir="rtl">
                     {f.wordHe}
                   </span>
-                  <span className="text-sm text-foreground flex-1">{f.translationRu}</span>
+                  <span className="text-small text-foreground flex-1">{f.translationRu}</span>
                   {prog && (
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-label text-muted-foreground">
                       {prog.dueDate <= now ? "⏰" : `+${prog.interval}д`}
                     </span>
                   )}
-                  {!prog && <span className="text-xs text-muted-foreground">новое</span>}
+                  {!prog && <span className="text-label text-muted-foreground">новое</span>}
                 </div>
               )
             })}

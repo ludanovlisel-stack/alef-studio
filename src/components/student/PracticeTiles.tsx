@@ -28,8 +28,8 @@ export function PracticeTiles({ wordsCount, homeworkOpen, readingCount = 0 }: { 
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-6 sm:px-8 sm:py-8">
-      <h1 className="text-[38px] text-lx-text sm:text-[44px]">Практика</h1>
-      <p className="mt-1 text-sm text-lx-muted">Выберите раздел: задания собираются из слов и фраз ваших уроков, каждый раз новые.</p>
+      <h1 className="text-h2 text-lx-text sm:text-h1">Практика</h1>
+      <p className="mt-1 text-small text-lx-muted">Выберите раздел: задания собираются из слов и фраз ваших уроков, каждый раз новые.</p>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {PRACTICE_SECTIONS.map((s) => {
@@ -43,15 +43,15 @@ export function PracticeTiles({ wordsCount, homeworkOpen, readingCount = 0 }: { 
             >
               <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-10 h-36 w-36 rounded-full bg-[radial-gradient(circle,rgba(246,220,170,0.16),transparent_70%)] transition-opacity group-hover:opacity-100" />
               <div className="flex items-start justify-between gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/45">
+                <span className="flex h-12 w-12 items-center justify-center rounded-card border border-lx-cream/25 bg-lx-deep/45">
                   <Icon className="h-6 w-6 text-lx-sand drop-shadow-[0_0_8px_rgba(223,189,145,0.4)]" strokeWidth={1.4} />
                 </span>
                 <p className="font-hebrew text-end text-[15px] text-lx-cream/80" dir="rtl">{meta.he}</p>
               </div>
               <div className="mt-4 flex items-end justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-display text-[25px] leading-tight text-lx-text">{meta.title}</p>
-                  <p className="mt-1 text-sm text-lx-muted">{subtitle(s)}</p>
+                  <p className="font-display text-h3 leading-tight text-lx-text">{meta.title}</p>
+                  <p className="mt-1 text-small text-lx-muted">{subtitle(s)}</p>
                 </div>
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-lx-cream/40 text-lx-cream transition-colors group-hover:bg-lx-cream/12">
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" />

@@ -85,8 +85,8 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
   return (
     <div className="p-6 max-w-3xl mx-auto">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-foreground">Мой календарь</h1>
-        <p className="text-sm text-muted-foreground mt-1">Запись на уроки, расписание и дедлайны</p>
+        <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Мой календарь</h1>
+        <p className="text-small text-muted-foreground mt-1">Запись на уроки, расписание и дедлайны</p>
       </div>
 
       <div className="mb-8">
@@ -97,27 +97,27 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
       <div className="flex items-center justify-between mb-5">
         <a
           href={`?y=${prevYear}&m=${prevMonth}`}
-          className="p-2 rounded-lg hover:bg-muted transition-colors"
+          className="p-2 rounded-chip hover:bg-muted transition-colors"
         >
           <ChevronLeft className="w-5 h-5 rtl:-scale-x-100" />
         </a>
-        <h2 className="text-lg font-semibold">
+        <h2 className="text-lead font-semibold">
           {MONTH_NAMES[month]} {year}
         </h2>
         <a
           href={`?y=${nextYear}&m=${nextMonth}`}
-          className="p-2 rounded-lg hover:bg-muted transition-colors"
+          className="p-2 rounded-chip hover:bg-muted transition-colors"
         >
           <ChevronRight className="w-5 h-5 rtl:-scale-x-100" />
         </a>
       </div>
 
-      <p className="text-xs text-muted-foreground mb-2">Нажмите на число, чтобы записаться на урок в этот день.</p>
+      <p className="text-label text-muted-foreground mb-2">Нажмите на число, чтобы записаться на урок в этот день.</p>
 
       {/* Grid header */}
       <div className="grid grid-cols-7 mb-1">
         {DAY_NAMES.map((d) => (
-          <div key={d} className="text-center text-xs font-medium text-muted-foreground py-2">
+          <div key={d} className="text-center text-label font-medium text-muted-foreground py-2">
             {d}
           </div>
         ))}
@@ -143,7 +143,7 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
             <Cell
               key={day}
               {...(bookable ? { href: `?y=${year}&m=${month}&day=${year}-${pad(month + 1)}-${pad(day)}#book`, title: "Записаться на этот день" } : {})}
-              className={`block min-h-[60px] p-1.5 rounded-lg border transition-colors ${bookable ? "cursor-pointer hover:border-primary/60 hover:bg-primary/5 " : ""}${
+              className={`block min-h-[60px] p-1.5 rounded-chip border transition-colors ${bookable ? "cursor-pointer hover:border-primary/60 hover:bg-primary/5 " : ""}${
                 isToday
                   ? "border-primary bg-primary/5"
                   : dayEvents.length > 0
@@ -152,7 +152,7 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
               }`}
             >
               <div
-                className={`text-xs font-medium mb-1 w-6 h-6 flex items-center justify-center rounded-full ${
+                className={`text-label font-medium mb-1 w-6 h-6 flex items-center justify-center rounded-full ${
                   isToday ? "bg-primary text-primary-foreground" : "text-foreground"
                 }`}
               >
@@ -163,7 +163,7 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
                 return (
                   <div
                     key={ev.id}
-                    className={`text-[10px] leading-tight px-1.5 py-0.5 rounded mb-0.5 truncate font-medium ${cfg.color}`}
+                    className={`text-label leading-tight px-1.5 py-0.5 rounded mb-0.5 truncate font-medium ${cfg.color}`}
                     title={ev.title}
                   >
                     {ev.title}
@@ -171,7 +171,7 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
                 )
               })}
               {dayEvents.length > 2 && (
-                <div className="text-[10px] text-muted-foreground px-1">+{dayEvents.length - 2}</div>
+                <div className="text-label text-muted-foreground px-1">+{dayEvents.length - 2}</div>
               )}
             </Cell>
           )
@@ -181,7 +181,7 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
       {/* Upcoming events list */}
       {events.length > 0 && (
         <div className="mt-8">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
+          <h3 className="text-small font-semibold text-muted-foreground uppercase tracking-wide mb-3">
             События месяца
           </h3>
           <div className="space-y-2">
@@ -189,21 +189,21 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
               const cfg = EVENT_LABELS[ev.type] ?? EVENT_LABELS.OTHER
               const date = new Date(ev.startAt)
               return (
-                <div key={ev.id} className="flex items-start gap-3 p-3 bg-card border rounded-xl">
+                <div key={ev.id} className="flex items-start gap-3 p-3 bg-card border rounded-card">
                   <div className="w-9 h-9 rounded-full bg-primary/10 flex flex-col items-center justify-center shrink-0">
-                    <span className="text-xs font-bold text-primary leading-none">
+                    <span className="text-label font-bold text-primary leading-none">
                       {date.getDate()}
                     </span>
-                    <span className="text-[9px] text-muted-foreground leading-none">
+                    <span className="text-label text-muted-foreground leading-none">
                       {MONTH_NAMES[date.getMonth()].slice(0, 3)}
                     </span>
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
-                      <span className="font-medium text-sm text-foreground">{ev.title}</span>
-                      <span className={`text-xs px-1.5 py-0.5 rounded-full ${cfg.color}`}>{cfg.label}</span>
+                      <span className="font-medium text-small text-foreground">{ev.title}</span>
+                      <span className={`text-label px-1.5 py-0.5 rounded-full ${cfg.color}`}>{cfg.label}</span>
                     </div>
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-1 text-label text-muted-foreground">
                       <Clock className="w-3 h-3" />
                       <LocalTime iso={date.toISOString()} />
                       {ev.endAt && (
@@ -211,7 +211,7 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
                       )}
                     </div>
                     {ev.teacherNote && (
-                      <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{ev.teacherNote}</p>
+                      <p className="text-label text-muted-foreground mt-0.5 line-clamp-1">{ev.teacherNote}</p>
                     )}
                   </div>
                 </div>
@@ -222,9 +222,9 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
       )}
 
       {events.length === 0 && (
-        <div className="mt-8 text-center py-12 bg-card border rounded-xl">
+        <div className="mt-8 text-center py-12 bg-card border rounded-card">
           <Calendar className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-40" />
-          <p className="text-sm text-muted-foreground">В этом месяце событий нет</p>
+          <p className="text-small text-muted-foreground">В этом месяце событий нет</p>
         </div>
       )}
     </div>

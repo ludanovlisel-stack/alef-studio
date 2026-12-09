@@ -33,8 +33,8 @@ export default async function StudentCoursesPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-8">
       <div className="mb-6">
-        <h1 className="text-[38px] leading-tight text-lx-text">Курсы</h1>
-        <p className="mt-1 text-sm text-lx-muted">Доступные учебные программы</p>
+        <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Курсы</h1>
+        <p className="mt-1 text-small text-lx-muted">Доступные учебные программы</p>
       </div>
 
       {courses.length === 0 ? (
@@ -58,13 +58,13 @@ export default async function StudentCoursesPage() {
                   "lx-glass lx-rim group flex items-center gap-4 p-4 transition-transform duration-200 hover:-translate-y-0.5",
                   inProgress && "!border-[rgba(246,220,170,0.5)]",
                 )}>
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/45">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-card border border-lx-cream/25 bg-lx-deep/45">
                     <BookOpen className="h-6 w-6 text-lx-sand" strokeWidth={1.4} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="mb-1 flex flex-wrap items-center gap-2 text-xs">
+                    <div className="mb-1 flex flex-wrap items-center gap-2 text-label">
                       <span className="rounded-full border border-lx-cream/20 px-2 py-0.5 font-semibold text-lx-cream">{getLevelLabel(course.level, "ru")}</span>
-                      {inProgress && <span className="lx-btn-sand rounded-full px-2 py-0.5 font-semibold">В процессе</span>}
+                      {inProgress && <span className="ds-press lx-btn-sand rounded-full px-2 py-0.5 font-semibold">В процессе</span>}
                       {enrolled?.completedAt && <span className="rounded-full bg-lx-teal/35 px-2 py-0.5 font-semibold text-lx-glow">Завершён</span>}
                       {isCurrentLevel && !enrolled && <span className="rounded-full bg-lx-cream/10 px-2 py-0.5 font-semibold text-lx-sand">Рекомендуется</span>}
                     </div>
@@ -72,8 +72,8 @@ export default async function StudentCoursesPage() {
                       <p className="font-display text-title leading-tight text-lx-text">{course.titleRu}</p>
                       {course.titleHe && <p className="font-hebrew text-[15px] text-lx-cream/75" dir="rtl">{course.titleHe}</p>}
                     </div>
-                    {course.descriptionRu && <p className="mt-1 line-clamp-2 text-[13px] text-lx-muted">{course.descriptionRu}</p>}
-                    <p className="mt-1 text-xs text-lx-muted">{lessonCount} уроков</p>
+                    {course.descriptionRu && <p className="mt-1 line-clamp-2 text-small text-lx-muted">{course.descriptionRu}</p>}
+                    <p className="mt-1 text-label text-lx-muted">{lessonCount} уроков</p>
                   </div>
                   <ChevronRight className="h-5 w-5 shrink-0 text-lx-cream/70 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
                 </div>

@@ -40,22 +40,22 @@ export default async function StudentMaterialPage({
     <div className="mx-auto max-w-4xl space-y-5 px-5 py-6 sm:px-8 sm:py-8">
       <Link
         href="/student/materials"
-        className="lx-btn-ghost inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium"
+        className="ds-press lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-4 text-small font-medium"
       >
         <ChevronLeft className="w-4 h-4 rtl:rotate-180" /> Назад к материалам
       </Link>
 
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-[32px] leading-tight text-lx-text sm:text-[38px]">{material.title}</h1>
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">{material.title}</h1>
           <div className="flex flex-wrap items-center gap-2 mt-2">
             {material.level && (
-              <span className="text-xs font-semibold text-lx-glow border border-lx-glow/40 rounded-full px-2 py-0.5">
+              <span className="text-label font-semibold text-lx-glow border border-lx-glow/40 rounded-full px-2 py-0.5">
                 {getLevelLabel(material.level)}
               </span>
             )}
             {material.topics.map((t) => (
-              <span key={t} className="text-xs text-lx-muted">{t}</span>
+              <span key={t} className="text-label text-lx-muted">{t}</span>
             ))}
           </div>
         </div>
@@ -63,7 +63,7 @@ export default async function StudentMaterialPage({
           <a
             href={url}
             download
-            className="lx-btn-ghost inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium shrink-0"
+            className="ds-press lx-btn-ghost inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-small font-medium shrink-0"
           >
             <Download className="w-4 h-4" /> Скачать
           </a>
@@ -96,7 +96,7 @@ function FileViewer({
     return (
       <div className="lx-glass lx-rim overflow-hidden flex items-center justify-center p-4 min-h-48">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt={title} className="max-w-full max-h-[70vh] object-contain rounded-lg" />
+        <img src={url} alt={title} className="max-w-full max-h-[70vh] object-contain rounded-chip" />
       </div>
     )
   }
@@ -107,7 +107,7 @@ function FileViewer({
         <div className="w-16 h-16 rounded-full border border-lx-cream/40 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.3),rgba(16,73,75,0.6))] flex items-center justify-center">
           <Music className="w-8 h-8 text-lx-sand" strokeWidth={1.4} />
         </div>
-        <p className="text-sm font-medium text-lx-text">{title}</p>
+        <p className="text-small font-medium text-lx-text">{title}</p>
         <audio controls src={url} className="w-full max-w-md" />
       </div>
     )
@@ -115,7 +115,7 @@ function FileViewer({
 
   if (type === "VIDEO" || mimeType?.startsWith("video/")) {
     return (
-      <div className="overflow-hidden rounded-[22px] border border-lx-cream/20 bg-black">
+      <div className="overflow-hidden rounded-panel border border-lx-cream/20 bg-black">
         <video controls src={url} className="w-full max-h-[70vh]" />
       </div>
     )
@@ -123,7 +123,7 @@ function FileViewer({
 
   if (type === "PDF") {
     return (
-      <div className="overflow-hidden rounded-[22px] border border-lx-cream/20" style={{ height: "75vh" }}>
+      <div className="overflow-hidden rounded-panel border border-lx-cream/20" style={{ height: "75vh" }}>
         <iframe src={url} className="w-full h-full" title={title} />
       </div>
     )
@@ -135,7 +135,7 @@ function FileViewer({
   ) {
     const viewerUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`
     return (
-      <div className="overflow-hidden rounded-[22px] border border-lx-cream/20" style={{ height: "75vh" }}>
+      <div className="overflow-hidden rounded-panel border border-lx-cream/20" style={{ height: "75vh" }}>
         <iframe src={viewerUrl} className="w-full h-full" title={title} />
       </div>
     )
@@ -143,7 +143,7 @@ function FileViewer({
 
   if (type === "TXT" || mimeType === "text/plain") {
     return (
-      <div className="overflow-hidden rounded-[22px] border border-lx-cream/20" style={{ height: "60vh" }}>
+      <div className="overflow-hidden rounded-panel border border-lx-cream/20" style={{ height: "60vh" }}>
         <iframe src={url} className="w-full h-full bg-white dark:bg-neutral-900" title={title} />
       </div>
     )
@@ -151,18 +151,18 @@ function FileViewer({
 
   return (
     <div className="lx-glass lx-rim p-8 text-center space-y-4">
-      <div className="w-16 h-16 rounded-2xl border border-lx-cream/22 bg-lx-deep/50 flex items-center justify-center mx-auto">
+      <div className="w-16 h-16 rounded-card border border-lx-cream/22 bg-lx-deep/50 flex items-center justify-center mx-auto">
         {type === "PDF" ? (
           <FileText className="w-8 h-8 text-lx-sand" />
         ) : (
           <File className="w-8 h-8 text-lx-cream/70" />
         )}
       </div>
-      <p className="text-lx-muted text-sm">Предварительный просмотр недоступен</p>
+      <p className="text-lx-muted text-small">Предварительный просмотр недоступен</p>
       <a
         href={url}
         download
-        className="lx-btn-sand inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold"
+        className="ds-press lx-btn-sand inline-flex h-11 items-center gap-2 rounded-full px-6 text-small font-semibold"
       >
         <Download className="w-4 h-4" /> Скачать файл
       </a>

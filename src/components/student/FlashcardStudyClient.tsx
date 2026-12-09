@@ -63,7 +63,7 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
       <div className="lx-glass lx-rim py-16 text-center">
         <CheckCircle2 className="mx-auto mb-3 h-12 w-12 text-lx-glow" strokeWidth={1.5} />
         <p className="mb-1 font-display text-h3 text-lx-text">Сессия завершена!</p>
-        <p className="text-sm text-muted-foreground mb-4">Вы повторили {reviewed} карточек</p>
+        <p className="text-small text-muted-foreground mb-4">Вы повторили {reviewed} карточек</p>
         <Button variant="outline" size="sm" onClick={() => { setCurrent(0); setFlipped(false); setSessionDone(false); setReviewed(0) }}>
           <RotateCcw className="w-4 h-4 mr-2" /> Начать снова
         </Button>
@@ -76,7 +76,7 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
   return (
     <div className="space-y-4">
       {/* Progress */}
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
+      <div className="flex items-center justify-between text-label text-muted-foreground">
         <span>{current + 1} / {queue.length}</span>
         <div className="flex gap-1">
           {queue.map((_, i) => (
@@ -93,7 +93,7 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
         )}
         onClick={handleFlip}
       >
-        <div className="absolute top-3 right-3 text-xs text-muted-foreground">
+        <div className="absolute top-3 right-3 text-label text-muted-foreground">
           {flipped ? "нажмите ещё раз" : "нажмите чтобы перевернуть"}
         </div>
 
@@ -105,7 +105,7 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
               <p className="text-2xl hebrew-nikud text-muted-foreground" dir="rtl">{card.wordHeVowels}</p>
             )}
             {card.partOfSpeech && (
-              <span className="text-xs bg-muted px-2 py-0.5 rounded-full text-muted-foreground">{card.partOfSpeech}</span>
+              <span className="text-label bg-muted px-2 py-0.5 rounded-full text-muted-foreground">{card.partOfSpeech}</span>
             )}
           </div>
         ) : (
@@ -118,7 +118,7 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
             {card.exampleHe && (
               <div className="space-y-1 rounded-card border border-lx-cream/12 bg-lx-deep/45 p-3">
                 <p className="text-base hebrew-text leading-loose text-foreground" dir="rtl">{card.exampleHe}</p>
-                {card.exampleRu && <p className="text-sm text-muted-foreground italic">{card.exampleRu}</p>}
+                {card.exampleRu && <p className="text-small text-muted-foreground italic">{card.exampleRu}</p>}
               </div>
             )}
           </div>
@@ -134,7 +134,7 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
             onClick={() => handleQuality(0)}
             disabled={submitting}
           >
-            <span className="text-lg mr-1">😕</span>
+            <span className="text-lead mr-1">😕</span>
             Не помню
           </Button>
           <Button
@@ -143,7 +143,7 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
             onClick={() => handleQuality(1)}
             disabled={submitting}
           >
-            <span className="text-lg mr-1">🤔</span>
+            <span className="text-lead mr-1">🤔</span>
             Сложно
           </Button>
           <Button
@@ -152,7 +152,7 @@ export function FlashcardStudyClient({ cards, noSave = false }: Props) {
             onClick={() => handleQuality(3)}
             disabled={submitting}
           >
-            <span className="text-lg mr-1">✅</span>
+            <span className="text-lead mr-1">✅</span>
             Легко
           </Button>
         </div>

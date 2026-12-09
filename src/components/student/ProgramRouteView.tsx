@@ -19,8 +19,8 @@ export function ProgramRouteView({ lessons, completed, program }: { lessons: Rou
   return (
     <div className="p-4 sm:p-7">
       <header className="mx-auto max-w-3xl">
-        <h1 className="text-[38px] text-lx-text sm:text-[44px]">Мой маршрут</h1>
-        <p className="mt-1 text-sm text-lx-muted">
+        <h1 className="text-h2 text-lx-text sm:text-h1">Мой маршрут</h1>
+        <p className="mt-1 text-small text-lx-muted">
           {total > 0 ? `${completed} из ${total} уроков пройдено` : "Преподаватель ещё не назначил программу обучения"}
         </p>
       </header>
@@ -34,8 +34,8 @@ export function ProgramRouteView({ lessons, completed, program }: { lessons: Rou
           <div className="relative p-5 sm:p-6">
             {program && (
               <>
-                <h2 className="text-[26px] text-lx-text">{program.title}</h2>
-                <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-lx-cream">
+                <h2 className="text-h3 text-lx-text">{program.title}</h2>
+                <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-small text-lx-cream">
                   <span className="inline-flex items-center gap-1.5"><Target className="h-4 w-4 text-lx-sand" /> Уровень {program.level}</span>
                   <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4 text-lx-sand" /> {program.lessonsPerWeek} занятий/нед · {program.minutesPerLesson} мин</span>
                   {program.startDate && (
@@ -45,14 +45,14 @@ export function ProgramRouteView({ lessons, completed, program }: { lessons: Rou
                     </span>
                   )}
                 </div>
-                {program.goals && <p className="mt-3 max-w-xl border-t border-lx-cream/12 pt-3 text-sm text-lx-muted">{program.goals}</p>}
+                {program.goals && <p className="mt-3 max-w-xl border-t border-lx-cream/12 pt-3 text-small text-lx-muted">{program.goals}</p>}
               </>
             )}
             {total > 0 && (
               <div className="mt-4 flex max-w-md items-center gap-3">
-                <span className="text-xs text-lx-muted">Прогресс</span>
+                <span className="text-label text-lx-muted">Прогресс</span>
                 <Bar value={pct} label="Пройдено уроков" className="flex-1" />
-                <span className="text-sm font-semibold tabular-nums text-lx-cream">{completed}/{total}</span>
+                <span className="text-small font-semibold tabular-nums text-lx-cream">{completed}/{total}</span>
               </div>
             )}
           </div>

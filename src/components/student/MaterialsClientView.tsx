@@ -48,7 +48,7 @@ const CATEGORIES: { key: FilterType; label: string; icon: LucideIcon; types: Mat
   { key: "DOC",   label: "Документы",   icon: FileText, types: ["DOCX", "TXT", "GOOGLE_DOC", "GOOGLE_SHEET", "GOOGLE_SLIDES", "OTHER"] },
 ]
 
-const TAG = "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs"
+const TAG = "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-label"
 
 function MaterialCard({ material, isAssigned }: { material: Material; isAssigned?: boolean }) {
   return (
@@ -57,14 +57,14 @@ function MaterialCard({ material, isAssigned }: { material: Material; isAssigned
       className="lx-glass lx-rim group flex flex-col gap-3 p-4 transition-transform duration-200 hover:-translate-y-0.5"
     >
       <div className="flex items-start gap-3">
-        <div className="w-11 h-11 rounded-2xl border border-lx-cream/22 bg-lx-deep/50 flex items-center justify-center shrink-0">
+        <div className="w-11 h-11 rounded-card border border-lx-cream/22 bg-lx-deep/50 flex items-center justify-center shrink-0">
           {typeIcon(material.type)}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[15px] font-medium text-lx-text leading-tight line-clamp-2">
+          <p className="text-body font-medium text-lx-text leading-tight line-clamp-2">
             {material.title}
           </p>
-          <p className="text-xs text-lx-muted mt-1">{typeLabel(material.type)}</p>
+          <p className="text-label text-lx-muted mt-1">{typeLabel(material.type)}</p>
         </div>
         <Eye className="w-4 h-4 text-lx-cream/60 shrink-0 mt-0.5 group-hover:text-lx-sand transition-colors" />
       </div>
@@ -84,7 +84,7 @@ function MaterialCard({ material, isAssigned }: { material: Material; isAssigned
           <span key={t} className={cn(TAG, "border-lx-cream/16 text-lx-muted")}>{t}</span>
         ))}
         {material.topics.length > 2 && (
-          <span className="text-xs text-lx-muted">+{material.topics.length - 2}</span>
+          <span className="text-label text-lx-muted">+{material.topics.length - 2}</span>
         )}
       </div>
     </Link>
@@ -118,8 +118,8 @@ export function MaterialsClientView({
     return (
       <div className="lx-glass lx-rim text-center px-6 py-14">
         <Layers className="w-12 h-12 mx-auto mb-4 text-lx-sand/50" strokeWidth={1.2} />
-        <p className="font-display text-[24px] text-lx-text">Материалов пока нет</p>
-        <p className="text-sm text-lx-muted mt-1">Преподаватель добавит материалы к занятиям</p>
+        <p className="font-display text-title text-lx-text">Материалов пока нет</p>
+        <p className="text-small text-lx-muted mt-1">Преподаватель добавит материалы к занятиям</p>
       </div>
     )
   }
@@ -140,13 +140,13 @@ export function MaterialsClientView({
               onClick={() => setFilter(cat.key)}
               aria-pressed={isActive}
               className={cn(
-                "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors",
+                "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-small font-medium transition-colors",
                 isActive ? "lx-btn-sand font-semibold" : "lx-btn-ghost",
               )}
             >
               <Icon className="h-3.5 w-3.5" />
               <span>{cat.label}</span>
-              <span className={`ms-0.5 text-xs font-bold ${isActive ? "opacity-80" : "opacity-60"}`}>
+              <span className={`ms-0.5 text-label font-bold ${isActive ? "opacity-80" : "opacity-60"}`}>
                 {count}
               </span>
             </button>
@@ -155,7 +155,7 @@ export function MaterialsClientView({
       </div>
 
       {filtered.length === 0 ? (
-        <p className="text-center py-8 text-lx-muted text-sm">Нет материалов в этой категории</p>
+        <p className="text-center py-8 text-lx-muted text-small">Нет материалов в этой категории</p>
       ) : (
         <>
           {filteredAssigned.length > 0 && (

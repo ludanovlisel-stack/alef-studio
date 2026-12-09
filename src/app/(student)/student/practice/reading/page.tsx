@@ -44,18 +44,18 @@ export default async function ReadingPage({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto max-w-4xl px-5 py-6 sm:px-8 sm:py-8">
       <div className="flex items-center justify-between gap-3">
-        <Link href="/student/practice" className="lx-btn-ghost inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium">
+        <Link href="/student/practice" className="ds-press lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-4 text-small font-medium">
           <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> Все разделы
         </Link>
         <span className="font-hebrew text-[17px] text-lx-cream/80" dir="rtl">{meta.he}</span>
       </div>
       <header className="mt-5 flex items-center gap-4">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/45">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-card border border-lx-cream/25 bg-lx-deep/45">
           <BookOpenText className="h-7 w-7 text-lx-sand drop-shadow-[0_0_8px_rgba(223,189,145,0.4)]" strokeWidth={1.4} />
         </span>
         <div className="min-w-0">
-          <h1 className="text-h2 leading-tight text-lx-text sm:text-[42px]">Чтение</h1>
-          <p className="mt-1.5 text-sm text-lx-muted">Выберите текст своего уровня. Нажмите на предложение, чтобы увидеть чтение и перевод.</p>
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Чтение</h1>
+          <p className="mt-1.5 text-small text-lx-muted">Выберите текст своего уровня. Нажмите на предложение, чтобы увидеть чтение и перевод.</p>
         </div>
       </header>
 
@@ -67,7 +67,7 @@ export default async function ReadingPage({ searchParams }: { searchParams: Prom
               href={`/student/practice/reading?level=${l}`}
               aria-current={l === selected ? "page" : undefined}
               className={cn(
-                "inline-flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-medium",
+                "inline-flex h-9 shrink-0 items-center rounded-full px-4 text-small font-medium",
                 l === selected ? "lx-btn-sand font-semibold" : "lx-btn-ghost",
               )}
             >
@@ -88,8 +88,8 @@ export default async function ReadingPage({ searchParams }: { searchParams: Prom
               className="lx-glass lx-rim group flex flex-col px-5 py-4 transition-transform duration-200 hover:-translate-y-0.5"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="rounded-full border border-lx-cream/22 px-2.5 py-0.5 text-xs font-semibold text-lx-cream">{getLevelLabel(t.level, "ru")}</span>
-                <span className="text-xs text-lx-muted">{t.questions.length ? `${t.questions.length} вопр.` : ""}</span>
+                <span className="rounded-full border border-lx-cream/22 px-2.5 py-0.5 text-label font-semibold text-lx-cream">{getLevelLabel(t.level, "ru")}</span>
+                <span className="text-label text-lx-muted">{t.questions.length ? `${t.questions.length} вопр.` : ""}</span>
               </div>
               <p className="font-display mt-2 text-title leading-tight text-lx-text">{t.title}</p>
               {t.sentences[0] && (
@@ -106,7 +106,7 @@ export default async function ReadingPage({ searchParams }: { searchParams: Prom
       >
         <div>
           <p className="text-body font-semibold text-lx-text">Быстрая тренировка</p>
-          <p className="text-sm text-lx-muted">{meta.hint}</p>
+          <p className="text-small text-lx-muted">{meta.hint}</p>
         </div>
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-lx-cream/30 bg-lx-deep/45" aria-hidden="true"><Zap className="h-5 w-5 text-lx-sand" strokeWidth={1.6} /></span>
       </Link>

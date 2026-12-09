@@ -179,16 +179,16 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
           <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-lx-cream/40 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.35),rgba(16,73,75,0.6))] shadow-[0_0_30px_rgba(223,189,145,0.35)]">
             <CheckCircle2 className="h-8 w-8 text-lx-sand" strokeWidth={1.5} />
           </span>
-          <h2 className="text-[34px] text-lx-text">Урок завершён</h2>
+          <h2 className="text-h2 text-lx-text">Урок завершён</h2>
           {scores.total > 0 && (
-            <p className="mt-1 text-sm text-lx-muted">Упражнения: {scores.correct} из {scores.total} правильно</p>
+            <p className="mt-1 text-small text-lx-muted">Упражнения: {scores.correct} из {scores.total} правильно</p>
           )}
           {show ? (
-            <button type="button" onClick={restart} className="lx-btn-sand mt-6 inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold">
+            <button type="button" onClick={restart} className="ds-press lx-btn-sand mt-6 inline-flex h-11 items-center rounded-full px-6 text-small font-semibold">
               Пройти урок ещё раз
             </button>
           ) : (
-            <Link href="/student/lessons" className="lx-btn-sand mt-6 inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold">
+            <Link href="/student/lessons" className="ds-press lx-btn-sand mt-6 inline-flex h-11 items-center rounded-full px-6 text-small font-semibold">
               Вернуться к урокам
             </Link>
           )}
@@ -196,15 +196,15 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
       ) : tab === "lesson" ? (
         lesson.content ? (
           <>
-            {lesson.descriptionRu && <p className="mb-4 text-[15px] leading-relaxed text-lx-muted">{lesson.descriptionRu}</p>}
+            {lesson.descriptionRu && <p className="mb-4 text-body leading-relaxed text-lx-muted">{lesson.descriptionRu}</p>}
             <LessonContent content={lesson.content} />
           </>
         ) : (
-          <p className="py-10 text-center text-sm italic text-lx-muted">Содержание урока не добавлено</p>
+          <p className="py-10 text-center text-small italic text-lx-muted">Содержание урока не добавлено</p>
         )
       ) : tab === "flashcards" ? (
         <div className="space-y-4 pt-1">
-          <p className="text-sm text-lx-muted">Нажмите на карточку, чтобы увидеть перевод</p>
+          <p className="text-small text-lx-muted">Нажмите на карточку, чтобы увидеть перевод</p>
           <FlashcardStudyClient cards={lesson.flashcards} noSave={isPreview} />
         </div>
       ) : (
@@ -244,11 +244,11 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
   const progressBar = (
     <div className="flex min-w-[120px] flex-1 items-center gap-3">
       <BookOpen className="hidden h-5 w-5 shrink-0 text-lx-sand sm:block" strokeWidth={1.5} />
-      <span className="hidden shrink-0 text-sm text-lx-cream md:inline">Прогресс урока</span>
+      <span className="hidden shrink-0 text-small text-lx-cream md:inline">Прогресс урока</span>
       <div className="h-2 flex-1 overflow-hidden rounded-full border border-lx-cream/18 bg-lx-deep/60" role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100} aria-label="Прогресс урока">
         <div className="h-full rounded-full bg-[linear-gradient(90deg,#f6dcaa,#dfbd91)] shadow-[0_0_10px_rgba(246,220,170,0.6)] transition-[width] duration-300" style={{ width: `${Math.max(3, progressPct)}%` }} />
       </div>
-      <span className="text-xs font-semibold tabular-nums text-lx-cream">
+      <span className="text-label font-semibold tabular-nums text-lx-cream">
         {tab === "exercises" ? `${currentExIdx + 1} / ${exercises.length}` : `${progressPct}%`}
       </span>
     </div>
@@ -257,7 +257,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
   const footerNav = !finished && (
     <>
       {back ? (
-        <button type="button" onClick={back.onClick} className="lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium">
+        <button type="button" onClick={back.onClick} className="ds-press lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-5 text-small font-medium">
           <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {back.label}
         </button>
       ) : null}
@@ -267,7 +267,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
           onClick={next.onClick}
           disabled={next.disabled}
           data-paw=""
-          className="lx-btn-sand inline-flex h-11 items-center gap-2 rounded-full px-6 text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-45"
+          className="ds-press lx-btn-sand inline-flex h-11 items-center gap-2 rounded-full px-6 text-body font-semibold disabled:cursor-not-allowed disabled:opacity-45"
         >
           {next.label}
           {next.finish ? <CheckCircle2 className="h-4 w-4" /> : <ArrowRight className="h-4 w-4 rtl:rotate-180" />}
@@ -282,7 +282,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
       onClick={() => setSheetOpen(true)}
       aria-label="Содержание и заметки"
       title="Содержание и заметки"
-      className={cn("lx-btn-ghost inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium sm:px-4", !show && "xl:hidden")}
+      className={cn("lx-btn-ghost inline-flex h-10 items-center gap-2 rounded-full px-3 text-small font-medium sm:px-4", !show && "xl:hidden")}
     >
       <ListTree className="h-[18px] w-[18px]" strokeWidth={1.75} />
       <span className="hidden sm:inline">Содержание</span>
@@ -305,7 +305,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
               onClick={() => { openBlock(b); setSheetOpen(false) }}
               aria-current={active ? "step" : undefined}
               className={cn(
-                "relative flex w-full items-center gap-3 rounded-full py-2 pe-4 ps-2 text-start text-[15px] transition-colors",
+                "relative flex w-full items-center gap-3 rounded-full py-2 pe-4 ps-2 text-start text-body transition-colors",
                 active ? "lx-btn-sand font-semibold" : "text-lx-cream hover:bg-lx-cream/8",
               )}
             >
@@ -316,13 +316,13 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
                 {active ? <Play className="h-3 w-3 fill-current" /> : <Icon className="h-3 w-3" />}
               </span>
               <span className="min-w-0 flex-1 truncate">{BLOCK_LABEL[b]}</span>
-              <span className={cn("shrink-0 text-xs tabular-nums", active ? "text-lx-on-sand/80" : "text-lx-muted")}>{meta}</span>
+              <span className={cn("shrink-0 text-label tabular-nums", active ? "text-lx-on-sand/80" : "text-lx-muted")}>{meta}</span>
             </button>
             {b === "lesson" && sections.length > 0 && (
               <ul className="ms-[38px] mt-1 space-y-0.5 border-s border-lx-cream/12 ps-3">
                 {sections.map((s, i) => (
                   <li key={i}>
-                    <button type="button" onClick={() => goToSection(i)} className="block w-full truncate rounded-lg px-2 py-1 text-start text-[13px] text-lx-muted hover:bg-lx-cream/6 hover:text-lx-cream">
+                    <button type="button" onClick={() => goToSection(i)} className="block w-full truncate rounded-chip px-2 py-1 text-start text-small text-lx-muted hover:bg-lx-cream/6 hover:text-lx-cream">
                       {nikud(s)}
                     </button>
                   </li>
@@ -338,7 +338,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
                       disabled={!canOpenExercise(i)}
                       onClick={() => { setCurrentExIdx(i); openBlock("exercises"); setSheetOpen(false) }}
                       className={cn(
-                        "flex w-full items-center gap-1.5 rounded-lg px-2 py-1 text-start text-[13px] disabled:cursor-not-allowed disabled:opacity-40",
+                        "flex w-full items-center gap-1.5 rounded-chip px-2 py-1 text-start text-small disabled:cursor-not-allowed disabled:opacity-40",
                         i === currentExIdx ? "text-lx-sand" : "text-lx-muted hover:bg-lx-cream/6 hover:text-lx-cream",
                       )}
                     >
@@ -361,13 +361,13 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
         <li key={c.id}>
           <button type="button" onClick={() => { openBlock("flashcards"); setSheetOpen(false) }} className="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-3 px-1 py-2 text-start hover:bg-lx-cream/5">
             <span className="hebrew-text max-w-full justify-self-start truncate text-[20px] text-lx-text" dir="rtl">{c.wordHeVowels || c.wordHe}</span>
-            <span className="truncate text-[13px] text-lx-cream/85">{c.translationRu}</span>
+            <span className="truncate text-small text-lx-cream/85">{c.translationRu}</span>
           </button>
         </li>
       ))}
     </ul>
   ) : (
-    <p className="py-6 text-center text-sm text-lx-muted">В этом уроке нет карточек слов</p>
+    <p className="py-6 text-center text-small text-lx-muted">В этом уроке нет карточек слов</p>
   )
 
   const notesPanel = (
@@ -376,36 +376,36 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
         <h2 className="flex items-center gap-2 text-title text-lx-text">
           <NotebookPen className="h-5 w-5 text-lx-sand" strokeWidth={1.5} /> Заметки
         </h2>
-        <Link href="/student/notes" className="rounded-full border border-lx-cream/25 px-3 py-1 text-xs text-lx-cream hover:bg-lx-cream/10">Все заметки</Link>
+        <Link href="/student/notes" className="rounded-full border border-lx-cream/25 px-3 py-1 text-label text-lx-cream hover:bg-lx-cream/10">Все заметки</Link>
       </div>
-      {isPreview && <p className="mt-1 text-xs text-lx-muted">В предпросмотре заметки не показываются</p>}
+      {isPreview && <p className="mt-1 text-label text-lx-muted">В предпросмотре заметки не показываются</p>}
       <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto scrollbar-thin pe-1">
         {notes.map((n) => (
           <div key={n.id} className={cn("flex items-start gap-2.5", !n.fromTeacher && "flex-row-reverse")}>
             <span className={cn(
-              "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+              "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-label font-semibold",
               n.fromTeacher ? "lx-btn-sand" : "border border-lx-cream/30 bg-lx-panel/80 text-lx-cream",
             )}>
               {n.fromTeacher ? "П" : "Я"}
             </span>
             <div className={cn("min-w-0 max-w-[85%]", !n.fromTeacher && "text-end")}>
               <div className={cn(
-                "whitespace-pre-line rounded-card border border-lx-cream/12 px-3.5 py-2.5 text-start text-[13.5px] leading-snug text-lx-text",
+                "whitespace-pre-line rounded-card border border-lx-cream/12 px-3.5 py-2.5 text-start text-small leading-snug text-lx-text",
                 n.fromTeacher ? "rounded-ss-[6px] bg-lx-deep/50" : "rounded-se-[6px] bg-lx-teal/25",
               )}>
                 {nikud(n.text)}
               </div>
-              <p className="mt-1 text-[11px] text-lx-muted">{n.date}</p>
+              <p className="mt-1 text-label text-lx-muted">{n.date}</p>
             </div>
           </div>
         ))}
       </div>
       <Link
         href="/student/notes"
-        className="group mt-3 flex min-h-[52px] items-center gap-2 rounded-card border border-lx-cream/18 bg-lx-deep/45 ps-4 pe-1.5 text-sm text-lx-muted transition-colors hover:border-lx-cream/40"
+        className="group mt-3 flex min-h-[52px] items-center gap-2 rounded-card border border-lx-cream/18 bg-lx-deep/45 ps-4 pe-1.5 text-small text-lx-muted transition-colors hover:border-lx-cream/40"
       >
         <span className="flex-1">Запишите вопрос или новый пример…</span>
-        <span className="lx-btn-sand flex h-9 w-9 items-center justify-center rounded-full">
+        <span className="ds-press lx-btn-sand flex h-9 w-9 items-center justify-center rounded-full">
           <Send className="h-4 w-4" />
         </span>
       </Link>
@@ -427,10 +427,10 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
       <div className="lx-glass absolute inset-y-0 end-0 flex w-[min(440px,100vw)] flex-col gap-5 overflow-y-auto scrollbar-thin !rounded-none !bg-[rgba(6,40,44,0.97)] p-5 md:inset-y-3 md:end-3 md:!rounded-panel">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 text-[24px] text-lx-text"><ListTree className="h-5 w-5 text-lx-sand" /> План урока</h2>
-            <p className="text-xs text-lx-muted">{blocks.length} {plural(blocks.length, "блок", "блока", "блоков")} · {getLevelLabel(lesson.level, "ru")}</p>
+            <h2 className="flex items-center gap-2 text-title text-lx-text"><ListTree className="h-5 w-5 text-lx-sand" /> План урока</h2>
+            <p className="text-label text-lx-muted">{blocks.length} {plural(blocks.length, "блок", "блока", "блоков")} · {getLevelLabel(lesson.level, "ru")}</p>
           </div>
-          <button type="button" onClick={() => setSheetOpen(false)} aria-label="Закрыть" className="lx-btn-ghost flex h-10 w-10 items-center justify-center rounded-full">
+          <button type="button" onClick={() => setSheetOpen(false)} aria-label="Закрыть" className="ds-press lx-btn-ghost flex h-10 w-10 items-center justify-center rounded-full">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -458,12 +458,12 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
         <section className="flex h-dvh flex-col overflow-hidden bg-[rgba(6,40,44,0.9)]" aria-label="Урок">
           <header className="flex items-start justify-between gap-3 border-b border-lx-cream/10 px-5 pb-3 pt-4 sm:px-7 sm:pt-5">
             <div className="min-w-0">
-              <p className="text-xs text-lx-muted">
+              <p className="text-label text-lx-muted">
                 {finished ? "Урок завершён" : `Блок ${blockIdx + 1} из ${blocks.length} · ${BLOCK_LABEL[tab]}`}
                 {" · "}{getLevelLabel(lesson.level, "ru")}
                 {lesson.durationMinutes ? ` · ${lesson.durationMinutes} мин` : ""}
               </p>
-              <h1 className="mt-0.5 text-h3 text-lx-text sm:text-[32px]">{lesson.titleRu}</h1>
+              <h1 className="mt-0.5 text-h3 text-lx-text sm:text-h2">{lesson.titleRu}</h1>
               {lesson.titleHe && <p className="hebrew-text text-lx-cream/80" dir="rtl">{lesson.titleHe}</p>}
             </div>
             <div className="flex shrink-0 items-center gap-2">
@@ -493,7 +493,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
       <div className="flex flex-col gap-4 lg:h-[calc(100dvh-7.5rem)]">
         <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
-            <nav aria-label="Путь" className="mb-2 inline-flex max-w-full items-center gap-2 rounded-full border border-lx-cream/16 bg-lx-deep/45 py-1 pe-4 ps-1 text-[13px] text-lx-cream backdrop-blur">
+            <nav aria-label="Путь" className="mb-2 inline-flex max-w-full items-center gap-2 rounded-full border border-lx-cream/16 bg-lx-deep/45 py-1 pe-4 ps-1 text-small text-lx-cream backdrop-blur">
               <Link href="/student/lessons" aria-label="Закрыть урок" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-lx-cream/10">
                 <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
               </Link>
@@ -502,10 +502,10 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
               <span className="truncate text-lx-muted">{lesson.titleRu}</span>
             </nav>
             <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
-              <h1 className="text-[32px] leading-[1.05] text-lx-text sm:text-[42px]">{lesson.titleRu}</h1>
+              <h1 className="text-h2 leading-[1.05] text-lx-text sm:text-h1">{lesson.titleRu}</h1>
               {lesson.titleHe && <p className="hebrew-text text-[20px] text-lx-cream/85" dir="rtl">{lesson.titleHe}</p>}
             </div>
-            <p className="mt-1 text-[13px] text-lx-muted">
+            <p className="mt-1 text-small text-lx-muted">
               {finished ? "Урок завершён" : `Блок ${blockIdx + 1} из ${blocks.length} · ${BLOCK_LABEL[tab]}`}
               {" · "}Уровень {getLevelLabel(lesson.level, "ru")}
               {lesson.durationMinutes ? ` · ${lesson.durationMinutes} мин` : ""}
@@ -515,7 +515,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
         </header>
 
         {isPreview && (
-          <div className="flex items-center gap-2 self-start rounded-full border border-lx-glow/35 bg-lx-teal/25 px-4 py-2 text-xs font-medium text-lx-glow">
+          <div className="flex items-center gap-2 self-start rounded-full border border-lx-glow/35 bg-lx-teal/25 px-4 py-2 text-label font-medium text-lx-glow">
             <Eye className="h-4 w-4 shrink-0" />
             Предпросмотр — результаты не сохраняются
           </div>
@@ -541,12 +541,12 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
                 {finished ? "Итог" : BLOCK_LABEL[tab]}
               </h2>
               {tab === "exercises" && !finished && exercises.length > 1 && (
-                <div className="flex items-center gap-2 text-sm tabular-nums text-lx-cream">
-                  <button type="button" aria-label="Предыдущее упражнение" disabled={currentExIdx === 0} onClick={() => setCurrentExIdx((i) => Math.max(0, i - 1))} className="lx-btn-ghost flex h-8 w-8 items-center justify-center rounded-full disabled:opacity-35">
+                <div className="flex items-center gap-2 text-small tabular-nums text-lx-cream">
+                  <button type="button" aria-label="Предыдущее упражнение" disabled={currentExIdx === 0} onClick={() => setCurrentExIdx((i) => Math.max(0, i - 1))} className="ds-press lx-btn-ghost flex h-8 w-8 items-center justify-center rounded-full disabled:opacity-35">
                     <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
                   </button>
                   {currentExIdx + 1} из {exercises.length}
-                  <button type="button" aria-label="Следующее упражнение" disabled={!canOpenExercise(currentExIdx + 1) || currentExIdx >= exercises.length - 1} onClick={() => setCurrentExIdx((i) => i + 1)} className="lx-btn-ghost flex h-8 w-8 items-center justify-center rounded-full disabled:opacity-35">
+                  <button type="button" aria-label="Следующее упражнение" disabled={!canOpenExercise(currentExIdx + 1) || currentExIdx >= exercises.length - 1} onClick={() => setCurrentExIdx((i) => i + 1)} className="ds-press lx-btn-ghost flex h-8 w-8 items-center justify-center rounded-full disabled:opacity-35">
                     <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                   </button>
                 </div>
@@ -561,8 +561,8 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
           <aside className="hidden min-h-0 flex-col gap-4 xl:flex">
             <section className="lx-glass lx-rim flex max-h-[55%] min-h-0 flex-col p-4" aria-labelledby="words-title">
               <div className="flex items-center gap-1 rounded-full border border-lx-cream/14 bg-lx-deep/45 p-1">
-                <span id="words-title" className="lx-btn-sand flex h-8 flex-1 items-center justify-center rounded-full text-[13px] font-semibold">Слова урока</span>
-                <Link href="/student/flashcards" className="flex h-8 flex-1 items-center justify-center rounded-full text-[13px] text-lx-cream hover:bg-lx-cream/8">Мои слова</Link>
+                <span id="words-title" className="ds-press lx-btn-sand flex h-8 flex-1 items-center justify-center rounded-full text-small font-semibold">Слова урока</span>
+                <Link href="/student/flashcards" className="flex h-8 flex-1 items-center justify-center rounded-full text-small text-lx-cream hover:bg-lx-cream/8">Мои слова</Link>
               </div>
               <div className="mt-2 min-h-0 flex-1 overflow-y-auto scrollbar-thin pe-1">{wordsList}</div>
             </section>
@@ -594,7 +594,7 @@ function plural(n: number, one: string, few: string, many: string) {
 
 function MiniChip({ icon: Icon, children }: { icon: typeof Layers; children: React.ReactNode }) {
   return (
-    <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-lx-cream/16 bg-lx-cream/6 px-2.5 text-[11.5px] font-medium text-lx-cream">
+    <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-lx-cream/16 bg-lx-cream/6 px-2.5 text-label font-medium text-lx-cream">
       <Icon className="h-3.5 w-3.5 text-lx-sand" /> {children}
     </span>
   )
@@ -706,15 +706,15 @@ function startsWithHebrew(text: string) {
 function SeedBlockNode({ block }: { block: SeedBlock }) {
   switch (block.type) {
     case "heading":
-      return <h2 data-lesson-heading className="mt-7 mb-2 scroll-mt-4 text-[26px] font-normal leading-tight text-lx-text first:mt-0">{nikud(block.text)}</h2>
+      return <h2 data-lesson-heading className="mt-7 mb-2 scroll-mt-4 text-h3 font-normal leading-tight text-lx-text first:mt-0">{nikud(block.text)}</h2>
 
     case "text":
-      return <p className="text-[15px] text-lx-text/90 leading-relaxed">{nikud(block.text)}</p>
+      return <p className="text-body text-lx-text/90 leading-relaxed">{nikud(block.text)}</p>
 
     case "tip":
       return (
-        <div className="relative rounded-[18px] border border-lx-sand/65 bg-[linear-gradient(160deg,#fbf1de,#efdcbb)] px-5 py-4 text-[15px] leading-relaxed text-[#1d3b39] shadow-[0_14px_30px_rgba(2,16,19,0.35)]">
-          <p className="mb-1 flex items-center gap-2 font-display text-[19px] font-semibold text-[#173c3a]">
+        <div className="relative rounded-card border border-lx-sand/65 bg-[linear-gradient(160deg,#fbf1de,#efdcbb)] px-5 py-4 text-body leading-relaxed text-[#1d3b39] shadow-[0_14px_30px_rgba(2,16,19,0.35)]">
+          <p className="mb-1 flex items-center gap-2 font-display text-title font-semibold text-[#173c3a]">
             <Lightbulb className="h-4 w-4 text-[#b8792f]" aria-hidden="true" /> Обрати внимание
           </p>
           {nikud(block.text)}
@@ -723,24 +723,24 @@ function SeedBlockNode({ block }: { block: SeedBlock }) {
 
     case "example":
       return (
-        <div className="space-y-1 rounded-[18px] border border-lx-glow/30 bg-[linear-gradient(135deg,rgba(131,198,190,0.17),rgba(8,52,55,0.55))] px-5 py-3.5">
+        <div className="space-y-1 rounded-card border border-lx-glow/30 bg-[linear-gradient(135deg,rgba(131,198,190,0.17),rgba(8,52,55,0.55))] px-5 py-3.5">
           <p className="hebrew-text text-[26px] font-medium leading-loose text-lx-text" dir="rtl">{nikud(block.he)}</p>
           {block.transliteration && (
-            <p className="text-xs italic text-lx-muted">{block.transliteration}</p>
+            <p className="text-label italic text-lx-muted">{block.transliteration}</p>
           )}
-          <p className="text-[15px] text-lx-cream">{nikud(block.ru)}</p>
+          <p className="text-body text-lx-cream">{nikud(block.ru)}</p>
         </div>
       )
 
     case "table":
       return (
-        <div className="overflow-x-auto rounded-[20px] border border-lx-cream/20 bg-lx-deep/35 shadow-[inset_0_1px_0_rgba(255,245,229,0.06)]">
-          <table className="w-full text-[15px]">
+        <div className="overflow-x-auto rounded-card border border-lx-cream/20 bg-lx-deep/35 shadow-[inset_0_1px_0_rgba(255,245,229,0.06)]">
+          <table className="w-full text-body">
             {block.headers.length > 0 && (
               <thead>
                 <tr className="bg-lx-cream/5">
                   {block.headers.map((h, i) => (
-                    <th key={i} className="px-4 py-2.5 text-start font-display text-[19px] font-semibold text-lx-sand">{h}</th>
+                    <th key={i} className="px-4 py-2.5 text-start font-display text-title font-semibold text-lx-sand">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -757,7 +757,7 @@ function SeedBlockNode({ block }: { block: SeedBlock }) {
                         {rtl && cell.includes(" — ") ? (
                           <>
                             <span className="block">{nikud(cell.slice(0, cell.indexOf(" — ")))}</span>
-                            <span className="block text-xs font-normal text-lx-muted" dir="ltr">{nikud(cell.slice(cell.indexOf(" — ") + 3))}</span>
+                            <span className="block text-label font-normal text-lx-muted" dir="ltr">{nikud(cell.slice(cell.indexOf(" — ") + 3))}</span>
                           </>
                         ) : nikud(cell)}
                       </td>
@@ -790,33 +790,33 @@ function TipTapNode({ node }: { node: TipTapNodeType }) {
       const example = exampleOf(node)
       if (example) return <div className="my-2"><SeedBlockNode block={example} /></div>
       if (!node.content?.length) return null
-      return <p className="my-2 text-[15px] leading-relaxed text-lx-text/90">{node.content.map((n, i) => <TipTapNode key={i} node={n} />)}</p>
+      return <p className="my-2 text-body leading-relaxed text-lx-text/90">{node.content.map((n, i) => <TipTapNode key={i} node={n} />)}</p>
     }
     case "heading": {
       const level = (node.attrs?.level as number) ?? 1
       const children = node.content?.map((n, i) => <TipTapNode key={i} node={n} />)
-      if (level === 1) return <h1 data-lesson-heading className="mt-8 mb-3 scroll-mt-4 text-[30px] font-normal leading-tight text-lx-text first:mt-0">{children}</h1>
-      if (level === 2) return <h2 data-lesson-heading className="mt-8 mb-3 scroll-mt-4 border-t border-lx-cream/12 pt-6 text-[26px] font-normal leading-tight text-lx-text first:mt-0 first:border-0 first:pt-0">{children}</h2>
-      return <h3 data-lesson-heading className="mt-5 mb-2 scroll-mt-4 text-[21px] font-semibold leading-tight text-lx-sand">{children}</h3>
+      if (level === 1) return <h1 data-lesson-heading className="mt-8 mb-3 scroll-mt-4 text-h2 font-normal leading-tight text-lx-text first:mt-0">{children}</h1>
+      if (level === 2) return <h2 data-lesson-heading className="mt-8 mb-3 scroll-mt-4 border-t border-lx-cream/12 pt-6 text-h3 font-normal leading-tight text-lx-text first:mt-0 first:border-0 first:pt-0">{children}</h2>
+      return <h3 data-lesson-heading className="mt-5 mb-2 scroll-mt-4 text-title font-semibold leading-tight text-lx-sand">{children}</h3>
     }
     case "bulletList":
-      return <ul className="my-2 list-disc space-y-1 pl-5 text-[15px] leading-relaxed">{node.content?.map((n, i) => <TipTapNode key={i} node={n} />)}</ul>
+      return <ul className="my-2 list-disc space-y-1 pl-5 text-body leading-relaxed">{node.content?.map((n, i) => <TipTapNode key={i} node={n} />)}</ul>
     case "orderedList":
-      return <ol className="my-2 list-decimal space-y-1 pl-5 text-[15px] leading-relaxed">{node.content?.map((n, i) => <TipTapNode key={i} node={n} />)}</ol>
+      return <ol className="my-2 list-decimal space-y-1 pl-5 text-body leading-relaxed">{node.content?.map((n, i) => <TipTapNode key={i} node={n} />)}</ol>
     case "listItem":
       return <li className="[&>p]:my-0">{node.content?.map((n, i) => <TipTapNode key={i} node={n} />)}</li>
     case "blockquote":
       // Reaches the page only when the teacher looks at the lesson
       if (isTeacherNote(node)) {
         return (
-          <div className="not-prose my-3 rounded-lg border border-dashed border-border bg-muted/40 px-4 py-2.5 text-[13px] leading-relaxed text-muted-foreground">
+          <div className="not-prose my-3 rounded-chip border border-dashed border-border bg-muted/40 px-4 py-2.5 text-small leading-relaxed text-muted-foreground">
             {node.content?.map((n, i) => <TipTapNode key={i} node={n} />)}
-            <span className="mt-1 block text-[11px] opacity-70">Ученик этого не видит</span>
+            <span className="mt-1 block text-label opacity-70">Ученик этого не видит</span>
           </div>
         )
       }
       return (
-        <div className="not-prose my-4 relative rounded-[18px] border border-lx-sand/65 bg-[linear-gradient(160deg,#fbf1de,#efdcbb)] px-5 py-4 text-[15px] leading-relaxed text-[#1d3b39] shadow-[0_14px_30px_rgba(2,16,19,0.35)] [&_p]:my-0 [&_p]:text-[15px] [&_p]:text-inherit [&_li]:text-inherit [&_strong]:text-[#0f2f2d]">
+        <div className="not-prose my-4 relative rounded-card border border-lx-sand/65 bg-[linear-gradient(160deg,#fbf1de,#efdcbb)] px-5 py-4 text-body leading-relaxed text-[#1d3b39] shadow-[0_14px_30px_rgba(2,16,19,0.35)] [&_p]:my-0 [&_p]:text-body [&_p]:text-inherit [&_li]:text-inherit [&_strong]:text-[#0f2f2d]">
           <Pin aria-hidden="true" className="absolute -top-2.5 start-4 h-5 w-5 rotate-[-18deg] fill-[#d8806d] text-[#9c4d3f]" />
           {node.content?.map((n, i) => <TipTapNode key={i} node={n} />)}
         </div>

@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { Pencil } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Input, fieldClass } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
 import { updateOwnProfile } from "@/server/actions/students"
 
@@ -41,13 +42,13 @@ export function StudentProfileEditor({ email, initial }: { email: string; initia
 
   if (!editing) {
     return (
-      <div className="space-y-3 text-sm">
+      <div className="space-y-3 text-small">
         <div className={row}><span className="text-lx-muted">Имя</span><span className="font-medium text-lx-text text-end">{initial.firstName} {initial.lastName}</span></div>
         <div className={row}><span className="text-lx-muted">Email</span><span className="font-medium text-lx-text text-end break-all">{email}</span></div>
         <div className={row}><span className="text-lx-muted">Телефон</span><span className="font-medium text-lx-text text-end">{initial.phone || <span className="text-lx-muted">не указан</span>}</span></div>
         <div className={row}><span className="text-lx-muted">Telegram</span><span className="font-medium text-lx-text text-end">{initial.telegram || <span className="text-lx-muted">не указан</span>}</span></div>
         <div className={row}><span className="text-lx-muted">WhatsApp</span><span className="font-medium text-lx-text text-end">{initial.whatsapp || <span className="text-lx-muted">не указан</span>}</span></div>
-        <button type="button" onClick={() => { setForm(initial); setEditing(true) }} className="lx-btn-ghost inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium" data-paw>
+        <button type="button" onClick={() => { setForm(initial); setEditing(true) }} className="ds-press lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-4 text-small font-medium" data-paw>
           <Pencil className="h-4 w-4" /> Изменить данные
         </button>
       </div>
@@ -86,13 +87,13 @@ export function StudentProfileEditor({ email, initial }: { email: string; initia
             onChange={set("goals")}
             maxLength={1000}
             placeholder="Например: свободно говорить с семьёй, сдать экзамен, читать новости…"
-            className="w-full resize-y rounded-[14px] border border-lx-cream/20 bg-lx-deep/55 px-3.5 py-3 text-base text-lx-text placeholder:text-lx-muted/70 focus:border-lx-cream/45 focus:outline-none focus:ring-2 focus:ring-lx-sand/25 md:text-sm"
+            className={cn(fieldClass, "min-h-24 py-3 leading-relaxed text-body resize-y")}
           />
         </div>
       </div>
-      <p className="text-xs text-lx-muted">Email, с которым вы входите на сайт ({email}), здесь не меняется — для этого напишите преподавателю.</p>
+      <p className="text-label text-lx-muted">Email, с которым вы входите на сайт ({email}), здесь не меняется — для этого напишите преподавателю.</p>
       <div className="flex flex-wrap justify-end gap-2">
-        <button type="button" onClick={() => setEditing(false)} className="lx-btn-ghost inline-flex h-11 items-center rounded-full px-5 text-sm font-medium">Отмена</button>
+        <button type="button" onClick={() => setEditing(false)} className="ds-press lx-btn-ghost inline-flex h-11 items-center rounded-full px-5 text-small font-medium">Отмена</button>
         <Button type="submit" loading={saving} paw>Сохранить</Button>
       </div>
     </form>

@@ -58,27 +58,27 @@ export default async function CourseDetailPage({ params }: Props) {
   return (
     <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-8">
       {/* Back */}
-      <Link href="/student/courses" className="mb-5 inline-flex items-center gap-1 text-sm text-lx-muted transition-colors hover:text-lx-cream">
+      <Link href="/student/courses" className="mb-5 inline-flex items-center gap-1 text-small text-lx-muted transition-colors hover:text-lx-cream">
         <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
         Все курсы
       </Link>
 
       {/* Header */}
       <div className="lx-glass lx-rim mb-6 p-5 sm:p-6">
-        <div className="mb-2 flex items-center gap-2 text-xs">
+        <div className="mb-2 flex items-center gap-2 text-label">
           <span className="rounded-full border border-lx-cream/20 px-2 py-0.5 font-semibold text-lx-cream">{getLevelLabel(course.level, "ru")}</span>
           <span className="text-lx-muted">{publishedLessons.length} уроков</span>
         </div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h1 className="text-[34px] leading-tight text-lx-text">{course.titleRu}</h1>
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">{course.titleRu}</h1>
           {course.titleHe && <p className="font-hebrew text-lead text-lx-cream/80" dir="rtl">{course.titleHe}</p>}
         </div>
-        {course.descriptionRu && <p className="mt-2 text-sm text-lx-muted">{course.descriptionRu}</p>}
+        {course.descriptionRu && <p className="mt-2 text-small text-lx-muted">{course.descriptionRu}</p>}
 
         {/* Progress bar */}
         {completedCount > 0 && (
           <div className="mt-4">
-            <div className="mb-1.5 flex justify-between text-xs text-lx-muted">
+            <div className="mb-1.5 flex justify-between text-label text-lx-muted">
               <span>Прогресс: {completedCount} из {publishedLessons.length} уроков</span>
               <span className="font-semibold text-lx-sand">{progress}%</span>
             </div>
@@ -134,7 +134,7 @@ function LessonRow({
       current && "!border-[rgba(246,220,170,0.5)]",
     )}>
       <span className={cn(
-        "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums",
+        "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-small font-bold tabular-nums",
         done ? "border border-lx-glow/50 bg-lx-teal/35 text-lx-glow"
           : current ? "lx-btn-sand shadow-[0_0_20px_rgba(246,220,170,0.45)]"
           : unlocked ? "border border-lx-cream/45 bg-[#0b3a3d] text-lx-cream"
@@ -143,7 +143,7 @@ function LessonRow({
         {done ? <CheckCircle2 className="h-5 w-5" /> : !unlocked ? <Lock className="h-4 w-4" /> : idx + 1}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="mb-0.5 flex flex-wrap items-center gap-2.5 text-xs text-lx-muted">
+        <div className="mb-0.5 flex flex-wrap items-center gap-2.5 text-label text-lx-muted">
           {current && <span className="font-semibold text-lx-sand">В процессе</span>}
           {done && <span className="text-lx-glow">Пройден</span>}
           {lesson.durationMinutes && (
@@ -151,10 +151,10 @@ function LessonRow({
           )}
         </div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <p className="text-[15px] font-medium text-lx-text">{lesson.titleRu}</p>
+          <p className="text-body font-medium text-lx-text">{lesson.titleRu}</p>
           {lesson.titleHe && <p className="font-hebrew text-small text-lx-cream/75" dir="rtl">{lesson.titleHe}</p>}
         </div>
-        {lesson.descriptionRu && <p className="mt-0.5 line-clamp-1 text-xs text-lx-muted">{lesson.descriptionRu}</p>}
+        {lesson.descriptionRu && <p className="mt-0.5 line-clamp-1 text-label text-lx-muted">{lesson.descriptionRu}</p>}
       </div>
       {unlocked && <ChevronRight className="h-4 w-4 shrink-0 text-lx-cream/70 rtl:rotate-180" />}
     </div>

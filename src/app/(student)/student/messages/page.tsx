@@ -22,12 +22,12 @@ export default async function StudentMessagesPage() {
   return (
     <div className="mx-auto flex h-full min-h-[calc(100dvh-8rem)] max-w-3xl flex-col px-4 py-6 sm:px-8 sm:py-8 md:min-h-0">
       <header className="mb-5 flex items-center gap-4">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/45">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-card border border-lx-cream/25 bg-lx-deep/45">
           <MessagesSquare className="h-7 w-7 text-lx-sand drop-shadow-[0_0_8px_rgba(223,189,145,0.4)]" strokeWidth={1.4} />
         </span>
         <div className="min-w-0">
-          <h1 className="text-h2 leading-tight text-lx-text sm:text-[42px]">Сообщения</h1>
-          <p className="mt-1.5 text-sm text-lx-muted">Переписка с преподавателем · {teacherName}</p>
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Сообщения</h1>
+          <p className="mt-1.5 text-small text-lx-muted">Переписка с преподавателем · {teacherName}</p>
         </div>
       </header>
       <ChatThread

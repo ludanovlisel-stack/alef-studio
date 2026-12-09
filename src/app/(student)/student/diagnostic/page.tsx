@@ -35,7 +35,7 @@ export default async function DiagnosticPage() {
   return (
     <div className="p-6 max-w-2xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-foreground">Диагностика уровня</h1>
+        <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Диагностика уровня</h1>
         <p className="text-muted-foreground mt-2">
           Определим ваш уровень иврита с помощью небольшого теста
         </p>

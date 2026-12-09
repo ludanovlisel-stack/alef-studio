@@ -9,6 +9,8 @@ import ExerciseEngine from "@/components/exercise/ExerciseEngine"
 import { submitHomework } from "@/server/actions/homework"
 import { useAttachments } from "@/components/attachments/useAttachments"
 import { AttachButtons, AttachTray } from "@/components/attachments/Attachments"
+import { fieldClass } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
 import { homeworkExerciseData, type HomeworkDraftExercise, type HomeworkExerciseResult } from "@/lib/homework-exercises"
 
 interface Props {
@@ -67,21 +69,21 @@ export function HomeworkExercisesForm({ homeworkId, exercises, level, hasWriting
       </div>
 
       <div className="lx-glass lx-rim p-5 sm:p-6 space-y-3">
-        <p className="text-sm font-semibold text-lx-text">{hasWritingTask ? "Письменное задание — ваш ответ" : "Комментарий преподавателю (необязательно)"}</p>
+        <p className="text-small font-semibold text-lx-text">{hasWritingTask ? "Письменное задание — ваш ответ" : "Комментарий преподавателю (необязательно)"}</p>
         <textarea
           rows={5}
           dir="auto"
           placeholder={hasWritingTask ? "Напишите ответ на иврите…" : "Если хотите что-то спросить или добавить"}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          className="w-full rounded-[14px] border border-lx-cream/20 bg-lx-deep/55 px-3.5 py-3 text-lx-text placeholder:text-lx-muted/70 focus:border-lx-cream/45 focus:outline-none focus:ring-2 focus:ring-lx-sand/25 text-base resize-y"
+          className={cn(fieldClass, "min-h-24 py-3 leading-relaxed text-body resize-y")}
         />
         <div className="flex flex-wrap items-center gap-2">
           <AttachButtons draft={att} />
-          <span className="text-xs text-lx-muted">Можно приложить фото тетради, файл или записать голосовое</span>
+          <span className="text-label text-lx-muted">Можно приложить фото тетради, файл или записать голосовое</span>
         </div>
         <AttachTray draft={att} />
-        <p className="text-xs text-lx-muted">
+        <p className="text-label text-lx-muted">
           Упражнений выполнено: {done} из {exercises.length}
           {done > 0 && <> · верно {Object.values(results).filter((r) => r.isCorrect).length}</>}
         </p>

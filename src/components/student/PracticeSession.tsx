@@ -35,19 +35,19 @@ export function PracticeSession({ section, tasks }: Props) {
   return (
     <div className="mx-auto flex max-w-4xl flex-col px-5 py-6 sm:px-8 sm:py-8">
       <div className="flex items-center justify-between gap-3">
-        <Link href="/student/practice" className="lx-btn-ghost inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium">
+        <Link href="/student/practice" className="ds-press lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-4 text-small font-medium">
           <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> Все разделы
         </Link>
         <span className="font-hebrew text-[17px] text-lx-cream/80" dir="rtl">{meta.he}</span>
       </div>
 
       <header className="mt-5 flex items-center gap-4">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-lx-cream/25 bg-lx-deep/45">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-card border border-lx-cream/25 bg-lx-deep/45">
           <Icon className="h-7 w-7 text-lx-sand drop-shadow-[0_0_8px_rgba(223,189,145,0.4)]" strokeWidth={1.4} />
         </span>
         <div className="min-w-0">
-          <h1 className="text-h2 leading-tight text-lx-text sm:text-[42px]">{meta.title}</h1>
-          <p className="mt-1.5 text-sm text-lx-muted">{meta.hint}</p>
+          <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">{meta.title}</h1>
+          <p className="mt-1.5 text-small text-lx-muted">{meta.hint}</p>
         </div>
       </header>
 
@@ -66,8 +66,8 @@ export function PracticeSession({ section, tasks }: Props) {
           <span className="flex h-20 w-20 items-center justify-center rounded-full border border-lx-cream/40 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.35),rgba(16,73,75,0.6))] shadow-[0_0_34px_rgba(223,189,145,0.35)]">
             <Trophy className="h-9 w-9 text-lx-sand" strokeWidth={1.4} />
           </span>
-          <h2 className="mt-4 text-[34px] text-lx-text">Верно {correct} из {tasks.length}</h2>
-          <p className="mt-1 text-sm text-lx-muted">
+          <h2 className="mt-4 text-h2 text-lx-text">Верно {correct} из {tasks.length}</h2>
+          <p className="mt-1 text-small text-lx-muted">
             {correct === tasks.length ? "Отлично, без единой ошибки!" : "Попробуйте ещё раз: задания будут другими."}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -75,13 +75,13 @@ export function PracticeSession({ section, tasks }: Props) {
               type="button"
               onClick={() => startRefresh(() => router.refresh())}
               disabled={refreshing}
-              className="lx-btn-sand inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold disabled:opacity-60"
+              className="ds-press lx-btn-sand inline-flex h-11 items-center gap-2 rounded-full px-6 text-small font-semibold disabled:opacity-60"
             >
               {refreshing
                 ? <><Loader2 className="h-4 w-4 animate-spin" /> Собираю новые задания…</>
                 : <><RotateCcw className="h-4 w-4" /> Ещё раз</>}
             </button>
-            <Link href="/student/practice" className="lx-btn-ghost inline-flex h-11 items-center rounded-full px-6 text-sm font-medium">
+            <Link href="/student/practice" className="ds-press lx-btn-ghost inline-flex h-11 items-center rounded-full px-6 text-small font-medium">
               Другой раздел
             </Link>
           </div>
@@ -101,7 +101,7 @@ export function PracticeSession({ section, tasks }: Props) {
                   />
                 ))}
               </div>
-              <span className="text-xs font-semibold tabular-nums text-lx-cream">{idx + 1} / {tasks.length}</span>
+              <span className="text-label font-semibold tabular-nums text-lx-cream">{idx + 1} / {tasks.length}</span>
             </div>
             <ExerciseEngine
               key={current.id}
@@ -116,17 +116,17 @@ export function PracticeSession({ section, tasks }: Props) {
           <footer className="lx-glass lx-rim mt-4 flex flex-wrap items-center gap-4 px-5 py-4">
             <Trophy className="h-6 w-6 shrink-0 text-lx-sand" strokeWidth={1.4} />
             <div className="min-w-[180px] flex-1">
-              <p className="text-sm text-lx-cream">Прогресс практики: {answered} из {tasks.length}</p>
+              <p className="text-small text-lx-cream">Прогресс практики: {answered} из {tasks.length}</p>
               <div className="mt-2 h-2 overflow-hidden rounded-full border border-lx-cream/18 bg-lx-deep/60" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Прогресс практики">
                 <div className="h-full rounded-full bg-[linear-gradient(90deg,#f6dcaa,#dfbd91)] shadow-[0_0_10px_rgba(246,220,170,0.6)] transition-[width] duration-300" style={{ width: `${Math.max(3, pct)}%` }} />
               </div>
             </div>
-            <span className="text-sm font-semibold tabular-nums text-lx-cream">{pct}%</span>
+            <span className="text-small font-semibold tabular-nums text-lx-cream">{pct}%</span>
             {isLast && idx in results && (
               <button
                 type="button"
                 onClick={() => setFinished(true)}
-                className="lx-btn-sand inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold"
+                className="ds-press lx-btn-sand inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-small font-semibold"
               >
                 <CheckCircle2 className="h-4 w-4" /> Посмотреть результат
               </button>

@@ -7,6 +7,8 @@ import { toast } from "sonner"
 import { Loader2, Send } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useAttachments } from "@/components/attachments/useAttachments"
+import { fieldClass } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
 import { AttachButtons, AttachTray } from "@/components/attachments/Attachments"
 
 interface Props {
@@ -40,7 +42,7 @@ export function SubmitHomeworkForm({ homeworkId, initialText = "" }: Props) {
 
   if (submitted) {
     return (
-      <div className="text-center py-6 text-sm text-lx-glow">
+      <div className="text-center py-6 text-small text-lx-glow">
         ✓ Задание успешно сдано. Ожидайте проверки преподавателя.
       </div>
     )
@@ -53,11 +55,11 @@ export function SubmitHomeworkForm({ homeworkId, initialText = "" }: Props) {
         placeholder="Напишите ваш ответ здесь..."
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="w-full rounded-[14px] border border-lx-cream/20 bg-lx-deep/55 px-3.5 py-3 text-lx-text placeholder:text-lx-muted/70 focus:border-lx-cream/45 focus:outline-none focus:ring-2 focus:ring-lx-sand/25 text-[15px] resize-none"
+        className={cn(fieldClass, "min-h-24 py-3 leading-relaxed text-body resize-none")}
       />
       <div className="flex flex-wrap items-center gap-2">
         <AttachButtons draft={att} />
-        <span className="text-xs text-lx-muted">Можно приложить фото тетради, файл или записать голосовое</span>
+        <span className="text-label text-lx-muted">Можно приложить фото тетради, файл или записать голосовое</span>
       </div>
       <AttachTray draft={att} />
       <Button type="submit" disabled={loading || att.uploading} className="w-full">

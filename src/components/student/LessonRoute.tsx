@@ -31,8 +31,8 @@ export function LessonRoute({ lessons, prefKey, defaultView }: { lessons: RouteL
     return (
       <div className="flex flex-col items-center py-16 text-center">
         <BookOpen className="mb-4 h-12 w-12 text-lx-sand/50" strokeWidth={1.2} />
-        <h2 className="text-[26px] text-lx-text">Уроков пока нет</h2>
-        <p className="mt-1 text-sm text-lx-muted">Преподаватель ещё не назначил уроки</p>
+        <h2 className="text-h3 text-lx-text">Уроков пока нет</h2>
+        <p className="mt-1 text-small text-lx-muted">Преподаватель ещё не назначил уроки</p>
       </div>
     )
   }
@@ -48,7 +48,7 @@ export function LessonRoute({ lessons, prefKey, defaultView }: { lessons: RouteL
               onClick={() => setView(v)}
               aria-pressed={view === v}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-colors",
+                "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-small font-medium transition-colors",
                 view === v ? "lx-btn-sand" : "text-lx-cream hover:bg-lx-cream/10",
               )}
             >
@@ -64,7 +64,7 @@ export function LessonRoute({ lessons, prefKey, defaultView }: { lessons: RouteL
 
 function Meta({ l }: { l: RouteLesson }) {
   return (
-    <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-lx-muted">
+    <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-label text-lx-muted">
       <span className="rounded-full border border-lx-cream/20 px-2 py-0.5 font-semibold text-lx-cream">{l.level}</span>
       {l.minutes ? <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {l.minutes} мин</span> : null}
       {l.state === "current" && <span className="font-semibold text-lx-sand">Сейчас</span>}
@@ -77,7 +77,7 @@ function Badge({ l, size = 40 }: { l: RouteLesson; size?: number }) {
   return (
     <span
       className={cn(
-        "relative flex shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums",
+        "relative flex shrink-0 items-center justify-center rounded-full text-small font-bold tabular-nums",
         l.state === "current" && "lx-btn-sand shadow-[0_0_24px_rgba(246,220,170,0.55)]",
         l.state === "done" && "border border-lx-glow/50 bg-lx-teal/35 text-lx-glow",
         l.state === "open" && "border border-lx-cream/45 bg-[#0b3a3d] text-lx-cream",
@@ -109,10 +109,10 @@ function Route({ lessons, storeKey }: { lessons: RouteLesson[]; storeKey: string
               l.state === "closed" && "opacity-65",
             )}
           >
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-lx-sand/80">Урок {l.index}</p>
-            <h3 className="mt-1 text-[21px] leading-tight text-lx-text">{l.title}</h3>
-            {l.open ? (l.description && <p className="mt-1 line-clamp-2 text-[13px] text-lx-muted">{l.description}</p>) : (
-              <p className="mt-1 text-[13px] text-lx-muted">{l.note}</p>
+            <p className="text-label font-semibold uppercase tracking-[0.16em] text-lx-sand/80">Урок {l.index}</p>
+            <h3 className="mt-1 text-title leading-tight text-lx-text">{l.title}</h3>
+            {l.open ? (l.description && <p className="mt-1 line-clamp-2 text-small text-lx-muted">{l.description}</p>) : (
+              <p className="mt-1 text-small text-lx-muted">{l.note}</p>
             )}
             <div className="mt-2.5 flex items-center justify-between gap-2">
               <Meta l={l} />
@@ -178,9 +178,9 @@ function Rows({ lessons }: { lessons: RouteLesson[] }) {
             <Badge l={l} />
             <div className="min-w-0 flex-1">
               <Meta l={l} />
-              <p className="mt-1 truncate text-[15px] font-medium text-lx-text">{l.index}. {l.title}</p>
-              {l.open ? (l.description && <p className="mt-0.5 line-clamp-1 text-xs text-lx-muted">{l.description}</p>) : (
-                <p className="mt-0.5 text-xs text-lx-muted">{l.note}</p>
+              <p className="mt-1 truncate text-body font-medium text-lx-text">{l.index}. {l.title}</p>
+              {l.open ? (l.description && <p className="mt-0.5 line-clamp-1 text-label text-lx-muted">{l.description}</p>) : (
+                <p className="mt-0.5 text-label text-lx-muted">{l.note}</p>
               )}
             </div>
             {l.open && <ArrowRight className="h-4 w-4 shrink-0 text-lx-cream/70 rtl:rotate-180" />}
