@@ -1,6 +1,6 @@
 import Link from "next/link"
 import {
-  ArrowRight, BarChart3, Bell, BookOpen, CalendarDays, CheckCircle2, ClipboardCheck, Info, Layers, Map as MapIcon,
+  ArrowRight, BarChart3, Bell, BookOpen, CalendarDays, CheckCircle2, ClipboardCheck, Info, Layers, Lock, Map as MapIcon, RotateCcw,
   Sparkles, Star, Target,
 } from "lucide-react"
 import { cn, getLevelLabel } from "@/lib/utils"
@@ -27,6 +27,8 @@ export interface StudentHomeData {
     exercises: number; flashcards: number; status: string; index: number; total: number
     prevId: string | null; nextId: string | null
   } | null
+  /** All open lessons are passed and the next one of the programme opens on the day of a class */
+  nextLocked: { lessonId: string; title: string; durationMinutes: number; index: number; opensIso: string | null } | null
   completedLessons: number
   totalLessons: number
   /** Passed lessons of the programme out of all of them, 0–100 (100 only when every one is passed) */
@@ -53,6 +55,10 @@ export interface StudentHomeData {
   homework: PlaylistHomework[]
 }
 
+/** «суббота, 14 декабря, 18:00» — the class time in Israel, where the teacher works */
+const classDate = (iso: string) =>
+  new Date(iso).toLocaleString("ru-RU", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jerusalem" })
+
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
 
 export function StudentHome({ data }: { data: StudentHomeData }) {
@@ -60,6 +66,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
   const progress = data.programPercent
   const lessonPct = data.programPercent
   const passed = data.current?.status === "COMPLETED"
+  const locked = data.nextLocked
 
   const milestones = [
     { label: "Диагностика пройдена", done: true, icon: Target },
@@ -91,10 +98,26 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
               </h2>
               {data.current ? (
                 <>
-                  <p className="mt-1 text-[15px] text-lx-cream">
-                    {data.programDone ? "Все уроки программы пройдены" : <>Урок {data.current.index} из {data.current.total}</>}
-                    {data.courseTitle && <span className="text-lx-muted"> · {data.current.title}</span>}
-                  </p>
+                  {locked ? (
+                    <>
+                      <p className="mt-1 text-[15px] text-lx-cream">
+                        Урок {locked.index} из {data.current.total}
+                        <span className="text-lx-muted"> · {locked.title}</span>
+                      </p>
+                      <p className="mt-1.5 flex items-start gap-1.5 text-[15px] text-lx-cream" role="status">
+                        <Lock className="mt-[3px] h-4 w-4 shrink-0 text-lx-sand" aria-hidden />
+                        <span>
+                          Следующий урок откроется в день занятия
+                          {locked.opensIso && <span className="block text-lx-muted">Занятие: {classDate(locked.opensIso)}</span>}
+                        </span>
+                      </p>
+                    </>
+                  ) : (
+                    <p className="mt-1 text-[15px] text-lx-cream">
+                      {data.programDone ? "Все уроки программы пройдены — программа завершена" : <>Урок {data.current.index} из {data.current.total}</>}
+                      {data.courseTitle && !data.programDone && <span className="text-lx-muted"> · {data.current.title}</span>}
+                    </p>
+                  )}
                   <div className="mt-3 flex items-center gap-3">
                     <Bar value={lessonPct} label="Пройдено уроков курса" className="max-w-[300px] flex-1" />
                     <span className="text-[15px] font-medium tabular-nums text-lx-cream">{lessonPct}%</span>
@@ -104,7 +127,16 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
                 <p className="mt-1 text-[15px] text-lx-muted">Как только преподаватель откроет урок, он появится здесь.</p>
               )}
             </div>
-            {data.current && (
+            {data.current && locked && (
+              <Link
+                href={`/student/lessons/${data.current.lessonId}`}
+                title={data.current.title}
+                className="lx-btn-ghost inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden /> Повторить предыдущий урок
+              </Link>
+            )}
+            {data.current && !locked && (
               <Link
                 href={`/student/lessons/${data.current.lessonId}`}
                 data-paw
@@ -114,7 +146,12 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
               </Link>
             )}
           </div>
-          {data.current && (
+          {data.current && locked && (
+            <div className="mt-4 flex flex-wrap gap-1.5 border-t border-lx-cream/12 pt-4">
+              <Chip icon={BookOpen}>{locked.durationMinutes} мин</Chip>
+            </div>
+          )}
+          {data.current && !locked && (
             <div className="mt-4 flex flex-wrap gap-1.5 border-t border-lx-cream/12 pt-4">
               <Chip icon={BookOpen}>{data.current.durationMinutes} мин</Chip>
               {data.current.exercises > 0 && <Chip icon={ClipboardCheck} href={`/student/lessons/${data.current.lessonId}?block=exercises`}>Упражнений: {data.current.exercises}</Chip>}

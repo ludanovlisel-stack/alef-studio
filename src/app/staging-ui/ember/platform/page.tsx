@@ -15,7 +15,7 @@ const home: StudentHomeData = {
   levels: [{ code: "ZERO", state: "done" }, { code: "ALEF", state: "current" }, { code: "ALEF_PLUS", state: "ahead" }],
   goalsText: "Разговор в быту", courseTitle: "Иврит с нуля", courseSlug: null,
   current: { lessonId: "demo", title: "Знакомство", description: "Как представиться и спросить имя", durationMinutes: 60, exercises: 4, flashcards: 6, status: "IN_PROGRESS", index: 2, total: 12, prevId: null, nextId: null },
-  completedLessons: 1, totalLessons: 12, programPercent: 8, programDone: false, nextEvent: null, rateLesson: null, askTelegram: false,
+  nextLocked: null, completedLessons: 1, totalLessons: 12, programPercent: 8, programDone: false, nextEvent: null, rateLesson: null, askTelegram: false,
   homeworkOpen: 1, homeworkNextDue: null, homeworkDone: 3, cardsTotal: 24, cardsDue: 5,
   upcoming: [{ lessonId: "l3", title: "Числа 1–10", done: false, open: true }],
   feedback: [], notes: [], teacher: null, studentInitial: "А", playlist: [], currentAssignmentId: null, homework: [],

@@ -116,6 +116,10 @@ export async function loadStudentHome(userId: string): Promise<{ redirect: strin
   const lastOpen = lessons.findLastIndex(isOpen)
   const currentIdx = Math.max(0, inProgress >= 0 ? inProgress : pending >= 0 ? pending : lastOpen)
   const current = lessons[currentIdx]
+  // Every open lesson is passed but the programme goes on: the next lesson is waiting for its class.
+  // The card names it and says when it opens (the opening rules themselves are in lesson-access).
+  const nextIdx = !program.allDone && inProgress < 0 && pending < 0 ? lessons.findIndex((a) => !isOpen(a)) : -1
+  const nextLocked = nextIdx >= 0 ? lessons[nextIdx] : null
   // Lesson reminders come only through the Telegram bot: ask to connect it until it is
   const askTelegram = !!getBotToken() && !(await db.telegramLink.findUnique({ where: { userId }, select: { chatId: true } }))?.chatId
   const nextEvent = student.calendarEvents[0]
@@ -142,6 +146,16 @@ export async function loadStudentHome(userId: string): Promise<{ redirect: strin
             total: lessons.length,
             prevId: lessons[currentIdx - 1]?.lessonId ?? null,
             nextId: lessons[currentIdx + 1] && isOpen(lessons[currentIdx + 1]) ? lessons[currentIdx + 1].lessonId : null,
+          }
+        : null,
+      nextLocked: nextLocked
+        ? {
+            lessonId: nextLocked.lessonId,
+            title: nextLocked.lesson.titleRu,
+            durationMinutes: nextLocked.lesson.durationMinutes,
+            index: nextIdx + 1,
+            // The date is known only when the next class is in the calendar
+            opensIso: access.nextOpening?.toISOString() ?? null,
           }
         : null,
       completedLessons: program.completed,
