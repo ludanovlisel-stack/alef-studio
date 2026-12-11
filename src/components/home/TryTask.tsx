@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils"
  * Words and vowel marks are from the studio's own beginner lesson. Nothing is sent or saved.
  */
 
-const CARD = { he: "קָפֶה", ru: "кофе", tr: "кафэ́" }
-const CHOICE = { he: "חָלָב", tr: "хала́в", options: ["вода", "молоко", "спасибо", "кофе"], answer: "молоко" }
-const SENTENCE = { ru: "Кофе с молоком.", tr: "кафэ́ и́м хала́в", words: ["קָפֶה", "עִם", "חָלָב"] }
+export const CARD = { he: "קָפֶה", ru: "кофе", tr: "кафэ́" }
+export const CHOICE = { he: "חָלָב", tr: "хала́в", options: ["вода", "молоко", "спасибо", "кофе"], answer: "молоко" }
+export const SENTENCE = { ru: "Кофе с молоком.", tr: "кафэ́ и́м хала́в", words: ["קָפֶה", "עִם", "חָלָב"] }
 
 const STEPS = ["Карточка", "Перевод", "Фраза"] as const
 

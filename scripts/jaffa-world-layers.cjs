@@ -217,8 +217,20 @@ async function bookshop() {
     .resize(W * 2, H * 2, { kernel: "lanczos3" }).sharpen({ sigma: 0.8 }).webp({ quality: 82 }).toFile(path.join(OUT, "bookshop.webp"))
 }
 
+async function cafe() {
+  const { px: all, W: CW, H: CH } = await raw(path.join(SRC, "locations-reference.webp"))
+  const Y = 471, W = 836, H = CH - Y
+  const px = new Float32Array(W * H * 3)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let c = 0; c < 3; c++) px[(y * W + x) * 3 + c] = all[((y + Y) * CW + x) * 3 + c]
+  // the painted glass card «Закажите кофе» over the sea: sky, horizon and sea are filled in row by row
+  fill(px, W, H, polyMask(W, H, [[497, 37], [800, 27], [810, 306], [497, 292]], 5), 9)
+  await sharp(toBuf(px), { raw: { width: W, height: H, channels: 3 } })
+    .resize(W * 2, H * 2, { kernel: "lanczos3" }).sharpen({ sigma: 0.8 }).webp({ quality: 82 }).toFile(path.join(OUT, "cafe.webp"))
+}
+
 ;(async () => {
   const r = await island()
   await bookshop()
+  await cafe()
   console.log("done", JSON.stringify(r))
 })()

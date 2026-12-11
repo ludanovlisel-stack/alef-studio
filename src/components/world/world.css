@@ -715,6 +715,9 @@
 .jw-shop-glow {
   position: absolute;
   inset: 0;
+}
+
+.jw-room-bookshop .jw-shop-glow {
   background:
     radial-gradient(9% 14% at 58.6% 13%, rgba(255, 200, 120, 0.4), transparent),
     radial-gradient(6% 9% at 79.8% 52%, rgba(255, 205, 130, 0.35), transparent);
@@ -922,6 +925,416 @@
   color: rgba(244, 239, 230, 0.82);
 }
 
+/* ---------- The café by the sea ---------- */
+
+/* the wall lamp, the candle lantern on the table and the little candles further along the terrace */
+.jw-room-cafe .jw-shop-glow {
+  background:
+    radial-gradient(7% 11% at 25.8% 14%, rgba(255, 196, 112, 0.42), transparent),
+    radial-gradient(7% 12% at 13.8% 70%, rgba(255, 186, 96, 0.4), transparent),
+    radial-gradient(3% 4% at 35.9% 43.6%, rgba(255, 200, 120, 0.4), transparent);
+  mix-blend-mode: screen;
+  animation: jw-flicker 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* the sailboat's light on the water, rocking a little */
+.jw-cafe-sea {
+  position: absolute;
+  left: 55.4%;
+  top: 44%;
+  width: 3%;
+  height: 12%;
+  background: radial-gradient(closest-side, rgba(255, 214, 150, 0.4), transparent);
+  mix-blend-mode: screen;
+  animation: jw-flicker 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.jw-room-cafe .jw-shop-img {
+  transform-origin: 32% 62%;
+}
+
+/* the panel stands over the sea, as on the mock-up; on wide screens it stays inside the visible band */
+.jw-room-cafe .jw-shop-panel-wrap {
+  left: auto;
+  /* the room is wider than the screen on narrower windows: the panel keeps inside the visible part */
+  right: max(3.4%, calc(50% - 50vw + 24px));
+  top: max(6%, calc(50% - 50svh + 28px));
+  width: 37%;
+  min-height: min(66%, calc(100svh - 120px));
+  max-height: min(86%, calc(100svh - 56px));
+}
+
+.jw-room-cafe .jw-shop-panel {
+  transform: rotateY(-6deg);
+  transform-origin: right center;
+}
+
+.jw-room-cafe .jw-back {
+  left: max(3.6%, calc(50% - 50vw + 24px));
+}
+
+.jw-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: rgba(244, 239, 230, 0.78);
+}
+
+.jw-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 239, 230, 0.16);
+}
+
+.jw-steps li > span {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(244, 239, 230, 0.12);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.jw-steps li > span svg {
+  width: 12px;
+  height: 12px;
+}
+
+.jw-steps li[aria-current] {
+  border-color: rgba(214, 181, 125, 0.85);
+  color: var(--jw-pearl);
+}
+
+.jw-steps li[aria-current] > span {
+  background: #c9a56c;
+  color: #1b2a38;
+}
+
+.jw-steps li[data-done] > span {
+  background: rgba(196, 160, 106, 0.3);
+  color: #f0d9ad;
+}
+
+.jw-lesson {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 0 16px;
+  text-align: center;
+  outline: none;
+}
+
+.jw-hint {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(244, 239, 230, 0.88);
+}
+
+.jw-hint b {
+  font-weight: 600;
+  color: var(--jw-pearl);
+}
+
+.jw-he-inline {
+  font-family: var(--font-noto-hebrew), "Noto Sans Hebrew", sans-serif;
+  font-size: 1.25em;
+  color: #f6e7c8;
+}
+
+/* «אני רוצה קפה» in its own glass frame, with the speaker beside it (as on the mock-up) */
+.jw-phrase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 86px;
+  padding: 10px 14px 10px 22px;
+  border-radius: 22px;
+  border: 1px solid rgba(244, 239, 230, 0.34);
+  background: rgba(20, 32, 46, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.jw-phrase [lang="he"] {
+  flex: 1;
+  font-family: var(--font-noto-hebrew), "Noto Sans Hebrew", sans-serif;
+  font-size: clamp(30px, 3vw, 44px);
+  line-height: 1.15;
+  color: #fbf4e6;
+}
+
+.jw-say {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid #c9a56c;
+  background: rgba(24, 40, 58, 0.7);
+  color: #e8c98e;
+  cursor: pointer;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.jw-say:hover {
+  border-color: #e3c48c;
+  box-shadow: 0 0 18px rgba(229, 177, 106, 0.35);
+}
+
+.jw-say svg {
+  width: 22px;
+  height: 22px;
+}
+
+.jw-phrase-ru {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 22px;
+  font-weight: 500;
+  color: rgba(244, 239, 230, 0.92);
+}
+
+.jw-btn-wide {
+  min-width: min(100%, 260px);
+  min-height: 52px;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 21px;
+}
+
+.jw-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+  box-shadow: none;
+  border-color: rgba(201, 165, 108, 0.6);
+}
+
+.jw-btn-ghost {
+  background: rgba(244, 239, 230, 0.06);
+  border-color: rgba(244, 239, 230, 0.4);
+}
+
+/* the word card: turns over to show the translation */
+.jw-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 300px);
+  height: 150px;
+  border-radius: 20px;
+  border: 1px solid rgba(244, 239, 230, 0.3);
+  background: linear-gradient(160deg, rgba(37, 77, 67, 0.7), rgba(24, 44, 50, 0.75));
+  color: var(--jw-pearl);
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.jw-card:hover {
+  border-color: rgba(214, 181, 125, 0.8);
+  box-shadow: 0 0 24px rgba(229, 177, 106, 0.2);
+}
+
+.jw-card-he {
+  font-family: var(--font-noto-hebrew), "Noto Sans Hebrew", sans-serif;
+  font-size: 56px;
+  line-height: 1;
+}
+
+.jw-card-ru {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 36px;
+}
+
+.jw-card-tr {
+  margin-top: 2px;
+  font-size: 15px;
+  color: rgba(244, 239, 230, 0.8);
+}
+
+.jw-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+.jw-opt,
+.jw-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(244, 239, 230, 0.26);
+  background: rgba(20, 32, 46, 0.4);
+  color: var(--jw-pearl);
+  font-size: 16px;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.jw-opt:hover:not(:disabled),
+.jw-chip:hover {
+  border-color: rgba(214, 181, 125, 0.8);
+}
+
+.jw-opt:disabled {
+  cursor: default;
+}
+
+.jw-opt svg {
+  width: 17px;
+  height: 17px;
+}
+
+.jw-opt[data-state="right"] {
+  border-color: #8fd1a8;
+  background: rgba(37, 77, 67, 0.7);
+}
+
+.jw-opt[data-state="wrong"] {
+  border-color: #e7a08c;
+  background: rgba(120, 48, 34, 0.45);
+}
+
+.jw-feedback {
+  min-height: 22px;
+  margin: 0;
+  font-size: 14px;
+  color: #f0d9ad;
+}
+
+.jw-build,
+.jw-pool {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.jw-build {
+  min-height: 68px;
+  padding: 10px;
+  border-radius: 18px;
+  border: 1px dashed rgba(244, 239, 230, 0.32);
+}
+
+.jw-build-empty {
+  font-size: 14px;
+  color: rgba(244, 239, 230, 0.7);
+}
+
+.jw-chip {
+  font-family: var(--font-noto-hebrew), "Noto Sans Hebrew", sans-serif;
+  font-size: 26px;
+  border-radius: 12px;
+}
+
+.jw-chip-on {
+  border-color: rgba(214, 181, 125, 0.75);
+  background: rgba(196, 160, 106, 0.18);
+}
+
+.jw-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.jw-done-cup {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1.5px solid #c9a56c;
+  background: radial-gradient(circle at 50% 35%, rgba(229, 177, 106, 0.35), rgba(24, 40, 58, 0.6));
+  color: #f0d2a0;
+  animation: jw-pop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
+}
+
+.jw-done-cup svg {
+  width: 30px;
+  height: 30px;
+}
+
+.jw-done-title {
+  margin: 4px 0 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.jw-done-he {
+  margin: 0;
+  font-family: var(--font-noto-hebrew), "Noto Sans Hebrew", sans-serif;
+  font-size: 34px;
+  color: #fbf4e6;
+}
+
+.jw-done-tr {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: rgba(244, 239, 230, 0.82);
+}
+
+.jw-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.jw-restart {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: rgba(244, 239, 230, 0.86);
+  font: inherit;
+  cursor: pointer;
+}
+
+.jw-restart:hover {
+  color: var(--jw-pearl);
+}
+
+.jw-restart svg {
+  width: 16px;
+  height: 16px;
+}
+
+@keyframes jw-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
 /* «To the island»: where the mock-up has it, bottom left */
 .jw-back {
   position: absolute;
@@ -1005,6 +1418,31 @@
     right: 12px;
     top: 14px;
   }
+
+  .jw-room-cafe .jw-shop-img {
+    object-position: 36% 50%;
+  }
+
+  .jw-room-cafe .jw-shop-panel-wrap {
+    left: 10px;
+    right: 10px;
+    top: auto;
+    width: auto;
+    min-height: 0;
+    max-height: calc(100% - 86px);
+  }
+
+  .jw-room-cafe .jw-shop-panel {
+    transform: none;
+  }
+
+  .jw-room-cafe .jw-back {
+    left: 12px;
+  }
+
+  .jw-phrase [lang="he"] {
+    font-size: 30px;
+  }
 }
 
 /* ---------- Comfort ---------- */
@@ -1016,7 +1454,9 @@
   .jw-water::before,
   .jw-water::after,
   .jw-glow,
-  .jw-shop-glow {
+  .jw-shop-glow,
+  .jw-cafe-sea,
+  .jw-done-cup {
     animation: none;
   }
 
@@ -1035,4 +1475,24 @@
   top: calc(40 * var(--u)) !important;
   right: auto !important;
   left: calc(8 * var(--u)) !important;
+}
+
+/* Short windows (laptops at 720 px): the café lesson fits without scrolling */
+@media (max-height: 780px) {
+  .jw-room-cafe .jw-shop-lead {
+    display: none;
+  }
+
+  .jw-room-cafe .jw-shop-title {
+    margin-bottom: 12px;
+  }
+
+  .jw-done-cup {
+    width: 48px;
+    height: 48px;
+  }
+
+  .jw-lesson {
+    gap: 10px;
+  }
 }
