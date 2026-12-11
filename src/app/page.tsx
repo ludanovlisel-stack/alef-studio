@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CARD_PAYMENT_ON, payPlan, type PayPlanKey } from "@/lib/payments";
 import {
-  ArrowRight, BookOpenText, CheckCircle2, CreditCard, ClipboardCheck, Layers, UserRound, MessageCircle, MessagesSquare, NotebookPen, PlayCircle, Route, Sparkles, TrendingUp,
+  ArrowRight, BookOpenText, CheckCircle2, CreditCard, ClipboardCheck, Layers, MessageCircle, MessagesSquare, NotebookPen, PlayCircle, Route, Sparkles, TrendingUp,
   type LucideIcon,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -9,8 +9,7 @@ import { SceneBackdrop } from "@/components/brand/SceneBackdrop";
 import { Logo } from "@/components/brand/Logo";
 import { Reveal } from "@/components/brand/Reveal";
 import { Lantern, RouteVignette, type VignetteKind } from "@/components/brand/Illustrations";
-import { HeroFox } from "@/components/home/HeroFox";
-import { HomeMobileMenu } from "@/components/home/HomeMobileMenu";
+import { GlassHero } from "@/components/home/glass/GlassHero";
 import { PlatformShowcase, type PlatformView } from "@/components/home/PlatformShowcase";
 import { TryTask } from "@/components/home/TryTask";
 import { GoalPrograms } from "@/components/home/GoalPrograms";
@@ -181,107 +180,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <div className="lx-home relative min-h-dvh overflow-x-clip text-lx-text" id="top">
       <SceneBackdrop variant="home" />
 
-      {/* Navigation */}
-      <header className="relative z-40">
-        <div className="relative mx-auto flex max-w-[1320px] items-center gap-2 px-4 py-4 min-[360px]:gap-3 sm:gap-4 sm:px-8 lg:py-6">
-          {/* On the narrowest phones the logo is a little smaller, so the cabinet button still fits. The section links show from 1280 px; below that they are in the menu button */}
-          <Logo className="max-[359px]:gap-1.5 max-[359px]:[&>span>span:first-child]:text-title max-[359px]:[&>span>span:last-child]:whitespace-nowrap max-[359px]:[&>span>span:last-child]:tracking-[0.16em] max-[359px]:[&>svg]:h-8 max-[359px]:[&>svg]:w-8" />
-          <nav aria-label="Разделы сайта" className="mx-auto hidden items-center gap-6 xl:flex 2xl:gap-7">
-            {nav.map((n) => (
-              <Link key={n.href} href={n.href} className="whitespace-nowrap text-small text-lx-text/90 underline-offset-[6px] transition-colors hover:text-lx-text hover:underline hover:decoration-lx-sand">
-                {n.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="ms-auto flex items-center gap-2 xl:ms-0">
-            {/* The way into the cabinet, spelled out: a framed button with a person icon (the label shortens on narrow screens) */}
-            <Link href="/login" aria-label="Войти в личный кабинет" className={buttonVariants({ variant: "outline", className: "gap-1.5 px-2.5 font-medium min-[360px]:px-3 sm:px-4" })}>
-              <UserRound className="text-lx-sand" strokeWidth={1.7} aria-hidden="true" />
-              <span className="min-[360px]:hidden">Войти</span>
-              <span className="hidden min-[360px]:inline sm:hidden">Кабинет</span>
-              <span className="hidden sm:inline">Личный кабинет</span>
-            </Link>
-            <Link href="#contact" data-paw className={buttonVariants({ className: "hidden sm:inline-flex" })}>
-              Пробное занятие
-            </Link>
-            <HomeMobileMenu items={nav} />
-          </div>
-        </div>
-      </header>
-
       <main>
-      {/* Hero: the evening landscape, the glowing arch with א, and the fox keeping its books */}
-      <section className="relative z-10 mx-auto grid max-w-[1320px] gap-4 px-5 pb-8 pt-4 sm:gap-8 sm:px-8 sm:pb-14 sm:pt-6 lg:min-h-[calc(100svh-104px)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:pb-16">
-        <div className="lx-reveal relative max-w-[640px]">
-          {/* A soft local shade behind the text, so it stays readable over the painting */}
-          <div aria-hidden="true" className="pointer-events-none absolute -inset-x-20 -inset-y-16 -z-10 bg-[radial-gradient(closest-side,rgba(10,36,32,0.58),rgba(10,36,32,0.22)_60%,transparent)]" />
-          <p className="text-label font-semibold uppercase tracking-[0.34em] text-lx-cream/90">Студия иврита · онлайн</p>
-          <div className="relative mt-3 w-fit" aria-hidden="true">
-            <p className="font-display text-[58px] font-semibold italic leading-[0.95] text-transparent [font-size-adjust:none] bg-[linear-gradient(180deg,#fff4dc_8%,#f0d29c_55%,#d6a964)] bg-clip-text drop-shadow-[0_0_24px_rgba(229,195,138,0.35)] sm:text-[84px] lg:text-[96px]">
-              LexIvrit
-            </p>
-            <svg viewBox="0 0 520 150" className="pointer-events-none absolute -inset-x-6 -top-3 h-[125%] w-[calc(100%+3rem)]">
-              <ellipse cx="260" cy="80" rx="250" ry="50" fill="none" stroke="url(#hero-orbit)" strokeWidth="1.3" transform="rotate(-6 260 80)" />
-              <circle cx="470" cy="52" r="3" fill="#fff0cf" />
-              <defs>
-                <linearGradient id="hero-orbit" x1="0" x2="1">
-                  <stop offset="0" stopColor="#f0d29c" stopOpacity="0" />
-                  <stop offset="0.6" stopColor="#f0d29c" stopOpacity="0.45" />
-                  <stop offset="1" stopColor="#f0d29c" stopOpacity="0.15" />
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
-          <h1 className="mt-4 max-w-[19ch] font-display text-[34px] leading-[1.06] text-lx-cream sm:mt-5 sm:text-h1">
-            Иврит для жизни, учёбы и работы в&nbsp;Израиле
-          </h1>
-          <p className="mt-4 max-w-[50ch] text-body leading-relaxed text-lx-text/90 sm:mt-5 sm:text-lead">
-            Индивидуальные онлайн-занятия для взрослых и детей от 6 лет. Персональная программа, интерактивные уроки и собственная
-            образовательная платформа — от первых букв до уверенного общения.
-          </p>
-
-          <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
-            <Link href="#contact" data-paw className={buttonVariants({ size: "xl", className: "gap-2.5 px-6 sm:px-7" })}>
-              {/* On phones a shorter label, so the main button stays on one line */}
-              <span className="sm:hidden">Бесплатное пробное занятие</span>
-              <span className="hidden sm:inline">Записаться на бесплатное пробное занятие</span>
-              <ArrowRight className="rtl:-scale-x-100" />
-            </Link>
-            <Link href="#how" className={buttonVariants({ variant: "outline", size: "xl", className: "gap-2.5 px-6 font-medium" })}>
-              <PlayCircle className="text-lx-sand" strokeWidth={1.5} /> Посмотреть, как проходят уроки
-            </Link>
-          </div>
-          <p className="mt-4 text-small text-lx-muted">
-            Пробное занятие: 45 минут · знакомство · определение уровня · план обучения
-          </p>
-
-          <dl className="mt-8 hidden max-w-[560px] grid-cols-3 border-t border-lx-cream/20 pt-5 text-small sm:mt-10 sm:grid">
-            {[
-              ["Формат", "онлайн, по видеосвязи"],
-              ["Урок", "60 минут"],
-              ["Ученики", "взрослые и дети от 6 лет"],
-            ].map(([k, v], i) => (
-              <div key={k} className={i ? "border-s border-lx-cream/14 ps-4" : "pe-4"}>
-                <dt className="text-label uppercase tracking-[0.2em] text-lx-sand">{k}</dt>
-                <dd className="mt-1 leading-snug text-lx-text/90">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        {/* The fox on its books at the foot of the arch: the keeper of the books and the guide into Hebrew */}
-        <div className="relative flex justify-center sm:justify-end lg:h-full lg:min-h-[360px]">
-          <div className="relative w-[min(330px,86vw)] lg:absolute lg:bottom-0 lg:end-[1%] lg:w-[min(640px,100%)]">
-            <div className="absolute -bottom-5 left-[6%] right-[2%] h-20 rounded-[50%] bg-[radial-gradient(closest-side,rgba(10,30,24,0.8),transparent)]" aria-hidden="true" />
-            <HeroFox />
-          </div>
-        </div>
-
-        {/* On phones the three facts come under the fox, in one light line */}
-        <p className="text-center text-small text-lx-text/90 sm:hidden">
-          Онлайн, по видеосвязи · урок 60 минут · взрослые и дети от 6 лет
-        </p>
-      </section>
+      {/* The first screen: «Glass Jerusalem» — the island, the glass pane with the navigation, the front ledge and the fox */}
+      <GlassHero sections={nav} />
 
       {/* From here on the painting recedes into a warm, candle-lit reading space */}
       <div className="relative z-10 bg-[linear-gradient(180deg,rgba(12,44,40,0)_0,rgba(12,44,40,0.86)_150px,rgba(11,41,38,0.93)_100%)]">
@@ -387,7 +288,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               ))}
             </ul>
 
-            <div className="mt-8 sm:mt-10">
+            <div id="try" className="mt-8 scroll-mt-6 sm:mt-10">
               <TryTask />
             </div>
           </div>

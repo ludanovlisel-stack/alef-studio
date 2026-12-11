@@ -1,0 +1,487 @@
+/*
+ * «Glass Jerusalem» — the first screen of the public home page.
+ * One object: the Old City island on its stone base, a tall pane of smoky lilac glass rising from the back of
+ * the base, and the front ledge. Everything is placed in the coordinates of the approved picture (1024 × 1536):
+ * --u is one pixel of that picture, so every layer stays glued to the same spot at any width.
+ */
+
+.gj-hero {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: 10px 8px 72px;
+  color: #fbf4ff;
+  isolation: isolate;
+}
+
+/* The evening sky behind the island: smoky plum above, lilac light at the floor; it melts into the page below */
+.gj-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 42% at 50% 78%, rgba(226, 200, 226, 0.55), transparent 70%),
+    radial-gradient(48% 36% at 78% 30%, rgba(170, 136, 190, 0.35), transparent 70%),
+    linear-gradient(180deg, #3d2f48 0%, #4f3f5f 22%, #6c5a80 45%, #8f7aa3 66%, #b49cbd 84%, #c2a9c4 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 64px), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 64px), transparent 100%);
+}
+
+/* The object's size: as large as the screen's height allows (two thirds of it), never wider than 720 px */
+.gj-stage {
+  width: min(100%, max(560px, calc((100svh - 44px) * 0.6667)), 720px);
+}
+
+.gj-scene {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+}
+
+.gj-scene > * {
+  --u: calc(100cqw / 1024);
+}
+
+.gj-scene > .gj-cell {
+  grid-area: 1 / 1;
+}
+
+/* ── Layers ─────────────────────────────────────────────────────────────── */
+
+.gj-art {
+  align-self: end;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1024 / 1536;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.gj-back { z-index: 1; }
+.gj-front { z-index: 3; }
+
+/* The soft shade the base casts on the floor */
+.gj-shadow {
+  position: absolute;
+  z-index: 0;
+  left: 4%;
+  right: 1%;
+  bottom: calc(18 * var(--u));
+  height: calc(150 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(46, 26, 62, 0.5), rgba(46, 26, 62, 0.18) 60%, transparent);
+  filter: blur(calc(10 * var(--u)));
+  pointer-events: none;
+}
+
+/* The pane of glass: its own silhouette with a thin light edge. The city behind it is softly blurred;
+   its lower edge stands behind the front buildings, so it is never seen. */
+.gj-glass {
+  z-index: 2;
+  margin: calc(78 * var(--u)) calc(58 * var(--u)) calc(676 * var(--u)) calc(50 * var(--u));
+  border-radius: calc(44 * var(--u)) calc(44 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u));
+  border: 1px solid rgba(255, 244, 255, 0.5);
+  background:
+    linear-gradient(115deg, rgba(255, 246, 255, 0.2) 0%, rgba(255, 246, 255, 0.06) 22%, transparent 38%),
+    linear-gradient(180deg, rgba(70, 52, 92, 0.34) 0%, rgba(98, 78, 124, 0.18) 45%, rgba(120, 98, 146, 0.1) 100%);
+  -webkit-backdrop-filter: blur(1.2px) saturate(1.06);
+  backdrop-filter: blur(1.2px) saturate(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset -1px 0 0 rgba(255, 255, 255, 0.12),
+    0 40px 70px -30px rgba(30, 14, 46, 0.45);
+  pointer-events: none;
+}
+
+/* ── The live interface inside the glass ───────────────────────────────── */
+
+.gj-ui {
+  --gj-reserve: calc(812 * var(--u)); /* the list ends above the front roofs */
+  z-index: 4;
+  align-self: start;
+  margin: calc(78 * var(--u)) calc(58 * var(--u)) var(--gj-reserve) calc(50 * var(--u));
+  padding: max(10px, calc(20 * var(--u))) clamp(12px, 4cqw, 40px) 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gj-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+}
+
+.gj-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-end: auto;
+  border-radius: 12px;
+  color: #ecd3a2;
+  text-decoration: none;
+}
+
+.gj-logo svg {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  filter: drop-shadow(0 0 6px rgba(236, 211, 162, 0.45));
+}
+
+.gj-logo b {
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(22px, 3.6cqw, 30px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #f2ddb4;
+  white-space: nowrap;
+}
+
+.gj-nav {
+  display: none;
+}
+
+.gj-nav ul {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gj-nav a {
+  display: flex;
+  min-width: 44px;
+  min-height: 52px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: #f7eefb;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.gj-nav a svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.5;
+}
+
+.gj-nav a:hover {
+  border-color: rgba(255, 240, 255, 0.35);
+  background: rgba(255, 240, 255, 0.1);
+}
+
+/* Small screens: the cabinet as one round button next to the menu */
+.gj-iconbtn {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border: 1px solid rgba(255, 240, 255, 0.32);
+  border-radius: 999px;
+  background: rgba(54, 38, 72, 0.4);
+  color: #fbf4ff;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.gj-iconbtn:hover {
+  background: rgba(80, 58, 104, 0.55);
+}
+
+.gj-iconbtn svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.6;
+}
+
+@container (min-width: 556px) {
+  .gj-nav { display: block; }
+  .gj-cabinet-sm { display: none; }
+}
+
+/* The menu panel (all sections, the cabinet and the trial lesson) */
+.gj-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 20;
+  padding: 8px;
+  border: 1px solid rgba(255, 240, 255, 0.28);
+  border-radius: 20px;
+  background: rgba(48, 34, 62, 0.94);
+  box-shadow: 0 24px 50px rgba(20, 8, 32, 0.5);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.gj-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gj-menu a {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  border-radius: 14px;
+  color: #fbf4ff;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.gj-menu a:hover {
+  background: rgba(255, 240, 255, 0.08);
+}
+
+.gj-menu .gj-menu-trial {
+  justify-content: center;
+  margin-top: 6px;
+  background: #7b4565;
+  font-weight: 600;
+}
+
+.gj-menu .gj-menu-trial:hover {
+  background: #8a5074;
+}
+
+/* The title */
+.gj-title {
+  margin: clamp(16px, calc(44 * var(--u)), 40px) 0 0;
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(28px, 6.6cqw, 60px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.005em;
+  color: #fdf6ff;
+  text-shadow: 0 2px 24px rgba(30, 14, 46, 0.35);
+}
+
+.gj-title-place {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-top: 0.3em;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: clamp(18px, 2.8cqw, 26px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: #f1e6f6;
+}
+
+.gj-title-place svg {
+  width: 1em;
+  height: 1em;
+  stroke-width: 1.6;
+}
+
+/* One translucent list with the three actions */
+.gj-list {
+  width: min(100%, max(calc(372 * var(--u)), 300px));
+  margin: clamp(16px, calc(30 * var(--u)), 30px) 0 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid rgba(255, 240, 255, 0.3);
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(96, 74, 120, 0.5), rgba(58, 42, 76, 0.56));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 18px 40px -18px rgba(24, 10, 38, 0.55);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+}
+
+.gj-list li + li {
+  border-top: 1px solid rgba(255, 240, 255, 0.14);
+}
+
+.gj-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 5px 8px 5px 5px;
+  border-radius: 14px;
+  color: #fbf4ff;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.gj-row:hover {
+  background: rgba(255, 240, 255, 0.1);
+}
+
+.gj-row img {
+  width: 62px;
+  height: 45px;
+  border-radius: 11px;
+  object-fit: cover;
+  box-shadow: 0 2px 8px rgba(20, 8, 30, 0.35);
+}
+
+.gj-row svg {
+  width: 18px;
+  height: 18px;
+  opacity: 0.85;
+  transition: transform 160ms ease;
+}
+
+.gj-row:hover svg {
+  transform: translateX(2px);
+}
+
+/* ── The front ledge on the edge of the base ───────────────────────────── */
+
+.gj-ledge {
+  position: absolute;
+  z-index: 5;
+  left: calc(586 * var(--u));
+  bottom: calc(247 * var(--u));
+  width: calc(830 * var(--u));
+  min-height: max(calc(116 * var(--u)), 58px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(14 * var(--u));
+  padding: 6px calc(16 * var(--u));
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: max(calc(22 * var(--u)), 14px);
+  background: linear-gradient(180deg, rgba(246, 236, 244, 0.74), rgba(226, 210, 226, 0.7));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 10px 24px -10px rgba(52, 28, 66, 0.45);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+  transform: translate(-50%, 50%) rotate(-4.7deg);
+}
+
+.gj-ledge-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: #2d2235;
+  font-size: clamp(13px, 2cqw, 15.5px);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.gj-ledge-link:hover {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.gj-ledge-link svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.6;
+  color: #6b4a6e;
+}
+
+.gj-trial {
+  display: inline-flex;
+  min-height: max(calc(96 * var(--u)), 48px);
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px max(calc(26 * var(--u)), 18px);
+  border: 1px solid rgba(255, 214, 236, 0.4);
+  border-radius: max(calc(18 * var(--u)), 12px);
+  background: linear-gradient(180deg, #86506f, #6e3c5b);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 240, 0.35), 0 10px 22px -8px rgba(70, 28, 58, 0.6);
+  color: #fff6fb;
+  font-size: clamp(15px, 2.4cqw, 19px);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.gj-trial:hover {
+  background: linear-gradient(180deg, #935a7b, #7a4465);
+}
+
+.gj-trial:active {
+  transform: translateY(1px);
+}
+
+.gj-trial svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* Phones: the ledge keeps its place on the edge of the base, now as wide as the scene, with the trial button only */
+@container (max-width: 479px) {
+  .gj-ui { --gj-reserve: calc(985 * var(--u)); }
+  .gj-list { width: 100%; }
+  .gj-ledge {
+    left: 50%;
+    width: calc(100% - 20px);
+    padding: 6px;
+    justify-content: center;
+    transform: translate(-50%, 50%) rotate(-3deg);
+  }
+  .gj-ledge-link { display: none; }
+  .gj-trial { width: 100%; }
+}
+
+/* ── Little Ember on the top book by the green door ────────────────────── */
+
+.gj-fox {
+  position: absolute;
+  z-index: 6;
+  /* the centre of the top book is at (880, 1132) in the picture; the box is her frame, she sits at its foot */
+  left: calc(880 * var(--u));
+  bottom: calc((1536 - 1132) * var(--u));
+  width: calc(260 * var(--u));
+  transform: translate(-50%, var(--gj-fox-drop, 18%));
+}
+
+/* ── Focus: always visible, on light and dark surfaces ─────────────────── */
+
+.gj-hero a:focus-visible,
+.gj-hero button:focus-visible,
+.gj-hero canvas:focus-visible {
+  outline: 2px solid #fff3d6;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(58, 30, 70, 0.55);
+}
+
+.gj-ledge a:focus-visible {
+  outline-color: #4a2742;
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gj-hero * { transition: none !important; }
+}

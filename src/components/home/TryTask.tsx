@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { ArrowRight, Check, RotateCcw, X } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -24,6 +24,26 @@ export function TryTask() {
   const [built, setBuilt] = useState<number[]>([])
   // The words of the phrase in a fixed mixed order (not random: the same for every visitor and on the server)
   const pool = useMemo(() => [2, 0, 1], [])
+  const task = useRef<HTMLElement>(null)
+  const focusTask = useRef(false)
+
+  // «Попробовать урок» on the first screen links to #try: the task opens at once, and keyboard focus moves into it
+  useEffect(() => {
+    const launch = () => { focusTask.current = true; setOpen(true) }
+    if (window.location.hash === "#try") launch()
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element | null)?.closest?.('a[href="#try"]')) launch()
+    }
+    document.addEventListener("click", onClick)
+    return () => document.removeEventListener("click", onClick)
+  }, [])
+  useEffect(() => {
+    if (!open || !focusTask.current) return
+    focusTask.current = false
+    // after the browser has finished jumping to #try (that jump would otherwise keep the focus on the link)
+    const t = window.setTimeout(() => task.current?.focus({ preventScroll: true }), 80)
+    return () => window.clearTimeout(t)
+  }, [open])
 
   const sentenceDone = built.length === SENTENCE.words.length
   const sentenceRight = sentenceDone && built.every((w, i) => w === i)
@@ -53,7 +73,7 @@ export function TryTask() {
   }
 
   return (
-    <section aria-label="Пример интерактивного задания" className="rounded-card border border-lx-sand/28 bg-[rgba(12,42,38,0.92)] p-5 sm:p-8">
+    <section ref={task} tabIndex={-1} aria-label="Пример интерактивного задания" className="outline-none rounded-card border border-lx-sand/28 bg-[rgba(12,42,38,0.92)] p-5 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ol className="flex items-center gap-2 text-small" aria-label="Шаги задания">
           {STEPS.map((s, i) => (
