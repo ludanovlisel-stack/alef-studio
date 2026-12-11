@@ -31,7 +31,7 @@ const IDLE_MS = 3 * 60_000
  */
 export function LittleEmber({
   width, aspect, fallback, label = "Лисичка Little Ember", className, phone = false, onStage, force, modelUrl, variant,
-  profile, intensity, reactions,
+  profile, intensity, reactions, books, angle, restYaw, glowLevel = 100,
 }: {
   width: number
   /** width / height of the box */
@@ -54,6 +54,14 @@ export function LittleEmber({
   intensity?: EmberIntensity
   /** The teacher's choice of her answers to site events (the profile's own by default) */
   reactions?: Record<EmberEvent, EmberReaction[]> | null
+  /** Inside the platform: the stack of books under her (default: with books) */
+  books?: boolean
+  /** Inside the platform: the camera angle, one of the approved compositions */
+  angle?: EmberVariant
+  /** Inside the platform: where she looks when nobody points near her (degrees, + = right of the screen) */
+  restYaw?: number
+  /** Her warm light around her, % */
+  glowLevel?: number
 }) {
   // Inside the platform: the profile and the teacher's choices (the home page keeps its approved path below)
   const inPlatform = !!profile && profile !== "homepage"
@@ -115,7 +123,7 @@ export function LittleEmber({
         if (cancelled || !canvas.current) return
         let settings
         if (inPlatform) {
-          settings = profileSettings(profile!, { intensity })
+          settings = profileSettings(profile!, { intensity, books, angle, restYaw })
           // Her greeting is one of the reactions the teacher chooses (played below, once she is ready)
           settings.behaviour.greet = false
         } else {
@@ -165,7 +173,7 @@ export function LittleEmber({
     }
     // react is stable (reads the current choices from a ref)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [force, phone, fail, onStage, modelUrl, optOut, variant, profile, intensity])
+  }, [force, phone, fail, onStage, modelUrl, optOut, variant, profile, intensity, books, angle, restYaw])
 
   // Size changes
   useEffect(() => {
@@ -242,8 +250,8 @@ export function LittleEmber({
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute inset-x-[6%] top-[8%] bottom-0 rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,206,132,0.42),rgba(229,180,110,0.12)_55%,transparent)] transition-opacity duration-700 motion-reduce:transition-none",
-            live && glow ? "opacity-100" : live ? "opacity-35" : "opacity-0",
           )}
+          style={{ opacity: !live ? 0 : (glowLevel / 100) * (glow ? 1 : 0.35) }}
         />
       )}
       {/* The 2D fox: until the 3D one is ready, and as the fallback */}

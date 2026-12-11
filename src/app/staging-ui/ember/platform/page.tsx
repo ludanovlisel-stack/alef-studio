@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { emberStandOpen } from "../stand"
+import { EmberStandOverride } from "@/components/ember/EmberSlot"
 import { StudentHome, type StudentHomeData } from "@/components/dashboard/StudentHome"
 import StudentLessonView from "@/components/student/StudentLessonView"
 import type { ExerciseData } from "@/types/exercise"
@@ -41,9 +42,12 @@ const lesson = {
 }
 
 /** Only on the test copy and the dev server: Little Ember inside the student's cabinet and a lesson, on made-up data */
-export default async function StagingEmberPlatform({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+export default async function StagingEmberPlatform({ searchParams }: { searchParams: Promise<{ view?: string; books?: string }> }) {
   if (!emberStandOpen()) notFound()
-  const view = (await searchParams).view === "lesson" ? "lesson" : "home"
+  const q = await searchParams
+  const view = q.view === "lesson" ? "lesson" : "home"
+  // ?books=0 / ?books=1: compare her with and without the stack of books on the real page
+  const books = q.books === "0" ? false : q.books === "1" ? true : undefined
   return (
     <div>
       <nav className="flex gap-2 px-4 pt-4 text-small">
@@ -52,8 +56,13 @@ export default async function StagingEmberPlatform({ searchParams }: { searchPar
         <Link href="?view=lesson" className={view === "lesson" ? "text-lx-glow" : "text-lx-muted"}>Урок</Link>
         <span className="text-lx-muted">·</span>
         <Link href="/staging-ui/ember/control" className="text-lx-muted">Управление</Link>
+        <span className="text-lx-muted">·</span>
+        <Link href={`?view=${view}&books=1`} className={books === true ? "text-lx-glow" : "text-lx-muted"}>С книгами</Link>
+        <Link href={`?view=${view}&books=0`} className={books === false ? "text-lx-glow" : "text-lx-muted"}>Без книг</Link>
       </nav>
-      {view === "home" ? <StudentHome data={home} /> : <StudentLessonView lesson={lesson} isPreview />}
+      <EmberStandOverride value={books === undefined ? null : { books }}>
+        {view === "home" ? <StudentHome data={home} /> : <StudentLessonView lesson={lesson} isPreview />}
+      </EmberStandOverride>
     </div>
   )
 }

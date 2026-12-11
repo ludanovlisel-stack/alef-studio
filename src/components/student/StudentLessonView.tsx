@@ -15,6 +15,8 @@ import { toast } from "sonner"
 import { nikud } from "@/components/ui/nikud-text"
 import { FoxCompanion, foxReact } from "@/components/brand/FoxCompanion"
 import { EmberSlot } from "@/components/ember/EmberSlot"
+import { CheerFox, CheerPhrase } from "@/components/ember/LessonCheer"
+import type { EmberAudience } from "@/lib/ember-settings"
 import { FlashcardStudyClient } from "./FlashcardStudyClient"
 
 interface FlashcardData {
@@ -56,13 +58,15 @@ interface Props {
   initialBlock?: "exercises" | "flashcards"
   /** «Показать ученику»: the teacher's shared screen. Nothing is saved, the text size is hers */
   show?: { zoom: number; controls: React.ReactNode }
+  /** A child or an adult student: Little Ember's behaviour is set apart for them */
+  audience?: EmberAudience
 }
 
 type Block = "lesson" | "exercises" | "flashcards"
 
 const BLOCK_LABEL: Record<Block, string> = { lesson: "Материал", exercises: "Упражнения", flashcards: "Карточки" }
 
-export default function StudentLessonView({ lesson, isPreview = false, lessonAttemptId, notes = [], initialBlock, show }: Props) {
+export default function StudentLessonView({ lesson, isPreview = false, lessonAttemptId, notes = [], initialBlock, show, audience = "adult" }: Props) {
   const [tab, setTab] = useState<Block>(() =>
     (initialBlock === "exercises" && lesson.exercises.length > 0) || (initialBlock === "flashcards" && lesson.flashcards.length > 0)
       ? initialBlock : "lesson")
@@ -178,14 +182,21 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
   const canvasBody = (
     <div style={show ? { zoom: show.zoom } : undefined}>
       {finished ? (
-        <div className="flex flex-col items-center py-14 text-center">
-          <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-lx-cream/40 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.35),rgba(16,73,75,0.6))] shadow-[0_0_30px_rgba(223,189,145,0.35)]">
-            <CheckCircle2 className="h-8 w-8 text-lx-sand" strokeWidth={1.5} />
-          </span>
+        <div className={cn("flex flex-col items-center text-center", show ? "py-14" : "py-8")}>
+          {/* The student's own screen: Little Ember celebrates with them. The teacher's shared screen keeps the mark only
+              (no 3D while the video call runs) */}
+          {show ? (
+            <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-lx-cream/40 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.35),rgba(16,73,75,0.6))] shadow-[0_0_30px_rgba(223,189,145,0.35)]">
+              <CheckCircle2 className="h-8 w-8 text-lx-sand" strokeWidth={1.5} />
+            </span>
+          ) : (
+            <CheerFox audience={audience} />
+          )}
           <h2 className="text-h2 text-lx-text">Урок завершён</h2>
           {scores.total > 0 && (
             <p className="mt-1 text-small text-lx-muted">Упражнения: {scores.correct} из {scores.total} правильно</p>
           )}
+          <CheerPhrase correct={scores.correct} total={scores.total} />
           {show ? (
             <button type="button" onClick={restart} className="ds-press lx-btn-sand mt-6 inline-flex h-11 items-center rounded-full px-6 text-small font-semibold">
               Пройти урок ещё раз
@@ -533,7 +544,8 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
               </h2>
               {planList}
             </section>
-            <EmberSlot section="lesson" className="mt-auto justify-center" label="Лисичка рядом с уроком" fallback={<FoxCompanion width={220} label="Лисичка рядом с уроком" />} />
+            {/* Beside the plan; at the end of the lesson she moves into the result itself */}
+            {!finished && <EmberSlot section="lesson" audience={audience} className="mt-auto justify-center" label="Лисичка рядом с уроком" fallback={<FoxCompanion width={220} label="Лисичка рядом с уроком" />} />}
           </aside>
 
           {/* Canvas */}

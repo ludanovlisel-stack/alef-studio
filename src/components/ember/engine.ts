@@ -210,10 +210,10 @@ export class EmberStage {
   /** Loads (or reuses) the model, builds the scene and starts asleep */
   async init() {
     // Both models at once; the page keeps the 2D fox until the whole scene is ready
-    const [{ gltf, bytes, ms }, booksFile] = await Promise.all([loadEmberModel(this.opts.modelUrl), loadGlb(this.B.url)])
+    const [{ gltf, bytes, ms }, booksFile] = await Promise.all([loadEmberModel(this.opts.modelUrl), this.B.show ? loadGlb(this.B.url) : null])
     if (this.disposed) return
-    this.stats.bytes = bytes + booksFile.bytes
-    this.stats.loadMs = Math.max(ms, booksFile.ms)
+    this.stats.bytes = bytes + (booksFile?.bytes ?? 0)
+    this.stats.loadMs = Math.max(ms, booksFile?.ms ?? 0)
     const model = cloneSkinned(gltf.scene)
     model.traverse((o) => {
       const m = o as THREE.SkinnedMesh
@@ -336,6 +336,25 @@ export class EmberStage {
     const foot = lowB.getSize(new THREE.Vector3())
     const footC = lowB.getCenter(new THREE.Vector3()).applyMatrix4(new THREE.Matrix4().makeRotationY(booksYaw))
 
+    if (!booksFile) {
+      // No books: she sits on the page itself. A soft pool of shade and her own soft shadow on an invisible floor
+      // make the surface; the camera holds the shade around her paws too
+      this.booksTopY = floor
+      const w = foot.x * 2.1, d = foot.z * 2.3
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: radialTexture("rgba(6,16,14,0.85)", "rgba(6,16,14,0)", [0.45, "rgba(6,16,14,0.45)"]), transparent: true, depthWrite: false }))
+      pool.rotation.x = -Math.PI / 2
+      pool.position.set(footC.x, floor - 0.001, footC.z)
+      this.pivot.add(pool)
+      this.extra.push(pool)
+      const catcher = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.6, d * 1.6), new THREE.ShadowMaterial({ opacity: 0.32, depthWrite: false }))
+      catcher.rotation.x = -Math.PI / 2
+      catcher.position.set(footC.x, floor, footC.z)
+      catcher.receiveShadow = true
+      this.pivot.add(catcher)
+      this.extra.push(catcher)
+      for (const sx of [-0.5, 0.5]) for (const sz of [-0.5, 0.5]) this.stackPts.push(new THREE.Vector3(footC.x + sx * w * 0.8, floor, footC.z + sz * d * 0.85))
+      box.union(new THREE.Box3().setFromPoints(this.stackPts))
+    } else {
     // The provided stack of books (a separate object: never merged with her, never tied to her bones)
     const books = booksFile.gltf.scene.clone()
     books.name = "Book stack"
@@ -378,6 +397,16 @@ export class EmberStage {
     this.pivot.add(under)
     this.extra.push(under)
     box.union(stackBox)
+    // What the camera has to hold: the stack's corners (and her poses, below)
+    books.updateMatrixWorld(true)
+    books.traverse((o) => {
+      const m = o as THREE.Mesh
+      if (!m.isMesh) return
+      m.geometry.computeBoundingBox()
+      const sb = m.geometry.boundingBox!
+      for (const x of [sb.min.x, sb.max.x]) for (const y of [sb.min.y, sb.max.y]) for (const z of [sb.min.z, sb.max.z]) this.stackPts.push(new THREE.Vector3(x, y, z).applyMatrix4(m.matrixWorld))
+    })
+    }
     // Her soft contact shade on the cover (follows her body; wider while she lies)
     const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: radialTexture("rgba(20,10,4,0.75)", "rgba(20,10,4,0)", [0.5, "rgba(20,10,4,0.4)"]), transparent: true, depthWrite: false, opacity: this.S.contactShade, polygonOffset: true, polygonOffsetFactor: -2 }))
     blob.rotation.x = -Math.PI / 2
@@ -398,15 +427,6 @@ export class EmberStage {
       this.extra.push(m)
       this.pawShades.push({ bone, mesh: m })
     }
-    // What the camera has to hold: her poses and the stack's corners
-    books.updateMatrixWorld(true)
-    books.traverse((o) => {
-      const m = o as THREE.Mesh
-      if (!m.isMesh) return
-      m.geometry.computeBoundingBox()
-      const sb = m.geometry.boundingBox!
-      for (const x of [sb.min.x, sb.max.x]) for (const y of [sb.min.y, sb.max.y]) for (const z of [sb.min.z, sb.max.z]) this.stackPts.push(new THREE.Vector3(x, y, z).applyMatrix4(m.matrixWorld))
-    })
     this.framePts = framePts
     this.frame()
     this.pawSize = this.framedBox!.getSize(new THREE.Vector3()).y * 0.11

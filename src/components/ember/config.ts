@@ -57,6 +57,8 @@ export const EMBER_TURN = {
 }
 
 export const EMBER_BOOKS = {
+  /** Without the books she sits on the page itself, with a soft contact shade (inside lessons; the file is not loaded) */
+  show: true,
   url: "/ember/book-stack.v2.glb",
   /** The top cover is this much larger than where she rests (paws, body, tail); the stack is scaled evenly to it */
   room: 1.1,

@@ -104,6 +104,8 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
 
   return (
     <StudentLessonView
+      // Little Ember behaves as the teacher set it for children or for adults
+      audience={studentProfile?.isKid ? "child" : "adult"}
       initialBlock={block === "exercises" || block === "flashcards" ? block : undefined}
       lesson={{
         id: lesson.id,

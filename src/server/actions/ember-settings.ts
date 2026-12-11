@@ -25,7 +25,7 @@ export async function saveEmberSettings(input: unknown) {
     create: { key: EMBER_SETTINGS_KEY, value, updatedBy: user.id },
     update: { value, updatedBy: user.id },
   })
-  revalidatePath("/teacher/ember")
+  revalidatePath("/teacher/settings/ember")
   return { success: true as const }
 }
 
@@ -40,6 +40,6 @@ export async function resetEmberSettings() {
     create: { key: EMBER_SETTINGS_KEY, value, updatedBy: user.id },
     update: { value, updatedBy: user.id },
   })
-  revalidatePath("/teacher/ember")
+  revalidatePath("/teacher/settings/ember")
   return { success: true as const }
 }

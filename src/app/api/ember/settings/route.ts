@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server"
 import { getEmberSections } from "@/server/services/ember-settings"
 
-// How Little Ember looks and behaves in each section: public (no personal data), cached briefly at the edge
+// How Little Ember looks and behaves in each section: public (no personal data), never cached, so a teacher's change
+// reaches every student on their next page
 export async function GET() {
   const sections = await getEmberSections()
-  return NextResponse.json({ sections }, { headers: { "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=300" } })
+  return NextResponse.json({ sections }, { headers: { "Cache-Control": "no-store" } })
 }

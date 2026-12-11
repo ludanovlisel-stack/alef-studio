@@ -88,7 +88,7 @@ export const EMBER_PROFILES: Record<EmberProfileId, EmberProfile> = {
   welcome: {
     label: "Экран входа",
     purpose: "Встречает у входа в кабинет, ненавязчиво в углу",
-    variant: "a", light: "cinema", width: { wide: 300, phone: 0 }, aspect: 1.05,
+    variant: "a", light: "cinema", width: { wide: 440, phone: 0 }, aspect: 1.05,
     intensity: "calm", greet: true, lookRange: 2.5, maxFps: 30,
     reactions: { ...NONE, greet: ["tilt"], pet: ["tilt"] },
     dpr: { desktop: 1.25, phone: 1 }, lantern: false,
@@ -112,7 +112,7 @@ export const EMBER_PROFILES: Record<EmberProfileId, EmberProfile> = {
   lesson: {
     label: "Урок",
     purpose: "Рядом с планом урока, не над материалом: почти неподвижна, отвечает на ответы и на конец урока",
-    variant: "a", light: "cinema", width: { wide: 200, phone: 0 }, aspect: 1.0,
+    variant: "a", light: "cinema", width: { wide: 190, phone: 0 }, aspect: 0.95,
     intensity: "calm", greet: true, lookRange: 1.2, maxFps: 30,
     reactions: { greet: ["tilt"], success: ["ears", "glow"], hint: ["ears"], complete: ["tilt", "glow"], achievement: ["tilt", "glow"], pet: ["tilt"], idle: [] },
     dpr: { desktop: 1.25, phone: 1 }, lantern: false,
@@ -120,7 +120,7 @@ export const EMBER_PROFILES: Record<EmberProfileId, EmberProfile> = {
   celebration: {
     label: "Праздник: урок завершён",
     purpose: "Радуется вместе с учеником на экране итога",
-    variant: "a", light: "cinema", width: { wide: 260, phone: 200 }, aspect: 1.0,
+    variant: "a", light: "cinema", width: { wide: 280, phone: 190 }, aspect: 0.95,
     intensity: "lively", greet: true, lookRange: 2, maxFps: 30,
     reactions: { greet: ["tilt", "glow"], success: ["tilt", "glow"], hint: ["ears"], complete: ["tilt", "ears", "glow"], achievement: ["tilt", "ears", "glow"], pet: ["tilt", "ears"], idle: [] },
     dpr: { desktop: 1.25, phone: 1 }, lantern: false,
@@ -144,12 +144,22 @@ export const EMBER_PROFILES: Record<EmberProfileId, EmberProfile> = {
 }
 
 /** A stage's own settings for a profile (the home page keeps exactly the approved ones) */
-export function profileSettings(id: EmberProfileId, o: { intensity?: EmberIntensity } = {}): EmberSettings {
+export function profileSettings(id: EmberProfileId, o: {
+  intensity?: EmberIntensity
+  /** The stack of books under her (default: with books) */
+  books?: boolean
+  /** Camera angle: one of the approved compositions */
+  angle?: EmberVariant
+  /** Where she looks when nobody points near her: degrees, + = toward the right of the screen */
+  restYaw?: number
+} = {}): EmberSettings {
   const p = EMBER_PROFILES[id]
   if (id === "homepage") return emberSettings({ variant: p.variant, light: p.light, behaviour: EMBER_HOME_BEHAVIOUR })
   const I = EMBER_INTENSITY[o.intensity ?? p.intensity]
   const behaviour: Partial<EmberBehaviour> = { greet: p.greet, idleCurious: I.idleCurious, lookScale: I.lookScale, lookRange: p.lookRange, maxFps: p.maxFps }
-  const s = emberSettings({ variant: p.variant, light: p.light, behaviour })
+  const s = emberSettings({ variant: o.angle ?? p.variant, light: p.light, behaviour })
+  s.books.show = o.books ?? true
+  if (o.restYaw !== undefined) s.look.restYaw = o.restYaw
   s.stage.dprDesktop = p.dpr.desktop
   s.stage.dprPhone = p.dpr.phone
   return s
