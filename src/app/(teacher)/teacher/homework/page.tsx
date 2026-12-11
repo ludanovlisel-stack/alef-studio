@@ -24,7 +24,7 @@ const STATUS_LABELS: Record<string, string> = {
 export default async function TeacherHomeworkPage({
   searchParams,
 }: {
-  searchParams: Promise<{ student?: string; tab?: string }>
+  searchParams: Promise<{ student?: string; studentId?: string; tab?: string }>
 }) {
   const session = await auth()
   if (session?.user?.role !== "TEACHER") redirect("/login")
@@ -40,7 +40,8 @@ export default async function TeacherHomeworkPage({
 
   const sp = await searchParams
   const tab = (sp.tab ?? "assigned") as Tab
-  const selectedId = sp.student ?? students[0]?.id
+  // «Все задания» on a student's page links with studentId: open that student, not the first in the list
+  const selectedId = sp.student ?? sp.studentId ?? students[0]?.id
   const student = students.find((s) => s.id === selectedId) ?? students[0]
 
   const statusFilter = tab === "assigned"

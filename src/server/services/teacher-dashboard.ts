@@ -1,6 +1,7 @@
 import { db } from "@/server/db"
 import { getLevelLabel } from "@/lib/utils"
 import type { TeacherHomeData, TeacherGroup } from "@/components/dashboard/TeacherHome"
+import { israelIso } from "@/lib/israel-time"
 
 /**
  * Everything the teacher's home screen shows, read for one teacher profile.
@@ -16,10 +17,12 @@ export async function loadTeacherHome(teacherId: string, group: TeacherGroup): P
     ...(ageFilter !== null ? { isMinor: ageFilter } : {}),
   }
 
-  // The week starts on Sunday, as in Israel
-  const weekStart = new Date(now)
-  weekStart.setDate(weekStart.getDate() - weekStart.getDay())
-  weekStart.setHours(0, 0, 0, 0)
+  // The week starts on Sunday, as in Israel — counted on the Israeli calendar, not on the server's (UTC) one
+  const ilDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" })
+  const shift = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
+  const today = ilDay(now)
+  const weekStartDay = shift(today, -new Date(`${today}T12:00:00Z`).getUTCDay())
+  const weekStart = new Date(israelIso(`${weekStartDay}T00:00`))
 
   const [studentsCount, upcomingEvents, recentAssignments, currentAssignment, completedThisWeek, toReview, newInquiries] =
     await Promise.all([
@@ -31,7 +34,8 @@ export async function loadTeacherHome(teacherId: string, group: TeacherGroup): P
         take: 6,
       }),
       db.lessonAssignment.findMany({
-        where: { student: studentWhere },
+        // Lessons the teacher took out of a programme (SKIPPED) are not «recent lessons» any more
+        where: { student: studentWhere, status: { not: "SKIPPED" } },
         include: {
           student: { select: { firstName: true, lastName: true } },
           lesson: { select: { titleRu: true } },
@@ -54,11 +58,9 @@ export async function loadTeacherHome(teacherId: string, group: TeacherGroup): P
     ])
 
   const weekDays = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"].map((label, i) => {
-    const d = new Date(weekStart)
-    d.setDate(weekStart.getDate() + i)
-    const isToday = d.toDateString() === now.toDateString()
-    const hasLesson = upcomingEvents.some((e) => e.startAt.toDateString() === d.toDateString())
-    return { label, date: d.getDate(), today: isToday, past: d < now && !isToday, hasLesson }
+    const day = shift(weekStartDay, i)
+    const hasLesson = upcomingEvents.some((e) => ilDay(e.startAt) === day)
+    return { label, date: Number(day.slice(8)), today: day === today, past: day < today, hasLesson }
   })
 
   return {

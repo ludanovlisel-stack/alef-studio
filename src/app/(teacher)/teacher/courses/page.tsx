@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { getLevelLabel } from "@/lib/utils"
 import { ChevronDown, Settings2, FileText, BookOpen } from "lucide-react"
 import { StudentSelector } from "@/components/teacher/StudentSelector"
+import { loadStudentProgram } from "@/server/services/student-program"
 
 export const metadata = { title: "План ученика" }
 
@@ -60,14 +61,8 @@ export default async function StudentPlanPage({
   })
 
   // Get current/next assignment for this student
-  const nextAssignment = await db.lessonAssignment.findFirst({
-    where: {
-      studentId: student.id,
-      status: { in: ["PENDING", "IN_PROGRESS"] },
-    },
-    select: { id: true, lessonId: true },
-    orderBy: { assignedAt: "asc" },
-  })
+  // The next lesson in the student's programme order (the same programme as their cabinet)
+  const nextAssignment = (await loadStudentProgram(student.id)).items.find((i) => i.status !== "COMPLETED") ?? null
 
   // Get diagnostic info
   const diagnostic = await db.diagnosticSession.findFirst({

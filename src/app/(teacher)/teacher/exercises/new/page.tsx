@@ -15,7 +15,8 @@ import Link from "next/link"
 import ExerciseContentEditor from "@/components/exercise/ExerciseContentEditor"
 import { isPracticeTaskSection, PRACTICE_META } from "@/lib/practice"
 
-const EXERCISE_TYPES = Object.entries(EXERCISE_TYPE_LABELS) as [ExerciseType, string][]
+// «Произношение» (SPEAK) has no editor and no place in the database yet: it is not offered
+const EXERCISE_TYPES = (Object.entries(EXERCISE_TYPE_LABELS) as [ExerciseType, string][]).filter(([t]) => t !== "SPEAK")
 
 export default function NewExercisePage() {
   const router = useRouter()
@@ -54,7 +55,6 @@ export default function NewExercisePage() {
       durationSeconds: form.durationSeconds,
       content,
       correctAnswer,
-      sortOrder: 0,
       practiceSection,
     })
 

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { getLevelLabel } from "@/lib/utils"
 import { ChevronDown, BookOpen, Star, PlusCircle } from "lucide-react"
 import { StudentSelector } from "@/components/teacher/StudentSelector"
+import { loadStudentProgram } from "@/server/services/student-program"
 
 export const metadata = { title: "Прогресс" }
 
@@ -60,7 +61,7 @@ export default async function ProgressPage({
     )
   }
 
-  const [completedLessons, flashcardKnown, sessionHistory] = await Promise.all([
+  const [completedLessons, flashcardKnown, sessionHistory, program] = await Promise.all([
     db.lessonAssignment.findMany({
       where: { studentId: selectedStudent.id, status: "COMPLETED" },
       include: { lesson: { select: { titleRu: true } } },
@@ -78,6 +79,8 @@ export default async function ProgressPage({
       orderBy: { startAt: "desc" },
       take: 10,
     }),
+    // The figure itself is the student's programme, counted as everywhere else (the list above shows the last 20)
+    loadStudentProgram(selectedStudent.id),
   ])
 
   // Group sessions by date
@@ -92,7 +95,7 @@ export default async function ProgressPage({
     sessionsByDate[dateKey].push(event)
   }
 
-  const stars = completedLessons.length * 5 // rough estimate
+  const stars = program.completed * 5 // rough estimate
 
   return (
     <div className="p-5 max-w-2xl mx-auto space-y-5 pb-10">
@@ -105,7 +108,7 @@ export default async function ProgressPage({
       {/* Stats row */}
       <div className="grid grid-cols-3 gap-3">
         <div className="bg-white border rounded-card p-4 text-center shadow-sm">
-          <p className="text-title font-bold text-foreground">{completedLessons.length}</p>
+          <p className="text-title font-bold text-foreground">{program.completed}</p>
           <p className="text-label text-muted-foreground mt-0.5">Пройдено уроков</p>
         </div>
         <div className="bg-white border rounded-card p-4 text-center shadow-sm">

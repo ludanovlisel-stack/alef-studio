@@ -135,8 +135,8 @@ export function LessonAssignPanel({ studentId, allLessons, assignments: initialA
                 {getLevelLabel(a.lesson.level, "ru")}
               </Badge>
               {a.lesson.status !== "PUBLISHED" && (
-                <Badge variant="outline" className="text-label text-orange-600 border-orange-200 shrink-0">
-                  черновик
+                <Badge variant="outline" className="text-label text-orange-600 border-orange-200 shrink-0" title="Ученик этот урок не видит">
+                  {a.lesson.status === "ARCHIVED" ? "в архиве" : "черновик"}
                 </Badge>
               )}
               <button
@@ -168,7 +168,7 @@ export function LessonAssignPanel({ studentId, allLessons, assignments: initialA
                   <div className="flex items-center gap-1.5 mt-0.5">
                     <Badge variant="secondary" className="text-label">{getLevelLabel(lesson.level, "ru")}</Badge>
                     {lesson.status !== "PUBLISHED" && (
-                      <span className="text-label text-orange-500">черновик — ученик не увидит</span>
+                      <span className="text-label text-orange-500">{lesson.status === "ARCHIVED" ? "в архиве" : "черновик"} — ученик не увидит</span>
                     )}
                   </div>
                 </div>

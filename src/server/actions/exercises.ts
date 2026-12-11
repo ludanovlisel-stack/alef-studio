@@ -29,7 +29,7 @@ const createExerciseSchema = z.object({
   hints: z.array(z.string()).optional(),
   explanation: z.string().optional(),
   durationSeconds: z.number().int().optional(),
-  sortOrder: z.number().int().default(0),
+  sortOrder: z.number().int().optional(),
   practiceSection: z.enum(["words", "reading", "speaking", "grammar", "test"]).optional(),
 })
 
@@ -49,6 +49,10 @@ export async function createExercise(input: CreateExerciseInput) {
   const data = parsed.data
   const denied = await canEditExercise(session.user.id, data.lessonId)
   if (denied) return { success: false, error: denied }
+  // A new exercise goes to the end of the lesson (without a number it got 0 and jumped before all the others)
+  const last = data.sortOrder === undefined && data.lessonId
+    ? await db.exercise.findFirst({ where: { lessonId: data.lessonId }, orderBy: { sortOrder: "desc" }, select: { sortOrder: true } })
+    : null
   const exercise = await db.exercise.create({
     data: {
       lessonId: data.lessonId,
@@ -61,7 +65,7 @@ export async function createExercise(input: CreateExerciseInput) {
       hints: data.hints ?? [],
       explanation: data.explanation,
       durationSeconds: data.durationSeconds,
-      sortOrder: data.sortOrder,
+      sortOrder: data.sortOrder ?? (last ? last.sortOrder + 1 : undefined),
       practiceSection: data.practiceSection,
     },
   })
@@ -95,6 +99,7 @@ export async function updateExercise(exerciseId: string, input: Partial<CreateEx
       ...(input.sortOrder !== undefined && { sortOrder: input.sortOrder }),
     },
   })
+  if (current.lessonId) revalidatePath(`/teacher/lessons/${current.lessonId}`)
 
   return { success: true }
 }
@@ -109,7 +114,11 @@ export async function deleteExercise(exerciseId: string) {
   if (!exercise) return { success: false, error: "Упражнение не найдено" }
   const denied = await canEditExercise(session.user.id, exercise.lessonId)
   if (denied) return { success: false, error: denied }
-  await db.exercise.delete({ where: { id: exerciseId } })
+  // An exercise students have already answered is only hidden: their answers and results stay
+  // (deleting it used to fail on the saved answers, with no message to the teacher)
+  const answered = await db.exerciseAttempt.count({ where: { exerciseId } })
+  if (answered) await db.exercise.update({ where: { id: exerciseId }, data: { isActive: false } })
+  else await db.exercise.delete({ where: { id: exerciseId } })
   if (exercise?.practiceSection) revalidatePath("/teacher/practice")
   if (exercise?.lessonId) revalidatePath(`/teacher/lessons/${exercise.lessonId}`)
   return { success: true }

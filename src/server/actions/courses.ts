@@ -36,16 +36,19 @@ export async function createCourse(formData: FormData) {
     slug = `${base}-${n++}`
   }
 
+  let courseId: string
   try {
     const course = await db.course.create({
       data: { slug, titleRu, titleHe, descriptionRu, level: level as never, isPublished: false },
     })
-    revalidatePath("/teacher/courses")
-    redirect(`/teacher/courses/${course.id}`)
+    courseId = course.id
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Ошибка"
     return { success: false as const, error: msg }
   }
+  revalidatePath("/teacher/courses")
+  // Outside try: redirect() works by throwing, and catching it showed «NEXT_REDIRECT» as an error
+  redirect(`/teacher/courses/${courseId}`)
 }
 
 // ─── Update course ────────────────────────────────────────────────────────────
