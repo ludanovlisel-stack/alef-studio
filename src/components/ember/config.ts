@@ -68,7 +68,10 @@ export const EMBER_BOOKS = {
   envMapIntensity: 0.35,
   /** Narrower than the provided stack along its long side (the only stretch of it, asked for) */
   widthK: 0.87,
-  /** Reflections are what washed the dark leather out; the gold is in the colour map */
+  /** The upper book turned against the lower one, degrees (the two books are separate pieces in the file) */
+  topTurnDeg: 6,
+  /** Gilding on the spines' raised bands: where the spines lie in the colour map (u, v), how light a band is */
+  gild: { strength: 0.9, u: [0.32, 0.62] as [number, number], v: [0.12, 0.222] as [number, number], lum: [0.1, 0.24] as [number, number] },
 }
 
 /** Clip names inside the web file → the approved export each came from */
@@ -119,6 +122,9 @@ export const EMBER_LOOK = {
   neckShare: 0.35,
   /** Smoothing: higher = quicker (1/s) */
   follow: 3.2,
+  /** With no pointer near, her face rests turned this much toward the visitor (+ = toward screen-right) */
+  restYaw: 14,
+  restPitch: 2,
 }
 
 export const EMBER_STAGE = {
@@ -143,6 +149,12 @@ export const EMBER_STAGE = {
   key: { color: "#fff1e2", intensity: 1.35 },
   /** The arch's glow behind her: a warm rim on the fur */
   rim: { color: "#ffd9a6", intensity: 1.5 },
+  rimAt: [0.55, 0.8, -1.2] as [number, number, number],
+  /**
+   * The arch's golden glow on the edges of her fur, ears and tail: from behind her, level with her (a touch below
+   * level, so it never falls on the flat cover she sits on — from this low camera the cover would mirror it)
+   */
+  glow: { color: "#ffc35a", intensity: 7, at: [0.65, 0.1, -1.15] as [number, number, number] },
   /** Emerald bounce from the scene around her */
   emerald: { color: "#3d9a84", intensity: 0.7 },
   /** The lantern: right of her, low, a little in front (in units of her size, from the camera's point of view) */
@@ -150,9 +162,11 @@ export const EMBER_STAGE = {
   /** Part of the stack (from below) left under the bottom edge of the canvas, which fades it out */
   sink: 0,
   /** Her soft shade on the cover */
-  contactShade: 0.5,
+  contactShade: 0.68,
   /** The small shades under her paws */
-  pawShade: 0.95,
+  pawShade: 1,
+  /** Size of each paw shade at rest, in paw sizes */
+  pawShadeSize: 1.3,
   /** Device pixel ratio caps */
   dprDesktop: 1.5,
   dprPhone: 1.25,

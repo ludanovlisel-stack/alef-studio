@@ -20,8 +20,9 @@ export function HeroFox() {
   const lantern = EMBER_VARIANTS[variant].lantern
   const width = wide ? 640 : 320
   return (
-    // Set a little lower on wide screens: her books rest near the foot of the arch
-    <div className="relative flex items-end justify-end lg:translate-y-12">
+    // Her books near the foot of the arch: lower on tall screens; on a laptop (about 900px high) level with the facts
+    // under the text, and a touch higher on shorter ones, so she and her books are seen whole without scrolling
+    <div className="relative flex items-end justify-end lg:translate-y-3 lg:[@media(max-height:899px)]:-translate-y-3 lg:[@media(min-height:1000px)]:translate-y-12">
       {/* The warm halo the fox sits in */}
       <span aria-hidden="true" className="lx-anim pointer-events-none absolute -inset-x-[18%] -top-[40%] bottom-[-12%] rounded-full bg-[radial-gradient(closest-side,rgba(255,214,150,0.38),rgba(229,195,138,0.14)_50%,transparent_75%)] motion-safe:[animation:lx-breathe-light_6s_ease-in-out_infinite]" />
       <Fireflies className="-top-[30%]" count={wide ? 9 : 6} />

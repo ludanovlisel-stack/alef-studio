@@ -72,12 +72,13 @@ function measureTop(stack: THREE.Object3D) {
   return { centre: new THREE.Vector3((tb.min.x + tb.max.x) / 2, y, (tb.min.z + tb.max.z) / 2), w: tb.max.x - tb.min.x, d: tb.max.z - tb.min.z }
 }
 
-function radialTexture(inner: string, outer: string) {
+function radialTexture(inner: string, outer: string, mid?: [number, string]) {
   const c = document.createElement("canvas")
   c.width = c.height = 128
   const g = c.getContext("2d")!
   const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64)
   grd.addColorStop(0, inner)
+  if (mid) grd.addColorStop(mid[0], mid[1])
   grd.addColorStop(1, outer)
   g.fillStyle = grd
   g.fillRect(0, 0, 128, 128)
@@ -116,7 +117,7 @@ export class EmberStage {
   readonly renderer: THREE.WebGLRenderer
   readonly scene = new THREE.Scene()
   readonly camera: THREE.PerspectiveCamera
-  readonly lights: Record<"hemi" | "key" | "rim" | "emerald" | "lantern", THREE.Light>
+  readonly lights: Record<"hemi" | "key" | "rim" | "glow" | "emerald" | "lantern", THREE.Light>
   state: EmberState = "loading"
   lookEnabled = true
   speed = 1
@@ -177,10 +178,11 @@ export class EmberStage {
     const hemi = new THREE.HemisphereLight(S.hemi.sky, S.hemi.ground, S.hemi.intensity)
     const key = new THREE.DirectionalLight(S.key.color, S.key.intensity)
     const rim = new THREE.DirectionalLight(S.rim.color, S.rim.intensity)
+    const glow = new THREE.DirectionalLight(S.glow.color, S.glow.intensity)
     const emerald = new THREE.DirectionalLight(S.emerald.color, S.emerald.intensity)
     const lantern = new THREE.PointLight(S.lantern.color, S.lantern.intensity, 0, 2)
-    this.lights = { hemi, key, rim, emerald, lantern }
-    this.scene.add(hemi, key, rim, emerald, lantern, this.pivot)
+    this.lights = { hemi, key, rim, glow, emerald, lantern }
+    this.scene.add(hemi, key, rim, glow, emerald, lantern, this.pivot)
 
     opts.canvas.addEventListener("webglcontextlost", this.onContextLost, false)
     document.addEventListener("visibilitychange", this.onVisibility)
@@ -326,8 +328,14 @@ export class EmberStage {
       m.castShadow = true
       m.receiveShadow = true
       this.stats.triangles += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3
-      const mats = Array.isArray(m.material) ? m.material : [m.material]
-      for (const mat of mats) (mat as THREE.MeshStandardMaterial).envMapIntensity = EMBER_BOOKS.envMapIntensity
+      // Own copies: the cached file stays as provided
+      m.geometry = m.geometry.clone()
+      turnTopBook(m.geometry, EMBER_BOOKS.topTurnDeg)
+      const mat = (m.material as THREE.MeshStandardMaterial).clone()
+      mat.envMapIntensity = EMBER_BOOKS.envMapIntensity
+      gildSpines(mat)
+      m.material = mat
+      this.ownCopies.push(m)
     })
     const top = measureTop(books)
     // Spines toward the viewer; the whole stack is scaled evenly so the top cover holds everywhere her paws, body and
@@ -345,7 +353,7 @@ export class EmberStage {
     this.booksTopY = floor
     const stackBox = new THREE.Box3().setFromObject(books)
     // A soft pool of shade under the stack (the background has no floor of its own)
-    const shadowTex = radialTexture("rgba(6,18,15,0.85)", "rgba(6,18,15,0)")
+    const shadowTex = radialTexture("rgba(5,14,12,0.95)", "rgba(5,14,12,0)")
     const sz = stackBox.getSize(new THREE.Vector3())
     const under = new THREE.Mesh(new THREE.PlaneGeometry(sz.x * 1.45, sz.z * 1.6), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }))
     under.rotation.x = -Math.PI / 2
@@ -354,7 +362,7 @@ export class EmberStage {
     this.extra.push(under)
     box.union(stackBox)
     // Her soft contact shade on the cover (follows her body; wider while she lies)
-    const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: radialTexture("rgba(20,10,4,0.75)", "rgba(20,10,4,0)"), transparent: true, depthWrite: false, opacity: EMBER_STAGE.contactShade, polygonOffset: true, polygonOffsetFactor: -2 }))
+    const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: radialTexture("rgba(20,10,4,0.75)", "rgba(20,10,4,0)", [0.5, "rgba(20,10,4,0.4)"]), transparent: true, depthWrite: false, opacity: EMBER_STAGE.contactShade, polygonOffset: true, polygonOffsetFactor: -2 }))
     blob.rotation.x = -Math.PI / 2
     blob.position.y = floor + 0.003
     blob.userData.size = [foot.x, foot.z]
@@ -362,7 +370,7 @@ export class EmberStage {
     this.extra.push(blob)
     this.blob = blob
     // Small soft shades right under each paw: where a paw rests on the cover it darkens a little (fades as it lifts)
-    const pawTex = radialTexture("rgba(14,6,2,0.9)", "rgba(14,6,2,0)")
+    const pawTex = radialTexture("rgba(10,4,1,1)", "rgba(10,4,1,0)", [0.55, "rgba(10,4,1,0.7)"])
     for (const name of ["handL", "handR", "toeL", "toeR"]) {
       const bone = this.bones[name]
       if (!bone) continue
@@ -402,6 +410,8 @@ export class EmberStage {
 
   /** Points the 3/4 camera at the box so it fills the canvas */
   private framePts: THREE.Vector3[] = []
+  /** The books: own geometry and material, sharing the cached textures */
+  private ownCopies: THREE.Mesh[] = []
   private pawShades: { bone: THREE.Bone; mesh: THREE.Mesh }[] = []
   private pawSize = 0.1
   private pawRest: Record<string, number> = {}
@@ -479,12 +489,15 @@ export class EmberStage {
     const { right, up, toward } = this.camBasis
     const at = (x: number, y: number, z: number, k: number) => c.clone().addScaledVector(right, x * k).addScaledVector(up, y * k).addScaledVector(toward, z * k)
     this.lights.key.position.copy(at(-0.75, 1.1, 0.8, R * 3))
-    this.lights.rim.position.copy(at(0.55, 0.8, -1.2, R * 3))
+    const ra = EMBER_STAGE.rimAt
+    this.lights.rim.position.copy(at(ra[0], ra[1], ra[2], R * 3))
+    const ga = S.glow.at
+    this.lights.glow.position.copy(at(ga[0], ga[1], ga[2], R * 3))
     this.lights.emerald.position.copy(at(-1.2, -0.25, 0.2, R * 3))
     const L = S.lantern
     this.lights.lantern.position.copy(at(L.at[0], L.at[1], L.at[2], R))
     ;(this.lights.lantern as THREE.PointLight).intensity = L.intensity * R * R
-    for (const l of [this.lights.key, this.lights.rim, this.lights.emerald] as THREE.DirectionalLight[]) {
+    for (const l of [this.lights.key, this.lights.rim, this.lights.glow, this.lights.emerald] as THREE.DirectionalLight[]) {
       l.target.position.copy(c)
       if (!l.target.parent) this.scene.add(l.target)
     }
@@ -604,7 +617,7 @@ export class EmberStage {
       mesh.position.x = v.x
       mesh.position.z = v.z
       ;(mesh.material as THREE.MeshBasicMaterial).opacity = EMBER_STAGE.pawShade * near * near
-      mesh.scale.setScalar(this.pawSize * (0.75 + h / this.pawSize))
+      mesh.scale.setScalar(this.pawSize * (EMBER_STAGE.pawShadeSize + h / this.pawSize))
     }
   }
 
@@ -814,15 +827,18 @@ export class EmberStage {
   /** The head follows the pointer, as a layer on top of the clip (taken off again before the next frame) */
   private applyLook(dt: number) {
     const head = this.bones.head, neck = this.bones.neck2
-    const want = this.lookEnabled && this.state === "idle" && this.pointerActive ? 1 : 0
+    // Idle, she keeps her face turned a little toward the visitor (still 3/4); a pointer nearby takes over
+    const want = this.lookEnabled && this.state === "idle" ? 1 : 0
     this.lookWeight = damp(this.lookWeight, want, 2.5, dt)
     if (!head || !neck || this.lookWeight < 0.002) return
     head.getWorldPosition(this.headPos)
     const hp = this.headPos.clone().project(this.camera)
     const dx = THREE.MathUtils.clamp(this.pointer.x - hp.x, -1.5, 1.5)
     const dy = THREE.MathUtils.clamp(this.pointer.y - hp.y, -1.5, 1.5)
-    this.yaw = damp(this.yaw, THREE.MathUtils.clamp(dx * EMBER_LOOK.maxYaw, -EMBER_LOOK.maxYaw, EMBER_LOOK.maxYaw), EMBER_LOOK.follow, dt)
-    this.pitch = damp(this.pitch, THREE.MathUtils.clamp(dy * EMBER_LOOK.maxPitch, -EMBER_LOOK.maxPitch, EMBER_LOOK.maxPitch), EMBER_LOOK.follow, dt)
+    const ty = this.pointerActive ? THREE.MathUtils.clamp(dx * EMBER_LOOK.maxYaw, -EMBER_LOOK.maxYaw, EMBER_LOOK.maxYaw) : EMBER_LOOK.restYaw
+    const tp = this.pointerActive ? THREE.MathUtils.clamp(dy * EMBER_LOOK.maxPitch, -EMBER_LOOK.maxPitch, EMBER_LOOK.maxPitch) : EMBER_LOOK.restPitch
+    this.yaw = damp(this.yaw, ty, this.pointerActive ? EMBER_LOOK.follow : EMBER_LOOK.follow * 0.4, dt)
+    this.pitch = damp(this.pitch, tp, this.pointerActive ? EMBER_LOOK.follow : EMBER_LOOK.follow * 0.4, dt)
     const w = this.lookWeight
     // World axes: up, and the camera's right (so «up» on screen tilts the head up)
     const up = new THREE.Vector3(0, 1, 0)
@@ -954,7 +970,83 @@ export class EmberStage {
         mats.forEach((mat) => { (mat as THREE.MeshBasicMaterial).map?.dispose(); mat.dispose() })
       }
     })
+    for (const m of this.ownCopies) { m.geometry.dispose(); (m.material as THREE.Material).dispose() }
     this.envTex?.dispose()
     this.renderer.dispose()
   }
+}
+
+/**
+ * The provided stack is two separate pieces (lower and upper book). The upper one is turned a few degrees about its
+ * own middle, so the stack looks laid by hand. Positions and normals turn together; nothing is stretched or cut.
+ */
+function turnTopBook(geo: THREE.BufferGeometry, degrees: number) {
+  if (!degrees || !geo.index) return
+  const pos = geo.attributes.position as THREE.BufferAttribute
+  const nor = geo.attributes.normal as THREE.BufferAttribute | undefined
+  const n = pos.count
+  const parent = new Int32Array(n).map((_, i) => i)
+  const find = (x: number) => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x] } return x }
+  const join = (a: number, b: number) => { a = find(a); b = find(b); if (a !== b) parent[b] = a }
+  const idx = geo.index.array
+  for (let t = 0; t < idx.length; t += 3) { join(idx[t], idx[t + 1]); join(idx[t], idx[t + 2]) }
+  // UV seams split vertices: join those at the same place
+  const seen = new Map<string, number>()
+  for (let i = 0; i < n; i++) {
+    const k = `${Math.round(pos.getX(i) * 1e4)},${Math.round(pos.getY(i) * 1e4)},${Math.round(pos.getZ(i) * 1e4)}`
+    const j = seen.get(k)
+    if (j === undefined) seen.set(k, i)
+    else join(j, i)
+  }
+  // The upper book: the piece whose middle is highest
+  const parts = new Map<number, { sumY: number; n: number; box: THREE.Box3 }>()
+  const v = new THREE.Vector3()
+  for (let i = 0; i < n; i++) {
+    const p = find(i)
+    const e = parts.get(p) ?? { sumY: 0, n: 0, box: new THREE.Box3() }
+    e.sumY += pos.getY(i)
+    e.n++
+    e.box.expandByPoint(v.fromBufferAttribute(pos, i))
+    parts.set(p, e)
+  }
+  if (parts.size < 2) return
+  let topId = -1, best = -Infinity
+  for (const [id, e] of parts) if (e.n > n * 0.2 && e.sumY / e.n > best) { best = e.sumY / e.n; topId = id }
+  const c = parts.get(topId)!.box.getCenter(new THREE.Vector3())
+  const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), deg(degrees))
+  for (let i = 0; i < n; i++) {
+    if (find(i) !== topId) continue
+    v.fromBufferAttribute(pos, i).sub(c).applyQuaternion(q).add(c)
+    pos.setXYZ(i, v.x, v.y, v.z)
+    if (nor) { v.fromBufferAttribute(nor, i).applyQuaternion(q); nor.setXYZ(i, v.x, v.y, v.z) }
+  }
+  pos.needsUpdate = true
+  if (nor) nor.needsUpdate = true
+  geo.computeBoundingBox()
+  geo.computeBoundingSphere()
+}
+
+/**
+ * Gilding on the spines. The colour map has the raised bands of the spines as light lines on the dark leather (no
+ * gold of its own); there, and only there, the leather turns to soft gold that catches the light. The map itself is
+ * left as it is: this is how the surface reflects, worked out while drawing.
+ */
+function gildSpines(mat: THREE.MeshStandardMaterial) {
+  const G = EMBER_BOOKS.gild
+  if (!G.strength) return
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>
+#ifdef USE_MAP
+{
+  vec2 gu = vMapUv;
+  float spine = step(${G.u[0].toFixed(3)}, gu.x) * step(gu.x, ${G.u[1].toFixed(3)}) * step(${G.v[0].toFixed(3)}, gu.y) * step(gu.y, ${G.v[1].toFixed(3)});
+  float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+  float gold = spine * smoothstep(${G.lum[0].toFixed(3)}, ${G.lum[1].toFixed(3)}, lum) * ${G.strength.toFixed(3)};
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.56, 0.22) * (0.55 + lum), gold);
+  metalnessFactor = mix(metalnessFactor, 1.0, gold);
+  roughnessFactor = mix(roughnessFactor, 0.34, gold);
+}
+#endif`)
+  }
+  mat.customProgramCacheKey = () => "ember-gild"
 }
