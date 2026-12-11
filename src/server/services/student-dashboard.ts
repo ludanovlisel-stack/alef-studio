@@ -1,5 +1,6 @@
 import { db } from "@/server/db"
-import { closedLabel, studentLessonAccess } from "@/server/services/lesson-access"
+import { closedLabel } from "@/server/services/lesson-access"
+import { loadStudentProgram } from "@/server/services/student-program"
 import type { StudentHomeData } from "@/components/dashboard/StudentHome"
 import { getBotToken } from "@/lib/telegram"
 import { BOOKING } from "@/server/services/booking"
@@ -20,18 +21,6 @@ export async function loadStudentHome(userId: string): Promise<{ redirect: strin
   const student = await db.studentProfile.findUnique({
     where: { userId },
     include: {
-      lessonAssignments: {
-        where: { status: { not: "SKIPPED" } },
-        orderBy: [{ position: "asc" }, { assignedAt: "asc" }],
-        include: {
-          lesson: {
-            select: {
-              titleRu: true, descriptionRu: true, durationMinutes: true,
-              _count: { select: { exercises: { where: { isActive: true } }, flashcards: { where: { isActive: true } } } },
-            },
-          },
-        },
-      },
       homeworks: {
         where: { status: { in: ["NOT_STARTED", "IN_PROGRESS", "NEEDS_REVISION", "OVERDUE"] } },
         orderBy: { dueDate: "asc" },
@@ -104,16 +93,29 @@ export async function loadStudentHome(userId: string): Promise<{ redirect: strin
     }),
   ])
 
-  const lessons = student.lessonAssignments
-  // Lessons open on the days of the classes: the current one is the first open lesson not yet passed
-  const access = await studentLessonAccess(student.id)
-  const isOpen = (a: (typeof lessons)[number]) => access.open.has(a.lessonId)
+  // The programme (course lessons and assigned ones, in order) and its progress: passed lessons out of all of them.
+  // Lessons open on the days of the classes: the current one is the first open lesson not yet passed;
+  // when every open lesson is passed it is the last open one, offered to study again.
+  const program = await loadStudentProgram(student.id)
+  const { access } = program
+  const details = await db.lesson.findMany({
+    where: { id: { in: program.items.map((i) => i.lessonId) } },
+    select: {
+      id: true, titleRu: true, descriptionRu: true, durationMinutes: true,
+      _count: { select: { exercises: { where: { isActive: true } }, flashcards: { where: { isActive: true } } } },
+    },
+  })
+  const lessonById = new Map(details.map((l) => [l.id, l]))
+  const lessons = program.items.flatMap((i) => {
+    const lesson = lessonById.get(i.lessonId)
+    return lesson ? [{ ...i, lesson }] : []
+  })
+  const isOpen = (a: (typeof lessons)[number]) => a.open
   const inProgress = lessons.findIndex((a) => isOpen(a) && a.status === "IN_PROGRESS")
-  const pending = lessons.findIndex((a) => isOpen(a) && a.status === "PENDING")
+  const pending = lessons.findIndex((a) => isOpen(a) && a.status !== "COMPLETED")
   const lastOpen = lessons.findLastIndex(isOpen)
   const currentIdx = Math.max(0, inProgress >= 0 ? inProgress : pending >= 0 ? pending : lastOpen)
   const current = lessons[currentIdx]
-  const completed = lessons.filter((a) => a.status === "COMPLETED").length
   // Lesson reminders come only through the Telegram bot: ask to connect it until it is
   const askTelegram = !!getBotToken() && !(await db.telegramLink.findUnique({ where: { userId }, select: { chatId: true } }))?.chatId
   const nextEvent = student.calendarEvents[0]
@@ -135,15 +137,17 @@ export async function loadStudentHome(userId: string): Promise<{ redirect: strin
             durationMinutes: current.lesson.durationMinutes,
             exercises: current.lesson._count.exercises,
             flashcards: current.lesson._count.flashcards,
-            status: current.status,
+            status: current.status ?? "PENDING",
             index: currentIdx + 1,
             total: lessons.length,
             prevId: lessons[currentIdx - 1]?.lessonId ?? null,
             nextId: lessons[currentIdx + 1] && isOpen(lessons[currentIdx + 1]) ? lessons[currentIdx + 1].lessonId : null,
           }
         : null,
-      completedLessons: completed,
-      totalLessons: lessons.length,
+      completedLessons: program.completed,
+      totalLessons: program.total,
+      programPercent: program.percent,
+      programDone: program.allDone,
       nextEvent: nextEvent
         ? {
             id: nextEvent.id,
@@ -176,14 +180,14 @@ export async function loadStudentHome(userId: string): Promise<{ redirect: strin
       teacher: teacher ? { name: teacher.user.name ?? "Преподаватель", phone: teacher.phone, telegram: teacher.telegram, whatsapp: teacher.whatsapp } : null,
       studentInitial: student.firstName.trim()[0]?.toUpperCase() ?? "Я",
       playlist: lessons.map((a) => ({
-        assignmentId: a.id,
+        assignmentId: a.assignmentId ?? `lesson:${a.lessonId}`,
         lessonId: a.lessonId,
         title: a.lesson.titleRu,
         durationMinutes: a.lesson.durationMinutes,
-        status: a.status,
+        status: a.status ?? "PENDING",
         lockNote: isOpen(a) ? null : closedLabel(access, a.lessonId),
       })),
-      currentAssignmentId: current?.id ?? null,
+      currentAssignmentId: current ? current.assignmentId ?? `lesson:${current.lessonId}` : null,
       homework: student.homeworks.map((h) => ({
         id: h.id,
         title: h.title,

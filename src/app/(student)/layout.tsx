@@ -9,7 +9,8 @@ import { getLevelLabel } from "@/lib/utils";
 import { TesterSwitcherSlot } from "@/components/tester/TesterSwitcherSlot";
 import { KidsShell } from "@/components/kids/KidsShell";
 import { MissionsShell } from "@/components/missions/MissionsShell";
-import { closedLabel, studentLessonAccess } from "@/server/services/lesson-access";
+import { closedLabel } from "@/server/services/lesson-access";
+import { loadStudentProgram } from "@/server/services/student-program";
 
 export default async function StudentLayout({
   children,
@@ -45,19 +46,9 @@ export default async function StudentLayout({
               isPublished: true,
               titleRu: true,
               descriptionRu: true,
-              lessons: {
-                where: { lesson: { deletedAt: null, status: "PUBLISHED" } },
-                orderBy: { position: "asc" },
-                select: { lessonId: true, lesson: { select: { titleRu: true, durationMinutes: true } } },
-              },
             },
           },
         },
-      },
-      lessonAssignments: {
-        where: { status: { not: "SKIPPED" } },
-        orderBy: { position: "asc" },
-        select: { id: true, lessonId: true, status: true, lesson: { select: { titleRu: true, durationMinutes: true } } },
       },
     },
   });
@@ -76,35 +67,29 @@ export default async function StudentLayout({
 
   let sidebar: React.ReactNode = null;
   if (profile) {
-    // Lessons open on the days of the classes; the closed ones say when
-    const access = await studentLessonAccess(profile.id);
-    const lock = (lessonId: string) => access.open.has(lessonId)
-      ? { accessible: true, lockNote: null }
-      : { accessible: false, lockNote: closedLabel(access, lessonId) };
-    const byLesson = new Map(profile.lessonAssignments.map((a) => [a.lessonId, a]));
+    // The same programme as the cabinet, the route and the progress page count (loadStudentProgram):
+    // lessons the teacher removed, drafts and archived lessons are not in it. Closed lessons say when they open.
+    const program = await loadStudentProgram(profile.id);
+    const access = program.access;
     const course = profile.enrollments[0]?.course ?? null;
-    const fromAssignment = (a: (typeof profile.lessonAssignments)[number]) => ({
-      lessonId: a.lessonId,
-      title: a.lesson.titleRu,
-      durationMinutes: a.lesson.durationMinutes,
-      ...lock(a.lessonId),
-      status: a.status as StudentProgramData["lessons"][number]["status"],
+    const details = new Map(
+      (await db.lesson.findMany({
+        where: { id: { in: program.items.map((i) => i.lessonId) } },
+        select: { id: true, titleRu: true, durationMinutes: true },
+      })).map((l) => [l.id, l]),
+    );
+    const lessons: StudentProgramData["lessons"] = program.items.flatMap((i) => {
+      const l = details.get(i.lessonId);
+      if (!l) return [];
+      return [{
+        lessonId: i.lessonId,
+        title: l.titleRu,
+        durationMinutes: l.durationMinutes,
+        accessible: i.open,
+        lockNote: i.open ? null : closedLabel(access, i.lessonId),
+        status: i.status as StudentProgramData["lessons"][number]["status"],
+      }];
     });
-    const inCourse = new Set(course?.lessons.map((p) => p.lessonId));
-    // Lessons the teacher assigned outside the course still belong to the student's programme and its progress
-    const extra = course ? profile.lessonAssignments.filter((a) => !inCourse.has(a.lessonId)).map(fromAssignment) : [];
-    const lessons: StudentProgramData["lessons"] = course
-      ? [...course.lessons.map((p) => {
-          const a = byLesson.get(p.lessonId);
-          return {
-            lessonId: p.lessonId,
-            title: p.lesson.titleRu,
-            durationMinutes: p.lesson.durationMinutes,
-            ...lock(p.lessonId),
-            status: (a?.status as StudentProgramData["lessons"][number]["status"]) ?? null,
-          };
-        }), ...extra]
-      : profile.lessonAssignments.map(fromAssignment);
 
     sidebar = (
       <StudentProgramSidebar

@@ -29,6 +29,10 @@ export interface StudentHomeData {
   } | null
   completedLessons: number
   totalLessons: number
+  /** Passed lessons of the programme out of all of them, 0–100 (100 only when every one is passed) */
+  programPercent: number
+  /** Every lesson of the programme is passed */
+  programDone: boolean
   nextEvent: TicketEvent | null
   /** The latest lesson of the past week the student has not rated yet */
   rateLesson: { eventId: string; title: string; iso: string } | null
@@ -52,8 +56,10 @@ export interface StudentHomeData {
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
 
 export function StudentHome({ data }: { data: StudentHomeData }) {
-  const progress = pct(data.completedLessons, data.totalLessons)
-  const lessonPct = data.current ? pct(data.current.index - 1, data.current.total) : 0
+  // One figure for the whole cabinet: passed lessons out of the lessons in the programme now
+  const progress = data.programPercent
+  const lessonPct = data.programPercent
+  const passed = data.current?.status === "COMPLETED"
 
   const milestones = [
     { label: "Диагностика пройдена", done: true, icon: Target },
@@ -86,7 +92,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
               {data.current ? (
                 <>
                   <p className="mt-1 text-[15px] text-lx-cream">
-                    Урок {data.current.index} из {data.current.total}
+                    {data.programDone ? "Все уроки программы пройдены" : <>Урок {data.current.index} из {data.current.total}</>}
                     {data.courseTitle && <span className="text-lx-muted"> · {data.current.title}</span>}
                   </p>
                   <div className="mt-3 flex items-center gap-3">
@@ -104,7 +110,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
                 data-paw
                 className="lx-btn-sand inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold"
               >
-                {data.current.status === "IN_PROGRESS" ? "Продолжить урок" : "Начать урок"} <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
+                {passed ? "Повторить урок" : data.current.status === "IN_PROGRESS" ? "Продолжить урок" : "Начать урок"} <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
               </Link>
             )}
           </div>

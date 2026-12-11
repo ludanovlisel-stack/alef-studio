@@ -2,25 +2,29 @@ import { db } from "@/server/db"
 import { getLevelLabel } from "@/lib/utils"
 import { closedLabel, studentLessonAccess } from "@/server/services/lesson-access"
 import type { RouteLesson } from "@/components/student/LessonRoute"
+import { loadStudentProgram } from "@/server/services/student-program"
 
-/** The student's programme as the route shows it: the assigned lessons in order, with what is open */
+/** The student's programme as the route shows it: its lessons in order (see loadStudentProgram), with what is open */
 export async function loadProgramRoute(studentId: string) {
-  const [student, access] = await Promise.all([
+  const [student, programLessons] = await Promise.all([
     db.studentProfile.findUnique({
       where: { id: studentId },
-      include: {
-        studyPrograms: { where: { isActive: true }, orderBy: { startDate: "asc" }, take: 1 },
-        lessonAssignments: {
-          include: { lesson: { select: { id: true, titleRu: true, level: true, durationMinutes: true, descriptionRu: true, status: true } } },
-          orderBy: { position: "asc" },
-        },
-      },
+      include: { studyPrograms: { where: { isActive: true }, orderBy: { startDate: "asc" }, take: 1 } },
     }),
-    studentLessonAccess(studentId),
+    loadStudentProgram(studentId),
   ])
   if (!student) return null
 
-  const assignments = student.lessonAssignments.filter((a) => a.lesson.status !== "ARCHIVED" && a.status !== "SKIPPED")
+  const { access } = programLessons
+  const details = await db.lesson.findMany({
+    where: { id: { in: programLessons.items.map((i) => i.lessonId) } },
+    select: { id: true, titleRu: true, level: true, durationMinutes: true, descriptionRu: true },
+  })
+  const byId = new Map(details.map((l) => [l.id, l]))
+  const assignments = programLessons.items.flatMap((i) => {
+    const lesson = byId.get(i.lessonId)
+    return lesson ? [{ status: i.status, lesson }] : []
+  })
   const firstNotDone = assignments.findIndex((a) => a.status !== "COMPLETED")
   const program = student.studyPrograms[0]
 
@@ -42,7 +46,9 @@ export async function loadProgramRoute(studentId: string) {
 
   return {
     lessons,
-    completed: assignments.filter((a) => a.status === "COMPLETED").length,
+    completed: programLessons.completed,
+    total: programLessons.total,
+    percent: programLessons.percent,
     program: program
       ? {
           title: program.title,

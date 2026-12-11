@@ -42,7 +42,7 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
   if (!studentProfile) redirect("/student/setup")
 
   // Check access: either assigned lesson OR lesson belongs to a published course (course-based access)
-  const assignment = await db.lessonAssignment.findFirst({
+  let assignment = await db.lessonAssignment.findFirst({
     where: {
       lessonId: id,
       studentId: studentProfile.id,
@@ -54,6 +54,21 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
   if (!isPreview) {
     const access = await studentLessonAccess(studentProfile.id)
     if (!access.open.has(id)) redirect("/student/lessons")
+    // A lesson of the student's course opened for the first time gets its place in the programme,
+    // so that passing it is saved and counts in the progress (a lesson the teacher removed is not in the course order)
+    if (!assignment && access.order.includes(id)) {
+      const any = await db.lessonAssignment.findFirst({ where: { lessonId: id, studentId: studentProfile.id }, select: { id: true } })
+      if (!any) {
+        const last = await db.lessonAssignment.findFirst({
+          where: { studentId: studentProfile.id },
+          orderBy: { position: "desc" },
+          select: { position: true },
+        })
+        assignment = await db.lessonAssignment.create({
+          data: { lessonId: id, studentId: studentProfile.id, position: (last?.position ?? 0) + 1 },
+        })
+      }
+    }
   }
 
   // Create or find lesson attempt

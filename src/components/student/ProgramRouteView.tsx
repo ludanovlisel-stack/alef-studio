@@ -15,7 +15,8 @@ export interface ProgramInfo {
 /** «Моя программа»: the plan from the teacher and the route of lessons through it */
 export function ProgramRouteView({ lessons, completed, program }: { lessons: RouteLesson[]; completed: number; program: ProgramInfo | null }) {
   const total = lessons.length
-  const pct = total ? Math.round((completed / total) * 100) : 0
+  // The same rule as everywhere else: 100% only when every lesson is passed
+  const pct = total ? (completed >= total ? 100 : Math.min(99, Math.round((completed / total) * 100))) : 0
   return (
     <div className="p-4 sm:p-7">
       <header className="mx-auto max-w-3xl">

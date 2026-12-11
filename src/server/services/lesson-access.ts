@@ -45,8 +45,8 @@ export async function studentLessonAccess(studentId: string): Promise<LessonAcce
             },
           },
         },
+        // Removed lessons (SKIPPED) are read too: a course lesson the teacher took away leaves the programme
         lessonAssignments: {
-          where: { status: { not: "SKIPPED" } },
           orderBy: [{ position: "asc" }, { assignedAt: "asc" }],
           select: { lessonId: true, status: true },
         },
@@ -60,8 +60,10 @@ export async function studentLessonAccess(studentId: string): Promise<LessonAcce
   ])
   if (!profile) return { order: [], open: new Set(), nextOpening: null }
 
-  const course = profile.enrollments[0]?.course.lessons.map((l) => l.lessonId) ?? []
-  const order = [...new Set([...course, ...profile.lessonAssignments.map((a) => a.lessonId)])]
+  const removed = new Set(profile.lessonAssignments.filter((a) => a.status === "SKIPPED").map((a) => a.lessonId))
+  const assigned = profile.lessonAssignments.filter((a) => a.status !== "SKIPPED")
+  const course = (profile.enrollments[0]?.course.lessons.map((l) => l.lessonId) ?? []).filter((id) => !removed.has(id))
+  const order = [...new Set([...course, ...assigned.map((a) => a.lessonId)])]
 
   if (profile.teacher?.isDemo) return { order, open: new Set(order), nextOpening: null }
 
@@ -76,7 +78,7 @@ export async function studentLessonAccess(studentId: string): Promise<LessonAcce
 
   const arrived = classes.filter((e) => day.format(e.at) <= today)
   const open = new Set(order.slice(0, Math.max(1, arrived.length)))
-  for (const a of profile.lessonAssignments) if (a.status === "IN_PROGRESS" || a.status === "COMPLETED") open.add(a.lessonId)
+  for (const a of assigned) if (a.status === "IN_PROGRESS" || a.status === "COMPLETED") open.add(a.lessonId)
   for (const e of arrived) if (e.lessonId) open.add(e.lessonId)
 
   const nextOpening = classes.find((e) => day.format(e.at) > today)?.at ?? null

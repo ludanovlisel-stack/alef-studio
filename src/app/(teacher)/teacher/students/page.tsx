@@ -5,6 +5,7 @@ import { db } from "@/server/db";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { getLevelLabel } from "@/lib/utils";
+import { programFromRows } from "@/lib/program-progress";
 import { PlusCircle, SlidersHorizontal, Archive } from "lucide-react";
 import { UnarchiveStudentButton } from "@/components/teacher/UnarchiveStudentButton";
 
@@ -36,10 +37,15 @@ export default async function StudentsPage({
     ? await db.studentProfile.findMany({
         where: { ...baseWhere, ...filterWhere },
         include: {
-          _count: { select: { lessonAssignments: true } },
+          // The programme the student sees: the active course and the assigned lessons (see programFromRows)
           lessonAssignments: {
-            where: { status: "COMPLETED" },
-            select: { id: true },
+            select: { lessonId: true, status: true, lesson: { select: { status: true, deletedAt: true } } },
+          },
+          enrollments: {
+            where: { isActive: true, course: { deletedAt: null } },
+            orderBy: { enrolledAt: "desc" },
+            take: 1,
+            select: { course: { select: { lessons: { where: { lesson: { deletedAt: null, status: "PUBLISHED" } }, select: { lessonId: true } } } } },
           },
           user: { select: { email: true } },
         },
@@ -121,8 +127,10 @@ export default async function StudentsPage({
       ) : (
         <div className="grid grid-cols-2 gap-3">
           {students.map((student) => {
-            const completed = student.lessonAssignments.length;
-            const total = student._count.lessonAssignments;
+            const { completed, total } = programFromRows(
+              student.enrollments[0]?.course.lessons.map((l) => l.lessonId) ?? [],
+              student.lessonAssignments,
+            );
             return (
               <div
                 key={student.id}

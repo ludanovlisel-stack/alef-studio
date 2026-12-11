@@ -48,7 +48,7 @@ export async function loadTeacherHome(teacherId: string, group: TeacherGroup): P
         },
         orderBy: { assignedAt: "desc" },
       }),
-      db.lessonAssignment.count({ where: { completedAt: { gte: weekStart }, student: studentWhere } }),
+      db.lessonAssignment.count({ where: { status: "COMPLETED", completedAt: { gte: weekStart }, student: studentWhere } }),
       db.homeworkAssignment.count({ where: { status: "SUBMITTED", student: studentWhere } }),
       db.inquiry.count({ where: { status: "NEW" } }),
     ])

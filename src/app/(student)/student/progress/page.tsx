@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic"
 import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
+import { loadStudentProgram } from "@/server/services/student-program"
 import { cn, getLevelLabel, HEBREW_LEVELS } from "@/lib/utils"
 import { BookOpen, ClipboardList, CheckCircle2, TrendingUp, Award } from "lucide-react"
 import { Bar, Laurel } from "@/components/dashboard/StudentHome"
@@ -39,8 +40,11 @@ export default async function StudentProgressPage() {
 
   if (!student) redirect("/login")
 
-  const completedLessons = student.lessonAssignments.filter((a) => a.status === "COMPLETED")
-  const totalLessons = student.lessonAssignments.length
+  // Progress over the programme as it is now (the same figure as on the home screen and the route)
+  const program = await loadStudentProgram(student.id)
+  const inProgram = new Set(program.items.map((i) => i.lessonId))
+  const completedLessons = student.lessonAssignments.filter((a) => a.status === "COMPLETED" && inProgram.has(a.lessonId))
+  const totalLessons = program.total
   const completedHomeworks = student.homeworks.filter((h) => h.status === "REVIEWED")
   const totalHomeworks = student.homeworks.length
   const avgScore =
@@ -54,7 +58,7 @@ export default async function StudentProgressPage() {
   const latestDiag = student.diagnostics[0]
   const currentLevelIdx = HEBREW_LEVELS.indexOf(student.currentLevel as typeof HEBREW_LEVELS[number])
 
-  const lessonPct = totalLessons > 0 ? Math.round((completedLessons.length / totalLessons) * 100) : 0
+  const lessonPct = program.percent
   const day = (d: Date) => new Date(d).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })
 
   return (

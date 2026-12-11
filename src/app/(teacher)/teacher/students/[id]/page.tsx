@@ -80,7 +80,8 @@ export default async function StudentProfilePage({ params }: Props) {
         _count: {
           select: {
             homeworks: true,
-            lessonAssignments: true,
+            // Lessons taken out of the programme (SKIPPED) keep the student's results but are not «assigned»
+            lessonAssignments: { where: { status: { not: "SKIPPED" } } },
             diagnostics: true,
           },
         },
@@ -97,7 +98,7 @@ export default async function StudentProfilePage({ params }: Props) {
       orderBy: { titleRu: "asc" },
     }),
     db.lessonAssignment.findMany({
-      where: { studentId: id },
+      where: { studentId: id, status: { not: "SKIPPED" } },
       include: { lesson: { select: { id: true, titleRu: true, level: true, status: true } } },
       orderBy: { position: "asc" },
     }),

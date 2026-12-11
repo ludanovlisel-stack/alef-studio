@@ -317,20 +317,28 @@ export async function assignLessonToStudent(studentId: string, lessonId: string)
   const lesson = await db.lesson.findFirst({ where: { id: lessonId, authorId: session.user.id } })
   if (!lesson) return { success: false, error: "Урок не найден" }
 
-  const existing = await db.lessonAssignment.findFirst({ where: { lessonId, studentId } })
-  if (existing) return { success: false, error: "Урок уже назначен" }
+  const existing = await db.lessonAssignment.findFirst({ where: { lessonId, studentId }, orderBy: { assignedAt: "asc" } })
+  if (existing && existing.status !== "SKIPPED") return { success: false, error: "Урок уже назначен" }
 
   const lastPos = await db.lessonAssignment.findFirst({
-    where: { studentId },
+    where: { studentId, status: { not: "SKIPPED" } },
     orderBy: { position: "desc" },
     select: { position: true },
   })
+  const position = (lastPos?.position ?? 0) + 1
 
-  await db.lessonAssignment.create({
-    data: { lessonId, studentId, position: (lastPos?.position ?? 0) + 1 },
-  })
+  if (existing) {
+    // A lesson removed earlier comes back with the student's results in it: passed stays passed
+    await db.lessonAssignment.update({
+      where: { id: existing.id },
+      data: { position, status: existing.completedAt ? "COMPLETED" : existing.startedAt ? "IN_PROGRESS" : "PENDING" },
+    })
+  } else {
+    await db.lessonAssignment.create({ data: { lessonId, studentId, position } })
+  }
 
   revalidatePath(`/teacher/students/${studentId}`)
+  revalidatePath("/student", "layout")
   return { success: true as const }
 }
 
@@ -340,8 +348,20 @@ export async function unassignLessonFromStudent(studentId: string, lessonId: str
 
   const teacher = await db.teacherProfile.findUnique({ where: { userId: session.user.id } })
   if (!teacher) return { success: false, error: "Профиль не найден" }
-  await db.lessonAssignment.deleteMany({ where: { lessonId, studentId, student: { teacherId: teacher.id } } })
+  const where = { lessonId, studentId, student: { teacherId: teacher.id } }
+  try {
+    // A lesson the student has already opened keeps their answers and results: it is only taken out of the
+    // programme (SKIPPED), so it can be given back later; a lesson never opened is simply removed.
+    // (Deleting an opened one used to fail on the saved attempts.)
+    await db.$transaction([
+      db.lessonAssignment.updateMany({ where: { ...where, attempts: { some: {} } }, data: { status: "SKIPPED" } }),
+      db.lessonAssignment.deleteMany({ where: { ...where, attempts: { none: {} } } }),
+    ])
+  } catch {
+    return { success: false, error: "Не удалось убрать урок" }
+  }
   revalidatePath(`/teacher/students/${studentId}`)
+  revalidatePath("/student", "layout")
   return { success: true as const }
 }
 
@@ -377,7 +397,7 @@ export async function getStudentLessonAssignments(studentId: string) {
   if (!teacher) return []
 
   return db.lessonAssignment.findMany({
-    where: { studentId, student: { teacherId: teacher.id } },
+    where: { studentId, student: { teacherId: teacher.id }, status: { not: "SKIPPED" } },
     include: { lesson: { select: { id: true, titleRu: true, level: true, status: true } } },
     orderBy: { position: "asc" },
   })
