@@ -1040,3 +1040,10 @@
 .jw-shop[data-arriving] {
   opacity: 0;
 }
+
+/* Her small «stop the animation» button: on the wall left of her, not on her ears */
+.jw-fox button[aria-pressed] {
+  top: calc(40 * var(--u)) !important;
+  right: auto !important;
+  left: calc(8 * var(--u)) !important;
+}
