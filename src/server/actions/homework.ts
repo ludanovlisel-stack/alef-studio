@@ -50,6 +50,19 @@ export async function createHomework(input: z.infer<typeof createSchema>) {
     where: { id: studentId, teacherId: teacher.id },
   })
   if (!student) return { success: false as const, error: "Ученик не найден" }
+  // The linked lesson must be the teacher's own or one of this student's lessons
+  if (lessonId && !(await db.lesson.findFirst({
+    where: {
+      id: lessonId, deletedAt: null,
+      OR: [
+        { authorId: session.user.id },
+        { assignments: { some: { studentId } } },
+        { coursePositions: { some: { course: { enrollments: { some: { studentId } } } } } },
+      ],
+    },
+    select: { id: true },
+  })))
+    return { success: false as const, error: "Урок не найден" }
 
   const hw = await db.homeworkAssignment.create({
     data: {

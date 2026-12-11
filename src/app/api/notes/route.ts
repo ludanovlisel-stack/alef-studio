@@ -32,6 +32,11 @@ export async function POST(req: NextRequest) {
 
   const { title, content, studentId, type, tags } = await req.json()
   if (!content || !type) return NextResponse.json({ error: "Missing fields" }, { status: 400 })
+  // A note about a student is shown in that student's cabinet: only the teacher's own students
+  if (studentId) {
+    const own = await db.studentProfile.findFirst({ where: { id: studentId, teacher: { userId: session.user.id } }, select: { id: true } })
+    if (!own) return NextResponse.json({ error: "Student not found" }, { status: 404 })
+  }
 
   const note = await db.note.create({
     data: {
