@@ -22,6 +22,14 @@ import {
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
+/**
+ * The editor document as plain objects. ProseMirror keeps node attrs in null-prototype objects,
+ * which a Server Action cannot receive (they arrive as opaque references and the save fails).
+ */
+function plainJSON(doc: object): object {
+  return JSON.parse(JSON.stringify(doc)) as object
+}
+
 interface LessonEditorProps {
   lessonId: string
   initialContent?: object | null
@@ -76,7 +84,7 @@ export default function LessonEditor({
     onUpdate: ({ editor: e }) => {
       if (readOnly) return
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
-      pendingRef.current = e.getJSON()
+      pendingRef.current = plainJSON(e.getJSON())
       setSaveState("unsaved")
       saveTimerRef.current = setTimeout(() => {
         void flushSave()
@@ -114,7 +122,7 @@ export default function LessonEditor({
             content,
           })
         } catch {
-          res = { success: false, error: "Нет связи с сайтом" }
+          res = { success: false, error: "сайт не ответил" }
         }
         if (!res.success) {
           // Keep the edit so the next try (or the button) writes it
@@ -134,7 +142,7 @@ export default function LessonEditor({
 
   const handleManualSave = useCallback(async () => {
     if (!editor) return
-    pendingRef.current = editor.getJSON()
+    pendingRef.current = plainJSON(editor.getJSON())
     if (isSavingRef.current) { toast("Сохраняю…"); return }
     if (await flushSave()) toast.success("Урок сохранён")
   }, [editor, flushSave])
