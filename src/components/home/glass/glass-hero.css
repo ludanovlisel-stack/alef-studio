@@ -485,3 +485,10 @@
 @media (prefers-reduced-motion: reduce) {
   .gj-hero * { transition: none !important; }
 }
+
+/* Her small «stop the animation» button: above and to the left of her, on the wall, never over her */
+.gj-fox button[aria-pressed] {
+  top: -40px !important;
+  inset-inline-end: auto !important;
+  inset-inline-start: -18px !important;
+}
