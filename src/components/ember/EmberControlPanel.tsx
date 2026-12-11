@@ -152,7 +152,9 @@ export function EmberControlPanel({ initial, demo = false }: { initial: Sections
   }
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
+    // Laid out by the width of its own place (the teacher's cabinet keeps a narrow column beside the student list)
+    <div className="@container">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 @5xl:grid-cols-[minmax(0,1fr)_24rem]">
       <div className="min-w-0 space-y-5">
         <div role="tablist" aria-label="Разделы сайта" className="flex flex-wrap gap-2">
           {EMBER_SECTIONS.map((x) => (
@@ -324,7 +326,7 @@ export function EmberControlPanel({ initial, demo = false }: { initial: Sections
       </div>
 
       {/* Preview */}
-      <aside className="min-w-0 space-y-3 xl:sticky xl:top-6 xl:self-start" aria-label="Предпросмотр">
+      <aside className="min-w-0 space-y-3 @5xl:sticky @5xl:top-6 @5xl:self-start" aria-label="Предпросмотр">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-small font-medium text-ink">Предпросмотр {changed && <span className="text-lx-glow">· не сохранено</span>}</p>
           <div className="flex gap-1.5">
@@ -385,6 +387,7 @@ export function EmberControlPanel({ initial, demo = false }: { initial: Sections
             : "Настройки хранятся на сервере: они сохраняются после перезагрузки и применяются в кабинетах всех учеников."}
         </p>
       </aside>
+    </div>
     </div>
   )
 }
