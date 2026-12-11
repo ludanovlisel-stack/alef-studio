@@ -121,11 +121,6 @@ async function island() {
     }
   }
 
-  // 3. Thumbnails of the three actions (the mock-up's own little pictures)
-  for (const [name, [x, y, w, h]] of Object.entries({ course: [212, 314, 94, 56], lesson: [212, 399, 94, 55], lisel: [212, 482, 94, 66] })) {
-    await sharp(toBuf(orig), { raw: { width: W, height: H, channels: 3 } }).extract({ left: x, top: y, width: w, height: h }).resize(192, 128, { fit: "cover" }).webp({ quality: 86 }).toFile(path.join(OUT, `thumb-${name}.webp`))
-  }
-
   // 4. Sky, sea and the painted glass go; the island stays
   const lum = (i) => 0.3 * px[i * 3] + 0.59 * px[i * 3 + 1] + 0.11 * px[i * 3 + 2]
   const skyish = (i) => { const r = px[i * 3], g = px[i * 3 + 1], b = px[i * 3 + 2]; return b > r + 6 && b >= g - 3 }

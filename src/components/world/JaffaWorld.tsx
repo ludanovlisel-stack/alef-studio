@@ -1,12 +1,11 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
-import { ArrowLeft, ArrowRight, ChevronRight, SquareUserRound, Volume2, VolumeX } from "lucide-react"
+import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, CircleHelp, GraduationCap, Laptop, UserRound, Volume2, VolumeX, Wallet, type LucideIcon } from "lucide-react"
 import { LogoMark } from "@/components/brand/Logo"
 import { WorldFox } from "./WorldFox"
-import { WorldMenu, type WorldLink } from "./WorldMenu"
 import { useSeaSound } from "./useSeaSound"
 import "./world.css"
 
@@ -14,6 +13,23 @@ export type WorldCourse = { title: string; level: string; description: string; f
 
 type Place = "island" | "bookshop"
 const placeOf = (path: string | null): Place => (path === "/courses" ? "bookshop" : "island")
+
+/**
+ * The navigation of the site, in its usual order. Each item has its spot on the island (picture pixels):
+ * the camera flies there first. «Курсы» goes on through the green door into the bookshop; the other places
+ * have no room of their own yet, so the camera lands on their part of the page; «Личный кабинет» opens the cabinet.
+ */
+type NavItem = { key: string; label: string; href: string; Icon: LucideIcon; spot: readonly [number, number] }
+const NAV: readonly NavItem[] = [
+  { key: "courses", label: "Курсы", href: "/courses", Icon: GraduationCap, spot: [1090, 400] },
+  { key: "platform", label: "Платформа", href: "#platform", Icon: Laptop, spot: [770, 420] },
+  { key: "how", label: "Как проходят занятия", href: "#how", Icon: CalendarDays, spot: [985, 505] },
+  { key: "teacher", label: "Преподаватель", href: "#teacher", Icon: UserRound, spot: [1290, 470] },
+  { key: "prices", label: "Стоимость", href: "#prices", Icon: Wallet, spot: [1020, 640] },
+  { key: "faq", label: "Вопросы", href: "#faq", Icon: CircleHelp, spot: [640, 430] },
+]
+const CABINET: NavItem = { key: "cabinet", label: "Личный кабинет", href: "/login", Icon: UserRound, spot: [960, 230] }
+const DOOR = NAV[0].spot
 
 /** Lanterns and lit windows of the picture (x, y, radius in picture pixels; flicker period) */
 const GLOWS = [
@@ -60,7 +76,10 @@ export function JaffaWorld({ courses }: { courses: ReadonlyArray<WorldCourse> })
 
   const stage = useRef<HTMLElement>(null)
   const camera = useRef<HTMLDivElement>(null)
-  const door = useRef<HTMLSpanElement>(null)
+  const isle = useRef<HTMLDivElement>(null)
+  const veil = useRef<HTMLDivElement>(null)
+  const busy = useRef(false)
+  const router = useRouter()
   const shop = useRef<HTMLDivElement>(null)
   const shopImg = useRef<HTMLImageElement>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -75,15 +94,58 @@ export function JaffaWorld({ courses }: { courses: ReadonlyArray<WorldCourse> })
 
   const fades = () => Array.from(stage.current?.querySelectorAll<HTMLElement>(".jw-glass, .jw-cta") ?? [])
 
-  const measure = useCallback(() => {
-    const cam = camera.current, d = door.current
-    if (!cam || !d) return null
+  const measure = useCallback((spot: readonly [number, number] = DOOR, scale = 3.6) => {
+    const cam = camera.current, il = isle.current
+    if (!cam || !il) return null
     cam.getAnimations().forEach((a) => a.cancel())
-    const r = d.getBoundingClientRect(), c = cam.getBoundingClientRect()
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2
+    const r = il.getBoundingClientRect(), c = cam.getBoundingClientRect()
+    const cx = r.left + (spot[0] / 1672) * r.width, cy = r.top + (spot[1] / 941) * r.height
     const dx = window.innerWidth / 2 - cx, dy = window.innerHeight / 2 - cy
-    return { origin: `${cx - c.left}px ${cy - c.top}px`, to: `translate(${dx}px, ${dy}px) scale(3.6)` }
+    return { origin: `${cx - c.left}px ${cy - c.top}px`, to: `translate(${dx}px, ${dy}px) scale(${scale})` }
   }, [])
+
+  // The other places: the camera flies to their spot, the screen dims like a passage, and the place opens
+  const visit = useCallback(async (item: NavItem) => {
+    if (busy.current) return
+    busy.current = true
+    const cam = camera.current, v = veil.current
+    const motion = !reducedMotion()
+    if (window.scrollY > 0 && motion) window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior })
+    const steps: Animation[] = []
+    const z = motion ? measure(item.spot, 2.7) : null
+    if (cam && z) {
+      cam.style.transformOrigin = z.origin
+      steps.push(cam.animate([{ transform: "none" }, { transform: z.to }], { duration: 1150, easing: "cubic-bezier(.55,0,.3,1)", fill: "forwards" }))
+      steps.push(...fades().map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: "forwards" })))
+    }
+    if (v) steps.push(v.animate([{ opacity: 0 }, { opacity: 1 }], { delay: motion ? 700 : 0, duration: motion ? 450 : 200, easing: "ease-in", fill: "forwards" }))
+    await Promise.all(steps.map((a) => a.finished.catch(() => undefined)))
+    if (item.href.startsWith("/")) {
+      router.push(item.href)
+      busy.current = false
+      return
+    }
+    window.history.pushState(null, "", `/${item.href}`)
+    const goal = document.getElementById(item.href.slice(1))
+    goal?.scrollIntoView({ behavior: "instant" as ScrollBehavior })
+    cam?.getAnimations().forEach((a) => a.cancel())
+    fades().forEach((el) => el.getAnimations().forEach((a) => a.cancel()))
+    if (goal) {
+      if (!goal.hasAttribute("tabindex")) goal.setAttribute("tabindex", "-1")
+      goal.focus({ preventScroll: true })
+    }
+    if (v) {
+      v.getAnimations().forEach((a) => a.cancel())
+      await v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: motion ? 650 : 200, easing: "ease-out" }).finished.catch(() => undefined)
+    }
+    busy.current = false
+  }, [measure, router])
+
+  const go = (item: NavItem) => (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    void visit(item)
+  }
 
   // The camera starts at once; the bookshop is mounted meanwhile and fades in when the door fills the screen
   const enter = useCallback(async () => {
@@ -245,15 +307,6 @@ export function JaffaWorld({ courses }: { courses: ReadonlyArray<WorldCourse> })
     return () => { el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerleave", onLeave); cancelAnimationFrame(raf) }
   }, [])
 
-  const menuLinks: WorldLink[] = [
-    { href: "/courses", label: "Курсы — книжная лавка", onClick: toBookshop },
-    { href: "#try", label: "Попробовать урок" },
-    { href: "#teacher", label: "Преподаватель" },
-    { href: "#prices", label: "Стоимость" },
-    { href: "#faq", label: "Вопросы" },
-    { href: "#contact", label: "Бесплатное пробное занятие" },
-  ]
-
   const soundButton = (extra = "") => (
     <button
       type="button"
@@ -282,52 +335,39 @@ export function JaffaWorld({ courses }: { courses: ReadonlyArray<WorldCourse> })
                   <LogoMark />
                   <b>LexIvrit</b>
                 </Link>
-                <nav className="jw-nav" aria-label="Основные разделы">
-                  <a href="/courses" onClick={toBookshop}>Курсы</a>
-                  <a href="#teacher">Преподаватель</a>
-                  <a href="#prices" className="jw-wide">Стоимость</a>
-                  <Link href="/login">Кабинет</Link>
-                  {soundButton()}
-                  <Link href="/login" className="jw-iconbtn jw-phone-only" aria-label="Личный кабинет">
-                    <SquareUserRound aria-hidden="true" />
-                  </Link>
-                  <WorldMenu links={menuLinks} />
-                </nav>
+                <div className="jw-tools">{soundButton()}</div>
               </header>
 
               <h1 id="jw-title" className="jw-title">
                 <span>Иврит для жизни</span> <span>в&nbsp;Израиле</span>
               </h1>
 
-              <ul className="jw-list">
-                <li>
-                  <a ref={coursesLink} className="jw-row" href="/courses" onClick={toBookshop}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- a miniature from the approved picture */}
-                    <img src="/world/thumb-course.webp" alt="" width={96} height={64} />
-                    <span>Выбрать курс</span>
-                    <ChevronRight aria-hidden="true" />
-                  </a>
-                </li>
-                <li>
-                  <a className="jw-row" href="#try">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- a miniature from the approved picture */}
-                    <img src="/world/thumb-lesson.webp" alt="" width={96} height={64} />
-                    <span>Попробовать урок</span>
-                    <ChevronRight aria-hidden="true" />
-                  </a>
-                </li>
-                <li>
-                  <a className="jw-row" href="#teacher">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- a miniature from the approved picture */}
-                    <img src="/world/thumb-lisel.webp" alt="" width={96} height={64} />
-                    <span>Познакомиться с&nbsp;Лисэль</span>
-                    <ChevronRight aria-hidden="true" />
-                  </a>
-                </li>
-              </ul>
+              <nav className="jw-list" aria-label="Разделы студии">
+                <ul>
+                  {NAV.map((item, i) => (
+                    <li key={item.key}>
+                      <a
+                        ref={i === 0 ? coursesLink : undefined}
+                        className="jw-row"
+                        href={item.key === "courses" ? "/courses" : `/${item.href}`}
+                        onClick={item.key === "courses" ? toBookshop : go(item)}
+                      >
+                        <item.Icon aria-hidden="true" className="jw-row-icon" strokeWidth={1.4} />
+                        <span>{item.label}</span>
+                        <ChevronRight aria-hidden="true" className="jw-row-go" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <Link className="jw-row jw-row-cabinet" href={CABINET.href} onClick={go(CABINET)}>
+                  <CABINET.Icon aria-hidden="true" className="jw-row-icon" strokeWidth={1.4} />
+                  <span>{CABINET.label}</span>
+                  <ChevronRight aria-hidden="true" className="jw-row-go" />
+                </Link>
+              </nav>
             </div>
 
-            <div className="jw-isle">
+            <div ref={isle} className="jw-isle">
               <span className="jw-shadow" aria-hidden="true" />
               {/* eslint-disable-next-line @next/next/no-img-element -- the island: one layer of the composed scene */}
               <img className="jw-layer" src="/world/island.webp" alt="" width={1672} height={941} fetchPriority="high" decoding="async" draggable={false} />
@@ -336,7 +376,6 @@ export function JaffaWorld({ courses }: { courses: ReadonlyArray<WorldCourse> })
               {GLOWS.map((g) => (
                 <span key={`${g.x}-${g.y}`} className="jw-glow" aria-hidden="true" style={{ "--x": g.x, "--y": g.y, "--r": g.r, "--t": g.t } as CSSProperties} />
               ))}
-              <span ref={door} className="jw-door" aria-hidden="true" />
               <WorldFox />
               <a className="jw-cta" href="#contact" data-paw>
                 Бесплатное пробное занятие
@@ -345,6 +384,8 @@ export function JaffaWorld({ courses }: { courses: ReadonlyArray<WorldCourse> })
           </div>
         </div>
       </section>
+
+      <div ref={veil} className="jw-veil" aria-hidden="true" />
 
       {open && (
         <div ref={shop} className="jw-shop" role="region" aria-labelledby="jw-shop-title" data-arriving={shown === "island" ? "" : undefined}>

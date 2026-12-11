@@ -159,21 +159,11 @@
   position: absolute;
   left: calc(60 * var(--u));
   right: calc(46 * var(--u));
-  top: calc(18 * var(--u));
-  height: calc(86 * var(--u));
+  top: calc(14 * var(--u));
+  height: calc(80 * var(--u));
   display: flex;
   align-items: center;
   gap: calc(24 * var(--u));
-}
-
-.jw-head::after {
-  content: "";
-  position: absolute;
-  left: calc(330 * var(--u));
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(244, 239, 230, 0), rgba(244, 239, 230, 0.32) 12%, rgba(244, 239, 230, 0.18));
 }
 
 .jw-logo {
@@ -200,14 +190,12 @@
   color: #d6b57d;
 }
 
-.jw-nav {
+.jw-tools {
   margin-left: auto;
   display: flex;
-  align-items: center;
-  gap: calc(8 * var(--u));
+  gap: 8px;
 }
 
-.jw-nav a,
 .jw-iconbtn {
   display: inline-flex;
   align-items: center;
@@ -225,7 +213,6 @@
   transition: background-color 0.2s, color 0.2s;
 }
 
-.jw-nav a:hover,
 .jw-iconbtn:hover {
   background: rgba(244, 239, 230, 0.12);
 }
@@ -248,18 +235,14 @@
   border-color: rgba(214, 181, 125, 0.8);
 }
 
-.jw-phone-only {
-  display: none !important;
-}
-
 .jw-title {
   position: absolute;
   left: calc(62 * var(--u));
-  top: calc(104 * var(--u));
+  top: calc(94 * var(--u));
   margin: 0;
   font-family: var(--font-cormorant), Georgia, serif;
   font-weight: 500;
-  font-size: max(34px, calc(60 * var(--u)));
+  font-size: max(34px, calc(57 * var(--u)));
   line-height: 1.02;
   letter-spacing: 0.005em;
   color: var(--jw-pearl);
@@ -270,65 +253,132 @@
   display: block;
 }
 
+/* The navigation of the studio: a vertical list on the glass, thin rules, gold line icons */
 .jw-list {
   position: absolute;
-  left: calc(46 * var(--u));
-  top: calc(272 * var(--u));
-  width: calc(386 * var(--u));
+  left: calc(55 * var(--u));
+  top: calc(226 * var(--u));
+  width: calc(372 * var(--u));
+  border-top: 1px solid rgba(244, 239, 230, 0.22);
+}
+
+.jw-list ul {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-radius: calc(22 * var(--u));
-  overflow: hidden;
-  background: rgba(22, 38, 58, 0.34);
-  box-shadow: inset 0 0 0 1px rgba(244, 239, 230, 0.16);
 }
 
-.jw-list li + li {
-  border-top: 1px solid rgba(244, 239, 230, 0.13);
+.jw-list li {
+  position: relative;
+}
+
+/* the rules start after the icons, as on the mock-up */
+.jw-list li + li::before {
+  content: "";
+  position: absolute;
+  left: calc(62 * var(--u));
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(244, 239, 230, 0.2), rgba(244, 239, 230, 0.12));
 }
 
 .jw-row {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: calc(20 * var(--u));
-  min-height: max(48px, calc(86 * var(--u)));
-  padding: calc(10 * var(--u)) calc(18 * var(--u)) calc(10 * var(--u)) calc(12 * var(--u));
+  gap: calc(14 * var(--u));
+  min-height: max(28px, calc(36.5 * var(--u)));
+  padding: 0 calc(8 * var(--u)) 0 calc(14 * var(--u));
+  border-radius: calc(12 * var(--u));
   color: var(--jw-pearl);
   text-decoration: none;
-  font-size: max(15px, calc(22 * var(--u)));
+  font-size: max(14px, calc(20 * var(--u)));
   font-weight: 500;
-  line-height: 1.2;
-  transition: background-color 0.2s;
+  line-height: 1.15;
+  white-space: nowrap;
+  letter-spacing: 0.005em;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+.jw-row::after {
+  content: "";
+  position: absolute;
+  inset: 2px 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(229, 177, 106, 0.16), rgba(229, 177, 106, 0.03) 70%, transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.jw-row:hover::after,
+.jw-row:focus-visible::after {
+  opacity: 1;
 }
 
 .jw-row:hover {
-  background: rgba(244, 239, 230, 0.1);
-}
-
-.jw-row img {
-  flex: none;
-  width: max(52px, calc(104 * var(--u)));
-  height: max(36px, calc(66 * var(--u)));
-  border-radius: calc(10 * var(--u));
-  object-fit: cover;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.18);
+  color: #fff8ec;
 }
 
 .jw-row span {
   flex: 1;
 }
 
-.jw-row svg {
+.jw-row-icon {
   flex: none;
-  width: 20px;
-  height: 20px;
-  color: var(--jw-gold);
-  transition: transform 0.2s;
+  width: max(20px, calc(30 * var(--u)));
+  height: max(20px, calc(30 * var(--u)));
+  margin-right: calc(4 * var(--u));
+  color: #d2ae72;
+  transition: color 0.25s, filter 0.25s;
 }
 
-.jw-row:hover svg {
+.jw-row:hover .jw-row-icon {
+  color: #ecc98c;
+  filter: drop-shadow(0 0 6px rgba(229, 177, 106, 0.55));
+}
+
+.jw-row-go {
+  flex: none;
+  width: max(16px, calc(22 * var(--u)));
+  height: max(16px, calc(22 * var(--u)));
+  color: rgba(244, 239, 230, 0.75);
+  transition: transform 0.25s, color 0.25s;
+}
+
+.jw-row:hover .jw-row-go {
   transform: translateX(3px);
+  color: #e3c48c;
+}
+
+@media (pointer: coarse) {
+  .jw-row {
+    min-height: max(36px, calc(36.5 * var(--u)));
+  }
+}
+
+/* «Личный кабинет»: the last item, in a thin glass frame */
+.jw-row-cabinet {
+  margin-top: calc(10 * var(--u));
+  border: 1px solid rgba(232, 222, 205, 0.6);
+  border-radius: 999px;
+  background: rgba(244, 239, 230, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.jw-row-cabinet:hover {
+  border-color: rgba(227, 196, 140, 0.9);
+}
+
+/* The passage between the island and a place */
+.jw-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 55%, rgba(60, 46, 30, 0.92), #121a24 75%);
 }
 
 /* ---------- The island ---------- */
@@ -438,14 +488,6 @@
 }
 
 /* Where the camera goes in: the green arched door of the bookshop */
-.jw-door {
-  position: absolute;
-  left: calc(1060 * var(--u));
-  top: calc(330 * var(--u));
-  width: calc(60 * var(--u));
-  height: calc(140 * var(--u));
-}
-
 /* Little Ember on the top book (the box is the painted fox's place; the 3D frame fills it) */
 .jw-fox {
   position: absolute;
@@ -517,15 +559,9 @@
     0 0 calc(30 * var(--u)) rgba(229, 177, 106, 0.28);
 }
 
-@container (max-width: 1180px) {
-  .jw-nav .jw-wide {
-    display: none;
-  }
-}
-
 /* ---------- Phone and narrow screens: the pane above, the island below ---------- */
 
-@media not all and (min-width: 900px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
+@media not all and (min-width: 1100px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
   .jw-stage {
     height: auto;
     min-height: 100svh;
@@ -578,11 +614,6 @@
     gap: 8px;
   }
 
-  .jw-head::after {
-    left: 0;
-    bottom: -6px;
-  }
-
   .jw-logo svg {
     width: 30px;
     height: 30px;
@@ -590,18 +621,6 @@
 
   .jw-logo b {
     font-size: 26px;
-  }
-
-  .jw-nav {
-    gap: 6px;
-  }
-
-  .jw-nav a:not(.jw-iconbtn) {
-    display: none;
-  }
-
-  .jw-phone-only {
-    display: inline-flex !important;
   }
 
   .jw-title {
@@ -617,20 +636,27 @@
     left: auto;
     top: auto;
     width: 100%;
-    border-radius: 18px;
+    max-width: 520px;
+  }
+
+  .jw-list li + li::before {
+    left: 46px;
   }
 
   .jw-row {
-    gap: 14px;
-    min-height: 60px;
-    padding: 8px 12px 8px 8px;
-    font-size: 16px;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 8px 0 10px;
+    font-size: 16.5px;
   }
 
-  .jw-row img {
-    width: 66px;
-    height: 46px;
-    border-radius: 9px;
+  .jw-row-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .jw-row-cabinet {
+    margin-top: 10px;
   }
 
   /* The island, larger than the screen: the studio, the door and the fox in view */
@@ -936,7 +962,7 @@
   top: 18px;
 }
 
-@media not all and (min-width: 900px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
+@media not all and (min-width: 1100px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
   .jw-shop-scene {
     left: 0;
     top: 0;
@@ -997,43 +1023,6 @@
   .jw * {
     transition: none !important;
   }
-}
-
-/* The phone menu: a small glass panel under the header */
-.jw-menu {
-  position: absolute;
-  z-index: 20;
-  top: 62px;
-  right: 0;
-  width: min(300px, calc(100vw - 40px));
-  padding: 8px;
-  border-radius: 20px;
-  border: 1px solid rgba(244, 239, 230, 0.35);
-  background: rgba(24, 40, 60, 0.94);
-  box-shadow: 0 20px 50px rgba(6, 12, 24, 0.5);
-}
-
-.jw-menu ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.jw-menu a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 0 14px;
-  border-radius: 12px;
-  color: var(--jw-pearl);
-  font-size: 16px;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.jw-menu a:hover {
-  background: rgba(244, 239, 230, 0.1);
 }
 
 /* Mounted for the trip in: hidden until the camera reaches the door */
