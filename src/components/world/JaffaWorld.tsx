@@ -85,25 +85,36 @@ export function JaffaWorld({ courses }: { courses: ReadonlyArray<WorldCourse> })
     return { origin: `${cx - c.left}px ${cy - c.top}px`, to: `translate(${dx}px, ${dy}px) scale(3.6)` }
   }, [])
 
+  // The camera starts at once; the bookshop is mounted meanwhile and fades in when the door fills the screen
   const enter = useCallback(async () => {
-    const cam = camera.current, ov = shop.current, img = shopImg.current, pnl = panel.current
-    if (!cam || !ov || !img || !pnl) return
+    const cam = camera.current
+    if (!cam) return
     if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior })
-    if (reducedMotion()) {
+    const motion = !reducedMotion()
+    const t0 = performance.now()
+    const steps: Animation[] = []
+    if (motion) {
+      const z = (zoom.current = measure())
+      if (z) {
+        cam.style.transformOrigin = z.origin
+        steps.push(cam.animate([{ transform: "none" }, { transform: z.to }], { duration: 1500, easing: "cubic-bezier(.55,0,.25,1)", fill: "forwards" }))
+        steps.push(...fades().map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: "forwards" })))
+      }
+    }
+    setGoing("bookshop")
+    for (let i = 0; i < 60 && !shop.current; i++) await nextFrame()
+    const ov = shop.current, img = shopImg.current, pnl = panel.current
+    if (!ov || !img || !pnl) return
+    if (!motion) {
       await ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: "both" }).finished
       return
     }
-    const z = (zoom.current = measure())
-    if (!z) return
-    cam.style.transformOrigin = z.origin
-    const easing = "cubic-bezier(.55,0,.25,1)"
-    const steps = [
-      cam.animate([{ transform: "none" }, { transform: z.to }], { duration: 1500, easing, fill: "forwards" }),
-      ...fades().map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: "forwards" })),
-      ov.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 860, duration: 640, easing: "ease-in-out", fill: "both" }),
-      img.animate([{ transform: "scale(1)" }, { transform: "scale(1.05)" }], { delay: 860, duration: 1300, easing: "cubic-bezier(.2,.6,.3,1)", fill: "backwards" }),
-      pnl.animate([{ opacity: 0, transform: "translateY(24px) scale(.97)" }, { opacity: 1, transform: "none" }], { delay: 1320, duration: 620, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" }),
-    ]
+    const at = (ms: number) => Math.max(0, ms - (performance.now() - t0))
+    steps.push(
+      ov.animate([{ opacity: 0 }, { opacity: 1 }], { delay: at(860), duration: 640, easing: "ease-in-out", fill: "both" }),
+      img.animate([{ transform: "scale(1)" }, { transform: "scale(1.05)" }], { delay: at(860), duration: 1300, easing: "cubic-bezier(.2,.6,.3,1)", fill: "backwards" }),
+      pnl.animate([{ opacity: 0, transform: "translateY(24px) scale(.97)" }, { opacity: 1, transform: "none" }], { delay: at(1320), duration: 620, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" }),
+    )
     await Promise.all(steps.map((a) => a.finished.catch(() => undefined)))
   }, [measure])
 
@@ -139,8 +150,6 @@ export function JaffaWorld({ courses }: { courses: ReadonlyArray<WorldCourse> })
     chain.current = chain.current.then(async () => {
       if (want === shownRef.current) return
       if (want === "bookshop") {
-        setGoing("bookshop")
-        for (let i = 0; i < 60 && !shop.current; i++) await nextFrame()
         await enter()
         shownRef.current = "bookshop"
         setShown("bookshop")

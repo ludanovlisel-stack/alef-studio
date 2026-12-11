@@ -456,6 +456,11 @@
   pointer-events: auto;
 }
 
+/* The 3D model sits a little to the right of the painted fox: on the part of the top book that is left */
+.jw-fox canvas {
+  transform: translate(calc(80 * var(--u)), calc(12 * var(--u)));
+}
+
 /* The front of the island: the free trial lesson */
 .jw-cta {
   position: absolute;
@@ -697,6 +702,7 @@
   left: 13.2%;
   top: 10.5%;
   width: 33%;
+  min-height: 69%;
   max-height: 76%;
   display: flex;
   perspective: 1600px;
@@ -721,6 +727,8 @@
   -webkit-backdrop-filter: blur(14px) saturate(1.15);
   transform: rotateY(7deg);
   transform-origin: left center;
+  display: flex;
+  flex-direction: column;
   scrollbar-width: thin;
   scrollbar-color: rgba(214, 181, 125, 0.5) transparent;
 }
@@ -744,7 +752,7 @@
 .jw-courses {
   display: grid;
   gap: 10px;
-  margin: 0;
+  margin: 0 0 16px;
   padding: 0;
   list-style: none;
 }
@@ -877,7 +885,7 @@
 }
 
 .jw-shop-foot {
-  margin-top: 16px;
+  margin-top: auto;
   padding-top: 14px;
   border-top: 1px solid rgba(244, 239, 230, 0.16);
   display: flex;
@@ -949,6 +957,7 @@
     top: auto;
     bottom: 10px;
     width: auto;
+    min-height: 0;
     max-height: calc(100% - 86px);
     perspective: none;
   }

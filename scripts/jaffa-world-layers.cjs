@@ -97,6 +97,15 @@ async function island() {
     await sharp(rgba, { raw: { width: BOX.w, height: BOX.h, channels: 4 } }).webp({ quality: 88, alphaQuality: 90 }).toFile(path.join(OUT, "fox-still.webp"))
   }
   fill(px, W, H, foxM, 7, { x0: 1186, y1: 594, ox: 1186, oy: 262 })
+  // where the tail was: the green door leaf continues down (cloned from just above)
+  for (let y = 520; y < 640; y++) for (let x = 1112; x < 1272; x++) {
+    const i = y * W + x
+    if (!foxM[i]) continue
+    let src = -1
+    if (y < 600 && x < 1188) src = (y - 72) * W + x
+    if (src < 0) continue
+    for (let c = 0; c < 3; c++) px[i * 3 + c] = orig[src * 3 + c]
+  }
 
   // 2. The painted «free trial» plate on the rocks: the real button stands there
   // (rock cloned from both sides of it, so the base still reads as rock where the button is narrower)
