@@ -9,7 +9,7 @@ import Highlight from "@tiptap/extension-highlight"
 import { TextStyle } from "@tiptap/extension-text-style"
 import Color from "@tiptap/extension-color"
 import CharacterCount from "@tiptap/extension-character-count"
-import { useCallback, useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { saveLesson } from "@/server/actions/lessons"
 import { toast } from "sonner"
 import {
@@ -47,6 +47,9 @@ export default function LessonEditor({
 }: LessonEditorProps) {
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const isSavingRef = useRef(false)
+  // The newest content not yet written; a save that starts while another runs is queued, never dropped
+  const pendingRef = useRef<object | null>(null)
+  const [saveState, setSaveState] = useState<"saved" | "unsaved" | "saving" | "error">("saved")
 
   const editor = useEditor({
     extensions: [
@@ -73,55 +76,80 @@ export default function LessonEditor({
     onUpdate: ({ editor: e }) => {
       if (readOnly) return
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
+      pendingRef.current = e.getJSON()
+      setSaveState("unsaved")
       saveTimerRef.current = setTimeout(() => {
-        handleAutosave(e.getJSON())
-      }, 2000)
+        void flushSave()
+      }, 1500)
     },
   })
 
-  const handleAutosave = useCallback(
-    async (content: object) => {
-      if (isSavingRef.current) return
-      isSavingRef.current = true
-      try {
-        await saveLesson({
-          lessonId,
-          titleRu: lessonTitle,
-          titleHe: titleHe ?? undefined,
-          descriptionRu: descriptionRu ?? undefined,
-          level: lessonLevel as never,
-          durationMinutes,
-          tags,
-          content,
-        })
-      } catch {
-        // silent autosave failure
-      } finally {
-        isSavingRef.current = false
+  const fieldsRef = useRef({ lessonId, lessonTitle, lessonLevel, durationMinutes, tags, titleHe, descriptionRu })
+  useEffect(() => {
+    fieldsRef.current = { lessonId, lessonTitle, lessonLevel, durationMinutes, tags, titleHe, descriptionRu }
+  }, [lessonId, lessonTitle, lessonLevel, durationMinutes, tags, titleHe, descriptionRu])
+
+  /** Writes the newest content; repeats while new edits arrived during a save. Returns false on a failed save. */
+  const flushSave = useCallback(async (): Promise<boolean> => {
+    if (saveTimerRef.current) { clearTimeout(saveTimerRef.current); saveTimerRef.current = null }
+    if (isSavingRef.current) return true // the running save picks up pendingRef when it ends
+    isSavingRef.current = true
+    let ok = true
+    try {
+      while (pendingRef.current) {
+        const content = pendingRef.current
+        pendingRef.current = null
+        setSaveState("saving")
+        const f = fieldsRef.current
+        let res: { success: boolean; error?: string }
+        try {
+          res = await saveLesson({
+            lessonId: f.lessonId,
+            titleRu: f.lessonTitle,
+            titleHe: f.titleHe ?? undefined,
+            descriptionRu: f.descriptionRu ?? undefined,
+            level: f.lessonLevel as never,
+            durationMinutes: f.durationMinutes,
+            tags: f.tags,
+            content,
+          })
+        } catch {
+          res = { success: false, error: "Нет связи с сайтом" }
+        }
+        if (!res.success) {
+          // Keep the edit so the next try (or the button) writes it
+          pendingRef.current ??= content
+          ok = false
+          setSaveState("error")
+          toast.error(`Урок не сохранился: ${res.error ?? "ошибка"}. Нажмите «Сохранить» ещё раз.`)
+          break
+        }
       }
-    },
-    [lessonId, lessonTitle, lessonLevel, durationMinutes, tags, titleHe, descriptionRu]
-  )
+      if (ok) setSaveState(pendingRef.current ? "unsaved" : "saved")
+    } finally {
+      isSavingRef.current = false
+    }
+    return ok
+  }, [])
 
   const handleManualSave = useCallback(async () => {
     if (!editor) return
-    const content = editor.getJSON()
-    const result = await saveLesson({
-      lessonId,
-      titleRu: lessonTitle,
-      titleHe: titleHe ?? undefined,
-      descriptionRu: descriptionRu ?? undefined,
-      level: lessonLevel as never,
-      durationMinutes,
-      tags,
-      content,
-    })
-    if (result.success) {
-      toast.success("Урок сохранён")
-    } else {
-      toast.error(result.error ?? "Ошибка сохранения")
+    pendingRef.current = editor.getJSON()
+    if (isSavingRef.current) { toast("Сохраняю…"); return }
+    if (await flushSave()) toast.success("Урок сохранён")
+  }, [editor, flushSave])
+
+  // Leaving the page with unsaved edits: warn, and write them on the way out
+  useEffect(() => {
+    const warn = (ev: BeforeUnloadEvent) => {
+      if (pendingRef.current || isSavingRef.current) { ev.preventDefault(); ev.returnValue = "" }
     }
-  }, [editor, lessonId, lessonTitle, lessonLevel, durationMinutes, tags, titleHe, descriptionRu])
+    window.addEventListener("beforeunload", warn)
+    return () => {
+      window.removeEventListener("beforeunload", warn)
+      if (pendingRef.current) void flushSave()
+    }
+  }, [flushSave])
 
   useEffect(() => {
     return () => {
@@ -313,7 +341,9 @@ export default function LessonEditor({
         <div className="px-4 py-2 border-t border-border bg-muted/20 flex items-center gap-4 text-label text-muted-foreground">
           <span>{editor.storage.characterCount?.characters?.() ?? 0} символов</span>
           <span>{editor.storage.characterCount?.words?.() ?? 0} слов</span>
-          <span className="ms-auto">Автосохранение включено</span>
+          <span className="ms-auto" role="status" aria-live="polite">
+            {saveState === "saving" ? "Сохраняю…" : saveState === "unsaved" ? "Есть несохранённые изменения" : saveState === "error" ? <span className="text-lx-coral">Не сохранилось — нажмите «Сохранить»</span> : "Все изменения сохранены"}
+          </span>
         </div>
       )}
     </div>
