@@ -59,7 +59,12 @@ export const EMBER_TURN = {
 export const EMBER_BOOKS = {
   /** Without the books she sits on the page itself, with a soft contact shade (inside lessons; the file is not loaded) */
   show: true,
-  url: "/ember/book-stack.v2.glb",
+  /**
+   * The same approved stack with its three textures stored as WebP (EXT_texture_webp, built by
+   * docs/little-ember-review/12-final/rebuild-books-webp.cjs): 3.4 MB instead of 7.0 MB, geometry byte for byte the same.
+   * The original file stays next to it unchanged (book-stack.v2.glb); going back is this one line.
+   */
+  url: "/ember/book-stack.v2-webp.glb",
   /** The top cover is this much larger than where she rests (paws, body, tail); the stack is scaled evenly to it */
   room: 1.1,
   /** Her points this close to the cover count as resting on it */
