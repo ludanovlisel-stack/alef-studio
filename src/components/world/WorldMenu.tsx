@@ -1,11 +1,13 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type MouseEvent } from "react"
 import Link from "next/link"
 import { Menu, UserRound, X } from "lucide-react"
 
-/** All the sections of the page, the cabinet and the trial lesson: a panel that opens under the top of the glass */
-export function GlassMenu({ sections }: { sections: ReadonlyArray<{ href: string; label: string }> }) {
+export type WorldLink = { href: string; label: string; onClick?: (e: MouseEvent<HTMLAnchorElement>) => void }
+
+/** On a phone: all the places of the site in one panel under the top of the glass */
+export function WorldMenu({ links }: { links: ReadonlyArray<WorldLink> }) {
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLElement>(null)
@@ -30,30 +32,26 @@ export function GlassMenu({ sections }: { sections: ReadonlyArray<{ href: string
       <button
         ref={button}
         type="button"
-        className="gj-iconbtn"
+        className="jw-iconbtn jw-phone-only"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-controls="gj-menu"
-        aria-label={open ? "Закрыть меню" : "Открыть меню разделов"}
+        aria-controls="jw-menu"
+        aria-label={open ? "Закрыть меню" : "Открыть меню"}
       >
         {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
       </button>
       {open && (
-        <nav ref={panel} id="gj-menu" className="gj-menu" aria-label="Разделы сайта">
+        <nav ref={panel} id="jw-menu" className="jw-menu" aria-label="Места сайта">
           <ul>
-            <li>
-              <Link href="/login" onClick={() => setOpen(false)}>
-                <UserRound aria-hidden="true" width={20} height={20} />
-                Личный кабинет
-              </Link>
-            </li>
-            {sections.map((s) => (
-              <li key={s.href}>
-                <a href={s.href} onClick={() => setOpen(false)}>{s.label}</a>
+            {links.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} onClick={(e) => { setOpen(false); l.onClick?.(e) }}>{l.label}</a>
               </li>
             ))}
             <li>
-              <a href="#contact" className="gj-menu-trial" onClick={() => setOpen(false)}>Бесплатное пробное занятие</a>
+              <Link href="/login" onClick={() => setOpen(false)}>
+                <UserRound aria-hidden="true" width={18} height={18} /> Личный кабинет
+              </Link>
             </li>
           </ul>
         </nav>

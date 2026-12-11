@@ -9,7 +9,7 @@ import { SceneBackdrop } from "@/components/brand/SceneBackdrop";
 import { Logo } from "@/components/brand/Logo";
 import { Reveal } from "@/components/brand/Reveal";
 import { Lantern, RouteVignette, type VignetteKind } from "@/components/brand/Illustrations";
-import { GlassHero } from "@/components/home/glass/GlassHero";
+import { JaffaWorld, type WorldCourse } from "@/components/world/JaffaWorld";
 import { PlatformShowcase, type PlatformView } from "@/components/home/PlatformShowcase";
 import { TryTask } from "@/components/home/TryTask";
 import { GoalPrograms } from "@/components/home/GoalPrograms";
@@ -23,15 +23,6 @@ const TEACHER_PORTRAIT: PortraitVariant = "circle";
 
 // Everything said on this page must be true of the studio today: no invented reviews, numbers or features.
 // The look is «warm academia»: deep emerald, candle-gold light, olive sprigs and Hebrew letters as ornament.
-
-const nav = [
-  { href: "#courses", label: "Курсы" },
-  { href: "#platform", label: "Платформа" },
-  { href: "#how", label: "Как проходят занятия" },
-  { href: "#teacher", label: "Преподаватель" },
-  { href: "#prices", label: "Стоимость" },
-  { href: "#faq", label: "Вопросы" },
-];
 
 const adultCourses: Array<{ title: string; level: string; description: string; kind: VignetteKind; letter: string; features: string[] }> = [
   {
@@ -57,6 +48,17 @@ const adultCourses: Array<{ title: string; level: string; description: string; k
     kind: "city",
     letter: "ג",
     features: ["Форматы YAEL / YAELNET", "Тренировочные тесты", "Академическая лексика", "Письменные задания"],
+  },
+];
+
+/** The courses on the glass panel of the bookshop: the same directions as below, and the children's one */
+const worldCourses: WorldCourse[] = [
+  ...adultCourses.map(({ title, level, description, features }) => ({ title, level, description, features })),
+  {
+    title: "Иврит для детей",
+    level: "от 6 лет",
+    description: "Буквы, чтение по слогам и первые фразы — в игровой форме, с картинками и интерактивными заданиями.",
+    features: ["Игровые уроки с картинками", "Интерактивные задания", "Свой детский кабинет", "Миссии-приключения для 9–12 лет"],
   },
 ];
 
@@ -182,7 +184,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       <main>
       {/* The first screen: «Glass Jerusalem» — the island, the glass pane with the navigation, the front ledge and the fox */}
-      <GlassHero sections={nav} />
+      <JaffaWorld courses={worldCourses} />
 
       {/* From here on the painting recedes into a warm, candle-lit reading space */}
       <div className="relative z-10 bg-[linear-gradient(180deg,rgba(12,44,40,0)_0,rgba(12,44,40,0.86)_150px,rgba(11,41,38,0.93)_100%)]">
