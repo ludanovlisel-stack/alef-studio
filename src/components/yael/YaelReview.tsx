@@ -22,7 +22,7 @@ export function YaelReview({ title, content, answers, estimate, essayText, essay
   return (
     <div>
       <h1 className="mt-3 text-[38px] leading-tight text-lx-text">{title}</h1>
-      <p className="text-sm text-ink-2">{new Date(createdAt).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</p>
+      <p className="text-sm text-ink-2">{new Date(createdAt).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jerusalem" })}</p>
 
       <section className="mt-5 grid gap-3 sm:grid-cols-[200px_1fr]">
         <div className="lx-glass lx-rim p-5">

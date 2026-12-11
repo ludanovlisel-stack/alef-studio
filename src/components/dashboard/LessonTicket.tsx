@@ -9,6 +9,7 @@ import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { canCancelAt, countdownLabel, joinOpen, JOIN_MINUTES_BEFORE } from "@/lib/lesson-ticket"
 import { cancelBookedLesson } from "@/server/actions/booking"
+import { useViewerTimeZone } from "@/lib/use-viewer-time-zone"
 
 export interface TicketEvent {
   id: string
@@ -38,6 +39,7 @@ export function LessonTicket({ event, teacherName }: { event: TicketEvent; teach
   const router = useRouter()
   const [asking, setAsking] = useState(false)
   const [pending, startTransition] = useTransition()
+  const timeZone = useViewerTimeZone()
 
   const start = new Date(event.iso)
   const end = new Date(event.endIso)
@@ -48,9 +50,10 @@ export function LessonTicket({ event, teacherName }: { event: TicketEvent; teach
   const canCancel = known && canCancelAt(startMs, now, event.cancelHours)
   const started = known && now >= startMs
 
-  const hm = (d: Date) => d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })
-  const weekday = start.toLocaleDateString("ru-RU", { weekday: "long" })
-  const month = start.toLocaleDateString("ru-RU", { month: "long", day: "numeric" }).replace(/^\d+\s*/, "")
+  // In the viewer's own time zone (the server alone would print UTC)
+  const hm = (d: Date) => d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone })
+  const weekday = start.toLocaleDateString("ru-RU", { weekday: "long", timeZone })
+  const month = start.toLocaleDateString("ru-RU", { month: "long", day: "numeric", timeZone }).replace(/^\d+\s*/, "")
 
   function cancel() {
     startTransition(async () => {
@@ -74,10 +77,10 @@ export function LessonTicket({ event, teacherName }: { event: TicketEvent; teach
         {/* Stub: the date, like the torn-off part of a ticket */}
         <div className="relative flex shrink-0 items-center gap-4 bg-[linear-gradient(160deg,rgba(246,230,204,0.16),rgba(223,189,145,0.05))] px-6 py-5 sm:w-[190px] sm:flex-col sm:items-start sm:justify-center sm:gap-1">
           <span className="text-[13px] uppercase tracking-[0.14em] text-lx-sand">Следующий урок</span>
-          <span suppressHydrationWarning className="font-display text-[56px] font-semibold leading-none text-lx-text [font-size-adjust:none]">
-            {start.getDate()}
+          <span className="font-display text-[56px] font-semibold leading-none text-lx-text [font-size-adjust:none]">
+            {start.toLocaleDateString("ru-RU", { day: "numeric", timeZone })}
           </span>
-          <span suppressHydrationWarning className="text-[15px] leading-tight text-lx-cream">
+          <span className="text-[15px] leading-tight text-lx-cream">
             {month}
             <span className="block text-lx-muted first-letter:uppercase">{weekday}</span>
           </span>
@@ -98,7 +101,7 @@ export function LessonTicket({ event, teacherName }: { event: TicketEvent; teach
               <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-lx-cream">
                 <span className="inline-flex items-center gap-1.5">
                   <Clock className="h-4 w-4 text-lx-sand" aria-hidden="true" />
-                  <span suppressHydrationWarning>{hm(start)}–{hm(end)}</span>
+                  <span>{hm(start)}–{hm(end)}</span>
                 </span>
                 {known && (
                   <span

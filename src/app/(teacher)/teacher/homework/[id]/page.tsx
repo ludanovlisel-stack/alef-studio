@@ -109,7 +109,7 @@ export default async function HomeworkDetailPage({ params }: Props) {
             Ответ ученика
             {hw.submittedAt && (
               <span className="normal-case font-normal ms-2">
-                · {new Date(hw.submittedAt).toLocaleDateString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}
+                · {new Date(hw.submittedAt).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jerusalem" })}
               </span>
             )}
           </p>

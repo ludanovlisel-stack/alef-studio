@@ -65,6 +65,10 @@ export async function POST(req: NextRequest) {
   if (!studentId || !title || !startAt || !endAt) {
     return NextResponse.json({ error: "Missing fields" }, { status: 400 })
   }
+  const start = new Date(startAt), end = new Date(endAt)
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return NextResponse.json({ error: "Неверная дата" }, { status: 400 })
+  if (end <= start) return NextResponse.json({ error: "Конец занятия должен быть позже начала" }, { status: 400 })
+  if (type !== undefined && !["LESSON", "MAKEUP", "TRIAL", "HOLIDAY", "OTHER"].includes(type)) return NextResponse.json({ error: "Неверный тип" }, { status: 400 })
 
   const student = await db.studentProfile.findFirst({ where: { id: studentId, teacher: { userId: session.user.id } } })
   if (!student) return NextResponse.json({ error: "Student not found" }, { status: 404 })

@@ -168,15 +168,20 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
     setShowForm(true)
   }
 
+  // The form shows the teacher's own clock; the server works in UTC, so the exact moment is sent
+  // (a bare «2026-12-13T18:00» was read there as 18:00 UTC — 20:00 in Israel)
+  const moment = (local: string) => new Date(local).toISOString()
+
   async function saveEvent() {
     if (!fTitle.trim() || !fStudentId || !fStart || !fEnd) return toast.error("Заполните обязательные поля")
+    if (new Date(fEnd) <= new Date(fStart)) return toast.error("Конец занятия должен быть позже начала")
     setSaving(true)
     try {
       if (editEvent) {
         const res = await fetch(`/api/events/${editEvent.id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title: fTitle, startAt: fStart, endAt: fEnd, teacherNote: fNote || null }),
+          body: JSON.stringify({ title: fTitle, startAt: moment(fStart), endAt: moment(fEnd), teacherNote: fNote || null }),
         })
         if (!res.ok) throw new Error()
         toast.success("Событие обновлено")
@@ -184,7 +189,7 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
         const res = await fetch("/api/events", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ studentId: fStudentId, title: fTitle, type: fType, startAt: fStart, endAt: fEnd, teacherNote: fNote || null }),
+          body: JSON.stringify({ studentId: fStudentId, title: fTitle, type: fType, startAt: moment(fStart), endAt: moment(fEnd), teacherNote: fNote || null }),
         })
         if (!res.ok) throw new Error()
         toast.success("Событие создано")
@@ -200,11 +205,12 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
 
   async function markStatus(event: CalendarEvent, status: string) {
     try {
-      await fetch(`/api/events/${event.id}`, {
+      const res = await fetch(`/api/events/${event.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
       })
+      if (!res.ok) throw new Error()
       setEvents((prev) => prev.map((e) => e.id === event.id ? { ...e, status } : e))
     } catch {
       toast.error("Ошибка")

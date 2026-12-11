@@ -20,6 +20,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const { id } = await params
   const { title, startAt, endAt, status, teacherNote } = await req.json()
+  // Wrong values get a clear refusal instead of a server error
+  const bad = (v: unknown) => v !== undefined && Number.isNaN(new Date(v as string).getTime())
+  if (bad(startAt) || bad(endAt)) return NextResponse.json({ error: "Неверная дата" }, { status: 400 })
+  if (startAt !== undefined && endAt !== undefined && new Date(endAt) <= new Date(startAt))
+    return NextResponse.json({ error: "Конец занятия должен быть позже начала" }, { status: 400 })
+  if (status !== undefined && !["SCHEDULED", "COMPLETED", "CANCELLED", "RESCHEDULED"].includes(status))
+    return NextResponse.json({ error: "Неверный статус" }, { status: 400 })
 
   const before = await db.calendarEvent.findFirst({ where: { id, student: { teacher: { userId: session.user.id } } } })
   if (!before) return NextResponse.json({ ok: true, count: 0 })
