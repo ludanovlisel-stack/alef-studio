@@ -11,6 +11,7 @@ import { ArrowLeft, ArrowRight, Eye, EyeOff, MessageCircle, Send } from "lucide-
 import { Logo } from "@/components/brand/Logo";
 import { SceneBackdrop } from "@/components/brand/SceneBackdrop";
 import { FoxCompanion } from "@/components/brand/FoxCompanion";
+import { EmberSlot } from "@/components/ember/EmberSlot";
 
 /** How a person without an account reaches the teacher: her messengers from the profile, and the request form */
 export interface TeacherContacts { whatsapp: string | null; telegram: string | null }
@@ -156,7 +157,13 @@ export function LoginForm({ contacts, next }: { contacts: TeacherContacts; next?
         </div>
       </main>
 
-      <FoxCompanion width={340} priority className="pointer-events-auto fixed bottom-4 end-4 hidden md:block xl:end-[6vw]" />
+      {/* Little Ember meets the student at the door (3D where the teacher keeps her on; the drawn fox otherwise) */}
+      <EmberSlot
+        section="welcome"
+        label="Лисичка Little Ember встречает вас"
+        className="pointer-events-auto fixed bottom-4 end-4 hidden md:flex xl:end-[6vw]"
+        fallback={<FoxCompanion width={340} priority />}
+      />
     </div>
   );
 }

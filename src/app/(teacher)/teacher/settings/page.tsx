@@ -4,7 +4,7 @@ import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
 import Link from "next/link"
-import { ChevronRight, Cloud, User, Bell } from "lucide-react"
+import { ChevronRight, Cloud, User, Bell, Sparkles } from "lucide-react"
 import { TesterAccess } from "@/components/settings/TesterAccess"
 import { getTesterAccess } from "@/server/actions/tester"
 import { isDemoTeacherUser } from "@/server/services/demo"
@@ -36,6 +36,12 @@ export default async function TeacherSettingsPage() {
       icon: Bell,
       title: "Уведомления",
       description: "Email и push-уведомления",
+    },
+    {
+      href: "/teacher/settings/ember",
+      icon: Sparkles,
+      title: "Little Ember",
+      description: "Где и как лисичка появляется на сайте, её реакции, предпросмотр",
     },
   ]
 

@@ -217,11 +217,11 @@ export const EMBER_VARIANTS: Record<EmberVariant, {
 export const EMBER_DEFAULT_VARIANT: EmberVariant = "a"
 
 /** Sets the camera, her turns and the books for a composition (before the stage is built) */
-export function applyEmberVariant(v: EmberVariant) {
+export function applyEmberVariant(v: EmberVariant, to: Pick<EmberSettings, "stage" | "turn" | "books"> = { stage: EMBER_STAGE, turn: EMBER_TURN, books: EMBER_BOOKS }) {
   const V = EMBER_VARIANTS[v]
-  Object.assign(EMBER_STAGE, { azimuthDeg: V.camera.az, elevationDeg: V.camera.el, fov: V.camera.fov, pad: { ...V.pad }, margin: 1, sink: V.books.sink })
-  Object.assign(EMBER_TURN, { sitDeg: V.camera.az - V.fox.seeSit, sleepDeg: V.camera.az - V.fox.seeSleep })
-  Object.assign(EMBER_BOOKS, { room: V.books.room, yawDeg: V.books.yawDeg })
+  Object.assign(to.stage, { azimuthDeg: V.camera.az, elevationDeg: V.camera.el, fov: V.camera.fov, pad: { ...V.pad }, margin: 1, sink: V.books.sink })
+  Object.assign(to.turn, { sitDeg: V.camera.az - V.fox.seeSit, sleepDeg: V.camera.az - V.fox.seeSleep })
+  Object.assign(to.books, { room: V.books.room, yawDeg: V.books.yawDeg })
 }
 
 /** `?ember=a|b|c` on the page picks a composition to compare; otherwise the default */
@@ -278,18 +278,60 @@ export const EMBER_LIGHTS: Record<EmberLight, {
 
 export const EMBER_DEFAULT_LIGHT: EmberLight = "cinema"
 
-export function applyEmberLight(l: EmberLight) {
+export function applyEmberLight(l: EmberLight, to: Pick<EmberSettings, "stage" | "books"> = { stage: EMBER_STAGE, books: EMBER_BOOKS }) {
   const L = EMBER_LIGHTS[l]
-  Object.assign(EMBER_STAGE, {
+  Object.assign(to.stage, {
     toneMapping: L.toneMapping, exposure: L.exposure, envIntensity: L.env, furEnv: L.furEnv,
     hemi: { ...L.hemi }, key: { ...L.key }, rim: { ...L.rim }, emerald: { ...L.emerald },
-    lantern: { ...EMBER_STAGE.lantern, color: L.lantern.color, intensity: L.lantern.intensity },
+    lantern: { ...to.stage.lantern, color: L.lantern.color, intensity: L.lantern.intensity },
   })
-  EMBER_BOOKS.envMapIntensity = L.booksEnv
+  to.books.envMapIntensity = L.booksEnv
 }
 
 // The approved light («Кино») is the stage default
 applyEmberLight(EMBER_DEFAULT_LIGHT)
+
+/**
+ * How one stage behaves (set by the section it is in, see profiles.ts). The home page keeps the approved
+ * behaviour: no greeting, no curious looks on her own, the pointer followed anywhere on the page.
+ */
+export interface EmberBehaviour {
+  /** A curious tilt soon after she appears */
+  greet: boolean
+  /** Left alone and awake, a curious tilt now and then: [shortest, longest] pause in seconds; null = never */
+  idleCurious: [number, number] | null
+  /** How far her head follows the pointer (1 = as on the home page, 0 = not at all) */
+  lookScale: number
+  /** The pointer is followed only this close to her, in her canvas sizes from its middle (Infinity = anywhere) */
+  lookRange: number
+  /** Frame rate cap (0 = the screen's rate). Her clips are baked at 30 fps, so 30 keeps every pose */
+  maxFps: number
+}
+
+export const EMBER_HOME_BEHAVIOUR: EmberBehaviour = { greet: false, idleCurious: null, lookScale: 1, lookRange: Infinity, maxFps: 0 }
+
+/** Everything one stage reads: its own copy, so two stages on one page never change each other */
+export interface EmberSettings {
+  stage: typeof EMBER_STAGE
+  books: typeof EMBER_BOOKS
+  turn: typeof EMBER_TURN
+  look: typeof EMBER_LOOK
+  behaviour: EmberBehaviour
+}
+
+/** A stage's own settings: the approved defaults, with a composition and a light set on the copy */
+export function emberSettings(o: { variant?: EmberVariant; light?: EmberLight; behaviour?: Partial<EmberBehaviour> } = {}): EmberSettings {
+  const s: EmberSettings = {
+    stage: structuredClone(EMBER_STAGE),
+    books: structuredClone(EMBER_BOOKS),
+    turn: structuredClone(EMBER_TURN),
+    look: structuredClone(EMBER_LOOK),
+    behaviour: { ...EMBER_HOME_BEHAVIOUR, ...o.behaviour },
+  }
+  if (o.variant) applyEmberVariant(o.variant, s)
+  if (o.light) applyEmberLight(o.light, s)
+  return s
+}
 
 /** `?light=portal|lantern|cinema` compares light setups */
 export function pickEmberLight(): EmberLight {

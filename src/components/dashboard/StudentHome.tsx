@@ -6,6 +6,7 @@ import {
 import { cn, getLevelLabel } from "@/lib/utils"
 import { LocalDateTime } from "@/components/calendar/LocalTime"
 import { FoxCompanion } from "@/components/brand/FoxCompanion"
+import { EmberSlot } from "@/components/ember/EmberSlot"
 import { Lantern, RouteVignette } from "@/components/brand/Illustrations"
 import {
   FeedbackPanel, PlaylistPanel,
@@ -250,7 +251,8 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
 
       <div className="pointer-events-none mt-2 hidden justify-end lg:flex">
         <div className="pointer-events-auto flex items-end">
-          <FoxCompanion width={340} />
+          {/* Little Ember (3D) where the teacher keeps her on; the drawn fox is her fallback */}
+          <EmberSlot section="adult-dashboard" label="Лисичка Little Ember — ваша помощница" fallback={<FoxCompanion width={340} />} />
           <Lantern className="-ms-10 mb-2 h-[110px] w-[68px]" />
         </div>
       </div>

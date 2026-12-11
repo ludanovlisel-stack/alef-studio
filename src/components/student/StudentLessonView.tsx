@@ -14,6 +14,7 @@ import { completeLessonAttempt } from "@/server/actions/lessons"
 import { toast } from "sonner"
 import { nikud } from "@/components/ui/nikud-text"
 import { FoxCompanion, foxReact } from "@/components/brand/FoxCompanion"
+import { EmberSlot } from "@/components/ember/EmberSlot"
 import { FlashcardStudyClient } from "./FlashcardStudyClient"
 
 interface FlashcardData {
@@ -83,7 +84,9 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
   }, [sheetOpen])
 
   const handleExerciseComplete = useCallback((idx: number, result: { isCorrect: boolean; score: number; pending?: boolean }) => {
+    // The fox answers: glad at a right answer; calm and curious at a wrong one (never disappointed). Results are not touched
     if (result.isCorrect) foxReact("success")
+    else if (!result.pending) foxReact("hint")
     setCompletedExercises((prev) => new Set([...prev, idx]))
     // A written answer waits for the teacher: it is not counted as right or wrong
     if (result.pending) return
@@ -530,7 +533,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
               </h2>
               {planList}
             </section>
-            <FoxCompanion width={220} className="mt-auto self-center" label="Лисичка рядом с уроком" />
+            <EmberSlot section="lesson" className="mt-auto justify-center" label="Лисичка рядом с уроком" fallback={<FoxCompanion width={220} label="Лисичка рядом с уроком" />} />
           </aside>
 
           {/* Canvas */}

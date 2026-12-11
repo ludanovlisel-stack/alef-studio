@@ -9,8 +9,8 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js"
 import {
-  EMBER_BOOKS, EMBER_CLIPS, EMBER_FPS, EMBER_GROUND, EMBER_SLEEP, EMBER_TURN, EMBER_WAKE, EMBER_LOOK, EMBER_MODEL_URL, EMBER_SLEEP_LOOP, EMBER_STAGE, EMBER_TIMING,
-  type EmberClipName, type EmberState,
+  EMBER_CLIPS, EMBER_FPS, EMBER_GROUND, EMBER_SLEEP, EMBER_WAKE, EMBER_MODEL_URL, EMBER_SLEEP_LOOP, EMBER_TIMING, emberSettings,
+  type EmberClipName, type EmberSettings, type EmberState,
 } from "./config"
 
 // ---------- Loading (one parsed copy per page, shared by every stage) ----------
@@ -99,6 +99,8 @@ export interface EmberStageOptions {
   debug?: boolean
   /** Test stand: another model file to compare with */
   modelUrl?: string
+  /** This stage's own settings (camera, light, books, behaviour); by default the approved home-page ones */
+  settings?: EmberSettings
 }
 
 export interface EmberStats {
@@ -155,26 +157,41 @@ export class EmberStage {
   private io?: IntersectionObserver
   private headPos = new THREE.Vector3()
 
+  /** This stage's own settings: stage (camera, light), books, turn, head follow, behaviour */
+  private S: EmberSettings["stage"]
+  private B: EmberSettings["books"]
+  private T: EmberSettings["turn"]
+  private L: EmberSettings["look"]
+  private Bh: EmberSettings["behaviour"]
+
   constructor(opts: EmberStageOptions) {
     this.opts = opts
+    const set = opts.settings ?? emberSettings()
+    this.S = set.stage
+    this.B = set.books
+    this.T = set.turn
+    this.L = set.look
+    this.Bh = set.behaviour
+    this.L.maxYaw *= this.Bh.lookScale
+    this.L.maxPitch *= this.Bh.lookScale
     const r = new THREE.WebGLRenderer({ canvas: opts.canvas, alpha: true, antialias: true, powerPreference: "default" })
     r.setClearColor(0x000000, 0)
     r.outputColorSpace = THREE.SRGBColorSpace
     // AgX rolls off bright saturated colours softly (the orange fur stops glowing); Neutral keeps them as painted
-    const tm = EMBER_STAGE.toneMapping
+    const tm = this.S.toneMapping
     r.toneMapping = tm === "agx" ? THREE.AgXToneMapping : tm === "aces" ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping
-    r.toneMappingExposure = EMBER_STAGE.exposure
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.phone ? EMBER_STAGE.dprPhone : EMBER_STAGE.dprDesktop))
+    r.toneMappingExposure = this.S.exposure
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.phone ? this.S.dprPhone : this.S.dprDesktop))
     this.renderer = r
-    this.camera = new THREE.PerspectiveCamera(EMBER_STAGE.fov, 1, 0.05, 100)
+    this.camera = new THREE.PerspectiveCamera(this.S.fov, 1, 0.05, 100)
 
     const pm = new THREE.PMREMGenerator(r)
     this.envTex = pm.fromScene(new RoomEnvironment(), 0.04).texture
     pm.dispose()
     this.scene.environment = this.envTex
-    this.scene.environmentIntensity = EMBER_STAGE.envIntensity
+    this.scene.environmentIntensity = this.S.envIntensity
 
-    const S = EMBER_STAGE
+    const S = this.S
     const hemi = new THREE.HemisphereLight(S.hemi.sky, S.hemi.ground, S.hemi.intensity)
     const key = new THREE.DirectionalLight(S.key.color, S.key.intensity)
     const rim = new THREE.DirectionalLight(S.rim.color, S.rim.intensity)
@@ -193,7 +210,7 @@ export class EmberStage {
   /** Loads (or reuses) the model, builds the scene and starts asleep */
   async init() {
     // Both models at once; the page keeps the 2D fox until the whole scene is ready
-    const [{ gltf, bytes, ms }, booksFile] = await Promise.all([loadEmberModel(this.opts.modelUrl), loadGlb(EMBER_BOOKS.url)])
+    const [{ gltf, bytes, ms }, booksFile] = await Promise.all([loadEmberModel(this.opts.modelUrl), loadGlb(this.B.url)])
     if (this.disposed) return
     this.stats.bytes = bytes + booksFile.bytes
     this.stats.loadMs = Math.max(ms, booksFile.ms)
@@ -207,7 +224,7 @@ export class EmberStage {
         const mats = Array.isArray(m.material) ? m.material : [m.material]
         for (const mat of mats) {
           const sm = mat as THREE.MeshStandardMaterial
-          if (sm.isMeshStandardMaterial) sm.envMapIntensity = EMBER_STAGE.furEnv // soft fur, no plastic sheen
+          if (sm.isMeshStandardMaterial) sm.envMapIntensity = this.S.furEnv // soft fur, no plastic sheen
         }
         m.castShadow = true // onto the books; she does not shade herself (keeps the painted fur as it is)
       }
@@ -219,7 +236,7 @@ export class EmberStage {
     this.turner.add(model)
     this.pivot.add(this.turner)
     if (this.opts.debug || process.env.NODE_ENV === "development") (window as unknown as { __ember?: EmberStage }).__ember = this
-    this.pivot.rotation.y = deg(EMBER_STAGE.modelYawDeg)
+    this.pivot.rotation.y = deg(this.S.modelYawDeg)
 
     const mixer = new THREE.AnimationMixer(model)
     this.mixer = mixer
@@ -269,7 +286,7 @@ export class EmberStage {
     // in the wake-up when she has lifted her head and starts to sit up). Coordinates are her stage's own.
     // Gathered unturned first; each pose then takes the turn she has in it (curled up: her sleeping face toward us)
     const raw: { low: THREE.Vector3[]; pts: THREE.Vector3[]; yaw: number }[] = []
-    const yawSit = deg(EMBER_TURN.sitDeg), yawSleep = deg(EMBER_TURN.sleepDeg)
+    const yawSit = deg(this.T.sitDeg), yawSleep = deg(this.T.sleepDeg)
     const touch = (name: EmberClipName, t: number, lift: number, yaw: number) => {
       const lowPts: THREE.Vector3[] = [], framePts: THREE.Vector3[] = []
       raw.push({ low: lowPts, pts: framePts, yaw })
@@ -283,7 +300,7 @@ export class EmberStage {
         const n = m.geometry.attributes.position.count
         for (let i = 0; i < n; i += 4) {
           m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld)
-          if (v.y < floor + EMBER_BOOKS.touchBand) lowPts.push(v.clone())
+          if (v.y < floor + this.B.touchBand) lowPts.push(v.clone())
           if (i % 48 === 0) framePts.push(v.clone())
         }
       })
@@ -292,7 +309,7 @@ export class EmberStage {
     touch("sleep", 0, this.lieLift, yawSleep)
     touch("sitting_idle", 0, 0, yawSit)
     touch("surprise", 1.6, 0, yawSit)
-    touch("wake_up", EMBER_WAKE.riseFrom, this.lieLift, yawSleep + (yawSit - yawSleep) * EMBER_TURN.atRise)
+    touch("wake_up", EMBER_WAKE.riseFrom, this.lieLift, yawSleep + (yawSit - yawSleep) * this.T.atRise)
     mixer.stopAllAction()
     // She turns about the middle of where she lies and sits
     const mid = new THREE.Box3()
@@ -312,7 +329,7 @@ export class EmberStage {
     this.turner.rotation.y = EMBER_SLEEP.enabled ? yawSleep : yawSit
     this.turner.updateMatrixWorld(true)
     // Her footprint measured along the stack (the stack may be turned a little under her)
-    const booksYaw = deg(EMBER_BOOKS.yawDeg)
+    const booksYaw = deg(this.B.yawDeg)
     const intoStack = new THREE.Matrix4().makeRotationY(-booksYaw)
     const lowB = new THREE.Box3()
     for (const q of lowPts) lowB.expandByPoint(q.clone().applyMatrix4(intoStack))
@@ -330,19 +347,19 @@ export class EmberStage {
       this.stats.triangles += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3
       // Own copies: the cached file stays as provided
       m.geometry = m.geometry.clone()
-      turnTopBook(m.geometry, EMBER_BOOKS.topTurnDeg)
+      turnTopBook(m.geometry, this.B.topTurnDeg)
       const mat = (m.material as THREE.MeshStandardMaterial).clone()
-      mat.envMapIntensity = EMBER_BOOKS.envMapIntensity
-      gildSpines(mat)
+      mat.envMapIntensity = this.B.envMapIntensity
+      gildSpines(mat, this.B.gild)
       m.material = mat
       this.ownCopies.push(m)
     })
     const top = measureTop(books)
     // Spines toward the viewer; the whole stack is scaled evenly so the top cover holds everywhere her paws, body and
     // tail rest, with a margin (her own proportions are never touched)
-    const scale = Math.max((foot.x * EMBER_BOOKS.room) / top.w, (foot.z * EMBER_BOOKS.room) / top.d)
+    const scale = Math.max((foot.x * this.B.room) / top.w, (foot.z * this.B.room) / top.d)
     books.rotation.y = booksYaw
-    books.scale.set(scale * EMBER_BOOKS.widthK, scale, scale)
+    books.scale.set(scale * this.B.widthK, scale, scale)
     books.updateMatrixWorld(true)
     // The centre of the top cover under the middle of where she rests, the cover's surface at her ground
     const topCentre = top.centre.clone().applyMatrix4(books.matrixWorld)
@@ -362,7 +379,7 @@ export class EmberStage {
     this.extra.push(under)
     box.union(stackBox)
     // Her soft contact shade on the cover (follows her body; wider while she lies)
-    const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: radialTexture("rgba(20,10,4,0.75)", "rgba(20,10,4,0)", [0.5, "rgba(20,10,4,0.4)"]), transparent: true, depthWrite: false, opacity: EMBER_STAGE.contactShade, polygonOffset: true, polygonOffsetFactor: -2 }))
+    const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: radialTexture("rgba(20,10,4,0.75)", "rgba(20,10,4,0)", [0.5, "rgba(20,10,4,0.4)"]), transparent: true, depthWrite: false, opacity: this.S.contactShade, polygonOffset: true, polygonOffsetFactor: -2 }))
     blob.rotation.x = -Math.PI / 2
     blob.position.y = floor + 0.003
     blob.userData.size = [foot.x, foot.z]
@@ -405,7 +422,22 @@ export class EmberStage {
     }
     this.clock.start()
     this.lastInteraction = this.clock.elapsedTime
+    // Her own little moments (none on the home page): a greeting soon after she appears, a curious look now and then
+    if (this.Bh.greet) this.nextCurious = 1.2
+    else this.scheduleCurious(0)
     this.updateRunning()
+  }
+
+  /** When she next tilts her head on her own (seconds on her clock); Infinity = not on her own */
+  private nextCurious = Infinity
+  private scheduleCurious(now: number) {
+    const r = this.Bh.idleCurious
+    this.nextCurious = r ? now + r[0] + Math.random() * (r[1] - r[0]) : Infinity
+  }
+
+  /** A small flick of her ear (a reaction; also when someone comes near while she sleeps) */
+  twitchEar() {
+    if (this.twitchT < 0) this.twitchT = 0
   }
 
   /** Points the 3/4 camera at the box so it fills the canvas */
@@ -425,10 +457,10 @@ export class EmberStage {
 
   /**
    * The 3/4 camera fitted to her silhouette: her poses (curled up, sitting, surprised, getting up) and the stack are
-   * projected and the camera is moved until they fill the canvas inside the paddings (EMBER_STAGE.pad).
+   * projected and the camera is moved until they fill the canvas inside the paddings (this.S.pad).
    */
   frame() {
-    const S = EMBER_STAGE
+    const S = this.S
     this.pivot.updateMatrix()
     // The lower part of the stack may go below the frame (the canvas fades it out): a resting place, not a pedestal
     let lo = Infinity, hi = -Infinity
@@ -481,7 +513,7 @@ export class EmberStage {
    * and the lantern's warm light low on the right.
    */
   placeLights() {
-    const S = EMBER_STAGE
+    const S = this.S
     const bb = this.framedBox
     if (!bb) return
     const c = bb.getCenter(new THREE.Vector3())
@@ -489,7 +521,7 @@ export class EmberStage {
     const { right, up, toward } = this.camBasis
     const at = (x: number, y: number, z: number, k: number) => c.clone().addScaledVector(right, x * k).addScaledVector(up, y * k).addScaledVector(toward, z * k)
     this.lights.key.position.copy(at(-0.75, 1.1, 0.8, R * 3))
-    const ra = EMBER_STAGE.rimAt
+    const ra = this.S.rimAt
     this.lights.rim.position.copy(at(ra[0], ra[1], ra[2], R * 3))
     const ga = S.glow.at
     this.lights.glow.position.copy(at(ga[0], ga[1], ga[2], R * 3))
@@ -520,7 +552,7 @@ export class EmberStage {
    */
   /** Where she is turning to: her sleeping turn while curled up, her sitting turn once she is up */
   private turnTarget() {
-    const a = this.current, name = this.currentName, T = EMBER_TURN
+    const a = this.current, name = this.currentName, T = this.T
     if (!a) return this.turn
     if (name === "sleep") return 1
     if (name === "wake_up") return a.time < T.wakeFrom ? 1 : 0
@@ -532,12 +564,12 @@ export class EmberStage {
     const target = this.turnTarget()
     if (snap) { this.turn = target; this.turnVel = 0 }
     else {
-      const w = 2 / EMBER_TURN.smoothS, x = w * Math.min(dt, 0.1), e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x)
+      const w = 2 / this.T.smoothS, x = w * Math.min(dt, 0.1), e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x)
       const ch = this.turn - target, tmp = (this.turnVel + w * ch) * Math.min(dt, 0.1)
       this.turnVel = (this.turnVel - w * tmp) * e
       this.turn = target + (ch + tmp) * e
     }
-    this.turner.rotation.y = deg(EMBER_TURN.sitDeg + (EMBER_TURN.sleepDeg - EMBER_TURN.sitDeg) * this.turn)
+    this.turner.rotation.y = deg(this.T.sitDeg + (this.T.sleepDeg - this.T.sitDeg) * this.turn)
   }
   /** Test stand: put her straight into a pose (turn and lift included) */
   pose(name: EmberClipName, t: number) {
@@ -616,8 +648,8 @@ export class EmberStage {
       const near = Math.max(0, 1 - h / (this.pawSize * 0.5))
       mesh.position.x = v.x
       mesh.position.z = v.z
-      ;(mesh.material as THREE.MeshBasicMaterial).opacity = EMBER_STAGE.pawShade * near * near
-      mesh.scale.setScalar(this.pawSize * (EMBER_STAGE.pawShadeSize + h / this.pawSize))
+      ;(mesh.material as THREE.MeshBasicMaterial).opacity = this.S.pawShade * near * near
+      mesh.scale.setScalar(this.pawSize * (this.S.pawShadeSize + h / this.pawSize))
     }
   }
 
@@ -780,7 +812,8 @@ export class EmberStage {
 
   pointerMove(ndcX: number, ndcY: number) {
     this.pointer.set(ndcX, ndcY)
-    this.pointerActive = true
+    // Inside the platform she follows the pointer only when it is near her, so she does not fidget while you work
+    this.pointerActive = Math.max(Math.abs(ndcX), Math.abs(ndcY)) <= this.Bh.lookRange
     if (this.state === "sleeping" && Math.abs(ndcX) < 1.1 && Math.abs(ndcY) < 1.1) {
       const t = this.clock.elapsedTime
       if (t - this.lastTwitch > EMBER_TIMING.earTwitchCooldownS) { this.lastTwitch = t; this.twitchT = 0 }
@@ -792,10 +825,19 @@ export class EmberStage {
 
   // ---------- Frame loop ----------
 
+  private frameAcc = 0
   private tick = () => {
     if (!this.mixer || !this.model) return
-    const dt = Math.min(this.clock.getDelta(), 0.1)
+    // A capped frame rate (inside the platform): skip screen frames until the next of hers is due
+    this.frameAcc += this.clock.getDelta()
+    if (this.Bh.maxFps > 0 && this.frameAcc < 1 / this.Bh.maxFps - 0.002) return
+    const dt = Math.min(this.frameAcc, 0.1)
+    this.frameAcc = 0
     const t = this.clock.elapsedTime
+    if (this.state === "idle" && t >= this.nextCurious) {
+      if (t - this.lastInteraction > 4 || this.nextCurious < 3) this.go("curious")
+      this.scheduleCurious(t)
+    }
     // three.js writes a bone only when its clip value changes (a still track, or a paused clip, is not rewritten),
     // so the head-follow and ear layers are taken off before the clip and put back on after: nothing piles up
     for (const [bone, q] of this.layerBase) bone.quaternion.copy(q)
@@ -835,10 +877,10 @@ export class EmberStage {
     const hp = this.headPos.clone().project(this.camera)
     const dx = THREE.MathUtils.clamp(this.pointer.x - hp.x, -1.5, 1.5)
     const dy = THREE.MathUtils.clamp(this.pointer.y - hp.y, -1.5, 1.5)
-    const ty = this.pointerActive ? THREE.MathUtils.clamp(dx * EMBER_LOOK.maxYaw, -EMBER_LOOK.maxYaw, EMBER_LOOK.maxYaw) : EMBER_LOOK.restYaw
-    const tp = this.pointerActive ? THREE.MathUtils.clamp(dy * EMBER_LOOK.maxPitch, -EMBER_LOOK.maxPitch, EMBER_LOOK.maxPitch) : EMBER_LOOK.restPitch
-    this.yaw = damp(this.yaw, ty, this.pointerActive ? EMBER_LOOK.follow : EMBER_LOOK.follow * 0.4, dt)
-    this.pitch = damp(this.pitch, tp, this.pointerActive ? EMBER_LOOK.follow : EMBER_LOOK.follow * 0.4, dt)
+    const ty = this.pointerActive ? THREE.MathUtils.clamp(dx * this.L.maxYaw, -this.L.maxYaw, this.L.maxYaw) : this.L.restYaw
+    const tp = this.pointerActive ? THREE.MathUtils.clamp(dy * this.L.maxPitch, -this.L.maxPitch, this.L.maxPitch) : this.L.restPitch
+    this.yaw = damp(this.yaw, ty, this.pointerActive ? this.L.follow : this.L.follow * 0.4, dt)
+    this.pitch = damp(this.pitch, tp, this.pointerActive ? this.L.follow : this.L.follow * 0.4, dt)
     const w = this.lookWeight
     // World axes: up, and the camera's right (so «up» on screen tilts the head up)
     const up = new THREE.Vector3(0, 1, 0)
@@ -852,8 +894,8 @@ export class EmberStage {
       bone.quaternion.premultiply(local)
       bone.updateMatrixWorld(true)
     }
-    turn(neck, EMBER_LOOK.neckShare)
-    turn(head, 1 - EMBER_LOOK.neckShare)
+    turn(neck, this.L.neckShare)
+    turn(head, 1 - this.L.neckShare)
   }
 
   /** A small flick of the left ear when someone comes near the sleeping fox */
@@ -925,7 +967,7 @@ export class EmberStage {
 
   /** Test stand: camera angle, framing and the turn of the fox */
   setView(v: { az: number; el: number; fov: number; margin: number; yaw: number }) {
-    Object.assign(EMBER_STAGE, { azimuthDeg: v.az, elevationDeg: v.el, fov: v.fov, margin: v.margin })
+    Object.assign(this.S, { azimuthDeg: v.az, elevationDeg: v.el, fov: v.fov, margin: v.margin })
     this.pivot.rotation.y = deg(v.yaw)
     this.frame()
     this.placeLights()
@@ -973,6 +1015,8 @@ export class EmberStage {
     for (const m of this.ownCopies) { m.geometry.dispose(); (m.material as THREE.Material).dispose() }
     this.envTex?.dispose()
     this.renderer.dispose()
+    // Gives the browser its drawing context back at once (pages may hold only a few at a time)
+    this.renderer.forceContextLoss()
   }
 }
 
@@ -1031,8 +1075,7 @@ function turnTopBook(geo: THREE.BufferGeometry, degrees: number) {
  * gold of its own); there, and only there, the leather turns to soft gold that catches the light. The map itself is
  * left as it is: this is how the surface reflects, worked out while drawing.
  */
-function gildSpines(mat: THREE.MeshStandardMaterial) {
-  const G = EMBER_BOOKS.gild
+function gildSpines(mat: THREE.MeshStandardMaterial, G: EmberSettings["books"]["gild"]) {
   if (!G.strength) return
   mat.onBeforeCompile = (sh) => {
     sh.fragmentShader = sh.fragmentShader.replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>

@@ -6,6 +6,7 @@ import { Lantern } from "@/components/brand/Illustrations"
 import { useMediaQuery } from "@/components/shell/prefs"
 import { Fireflies, OliveSprig } from "@/components/home/Ornaments"
 import { LittleEmber } from "@/components/ember/LittleEmber"
+import { useEmberSection } from "@/components/ember/EmberSlot"
 import { EMBER_BOX_ASPECT, EMBER_DEFAULT_VARIANT, EMBER_VARIANTS, pickEmberVariant, type EmberVariant } from "@/components/ember/config"
 
 /**
@@ -18,6 +19,8 @@ export function HeroFox() {
   const [variant, setVariant] = useState<EmberVariant>(EMBER_DEFAULT_VARIANT)
   useEffect(() => { setVariant(pickEmberVariant()) }, []) // eslint-disable-line react-hooks/set-state-in-effect
   const lantern = EMBER_VARIANTS[variant].lantern
+  // The teacher can show the drawn fox here instead («Управление Little Ember»); the composition itself stays as approved
+  const section = useEmberSection("homepage")
   const width = wide ? 640 : 320
   return (
     // Her books near the foot of the arch: lower on tall screens; on a laptop (about 900px high) level with the facts
@@ -34,6 +37,7 @@ export function HeroFox() {
         width={width}
         aspect={wide ? EMBER_BOX_ASPECT.wide : EMBER_BOX_ASPECT.phone}
         phone={!wide}
+        force={section?.mode === "2d" ? "2d" : undefined}
         className="relative z-10"
         label="Лисичка Little Ember — хранительница книг"
         fallback={<FoxCompanion width={width} label="Лиса — хранительница книг" />}
