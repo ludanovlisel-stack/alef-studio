@@ -30,48 +30,45 @@
   box-shadow: 0 0 0 5px rgba(20, 32, 44, 0.55);
 }
 
-/* ---------- The stage: a glass vitrine on its stand, the archipelago inside ---------- */
+/* ---------- The stage: the vitrine of the approved picture, in the middle of its own dark room ---------- */
 
 /*
- * The vitrine: --fl, --ft, --fb are its distance from the sides, the top and the bottom (the stand).
- * The picture (1672 × 941) covers the vitrine; --u is one pixel of it at the current size; what is cut off
- * goes mostly from the right and the bottom (--ox, --oy).
+ * The picture (753 × 955) is as tall as the screen; --u is one pixel of it. Every real word and button of the
+ * vitrine is placed in those pixels (.jw-at: --x, --y, --w, --h), so it stays on its place at any size.
  */
 .jw-stage {
   --px: 0;
   --py: 0;
-  --fl: max(32px, 3vw, calc((100vw - 1560px) / 2));
-  --ft: 22px;
-  --fb: 104px;
-  --fr: 40px;
-  --fw: calc(100vw - 2 * var(--fl));
-  --fh: calc(100svh - var(--ft) - var(--fb));
-  --W: max(var(--fw), calc(var(--fh) * 1672 / 941));
-  --H: calc(var(--W) * 941 / 1672);
-  --u: calc(var(--W) / 1672);
-  --ox: calc(var(--fl) + (var(--fw) - var(--W)) * 0.3);
-  --oy: calc(var(--ft) + (var(--fh) - var(--H)) * 0.85);
-  --glass: rgba(11, 36, 35, 0.56);
-  --edge: rgba(226, 240, 232, 0.24);
+  --H: max(560px, 100svh);
+  --W: calc(var(--H) * 753 / 955);
+  --u: calc(var(--H) / 955);
+  --ox: calc((100vw - var(--W)) / 2);
+  --oy: 0px;
   --cream: #f4ead6;
-  --gold: #e4bd7c;
+  --gold: #e8b878;
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  height: 100svh;
-  min-height: 560px;
+  height: var(--H);
   background:
-    radial-gradient(90% 70% at 50% 8%, rgba(60, 128, 112, 0.28), transparent 70%),
-    radial-gradient(60% 40% at 50% 100%, rgba(228, 189, 124, 0.12), transparent 70%),
-    linear-gradient(180deg, #0f2d2b, #0a1f1e 70%, #081816);
+    linear-gradient(180deg, rgba(10, 20, 28, 0.35), transparent 30%, transparent 70%, rgba(10, 20, 28, 0.3)),
+    linear-gradient(90deg, #13242f 0%, #15283a 30%, #3a4448 60%, #565752 100%);
 }
 
-/* the window of the vitrine: it opens to the whole screen when the camera flies in */
+.jw-stage::before {
+  content: "";
+  position: absolute;
+  inset: -80px;
+  z-index: -1;
+  background: url("/world/vitrine-scene.webp") center / 100% 100% no-repeat;
+  filter: blur(70px) saturate(0.9) brightness(0.8);
+  opacity: 0.9;
+}
+
 .jw-view {
   position: absolute;
   inset: 0;
   z-index: 0;
-  clip-path: inset(var(--ft) var(--fl) var(--fb) var(--fl) round var(--fr));
 }
 
 .jw-camera {
@@ -80,14 +77,15 @@
   will-change: transform;
 }
 
-.jw-scene {
+.jw-scene,
+.jw-over {
   position: absolute;
   left: var(--ox);
   top: var(--oy);
   width: var(--W);
   height: var(--H);
-  /* the pointer moves the view a hair; a little larger, so no edge ever shows */
-  transform: scale(1.03) translate3d(calc(var(--px) * -9px), calc(var(--py) * -5px), 0);
+  /* the pointer moves the vitrine a hair, its words with it */
+  transform: translate3d(calc(var(--px) * -6px), calc(var(--py) * -4px), 0);
 }
 
 .jw-arch {
@@ -102,37 +100,9 @@
   width: 100%;
   height: 100%;
   user-select: none;
-}
-
-/* Light moving on the sea: milky, pearl-silver, never golden */
-.jw-shimmer {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  mask-image: url("/world/archipelago-sea.png");
-  mask-size: 100% 100%;
-  -webkit-mask-image: url("/world/archipelago-sea.png");
-  -webkit-mask-size: 100% 100%;
-  mix-blend-mode: screen;
-  opacity: 0.5;
-}
-
-.jw-shimmer::after {
-  content: "";
-  position: absolute;
-  inset: 0 -20%;
-  background:
-    radial-gradient(calc(60 * var(--u)) calc(7 * var(--u)) at 30% 52%, rgba(245, 241, 234, 0.42), transparent),
-    radial-gradient(calc(70 * var(--u)) calc(8 * var(--u)) at 56% 47%, rgba(245, 241, 234, 0.36), transparent),
-    radial-gradient(calc(50 * var(--u)) calc(6 * var(--u)) at 78% 70%, rgba(220, 230, 245, 0.4), transparent),
-    radial-gradient(calc(56 * var(--u)) calc(6 * var(--u)) at 44% 78%, rgba(220, 230, 245, 0.32), transparent);
-  animation: jw-glint 6.5s ease-in-out infinite alternate;
-}
-
-@keyframes jw-glint {
-  0% { transform: translate3d(-2%, 0, 0); opacity: 0.45; }
-  50% { opacity: 1; }
-  100% { transform: translate3d(2.5%, 0.3%, 0); opacity: 0.6; }
+  /* its edges melt into the room */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
 }
 
 /* Lanterns and lit windows: a soft, milky glow, slightly uneven */
@@ -185,9 +155,8 @@
 
 .jw-sign {
   position: absolute;
-  /* never cut by the right edge, nor under the bar on top */
-  left: min(calc(var(--x) * var(--u)), calc(100vw - var(--fl) - var(--ox) - 120px));
-  top: max(calc(var(--y) * var(--u)), calc(var(--ft) + 86px - var(--oy)));
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
   /* on the vitrine the names show when an island is pointed at (the map widget names them all) */
   opacity: 0;
   transform: translate(-50%, 0);
@@ -263,110 +232,6 @@
 .jw-place:hover .jw-sign svg,
 .jw-sign:focus-visible svg {
   color: #fff;
-}
-
-/* ---------- The vitrine: its glass, the stand, the calm part under the words ---------- */
-
-.jw-frame,
-.jw-scrim,
-.jw-stand {
-  position: absolute;
-  pointer-events: none;
-}
-
-/* the glass of the vitrine: a fine edge that catches the light, brighter at the top left */
-.jw-frame {
-  z-index: 2;
-  left: var(--fl);
-  right: var(--fl);
-  top: var(--ft);
-  bottom: var(--fb);
-  border-radius: var(--fr);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    inset 0 0 0 1px rgba(226, 240, 232, 0.14),
-    inset 0 0 60px rgba(170, 225, 205, 0.08),
-    0 30px 80px rgba(0, 0, 0, 0.45);
-}
-
-.jw-frame::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.1) 28%, rgba(255, 255, 255, 0.04) 64%, rgba(255, 255, 255, 0.34));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-
-/* a broad, faint reflection across the glass */
-.jw-frame::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(118deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 22%, transparent 34%);
-}
-
-/* the calm part of the scene under the words: deeper sea-glass on the left and along the top */
-.jw-scrim {
-  z-index: 1;
-  left: var(--fl);
-  right: var(--fl);
-  top: var(--ft);
-  bottom: var(--fb);
-  border-radius: var(--fr);
-  background:
-    linear-gradient(90deg, rgba(7, 27, 26, 0.86) 0%, rgba(7, 27, 26, 0.7) 26%, rgba(7, 27, 26, 0.26) 42%, transparent 56%),
-    linear-gradient(180deg, rgba(9, 30, 32, 0.92) 0%, rgba(9, 30, 32, 0.78) 14%, rgba(9, 30, 32, 0.32) 30%, transparent 42%),
-    linear-gradient(270deg, rgba(7, 27, 26, 0.38) 0%, transparent 24%);
-}
-
-/* the stand: a thick slab of frosted glass the vitrine stands in */
-.jw-stand {
-  z-index: 3;
-  left: calc(var(--fl) - 18px);
-  right: calc(var(--fl) - 18px);
-  bottom: 14px;
-  height: calc(var(--fb) - 2px);
-  border-radius: 22px 22px 30px 30px;
-  border: 1px solid rgba(230, 242, 236, 0.3);
-  background:
-    linear-gradient(180deg, rgba(240, 248, 244, 0.26), rgba(210, 228, 220, 0.1) 30%, rgba(170, 200, 190, 0.08) 70%, rgba(220, 236, 228, 0.16)),
-    rgba(14, 40, 38, 0.5);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.18),
-    0 -6px 18px rgba(0, 0, 0, 0.22),
-    0 24px 40px rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(12px) saturate(1.15);
-  -webkit-backdrop-filter: blur(12px) saturate(1.15);
-}
-
-/* its top face, where the vitrine stands, and the light on the floor under it */
-.jw-stand::before {
-  content: "";
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  top: 0;
-  height: 16px;
-  border-radius: 20px 20px 6px 6px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.06));
-  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
-}
-
-.jw-stand::after {
-  content: "";
-  position: absolute;
-  left: 6%;
-  right: 6%;
-  bottom: -14px;
-  height: 18px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
 }
 
 /* ---------- Glass: the panels on the vitrine ---------- */
@@ -1035,11 +900,418 @@
   50% { opacity: 1; }
 }
 
+/* ---------- The words and buttons of the vitrine ---------- */
+
+.jw-over {
+  z-index: 4;
+  pointer-events: none;
+}
+
+.jw-over a,
+.jw-over button,
+.jw-o-wg {
+  pointer-events: auto;
+}
+
+.jw-over ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jw-at {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  box-sizing: border-box;
+}
+
+.jw-o-logo {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  color: var(--cream);
+  text-decoration: none;
+  border-radius: calc(8 * var(--u));
+}
+
+.jw-o-logo img {
+  height: 100%;
+  width: auto;
+  -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent);
+  mask-image: radial-gradient(closest-side, #000 70%, transparent);
+}
+
+.jw-o-logo span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.jw-o-logo small {
+  font-size: calc(11 * var(--u));
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 234, 214, 0.8);
+}
+
+.jw-o-logo b {
+  margin-top: calc(3 * var(--u));
+  font-size: calc(19 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #efd7b2;
+}
+
+.jw-o-link {
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 calc(6 * var(--u));
+  color: #ebe6dc;
+  font-size: calc(14.5 * var(--u));
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 0.25s;
+}
+
+.jw-o-link::after {
+  content: "";
+  position: absolute;
+  left: calc(6 * var(--u));
+  right: calc(6 * var(--u));
+  bottom: calc(50% - 13 * var(--u));
+  height: 1px;
+  background: var(--gold);
+  opacity: 0;
+  transform: scaleX(0.3);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.jw-o-link:hover {
+  color: #fff;
+}
+
+.jw-o-link:hover::after {
+  opacity: 0.9;
+  transform: none;
+}
+
+.jw-o-sound {
+  transform: translate(-50%, -50%);
+}
+
+.jw-o-sound .jw-iconbtn {
+  width: 44px;
+  height: 44px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.jw-o-sound .jw-iconbtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* the warm buttons: «Личный кабинет» and the trial lesson (over their painted place, a little larger) */
+.jw-o-gold {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8 * var(--u));
+  border-radius: calc(9 * var(--u));
+  border: 1px solid rgba(255, 236, 205, 0.85);
+  background: linear-gradient(180deg, #fbe2b8, #ecbf83 55%, #e2ad6c);
+  color: #3a230e;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 calc(18 * var(--u)) rgba(244, 186, 112, 0.5), 0 6px 16px rgba(0, 0, 0, 0.25);
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s;
+}
+
+.jw-o-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 calc(30 * var(--u)) rgba(244, 186, 112, 0.7), 0 10px 22px rgba(0, 0, 0, 0.3);
+}
+
+.jw-o-cabinet {
+  min-height: 34px;
+  margin-top: calc(-3 * var(--u));
+  font-size: calc(13.5 * var(--u));
+}
+
+.jw-o-cta {
+  isolation: isolate;
+  font-size: calc(14.5 * var(--u));
+}
+
+.jw-o-cta svg {
+  width: calc(17 * var(--u));
+  height: calc(17 * var(--u));
+  transition: transform 0.25s;
+}
+
+.jw-o-cta:hover svg {
+  transform: translateX(3px);
+}
+
+/* its warm light breathes slowly */
+.jw-o-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 0 calc(30 * var(--u)) calc(6 * var(--u)) rgba(246, 190, 112, 0.6);
+  animation: jw-breathe 3.4s ease-in-out infinite;
+}
+
+.jw-o-h1 {
+  margin: 0;
+  font-weight: 400;
+}
+
+.jw-o-h1 > span {
+  display: block;
+}
+
+.jw-o-brand {
+  font-family: var(--font-cormorant), Georgia, serif;
+  width: max-content;
+  font-size: calc(78 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: #f2dfc1;
+  background: linear-gradient(180deg, #fbeedb 20%, #e8c999 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 calc(14 * var(--u)) rgba(240, 200, 140, 0.25));
+}
+
+.jw-o-sub {
+  margin-top: calc(4 * var(--u));
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: calc(24.5 * var(--u));
+  font-weight: 500;
+  line-height: 1.2;
+  color: #ece7de;
+}
+
+.jw-o-lead {
+  margin: 0;
+  font-size: calc(16.5 * var(--u));
+  line-height: 1.55;
+  color: #d9d6cf;
+}
+
+/* the glass widgets of the picture: only the light on their edge is real */
+.jw-o-wg {
+  display: block;
+  padding: calc(14 * var(--u)) calc(16 * var(--u));
+  border-radius: calc(12 * var(--u));
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow 0.3s;
+}
+
+.jw-o-wg::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  opacity: 0;
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.jw-o-wg:hover {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 0 calc(26 * var(--u)) rgba(200, 225, 240, 0.16);
+}
+
+.jw-o-wg:hover::after {
+  opacity: 1;
+  transform: translateX(320%) skewX(-18deg);
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s;
+}
+
+.jw-o-title {
+  display: block;
+  margin: 0;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: calc(13.5 * var(--u));
+  font-weight: 600;
+  line-height: 1.2;
+  color: #f1ede6;
+}
+
+.jw-o-hint {
+  display: none;
+  margin: calc(3 * var(--u)) 0 0;
+  font-size: max(10px, calc(10.5 * var(--u)));
+  line-height: 1.3;
+  color: rgba(234, 238, 240, 0.72);
+}
+
+/* a level: its name and a word on it, next to its painted letter */
+.jw-o-lv {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: calc(24 * var(--u));
+  border-radius: calc(8 * var(--u));
+  color: #eeeae2;
+  text-decoration: none;
+  transition: background-color 0.25s;
+}
+
+.jw-o-lv:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.jw-o-lv b {
+  font-size: calc(13 * var(--u));
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.jw-o-lv small {
+  display: none;
+  font-size: max(10px, calc(10 * var(--u)));
+  line-height: 1.2;
+  white-space: nowrap;
+  color: rgba(234, 238, 240, 0.7);
+}
+
+/* the names on the small map */
+.jw-o-pin {
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  height: max(20px, calc(19 * var(--u)));
+  padding: 0 calc(7 * var(--u));
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(20, 34, 46, 0.72);
+  color: #f3efe8;
+  font-size: max(10.5px, calc(10.5 * var(--u)));
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.jw-o-pin::before {
+  content: "";
+  position: absolute;
+  inset: -10px -3px;
+}
+
+.jw-o-pin:hover,
+.jw-o-pin:focus-visible {
+  border-color: #fbe2b8;
+  background: linear-gradient(180deg, #fbe2b8, #e6b475);
+  color: #3a230e;
+}
+
+.jw-o-pf {
+  padding: calc(14 * var(--u)) calc(8 * var(--u));
+  text-align: center;
+  white-space: nowrap;
+}
+
+.jw-o-pf-go {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(9 * var(--u));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(5 * var(--u));
+  font-size: calc(12.5 * var(--u));
+  font-weight: 600;
+  color: #f1ede6;
+}
+
+.jw-o-pf-go svg {
+  width: calc(13 * var(--u));
+  height: calc(13 * var(--u));
+  transition: transform 0.25s;
+}
+
+.jw-o-pf:hover .jw-o-pf-go svg {
+  transform: translateX(3px);
+}
+
+/* the glass buttons on the stand: turned a little, as the stand is */
+.jw-o-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(8 * var(--u));
+  transform: rotate(-4.5deg);
+  color: #f0f2f3;
+  font-size: calc(14.5 * var(--u));
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  transition: background-color 0.25s, box-shadow 0.25s;
+}
+
+.jw-o-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 calc(18 * var(--u)) rgba(200, 230, 240, 0.25);
+}
+
+/* the names of the islands, when one is pointed at */
+.jw-sign {
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  transform: translate(-50%, -100%);
+  min-height: max(26px, calc(26 * var(--u)));
+  font-size: max(12px, calc(12.5 * var(--u)));
+  gap: 6px;
+  padding: 0 12px 0 10px;
+}
+
+.jw-sign svg {
+  width: 15px;
+  height: 15px;
+}
+
+.jw-place:hover .jw-sign,
+.jw-sign:focus-visible {
+  transform: translate(-50%, calc(-100% - 2px));
+}
+
+/* on a large screen the vitrine has it all: the panels are for phones */
+@media (min-width: 1100px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
+  .jw-head,
+  .jw-hero,
+  .jw-widgets,
+  .jw-dock {
+    display: none;
+  }
+}
+
 /* ---------- Tablets and phones: no stand; the words, the archipelago to swipe across, the widgets below ---------- */
 
 @media not all and (min-width: 1100px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
   .jw-stage {
-    --W: 210vw;
     --ox: 0px;
     --oy: 0px;
     height: auto;
@@ -1050,9 +1322,7 @@
     padding-bottom: 28px;
   }
 
-  .jw-frame,
-  .jw-scrim,
-  .jw-stand {
+  .jw-over {
     display: none;
   }
 
@@ -1183,28 +1453,30 @@
     inset: auto;
   }
 
-  /* the archipelago, twice the screen wide: swiped sideways inside its own frame */
+  /* the islands of the vitrine (its part 60–740 × 375–900), as wide as the screen */
   .jw-scene {
+    --u: calc(100vw / 680);
     position: relative;
     left: auto;
     top: auto;
     width: 100%;
-    height: var(--H);
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
+    height: calc(525 * var(--u));
+    overflow: hidden;
     transform: none;
   }
 
-  .jw-scene::-webkit-scrollbar {
-    display: none;
+  .jw-arch {
+    left: calc(-60 * var(--u));
+    top: calc(-375 * var(--u));
+    right: auto;
+    bottom: auto;
+    width: calc(753 * var(--u));
+    height: calc(955 * var(--u));
   }
 
-  .jw-arch {
-    right: auto;
-    width: var(--W);
-    height: var(--H);
+  .jw-arch .jw-layer {
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   /* no pointer to hover with: the names stay on the islands */
@@ -1212,9 +1484,15 @@
     left: calc(var(--x) * var(--u));
     top: calc(var(--y) * var(--u));
     opacity: 1;
-    min-height: 32px;
-    font-size: 12.5px;
-    padding: 0 10px 0 8px;
+    min-height: 26px;
+    font-size: 11.5px;
+    gap: 4px;
+    padding: 0 8px 0 6px;
+  }
+
+  .jw-sign svg {
+    width: 13px;
+    height: 13px;
   }
 
   .jw-widgets {

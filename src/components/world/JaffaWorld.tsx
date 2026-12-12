@@ -18,7 +18,7 @@ type Place = "island" | Room
 
 /**
  * The rooms of the world. All sizes are in % of the room picture (1672 × 941):
- *   spot, zoom — the island on the archipelago the camera flies to (picture pixels) and how close it comes
+ *   spot, zoom — the island in the vitrine the camera flies to (pixels of the vitrine picture, 753 × 955) and how close
  *   panel      — the glass panel: its side, its distance from that side, top and width (on an empty wall of the picture)
  *   back       — where «На остров» stands (left edge), clear of the panel
  *   focus      — what stays in sight on a phone, where the picture is cropped
@@ -32,25 +32,27 @@ type RoomDef = {
   glows: ReadonlyArray<readonly [number, number, number]>
 }
 const ROOMS: Record<Room, RoomDef> = {
-  bookshop: { path: "/courses", nav: "courses", img: "/world/bookshop.webp", indoors: true, spot: [585, 300], zoom: 3.4,
+  bookshop: { path: "/courses", nav: "courses", img: "/world/bookshop.webp", indoors: true, spot: [437, 540], zoom: 4.2,
     panel: { side: "left", at: 8.5, top: 9, w: 34 }, back: 46, focus: 62, glows: [[62, 10, 9], [81, 49, 6], [54, 20, 4]] },
-  library: { path: "/platform", nav: "platform", img: "/world/library.webp", indoors: true, spot: [1240, 350], zoom: 3.4,
+  library: { path: "/platform", nav: "platform", img: "/world/library.webp", indoors: true, spot: [197, 650], zoom: 3.2,
     panel: { side: "left", at: 5.5, top: 8, w: 36 }, back: 45, focus: 66, glows: [[65, 44, 6], [10, 11, 5], [38, 22, 4]] },
-  lessons: { path: "/how", nav: "how", img: "/world/lessons.webp", indoors: true, spot: [925, 168], zoom: 3.8,
+  lessons: { path: "/how", nav: "how", img: "/world/lessons.webp", indoors: true, spot: [382, 470], zoom: 4,
     panel: { side: "left", at: 9, top: 8, w: 34 }, back: 46, focus: 60, glows: [[58.5, 7, 7], [5.6, 44, 6], [48, 67, 4], [89, 20, 4]] },
-  teacher: { path: "/about", nav: "teacher", img: "/world/teacher.webp", indoors: true, spot: [1400, 205], zoom: 3.4,
+  teacher: { path: "/about", nav: "teacher", img: "/world/teacher.webp", indoors: true, spot: [352, 560], zoom: 5,
     panel: { side: "left", at: 30, top: 7, w: 38 }, back: 6, focus: 50, glows: [[18, 45, 7], [55, 21, 4]] },
-  reception: { path: "/prices", nav: "prices", img: "/world/reception.webp", indoors: true, spot: [1050, 590], zoom: 3,
+  reception: { path: "/prices", nav: "prices", img: "/world/reception.webp", indoors: true, spot: [417, 620], zoom: 4,
     panel: { side: "left", at: 5, top: 8, w: 38 }, back: 46, focus: 70, glows: [[15.5, 26, 6], [73, 43, 6]] },
-  lounge: { path: "/faq", nav: "faq", img: "/world/lounge.webp", indoors: true, spot: [895, 352], zoom: 4.2,
+  lounge: { path: "/faq", nav: "faq", img: "/world/lounge.webp", indoors: true, spot: [460, 680], zoom: 5,
     panel: { side: "left", at: 5, top: 8, w: 36 }, back: 45, focus: 70, glows: [[6, 25, 5], [76, 50, 6]] },
-  study: { path: "/cabinet", nav: "cabinet", img: "/world/study.webp", indoors: true, spot: [1050, 590], zoom: 3,
+  study: { path: "/cabinet", nav: "cabinet", img: "/world/study.webp", indoors: true, spot: [253, 664], zoom: 5,
     panel: { side: "left", at: 13, top: 12, w: 36 }, back: 53, focus: 80, glows: [[69, 10, 6], [85, 48, 6], [18, 82, 4]] },
-  booking: { path: "/trial", nav: "trial", img: "/world/booking.webp", indoors: true, spot: [462, 505], zoom: 3.8,
+  booking: { path: "/trial", nav: "trial", img: "/world/booking.webp", indoors: true, spot: [207, 500], zoom: 3.8,
     panel: { side: "left", at: 9, top: 7, w: 35 }, back: 48, focus: 72, glows: [[41, 8, 7], [92, 50, 6], [51, 26, 3.5], [67.5, 25, 3.5]] },
-  cafe: { path: "/try", nav: "try", img: "/world/cafe.webp", indoors: false, spot: [1445, 540], zoom: 3.4,
+  cafe: { path: "/try", nav: "try", img: "/world/cafe.webp", indoors: false, spot: [577, 660], zoom: 3.8,
     panel: { side: "right", at: 4, top: 6, w: 37 }, back: 4, focus: 30, glows: [[22, 16, 6], [13, 71, 7], [87, 44, 3]] },
 }
+/** The vitrine: the approved picture, its words and buttons laid over it as real elements */
+const PIC_W = 753, PIC_H = 955
 /** Every picture comes in two sizes: 1672 px wide, and twice that (name@2x.webp) for screens with fine pixels */
 const ROOM_SIZES = "max(100vw, 177.7svh)"
 const roomSrcSet = (img: string) => `${img} 1672w, ${img.replace(".webp", "@2x.webp")} 3344w`
@@ -71,36 +73,41 @@ const placeOf = (path: string | null): Place =>
   (Object.keys(ROOMS) as Room[]).find((r) => ROOMS[r].path === path) ?? "island"
 
 /** The menu of the vitrine: each item is a room of the world (the blog joins it when there is one) */
-const MENU: ReadonlyArray<{ key: string; label: string; room: Room }> = [
-  { key: "courses", label: "Курсы", room: "bookshop" },
-  { key: "platform", label: "Платформа", room: "library" },
-  { key: "teacher", label: "О нас", room: "teacher" },
-  { key: "prices", label: "Стоимость", room: "reception" },
+const MENU: ReadonlyArray<{ key: string; label: string; room: Room; x: number }> = [
+  { key: "courses", label: "Курсы", room: "bookshop", x: 260 },
+  { key: "platform", label: "Платформа", room: "library", x: 333 },
+  { key: "teacher", label: "О нас", room: "teacher", x: 402 },
+  { key: "prices", label: "Стоимость", room: "reception", x: 470 },
 ]
 
 /** The quick glass buttons on the stand (and «Контакты», the form at the end of the page) */
-const DOCK: ReadonlyArray<{ key: string; label: string; room: Room; Icon: LucideIcon }> = [
-  { key: "how", label: "Занятия", room: "lessons", Icon: CalendarDays },
-  { key: "teacher-dock", label: "Преподаватель", room: "teacher", Icon: UserRound },
-  { key: "faq", label: "Вопросы", room: "lounge", Icon: CircleHelp },
+/** (on the vitrine: the glass buttons of its stand, centre and size, a little turned like the stand) */
+const DOCK: ReadonlyArray<{ key: string; label: string; room: Room; Icon: LucideIcon; at: readonly [number, number, number, number] }> = [
+  { key: "how", label: "Занятия", room: "lessons", Icon: CalendarDays, at: [252, 849, 85, 44] },
+  { key: "teacher-dock", label: "Преподаватель", room: "teacher", Icon: UserRound, at: [375, 835, 131, 47] },
+  { key: "faq", label: "Вопросы", room: "lounge", Icon: CircleHelp, at: [495, 821, 79, 41] },
 ]
+const CONTACTS_AT = [601, 810, 104, 42] as const
 
 /** «Уровни & Маршруты»: each opens its course in the library (the index of the course there) */
-const LEVELS: ReadonlyArray<{ mark: string; he: boolean; name: string; hint: string; course: number }> = [
-  { mark: "א", he: true, name: "С нуля", hint: "алфавит и чтение", course: 0 },
-  { mark: "ב", he: true, name: "Разговорный", hint: "быт и работа", course: 1 },
-  { mark: "ג", he: true, name: "YAEL", hint: "к экзамену", course: 2 },
-  { mark: "6+", he: false, name: "Дети", hint: "игровые уроки", course: 3 },
+const LEVELS: ReadonlyArray<{ mark: string; he: boolean; name: string; hint: string; course: number; x: number; y: number }> = [
+  { mark: "א", he: true, name: "С нуля", hint: "алфавит и чтение", course: 0, x: 487, y: 186 },
+  { mark: "ב", he: true, name: "Разговорный", hint: "быт и работа", course: 1, x: 573, y: 184 },
+  { mark: "ג", he: true, name: "YAEL", hint: "к экзамену", course: 2, x: 487, y: 217 },
+  { mark: "6+", he: false, name: "Дети 6+", hint: "игровые уроки", course: 3, x: 573, y: 215 },
 ]
 
-/** «Островки студии»: the small map (the islands of the picture, 330–1630 × 70–700) and where each name stands on it */
-type MapPin = { room: Room; name: string; hint: string; x: number; y: number; align: "start" | "center" | "end" }
+/**
+ * «Островки студии»: the names on the small map of the vitrine (its pixels). On a phone the map is a picture of its
+ * own: that part of the vitrine, 470–670 × 296–420.
+ */
+type MapPin = { room: Room; name: string; hint: string; x: number; y: number }
 const MAP: readonly MapPin[] = [
-  { room: "lessons", name: "Школа", hint: "как проходят занятия", x: 45.8, y: 17, align: "center" },
-  { room: "bookshop", name: "Библиотека", hint: "курсы и направления", x: 19.6, y: 38, align: "center" },
-  { room: "library", name: "Платформа", hint: "уроки, карточки и личный кабинет", x: 70, y: 46, align: "center" },
-  { room: "booking", name: "Приёмная", hint: "запись на бесплатное пробное занятие", x: 10.2, y: 70, align: "start" },
-  { room: "cafe", name: "Кафе", hint: "демо-урок за столиком у моря", x: 85.8, y: 76, align: "center" },
+  { room: "booking", name: "Приёмная", hint: "запись на бесплатное пробное занятие", x: 537, y: 312 },
+  { room: "lessons", name: "Школа", hint: "как проходят занятия", x: 591, y: 305 },
+  { room: "bookshop", name: "Библиотека", hint: "курсы и направления", x: 635, y: 342 },
+  { room: "library", name: "Платформа", hint: "уроки, карточки и личный кабинет", x: 505, y: 396 },
+  { room: "cafe", name: "Кафе", hint: "демо-урок за столиком у моря", x: 630, y: 398 },
 ]
 
 /**
@@ -109,27 +116,27 @@ const MAP: readonly MapPin[] = [
  */
 type Isle = { room: Room; name: string; about: string; Icon: LucideIcon; x: number; y: number; line: number; box: readonly [number, number, number, number] }
 const ISLES: readonly Isle[] = [
-  { room: "bookshop", name: "Библиотека", about: "курсы и направления", Icon: BookOpen, x: 596, y: 142, line: 46, box: [420, 185, 740, 420] },
-  { room: "lessons", name: "Школа", about: "как проходят занятия", Icon: CalendarDays, x: 957, y: 84, line: 18, box: [770, 100, 1080, 235] },
-  { room: "teacher", name: "Преподаватель", about: "о преподавателе", Icon: UserRound, x: 1385, y: 96, line: 20, box: [1240, 115, 1560, 300] },
-  { room: "lounge", name: "Вопросы", about: "частые вопросы", Icon: CircleHelp, x: 911, y: 266, line: 32, box: [790, 300, 1000, 400] },
-  { room: "library", name: "Платформа", about: "учебная платформа", Icon: Laptop, x: 1256, y: 235, line: 36, box: [1080, 270, 1400, 430] },
-  { room: "booking", name: "Приёмная", about: "запись на бесплатное пробное занятие", Icon: ConciergeBell, x: 481, y: 379, line: 32, box: [340, 425, 590, 600] },
-  { room: "reception", name: "Стоимость", about: "цены на занятия", Icon: Wallet, x: 1116, y: 430, line: 41, box: [840, 480, 1260, 710] },
-  { room: "cafe", name: "Кафе", about: "демонстрационный урок", Icon: Coffee, x: 1458, y: 406, line: 30, box: [1300, 450, 1590, 630] },
+  { room: "booking", name: "Приёмная", about: "запись на бесплатное пробное занятие", Icon: ConciergeBell, x: 207, y: 404, line: 10, box: [117, 420, 297, 575] },
+  { room: "lessons", name: "Школа", about: "как проходят занятия", Icon: CalendarDays, x: 382, y: 418, line: 10, box: [295, 438, 469, 505] },
+  { room: "library", name: "Платформа", about: "учебная платформа", Icon: Laptop, x: 150, y: 560, line: 10, box: [85, 575, 312, 765] },
+  { room: "reception", name: "Стоимость", about: "цены на занятия", Icon: Wallet, x: 417, y: 588, line: 10, box: [307, 598, 497, 650] },
+  { room: "bookshop", name: "Библиотека", about: "курсы и направления", Icon: BookOpen, x: 437, y: 478, line: 10, box: [389, 492, 485, 592] },
+  { room: "teacher", name: "Преподаватель", about: "о преподавателе", Icon: UserRound, x: 352, y: 520, line: 10, box: [322, 532, 379, 592] },
+  { room: "cafe", name: "Кафе", about: "демонстрационный урок", Icon: Coffee, x: 590, y: 590, line: 10, box: [487, 600, 669, 722] },
+  { room: "lounge", name: "Вопросы", about: "частые вопросы", Icon: CircleHelp, x: 460, y: 645, line: 8, box: [432, 655, 487, 712] },
 ]
 
-/** Lanterns and lit windows of the picture (x, y, radius in picture pixels; flicker period): milky light */
+/** The lighthouse and lit windows of the picture (x, y, radius in its pixels; flicker period) */
 const GLOWS = [
-  { x: 240, y: 712, r: 70, t: "4.1s" },
-  { x: 590, y: 330, r: 60, t: "5.3s" },
-  { x: 470, y: 515, r: 48, t: "3.7s" },
-  { x: 1090, y: 590, r: 70, t: "6.2s" },
-  { x: 1240, y: 365, r: 60, t: "4.6s" },
-  { x: 1440, y: 545, r: 55, t: "5.8s" },
-  { x: 950, y: 195, r: 44, t: "4.9s" },
-  { x: 1420, y: 205, r: 50, t: "3.9s" },
+  { x: 196, y: 432, r: 18, t: "4.1s" },
+  { x: 437, y: 545, r: 26, t: "5.3s" },
+  { x: 577, y: 672, r: 28, t: "3.7s" },
+  { x: 197, y: 640, r: 28, t: "6.2s" },
 ] as const
+
+/** A place on the vitrine picture: left, top, width, height in its pixels */
+const at = (x: number, y: number, w: number, h: number) => ({ "--x": x, "--y": y, "--w": w, "--h": h }) as CSSProperties
+const centred = ([cx, cy, w, h]: readonly [number, number, number, number]) => at(cx - w / 2, cy - h / 2, w, h)
 
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()))
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -204,7 +211,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
     if (!cam || !il) return null
     cam.getAnimations().forEach((a) => a.cancel())
     const r = il.getBoundingClientRect(), c = cam.getBoundingClientRect()
-    const cx = r.left + (spot[0] / 1672) * r.width, cy = r.top + (spot[1] / 941) * r.height
+    const cx = r.left + (spot[0] / PIC_W) * r.width, cy = r.top + (spot[1] / PIC_H) * r.height
     const dx = window.innerWidth / 2 - cx, dy = window.innerHeight / 2 - cy
     // the island first fills the view (a small world of its own), then the camera goes on into it
     return {
@@ -324,7 +331,9 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
       if (goal) goal.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" })
       else {
         // back to the item that opened the room (the trial button for the sign-up room and the café)
-        const link = () => navLinks.current[ROOMS[lastRoom.current].nav] ?? stage.current?.querySelector<HTMLElement>(".jw-cta")
+        const k = ROOMS[lastRoom.current].nav
+        const link = () => [navLinks.current["v:" + k], navLinks.current[k]].find((el) => el && el.offsetParent !== null)
+          ?? stage.current?.querySelector<HTMLElement>(".jw-o-cta, .jw-cta")
         link()?.focus({ preventScroll: true })
         if (document.activeElement !== link()) setTimeout(() => link()?.focus({ preventScroll: true }), 120)
       }
@@ -404,12 +413,6 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [menu])
-
-  // On a phone the archipelago is wider than the screen: it opens on the middle, with Little Ember and the islands
-  useEffect(() => {
-    const sc = scene.current
-    if (sc && sc.scrollWidth > sc.clientWidth + 4) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * 0.4
-  }, [])
 
   // A slight change of perspective with the pointer (desktop only, never with reduced motion)
   useEffect(() => {
@@ -507,7 +510,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
         </header>
 
         <div className="jw-hero jw-fade">
-          <h1 id="jw-title" className="jw-h1">
+          <h1 className="jw-h1">
             <span className="jw-brand">LexIvrit</span>
             <span className="jw-sub">Иврит для жизни в&nbsp;Израиле</span>
           </h1>
@@ -551,16 +554,15 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
             <h2 id="jw-wg-map" className="jw-wg-title">Островки студии</h2>
             <div className="jw-map">
               {/* eslint-disable-next-line @next/next/no-img-element -- the small map: the names on it are real links */}
-              <img src="/world/archipelago-map.webp" alt="" width={360} height={175} loading="lazy" decoding="async" draggable={false} />
+              <img src="/world/vitrine-map.webp" alt="" width={400} height={248} loading="lazy" decoding="async" draggable={false} />
               <ul>
                 {MAP.map((m) => (
                   <li key={m.room}>
                     <a
                       className="jw-pin"
-                      data-align={m.align}
                       href={ROOMS[m.room].path}
                       aria-label={`${m.name}: ${m.hint}`}
-                      style={{ "--mx": `${m.x}%`, "--my": `${m.y}%` } as CSSProperties}
+                      style={{ "--mx": `${(m.x - 470) / 2}%`, "--my": `${((m.y - 296) / 124) * 100}%` } as CSSProperties}
                       onClick={(e) => toRoom(e, m.room)}
                       onPointerEnter={() => { prefetch(m.room); setMapHint(m) }}
                       onPointerLeave={() => setMapHint(null)}
@@ -619,28 +621,156 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
           </a>
         </nav>
 
-        <span className="jw-scrim jw-fade" aria-hidden="true" />
-        <span className="jw-frame jw-fade" aria-hidden="true" />
-        <span className="jw-stand jw-fade" aria-hidden="true" />
+        {/* The vitrine (a large screen): the real words and buttons, each on its place of the picture */}
+        <div className="jw-over jw-fade">
+          <Link href="/" className="jw-at jw-o-logo" style={at(80, 56, 130, 44)} aria-label="LexIvrit · Студия иврита — на главную">
+            {/* eslint-disable-next-line @next/next/no-img-element -- the fox and alef of the studio's sign */}
+            <img src="/world/vitrine-logo.webp" alt="" width={48} height={50} />
+            <span><small>Studio</small><b>LexIvrit</b></span>
+          </Link>
+          <nav className="jw-o-menu" aria-label="Разделы студии">
+            {MENU.map((m) => (
+              <a
+                key={m.key}
+                ref={(el) => { navLinks.current["v:" + m.key] = el }}
+                className="jw-at jw-o-link"
+                style={{ "--x": m.x, "--y": 75 } as CSSProperties}
+                href={ROOMS[m.room].path}
+                onClick={(e) => toRoom(e, m.room)}
+                onPointerEnter={() => prefetch(m.room)}
+                onFocus={() => prefetch(m.room)}
+              >
+                {m.label}
+              </a>
+            ))}
+          </nav>
+          <div className="jw-at jw-o-sound" style={{ "--x": 528, "--y": 75 } as CSSProperties}>{soundButton()}</div>
+          <a
+            ref={(el) => { navLinks.current["v:cabinet"] = el }}
+            className="jw-at jw-o-gold jw-o-cabinet"
+            style={at(565, 60, 114, 29)}
+            href={ROOMS.study.path}
+            onClick={(e) => toRoom(e, "study")}
+            onPointerEnter={() => prefetch("study")}
+            onFocus={() => prefetch("study")}
+          >
+            Личный кабинет
+          </a>
+
+          <h1 id="jw-title" className="jw-at jw-o-h1" style={at(84, 128, 330, 120)}>
+            <span className="jw-o-brand">LexIvrit</span>
+            <span className="jw-o-sub">Иврит для жизни в&nbsp;Израиле</span>
+          </h1>
+          <p className="jw-at jw-o-lead" style={at(85, 262, 300, 70)}>
+            Индивидуальные занятия, живая речь и&nbsp;интерактивная платформа для взрослых и&nbsp;детей
+          </p>
+          <a
+            ref={(el) => { navLinks.current["v:trial"] = el }}
+            className="jw-at jw-o-gold jw-o-cta"
+            style={at(86, 339, 239, 45)}
+            href={ROOMS.booking.path}
+            onClick={(e) => toRoom(e, "booking")}
+            onPointerEnter={() => prefetch("booking")}
+            onFocus={() => prefetch("booking")}
+          >
+            Бесплатное пробное занятие <ArrowRight aria-hidden="true" />
+          </a>
+
+          <section className="jw-at jw-o-wg" style={at(466, 134, 211, 107)} aria-labelledby="jw-o-levels">
+            <h2 id="jw-o-levels" className="jw-o-title">Уровни &amp; Маршруты</h2>
+          </section>
+          <ul className="jw-o-levels">
+            {LEVELS.map((l) => (
+              <li key={l.name}>
+                <a
+                  className="jw-at jw-o-lv"
+                  style={at(l.x - 13, l.y - 15, 92, 30)}
+                  href={ROOMS.bookshop.path}
+                  aria-label={`${l.name}: ${l.hint}`}
+                  onClick={(e) => { wantCourse.current = l.course; toRoom(e, "bookshop") }}
+                  onPointerEnter={() => prefetch("bookshop")}
+                  onFocus={() => prefetch("bookshop")}
+                >
+                  <b>{l.name}</b>
+                  <small>{l.hint}</small>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <section className="jw-at jw-o-wg" style={at(466, 256, 210, 173)} aria-labelledby="jw-o-isles">
+            <h2 id="jw-o-isles" className="jw-o-title">Островки студии</h2>
+            <p className="jw-o-hint" aria-hidden="true">{mapHint ? mapHint.hint : "нажмите на островок"}</p>
+          </section>
+          <ul className="jw-o-pins">
+            {MAP.map((m) => (
+              <li key={m.room}>
+                <a
+                  className="jw-at jw-o-pin"
+                  style={{ "--x": m.x, "--y": m.y } as CSSProperties}
+                  href={ROOMS[m.room].path}
+                  aria-label={`${m.name}: ${m.hint}`}
+                  onClick={(e) => toRoom(e, m.room)}
+                  onPointerEnter={() => { prefetch(m.room); setMapHint(m) }}
+                  onPointerLeave={() => setMapHint(null)}
+                  onFocus={() => { prefetch(m.room); setMapHint(m) }}
+                  onBlur={() => setMapHint(null)}
+                >
+                  {m.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <a
+            ref={(el) => { navLinks.current["v:try"] = el }}
+            className="jw-at jw-o-wg jw-o-pf"
+            style={at(486, 440, 187, 149)}
+            href={ROOMS.cafe.path}
+            onClick={(e) => toRoom(e, "cafe")}
+            onPointerEnter={() => prefetch("cafe")}
+            onFocus={() => prefetch("cafe")}
+          >
+            <span className="jw-o-title">Интерактивная платформа</span>
+            <span className="jw-o-pf-go">Пробное задание <ArrowRight aria-hidden="true" /></span>
+          </a>
+
+          <nav className="jw-o-dock" aria-label="Быстрые ссылки">
+            {DOCK.map((d) => (
+              <a
+                key={d.key}
+                ref={(el) => { navLinks.current["v:" + d.key] = el }}
+                className="jw-at jw-o-btn"
+                style={centred(d.at)}
+                href={ROOMS[d.room].path}
+                onClick={(e) => toRoom(e, d.room)}
+                onPointerEnter={() => prefetch(d.room)}
+                onFocus={() => prefetch(d.room)}
+              >
+                {d.label}
+              </a>
+            ))}
+            <a className="jw-at jw-o-btn" style={centred(CONTACTS_AT)} href="#contact">Контакты</a>
+          </nav>
+        </div>
 
         <div ref={view} className="jw-view">
         <div ref={camera} className="jw-camera">
           <div ref={scene} className="jw-scene">
             <div ref={isle} className="jw-arch">
-              {/* eslint-disable-next-line @next/next/no-img-element -- the archipelago: the picture under the real names and glass */}
+              {/* eslint-disable-next-line @next/next/no-img-element -- the vitrine: the picture under the real words and buttons */}
               <img
                 className="jw-layer"
-                src="/world/archipelago-teal.webp"
-                srcSet={roomSrcSet("/world/archipelago-teal.webp")}
-                sizes={`(max-width: 1099px) 210vw, ${ROOM_SIZES}`}
-                alt="Архипелаг студии LexIvrit: островки с библиотекой, школой-беседкой, платформой, кафе и приёмной, соединённые каменными мостиками; лисичка Little Ember сидит на смотровой площадке и смотрит на острова"
-                width={1672}
-                height={941}
+                src="/world/vitrine-scene.webp"
+                srcSet="/world/vitrine-scene.webp 753w, /world/vitrine-scene@2x.webp 1506w, /world/vitrine-scene@3x.webp 2259w"
+                sizes="(max-width: 1099px) 100vw, 79svh"
+                alt="Стеклянная витрина студии LexIvrit на подставке: внутри — островки с маяком, виллами, школой и кафе, соединённые мостиками; на террасе сидит лисичка Little Ember"
+                width={PIC_W}
+                height={PIC_H}
                 fetchPriority="high"
                 decoding="async"
                 draggable={false}
               />
-              <span className="jw-shimmer" aria-hidden="true" />
               {GLOWS.map((g) => (
                 <span key={`${g.x}-${g.y}`} className="jw-glow" aria-hidden="true" style={{ "--x": g.x, "--y": g.y, "--r": g.r, "--t": g.t } as CSSProperties} />
               ))}
