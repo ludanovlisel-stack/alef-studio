@@ -81,12 +81,32 @@ describe("уроки: чужой урок не меняется", () => {
     expect(db.lesson.updateMany).not.toHaveBeenCalled()
   })
 
+  // Since 11.12.2026 a lesson the student has opened is not deleted but hidden (SKIPPED), so their answers stay;
+  // both steps must still reach only this teacher's students
   it("снятие урока ограничено учениками этого преподавателя", async () => {
     signIn(TEACHER_A)
     await unassignLessonFromStudent(PROFILE.studentB, "lesson-a")
-    expect(db.lessonAssignment.deleteMany).toHaveBeenCalledWith({
-      where: { lessonId: "lesson-a", studentId: PROFILE.studentB, student: { teacherId: PROFILE.teacherA } },
+    const own = { lessonId: "lesson-a", studentId: PROFILE.studentB, student: { teacherId: PROFILE.teacherA } }
+    expect(db.lessonAssignment.updateMany).toHaveBeenCalledWith({
+      where: { ...own, attempts: { some: {} } },
+      data: { status: "SKIPPED" },
     })
+    expect(db.lessonAssignment.deleteMany).toHaveBeenCalledWith({ where: { ...own, attempts: { none: {} } } })
+  })
+
+  it("открытый учеником урок не удаляется: удаление только без попыток", async () => {
+    signIn(TEACHER_A)
+    await unassignLessonFromStudent(PROFILE.studentB, "lesson-a")
+    for (const [arg] of db.lessonAssignment.deleteMany.mock.calls as Array<[{ where: { attempts?: unknown } }]>) {
+      expect(arg.where.attempts).toEqual({ none: {} })
+    }
+  })
+
+  it("ученик не может снять урок", async () => {
+    signIn(STUDENT_A)
+    expect((await unassignLessonFromStudent(PROFILE.studentB, "lesson-a")).success).toBe(false)
+    expect(db.lessonAssignment.deleteMany).not.toHaveBeenCalled()
+    expect(db.lessonAssignment.updateMany).not.toHaveBeenCalled()
   })
 })
 
