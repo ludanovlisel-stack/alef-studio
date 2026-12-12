@@ -67,13 +67,19 @@ describe("нормализация иврита", () => {
 })
 
 describe("итог урока", () => {
-  it("последний ответ на упражнение считается, письменные не входят", () => {
+  it("считается первый ответ на упражнение, письменные не входят", () => {
     expect(lessonScore([
-      { exerciseId: "a", isCorrect: false },
       { exerciseId: "a", isCorrect: true },
+      { exerciseId: "a", isCorrect: false },
       { exerciseId: "b", isCorrect: false },
       { exerciseId: "c", isCorrect: false, written: true },
     ])).toBe(50)
+  })
+  it("повторный ответ после неверного не превращает урок в 100 % (аудит B-02)", () => {
+    expect(lessonScore([
+      { exerciseId: "a", isCorrect: false },
+      { exerciseId: "a", isCorrect: true },
+    ])).toBe(0)
   })
   it("нет ответов — нет оценки", () => {
     expect(lessonScore([])).toBeNull()

@@ -52,6 +52,7 @@ export function SubmitHomeworkForm({ homeworkId, initialText = "" }: Props) {
     <form onSubmit={handleSubmit} className="space-y-3">
       <textarea
         rows={5}
+        dir="auto"
         placeholder="Напишите ваш ответ здесь..."
         value={text}
         onChange={(e) => setText(e.target.value)}

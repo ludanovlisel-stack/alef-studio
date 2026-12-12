@@ -7,6 +7,7 @@ import StudentLessonView from "@/components/student/StudentLessonView"
 import { withShuffledOptions } from "@/lib/shuffle"
 import { withoutTeacherNotes } from "@/lib/teacher-notes"
 import { studentLessonAccess } from "@/server/services/lesson-access"
+import { hiddenAnswerKey } from "@/lib/answer-key"
 
 interface Props {
   params: Promise<{ id: string }>
@@ -91,6 +92,20 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
     }
   }
 
+  // Answers already given in this attempt: the page shows them again after a reload (audit B-06).
+  // The first answer to each exercise is the one that counts
+  const earlier = attemptId
+    ? await db.exerciseAttempt.findMany({
+        where: { lessonAttemptId: attemptId, isPreview: false },
+        orderBy: { createdAt: "asc" },
+        select: { exerciseId: true, answer: true, isCorrect: true, score: true },
+      })
+    : []
+  const firstAnswer = new Map<string, (typeof earlier)[number]>()
+  for (const a of earlier) if (!firstAnswer.has(a.exerciseId)) firstAnswer.set(a.exerciseId, a)
+  // Only the teacher's preview carries the answer key; a student gets it with the result of their answer (audit B-03)
+  const showKey = isPreview && session.user.role === "TEACHER"
+
   // Load flashcard progress for this student
   const flashcardProgress = lesson.flashcards.length > 0
     ? await db.flashcardProgress.findMany({
@@ -131,20 +146,31 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
         content: session.user.role === "TEACHER" ? lesson.content : withoutTeacherNotes(lesson.content),
         level: lesson.level,
         durationMinutes: lesson.durationMinutes ?? undefined,
-        exercises: lesson.exercises.map((ex) => ({
+        exercises: lesson.exercises.map((ex) => {
+          const answered = firstAnswer.get(ex.id)
+          return {
           id: ex.id,
           type: ex.type,
           level: ex.level,
           titleRu: ex.titleRu ?? undefined,
           instructions: ex.instructions ?? undefined,
           content: withShuffledOptions(ex.content) as never,
-          correctAnswer: ex.correctAnswer as never,
-          explanation: ex.explanation ?? undefined,
+          correctAnswer: (showKey || answered ? ex.correctAnswer : hiddenAnswerKey(ex.type, ex.correctAnswer, ex.content)) as never,
+          explanation: showKey || answered ? ex.explanation ?? undefined : undefined,
+          previous: answered
+            ? {
+                answer: answered.answer,
+                isCorrect: answered.isCorrect,
+                score: answered.score,
+                pending: ex.type === "WRITTEN" && !answered.isCorrect,
+              }
+            : undefined,
           durationSeconds: ex.durationSeconds ?? undefined,
           sortOrder: ex.sortOrder,
           lessonId: ex.lessonId ?? undefined,
           hints: ex.hints as string[] | undefined,
-        })),
+          }
+        }),
         flashcards: lesson.flashcards.map((f) => {
           const p = progressByCard.get(f.id) ?? null
           return {

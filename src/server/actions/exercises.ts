@@ -171,7 +171,41 @@ export async function submitExerciseAttempt(input: {
     // A finished or someone else's attempt: the answer is still saved, just not counted in a lesson result
     lessonAttemptId = own?.id ?? null
   }
+  // An answer sent without the attempt still joins the student's open attempt of this lesson, if there is one:
+  // otherwise the right answer could be learnt outside the lesson and then given in it (audit B-02)
+  if (!lessonAttemptId && !input.isPreview) {
+    const open = await db.lessonAttempt.findFirst({
+      where: { completedAt: null, isPreview: false, assignment: { studentId: student.id, lessonId: exercise.lessonId } },
+      orderBy: { startedAt: "desc" },
+      select: { id: true },
+    })
+    lessonAttemptId = open?.id ?? null
+  }
   const timeTaken = Number.isInteger(input.timeTaken) && input.timeTaken! >= 0 && input.timeTaken! < 86_400 ? input.timeTaken : undefined
+
+  // In a lesson the first answer to an exercise is final: answering again only shows that result
+  // again, so the right answer learnt from the first reply cannot turn the lesson into 100 % (audit B-02)
+  if (lessonAttemptId && !input.isPreview) {
+    const first = await db.exerciseAttempt.findFirst({
+      where: { lessonAttemptId, exerciseId: exercise.id, isPreview: false },
+      orderBy: { createdAt: "asc" },
+      select: { isCorrect: true, score: true, answer: true },
+    })
+    if (first) {
+      return {
+        success: true,
+        data: {
+          isCorrect: first.isCorrect,
+          score: first.score ?? 0,
+          pending: exercise.type === "WRITTEN" && !first.isCorrect,
+          explanation: exercise.explanation,
+          correctAnswer: exercise.correctAnswer,
+          answer: first.answer,
+          repeated: true,
+        },
+      }
+    }
+  }
 
   const { isCorrect, score, pending } = checkAnswer(
     exercise.type as ExerciseType,
@@ -195,14 +229,17 @@ export async function submitExerciseAttempt(input: {
     })
   }
 
+  // The right answer and the explanation come only with an answer that counts in a lesson:
+  // a preview or an answer outside a lesson attempt would show them without any result (audit B-02/B-03)
+  const counted = !!lessonAttemptId && !input.isPreview
   return {
     success: true,
     data: {
       isCorrect,
       score,
       pending: !!pending,
-      explanation: exercise.explanation,
-      correctAnswer: exercise.correctAnswer,
+      explanation: counted ? exercise.explanation : null,
+      correctAnswer: counted ? exercise.correctAnswer : undefined,
     },
   }
 }

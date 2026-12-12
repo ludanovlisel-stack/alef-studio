@@ -47,8 +47,15 @@ export default function ExerciseEngine({
   onNext,
   localCheck = false,
 }: ExerciseEngineProps) {
-  const [userAnswer, setUserAnswer] = useState<unknown>(null)
-  const [result, setResult] = useState<{ isCorrect: boolean; score: number; pending?: boolean; explanation?: string | null } | null>(null)
+  // An answer given before a reload is shown again, with its result (audit B-06)
+  const [userAnswer, setUserAnswer] = useState<unknown>(exercise.previous?.answer ?? null)
+  const [result, setResult] = useState<{ isCorrect: boolean; score: number; pending?: boolean; explanation?: string | null } | null>(
+    exercise.previous
+      ? { isCorrect: exercise.previous.isCorrect, score: exercise.previous.score, pending: exercise.previous.pending, explanation: exercise.explanation }
+      : null,
+  )
+  // A student's page carries an emptied answer key; the real one arrives with the result (audit B-03)
+  const [answerKey, setAnswerKey] = useState<unknown>(exercise.correctAnswer)
   const [submitting, setSubmitting] = useState(false)
 
   const handleAnswer = useCallback((ans: unknown) => {
@@ -77,6 +84,9 @@ export default function ExerciseEngine({
     })
 
     if (res.success && res.data) {
+      if (res.data.correctAnswer !== undefined) setAnswerKey(res.data.correctAnswer)
+      // A repeated answer shows the first one, which is what counts
+      if ("repeated" in res.data && res.data.repeated) setUserAnswer(res.data.answer)
       setResult({
         isCorrect: res.data.isCorrect,
         score: res.data.score,
@@ -92,7 +102,7 @@ export default function ExerciseEngine({
 
   const sharedProps = {
     content: exercise.content as never,
-    correctAnswer: exercise.correctAnswer as never,
+    correctAnswer: answerKey as never,
     onAnswer: handleAnswer,
     showResult: !!result,
     userAnswer: userAnswer as never,

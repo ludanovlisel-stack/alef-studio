@@ -72,8 +72,15 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
       ? initialBlock : "lesson")
   const canvasRef = useRef<HTMLDivElement>(null)
   const [currentExIdx, setCurrentExIdx] = useState(0)
-  const [completedExercises, setCompletedExercises] = useState<Set<number>>(new Set())
-  const [scores, setScores] = useState<{ correct: number; total: number }>({ correct: 0, total: 0 })
+  // Exercises answered before a reload count as done, with their first result (audit B-06)
+  const [completedExercises, setCompletedExercises] = useState<Set<number>>(
+    () => new Set(lesson.exercises.flatMap((ex, i) => (ex.previous ? [i] : []))),
+  )
+  const countedRef = useRef<Set<number>>(new Set(lesson.exercises.flatMap((ex, i) => (ex.previous ? [i] : []))))
+  const [scores, setScores] = useState<{ correct: number; total: number }>(() => {
+    const checked = lesson.exercises.filter((ex) => ex.previous && !ex.previous.pending)
+    return { correct: checked.filter((ex) => ex.previous!.isCorrect).length, total: checked.length }
+  })
   const [finished, setFinished] = useState(false)
   // Contents and notes slide over the lesson, so the lesson itself keeps the whole screen
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -91,6 +98,9 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
     // The fox answers: glad at a right answer; calm and curious at a wrong one (never disappointed). Results are not touched
     if (result.isCorrect) foxReact("success")
     else if (!result.pending) foxReact("hint")
+    // An exercise is counted once, even if its result comes again
+    if (countedRef.current.has(idx)) return
+    countedRef.current.add(idx)
     setCompletedExercises((prev) => new Set([...prev, idx]))
     // A written answer waits for the teacher: it is not counted as right or wrong
     if (result.pending) return
@@ -114,6 +124,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
 
   // On the shared screen the lesson can be gone through again from the start
   function restart() {
+    countedRef.current = new Set()
     setCompletedExercises(new Set())
     setScores({ correct: 0, total: 0 })
     setCurrentExIdx(0)
@@ -724,7 +735,7 @@ function SeedBlockNode({ block }: { block: SeedBlock }) {
       return <h2 data-lesson-heading className="mt-7 mb-2 scroll-mt-4 text-h3 font-normal leading-tight text-lx-text first:mt-0">{nikud(block.text)}</h2>
 
     case "text":
-      return <p className="text-body text-lx-text/90 leading-relaxed">{nikud(block.text)}</p>
+      return <p dir="auto" className="text-body text-lx-text/90 leading-relaxed">{nikud(block.text)}</p>
 
     case "tip":
       return (
@@ -798,6 +809,12 @@ type TipTapNodeType = {
   marks?: Array<{ type: string; attrs?: Record<string, unknown> }>
 }
 
+/** The alignment the teacher chose; «left» is the editor's default, so the text keeps its own direction */
+function alignOf(node: TipTapNodeType): React.CSSProperties | undefined {
+  const a = node.attrs?.textAlign
+  return a === "right" || a === "center" || a === "justify" ? { textAlign: a } : undefined
+}
+
 function TipTapNode({ node }: { node: TipTapNodeType }) {
   switch (node.type) {
     case "paragraph": {
@@ -805,14 +822,15 @@ function TipTapNode({ node }: { node: TipTapNodeType }) {
       const example = exampleOf(node)
       if (example) return <div className="my-2"><SeedBlockNode block={example} /></div>
       if (!node.content?.length) return null
-      return <p className="my-2 text-body leading-relaxed text-lx-text/90">{node.content.map((n, i) => <TipTapNode key={i} node={n} />)}</p>
+      // dir="auto": a Hebrew paragraph runs right to left, a Russian one left to right (audit B-05)
+      return <p dir="auto" style={alignOf(node)} className="my-2 text-body leading-relaxed text-lx-text/90">{node.content.map((n, i) => <TipTapNode key={i} node={n} />)}</p>
     }
     case "heading": {
       const level = (node.attrs?.level as number) ?? 1
       const children = node.content?.map((n, i) => <TipTapNode key={i} node={n} />)
-      if (level === 1) return <h1 data-lesson-heading className="mt-8 mb-3 scroll-mt-4 text-h2 font-normal leading-tight text-lx-text first:mt-0">{children}</h1>
-      if (level === 2) return <h2 data-lesson-heading className="mt-8 mb-3 scroll-mt-4 border-t border-lx-cream/12 pt-6 text-h3 font-normal leading-tight text-lx-text first:mt-0 first:border-0 first:pt-0">{children}</h2>
-      return <h3 data-lesson-heading className="mt-5 mb-2 scroll-mt-4 text-title font-semibold leading-tight text-lx-sand">{children}</h3>
+      if (level === 1) return <h1 dir="auto" style={alignOf(node)} data-lesson-heading className="mt-8 mb-3 scroll-mt-4 text-h2 font-normal leading-tight text-lx-text first:mt-0">{children}</h1>
+      if (level === 2) return <h2 dir="auto" style={alignOf(node)} data-lesson-heading className="mt-8 mb-3 scroll-mt-4 border-t border-lx-cream/12 pt-6 text-h3 font-normal leading-tight text-lx-text first:mt-0 first:border-0 first:pt-0">{children}</h2>
+      return <h3 dir="auto" style={alignOf(node)} data-lesson-heading className="mt-5 mb-2 scroll-mt-4 text-title font-semibold leading-tight text-lx-sand">{children}</h3>
     }
     case "bulletList":
       return <ul className="my-2 list-disc space-y-1 pl-5 text-body leading-relaxed">{node.content?.map((n, i) => <TipTapNode key={i} node={n} />)}</ul>

@@ -1,0 +1,10 @@
+# CLI deploys (staging) take the files from this folder: secrets and local reports stay here.
+# A deploy from GitHub uses the repository, where these files are not committed anyway.
+.env
+.env.*
+!.env.example
+*.pem
+docs/audit-2026-12-12/
+e2e/
+test-results/
+playwright-report/

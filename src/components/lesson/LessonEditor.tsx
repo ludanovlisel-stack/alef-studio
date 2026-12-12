@@ -75,6 +75,8 @@ export default function LessonEditor({
       CharacterCount,
     ],
     content: initialContent as never || "",
+    // Each paragraph takes its direction from its first letters: Hebrew lines run right to left (audit B-05)
+    textDirection: "auto",
     editable: !readOnly,
     editorProps: {
       attributes: {

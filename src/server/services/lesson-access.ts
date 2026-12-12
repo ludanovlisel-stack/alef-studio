@@ -48,7 +48,7 @@ export async function studentLessonAccess(studentId: string): Promise<LessonAcce
         // Removed lessons (SKIPPED) are read too: a course lesson the teacher took away leaves the programme
         lessonAssignments: {
           orderBy: [{ position: "asc" }, { assignedAt: "asc" }],
-          select: { lessonId: true, status: true },
+          select: { lessonId: true, status: true, lesson: { select: { status: true, deletedAt: true } } },
         },
       },
     }),
@@ -61,7 +61,11 @@ export async function studentLessonAccess(studentId: string): Promise<LessonAcce
   if (!profile) return { order: [], open: new Set(), nextOpening: null }
 
   const removed = new Set(profile.lessonAssignments.filter((a) => a.status === "SKIPPED").map((a) => a.lessonId))
-  const assigned = profile.lessonAssignments.filter((a) => a.status !== "SKIPPED")
+  // Only lessons the student can see take a place in the queue: a draft, archived or deleted lesson
+  // that is still assigned would otherwise use up the opening a class gives (audit 12.12.2026, B-01)
+  const assigned = profile.lessonAssignments.filter(
+    (a) => a.status !== "SKIPPED" && a.lesson.status === "PUBLISHED" && a.lesson.deletedAt === null,
+  )
   const course = (profile.enrollments[0]?.course.lessons.map((l) => l.lessonId) ?? []).filter((id) => !removed.has(id))
   const order = [...new Set([...course, ...assigned.map((a) => a.lessonId)])]
 

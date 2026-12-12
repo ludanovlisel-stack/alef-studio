@@ -187,6 +187,8 @@ export interface ExerciseData {
   durationSeconds?: number | null
   sortOrder: number
   practiceSection?: string | null
+  /** The student's counted (first) answer in this lesson attempt: shown again after a reload */
+  previous?: { answer: unknown; isCorrect: boolean; score: number; pending?: boolean }
 }
 
 export interface ExerciseResult {

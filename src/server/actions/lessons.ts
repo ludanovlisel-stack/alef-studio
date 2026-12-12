@@ -129,7 +129,7 @@ export async function archiveLesson(lessonId: string) {
 
 /**
  * The student finishes a lesson. The score comes from the answers saved on the server for this attempt
- * (the last answer to each exercise); the page sends no numbers, so a result cannot be made up.
+ * (the first answer to each exercise); the page sends no numbers, so a result cannot be made up.
  */
 export async function completeLessonAttempt(attemptId: string) {
   const session = await auth()
