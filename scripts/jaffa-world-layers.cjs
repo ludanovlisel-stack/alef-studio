@@ -111,7 +111,10 @@ async function archipelago() {
   // what goes: the glass panel, the top bar, the names over the islands with their thin lines
   const gone = new Uint8Array(W * H)
   const rect = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) gone[y * W + x] = 1 }
-  rect(24, 94, 340, 610)          // the glass panel
+  // the glass panel, along its own edge (the leaves under it stay as painted)
+  const PANE = [[24, 94], [340, 94], [340, 574], [333, 588], [318, 594], [60, 607], [36, 603], [24, 590]]
+  const pane = polyMask(W, H, PANE, 2)
+  for (let i = 0; i < W * H; i++) if (pane[i]) gone[i] = 1
   rect(30, 6, 1645, 60)           // the top bar
   const LABELS = [
     [478, 142, 714, 180, 593, 226], [876, 64, 1038, 100, 952, 138], [1330, 80, 1532, 116, 1425, 152], [1171, 235, 1342, 272, 1247, 308],
@@ -122,6 +125,28 @@ async function archipelago() {
   const smooth = new Uint8Array(W * H)
   for (let i = 0; i < W * H; i++) smooth[i] = gone[i] === 1 ? 1 : 0
   fill(px, W, H, smooth, 7)
+  // The pane: the fill would take the green of the leaves around it. The sea's own tone instead, row by row, from the
+  // open water just right of the pane (blending into the fill only along the pane's edges)
+  {
+    const tone = []
+    let last = [20, 60, 100]
+    for (let y = 0; y < 620; y++) {
+      let n = 0; const m = [0, 0, 0]
+      for (let x = 342; x < 372; x++) {
+        const i = (y * W + x) * 3, r = orig[i], g = orig[i + 1], b = orig[i + 2]
+        if (b > r + 40 && b > g + 10 && b < 190) { m[0] += r; m[1] += g; m[2] += b; n++ }
+      }
+      if (n > 6) last = m.map((v) => v / n)
+      tone.push(last)
+    }
+    const sm = tone.map((_, y) => [0, 1, 2].map((c) => { let t = 0, k = 0; for (let d = -20; d <= 20; d++) { const v = tone[Math.min(619, Math.max(0, y + d))]; t += v[c]; k++ } return t / k }))
+    for (let y = 94; y < 612; y++) for (let x = 24; x <= 342; x++) {
+      const i = y * W + x
+      if (!pane[i]) continue
+      const w = Math.min(1, (x - 23) / 22, (343 - x) / 22, (y - 93) / 22)
+      for (let c = 0; c < 3; c++) px[i * 3 + c] = px[i * 3 + c] * (1 - w) + sm[y][c] * w
+    }
+  }
   // Where the painted pane was, the smooth fill reads as a blur once the real pane fades (on the way to an island):
   // the ripples of the sea next to it are laid over it (their fine detail only, the tone stays the fill's)
   {
@@ -134,10 +159,11 @@ async function archipelago() {
     }
     // mirrored tiles, so no seam shows
     const at = (v, n) => { const m = v % (2 * n); return m < n ? m : 2 * n - 1 - m }
-    for (const R of [[24, 94, 340, 610], [30, 6, 1645, 60]]) {
+    for (const R of [[24, 94, 340, 612], [30, 6, 1645, 60]]) {
     const F = 14
     for (let y = R[1]; y <= R[3]; y++) for (let x = R[0]; x <= R[2]; x++) {
-      const d = Math.min(x - R[0], R[2] - x, y - R[1], R[3] - y)
+      if (R[0] === 24 && !pane[y * W + x]) continue
+      const d = Math.min(x - R[0], R[2] - x, y - R[1], R[0] === 24 ? 99 : R[3] - y)
       const w = Math.min(1, (d + 1) / F)
       const tx = at(x - R[0] + 37, SW), ty = at(y - R[1] + 11, SH)
       for (let c = 0; c < 3; c++) px[(y * W + x) * 3 + c] = clamp(px[(y * W + x) * 3 + c] + hf[(ty * SW + tx) * 3 + c] * w, 0, 255)
