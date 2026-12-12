@@ -87,9 +87,9 @@ export function MissionsHome({ data, banner }: { data: MissionsHomeData; banner?
         </section>
 
         {/* all missions */}
-        <section className="lx-glass p-4 sm:p-5 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start" aria-labelledby="mis-list-title">
+        <section className="lx-glass p-4 sm:p-5 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex lg:max-h-[calc(100dvh-150px)] lg:flex-col lg:self-start" aria-labelledby="mis-list-title">
           <h2 id="mis-list-title" className="text-center font-display text-[30px] leading-tight text-lx-text sm:text-[34px]">Мои миссии</h2>
-          <ul className="mt-4 grid gap-3">
+          <ul className="lx-mis-scroll mt-4 grid gap-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:p-1 lg:pe-2">
             {data.missions.map((x, i) => {
               const on = x.id === picked
               return (

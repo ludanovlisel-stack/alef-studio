@@ -192,3 +192,9 @@
 .lx-mis-root .lx-mis-pop {
   background: rgba(10, 40, 70, 0.95);
 }
+
+/* the list's own scroll on a wide screen: a thin sand bar */
+.lx-mis-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(241, 207, 156, 0.6) transparent;
+}
