@@ -3,9 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
-import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, CircleHelp, GraduationCap, Laptop, UserRound, Volume2, VolumeX, Wallet, type LucideIcon } from "lucide-react"
+import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChevronRight, CircleHelp, Coffee, ConciergeBell, GraduationCap, Laptop, UserRound, Volume2, VolumeX, Wallet, type LucideIcon } from "lucide-react"
 import { LogoMark } from "@/components/brand/Logo"
-import { WorldFox } from "./WorldFox"
 import { useSeaSound } from "./useSeaSound"
 import { CafeLesson } from "./CafeLesson"
 import { Reception, type InquiryOutcome, type WorldPrice } from "./Reception"
@@ -20,7 +19,7 @@ type Place = "island" | Room
 
 /**
  * The rooms of the world. All sizes are in % of the room picture (1672 × 941):
- *   spot, zoom — where on the island the camera flies in (picture pixels) and how close
+ *   spot, zoom — the island on the archipelago the camera flies to (picture pixels) and how close it comes
  *   panel      — the glass panel: its side, its distance from that side, top and width (on an empty wall of the picture)
  *   back       — where «На остров» stands (left edge), clear of the panel
  *   focus      — what stays in sight on a phone, where the picture is cropped
@@ -34,23 +33,23 @@ type RoomDef = {
   glows: ReadonlyArray<readonly [number, number, number]>
 }
 const ROOMS: Record<Room, RoomDef> = {
-  bookshop: { path: "/courses", nav: "courses", img: "/world/bookshop.webp", indoors: true, spot: [1090, 400], zoom: 3.6,
+  bookshop: { path: "/courses", nav: "courses", img: "/world/bookshop.webp", indoors: true, spot: [585, 300], zoom: 3.4,
     panel: { side: "left", at: 8.5, top: 9, w: 34 }, back: 46, focus: 62, glows: [[62, 10, 9], [81, 49, 6], [54, 20, 4]] },
-  library: { path: "/platform", nav: "platform", img: "/world/library.webp", indoors: true, spot: [790, 400], zoom: 3.4,
+  library: { path: "/platform", nav: "platform", img: "/world/library.webp", indoors: true, spot: [1240, 350], zoom: 3.4,
     panel: { side: "left", at: 5.5, top: 8, w: 36 }, back: 45, focus: 66, glows: [[65, 44, 6], [10, 11, 5], [38, 22, 4]] },
-  lessons: { path: "/how", nav: "how", img: "/world/lessons.webp", indoors: true, spot: [740, 520], zoom: 3.2,
+  lessons: { path: "/how", nav: "how", img: "/world/lessons.webp", indoors: true, spot: [925, 168], zoom: 3.8,
     panel: { side: "left", at: 9, top: 8, w: 34 }, back: 46, focus: 60, glows: [[58.5, 7, 7], [5.6, 44, 6], [48, 67, 4], [89, 20, 4]] },
-  teacher: { path: "/about", nav: "teacher", img: "/world/teacher.webp", indoors: true, spot: [1290, 470], zoom: 3,
+  teacher: { path: "/about", nav: "teacher", img: "/world/teacher.webp", indoors: true, spot: [1400, 205], zoom: 3.4,
     panel: { side: "left", at: 30, top: 7, w: 38 }, back: 6, focus: 50, glows: [[18, 45, 7], [55, 21, 4]] },
-  reception: { path: "/prices", nav: "prices", img: "/world/reception.webp", indoors: true, spot: [1010, 610], zoom: 3,
+  reception: { path: "/prices", nav: "prices", img: "/world/reception.webp", indoors: true, spot: [1050, 590], zoom: 3,
     panel: { side: "left", at: 5, top: 8, w: 38 }, back: 46, focus: 70, glows: [[15.5, 26, 6], [73, 43, 6]] },
-  lounge: { path: "/faq", nav: "faq", img: "/world/lounge.webp", indoors: true, spot: [640, 420], zoom: 3.2,
+  lounge: { path: "/faq", nav: "faq", img: "/world/lounge.webp", indoors: true, spot: [895, 352], zoom: 4.2,
     panel: { side: "left", at: 5, top: 8, w: 36 }, back: 45, focus: 70, glows: [[6, 25, 5], [76, 50, 6]] },
-  study: { path: "/cabinet", nav: "cabinet", img: "/world/study.webp", indoors: true, spot: [960, 230], zoom: 3,
+  study: { path: "/cabinet", nav: "cabinet", img: "/world/study.webp", indoors: true, spot: [1050, 590], zoom: 3,
     panel: { side: "left", at: 13, top: 12, w: 36 }, back: 53, focus: 80, glows: [[69, 10, 6], [85, 48, 6], [18, 82, 4]] },
-  booking: { path: "/trial", nav: "trial", img: "/world/booking.webp", indoors: true, spot: [1150, 460], zoom: 3.2,
+  booking: { path: "/trial", nav: "trial", img: "/world/booking.webp", indoors: true, spot: [462, 505], zoom: 3.8,
     panel: { side: "left", at: 9, top: 7, w: 35 }, back: 48, focus: 72, glows: [[41, 8, 7], [92, 50, 6], [51, 26, 3.5], [67.5, 25, 3.5]] },
-  cafe: { path: "/try", nav: "try", img: "/world/cafe.webp", indoors: false, spot: [985, 495], zoom: 3.4,
+  cafe: { path: "/try", nav: "try", img: "/world/cafe.webp", indoors: false, spot: [1445, 540], zoom: 3.4,
     panel: { side: "right", at: 4, top: 6, w: 37 }, back: 4, focus: 30, glows: [[22, 16, 6], [13, 71, 7], [87, 44, 3]] },
 }
 /** A room's picture is fetched and decoded ahead (once), so it is ready when the camera gets there */
@@ -79,13 +78,32 @@ const NAV: readonly NavItem[] = [
 ]
 const CABINET: NavItem = { key: "cabinet", label: "Личный кабинет", Icon: UserRound }
 
-/** Lanterns and lit windows of the picture (x, y, radius in picture pixels; flicker period) */
+/**
+ * The islands of the archipelago (picture pixels): the name over each (centre, top, length of the thin line down to
+ * the island), and the island itself, which can be clicked too.
+ */
+type Isle = { room: Room; name: string; about: string; Icon: LucideIcon; x: number; y: number; line: number; box: readonly [number, number, number, number] }
+const ISLES: readonly Isle[] = [
+  { room: "bookshop", name: "Книжный магазин", about: "курсы", Icon: BookOpen, x: 596, y: 142, line: 46, box: [420, 185, 740, 420] },
+  { room: "lessons", name: "Занятия", about: "как проходят занятия", Icon: CalendarDays, x: 957, y: 64, line: 38, box: [770, 100, 1080, 235] },
+  { room: "teacher", name: "Преподаватель", about: "о преподавателе", Icon: UserRound, x: 1431, y: 80, line: 36, box: [1240, 115, 1560, 300] },
+  { room: "lounge", name: "Вопросы", about: "частые вопросы", Icon: CircleHelp, x: 911, y: 266, line: 32, box: [790, 300, 1000, 400] },
+  { room: "library", name: "Платформа", about: "учебная платформа", Icon: Laptop, x: 1256, y: 235, line: 36, box: [1080, 270, 1400, 430] },
+  { room: "booking", name: "Приёмная", about: "запись на бесплатное пробное занятие", Icon: ConciergeBell, x: 481, y: 379, line: 32, box: [340, 425, 590, 600] },
+  { room: "reception", name: "Стоимость", about: "цены на занятия", Icon: Wallet, x: 1116, y: 430, line: 41, box: [840, 480, 1260, 710] },
+  { room: "cafe", name: "Кафе", about: "демонстрационный урок", Icon: Coffee, x: 1471, y: 406, line: 30, box: [1300, 450, 1590, 630] },
+]
+
+/** Lanterns and lit windows of the picture (x, y, radius in picture pixels; flicker period): milky light */
 const GLOWS = [
-  { x: 958, y: 318, r: 62, t: "4.1s" },
-  { x: 1063, y: 338, r: 44, t: "5.3s" },
-  { x: 757, y: 388, r: 46, t: "3.7s" },
-  { x: 642, y: 372, r: 26, t: "4.6s" },
-  { x: 1088, y: 470, r: 70, t: "6.2s" },
+  { x: 240, y: 712, r: 70, t: "4.1s" },
+  { x: 590, y: 330, r: 60, t: "5.3s" },
+  { x: 470, y: 515, r: 48, t: "3.7s" },
+  { x: 1090, y: 590, r: 70, t: "6.2s" },
+  { x: 1240, y: 365, r: 60, t: "4.6s" },
+  { x: 1440, y: 545, r: 55, t: "5.8s" },
+  { x: 950, y: 195, r: 44, t: "4.9s" },
+  { x: 1420, y: 205, r: 50, t: "3.9s" },
 ] as const
 
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()))
@@ -136,11 +154,12 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
   const stage = useRef<HTMLElement>(null)
   const camera = useRef<HTMLDivElement>(null)
   const isle = useRef<HTMLDivElement>(null)
+  const scene = useRef<HTMLDivElement>(null)
   const shop = useRef<HTMLDivElement>(null)
   const shopImg = useRef<HTMLImageElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const navLinks = useRef<Record<string, HTMLAnchorElement | null>>({})
-  const zoom = useRef<{ origin: string; to: string } | null>(null)
+  const zoom = useRef<{ origin: string; mid: string; to: string } | null>(null)
   const pushed = useRef(false)
   const chain = useRef<Promise<void>>(Promise.resolve())
 
@@ -148,7 +167,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
 
   /* ---- the camera ---- */
 
-  const fades = () => Array.from(stage.current?.querySelectorAll<HTMLElement>(".jw-glass, .jw-cta") ?? [])
+  const fades = () => Array.from(stage.current?.querySelectorAll<HTMLElement>(".jw-ui") ?? [])
 
   const measure = useCallback((spot: readonly [number, number], scale: number) => {
     const cam = camera.current, il = isle.current
@@ -157,7 +176,12 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
     const r = il.getBoundingClientRect(), c = cam.getBoundingClientRect()
     const cx = r.left + (spot[0] / 1672) * r.width, cy = r.top + (spot[1] / 941) * r.height
     const dx = window.innerWidth / 2 - cx, dy = window.innerHeight / 2 - cy
-    return { origin: `${cx - c.left}px ${cy - c.top}px`, to: `translate(${dx}px, ${dy}px) scale(${scale})` }
+    // the island first fills the view (a small world of its own), then the camera goes on into it
+    return {
+      origin: `${cx - c.left}px ${cy - c.top}px`,
+      mid: `translate(${dx}px, ${dy}px) scale(${(scale * 0.6).toFixed(3)})`,
+      to: `translate(${dx}px, ${dy}px) scale(${scale})`,
+    }
   }, [])
 
   // The camera starts at once; the room is mounted meanwhile and fades in when its spot fills the screen
@@ -172,8 +196,12 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
       const z = (zoom.current = measure(ROOMS[to].spot, ROOMS[to].zoom))
       if (z) {
         cam.style.transformOrigin = z.origin
-        steps.push(cam.animate([{ transform: "none" }, { transform: z.to }], { duration: 1500, easing: "cubic-bezier(.55,0,.25,1)", fill: "forwards" }))
-        steps.push(...fades().map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: "forwards" })))
+        steps.push(cam.animate([
+          { transform: "none", easing: "cubic-bezier(.5,0,.3,1)" },
+          { transform: z.mid, offset: 0.55, easing: "cubic-bezier(.45,0,.6,1)" },
+          { transform: z.to },
+        ], { duration: 2100, fill: "forwards" }))
+        steps.push(...fades().map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: "forwards" })))
       }
     }
     setGoing(to)
@@ -188,9 +216,9 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
     }
     const at = (ms: number) => Math.max(0, ms - (performance.now() - t0))
     steps.push(
-      ov.animate([{ opacity: 0 }, { opacity: 1 }], { delay: at(860), duration: 640, easing: "ease-in-out", fill: "both" }),
-      img.animate([{ transform: "scale(1)" }, { transform: "scale(1.05)" }], { delay: at(860), duration: 1300, easing: "cubic-bezier(.2,.6,.3,1)", fill: "backwards" }),
-      pnl.animate([{ opacity: 0, transform: "translateY(24px) scale(.97)" }, { opacity: 1, transform: "none" }], { delay: at(1320), duration: 620, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" }),
+      ov.animate([{ opacity: 0 }, { opacity: 1 }], { delay: at(1500), duration: 620, easing: "ease-in-out", fill: "both" }),
+      img.animate([{ transform: "scale(1)" }, { transform: "scale(1.05)" }], { delay: at(1500), duration: 1300, easing: "cubic-bezier(.2,.6,.3,1)", fill: "backwards" }),
+      pnl.animate([{ opacity: 0, transform: "translateY(24px) scale(.97)" }, { opacity: 1, transform: "none" }], { delay: at(1950), duration: 620, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" }),
     )
     await Promise.all(steps.map((a) => a.finished.catch(() => undefined)))
   }, [measure])
@@ -322,6 +350,12 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
     return () => window.removeEventListener("keydown", onKey)
   }, [target, toIsland])
 
+  // On a phone the archipelago is wider than the screen: it opens on the middle, with Little Ember and the islands
+  useEffect(() => {
+    const sc = scene.current
+    if (sc && sc.scrollWidth > sc.clientWidth + 4) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * 0.4
+  }, [])
+
   // A slight change of perspective with the pointer (desktop only, never with reduced motion)
   useEffect(() => {
     const el = stage.current
@@ -362,75 +396,104 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
   return (
     <div className="jw">
       <section ref={stage} className="jw-stage" aria-labelledby="jw-title">
-        <div ref={camera} className="jw-camera">
-          <div className="jw-backdrop" aria-hidden="true">
-            <div className="jw-sea" />
+        <header className="jw-top jw-ui">
+          <Link href="/" className="jw-logo" aria-label="LexIvrit · Студия иврита — на главную">
+            <LogoMark />
+            <b>LexIvrit</b>
+          </Link>
+          <div className="jw-tools">
+            {soundButton()}
+            <a
+              ref={(el) => { navLinks.current[CABINET.key] = el }}
+              className="jw-cabinet"
+              href={ROOMS.study.path}
+              onClick={(e) => toRoom(e, "study")}
+              onPointerEnter={() => prefetch("study")}
+              onFocus={() => prefetch("study")}
+            >
+              <CABINET.Icon aria-hidden="true" strokeWidth={1.5} />
+              {CABINET.label}
+            </a>
           </div>
+        </header>
 
-          <div className="jw-scene">
-            <div className="jw-glass">
-              <header className="jw-head">
-                <Link href="/" className="jw-logo" aria-label="LexIvrit · Студия иврита — на главную">
-                  <LogoMark />
-                  <b>LexIvrit</b>
-                </Link>
-                <div className="jw-tools">{soundButton()}</div>
-              </header>
+        <div className="jw-pane jw-ui">
+          <h1 id="jw-title" className="jw-title">
+            <span>Иврит для жизни</span> <span>в&nbsp;Израиле</span>
+          </h1>
+          <nav className="jw-list" aria-label="Разделы студии">
+            <ul>
+              {NAV.map((item) => {
+                const r = roomOfNav(item.key)
+                return (
+                  <li key={item.key}>
+                    <a
+                      ref={(el) => { navLinks.current[item.key] = el }}
+                      className="jw-row"
+                      href={ROOMS[r].path}
+                      onClick={(e) => toRoom(e, r)}
+                      onPointerEnter={() => prefetch(r)}
+                      onFocus={() => prefetch(r)}
+                    >
+                      <item.Icon aria-hidden="true" className="jw-row-icon" strokeWidth={1.4} />
+                      <span>{item.label}</span>
+                      <ChevronRight aria-hidden="true" className="jw-row-go" />
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </nav>
+          <a className="jw-cta" href={ROOMS.booking.path} onClick={(e) => toRoom(e, "booking")} onPointerEnter={() => prefetch("booking")}>
+            Бесплатное пробное занятие
+          </a>
+        </div>
 
-              <h1 id="jw-title" className="jw-title">
-                <span>Иврит для жизни</span> <span>в&nbsp;Израиле</span>
-              </h1>
-
-              <nav className="jw-list" aria-label="Разделы студии">
-                <ul>
-                  {NAV.map((item) => {
-                    const r = roomOfNav(item.key)
-                    return (
-                    <li key={item.key}>
-                      <a
-                        ref={(el) => { navLinks.current[item.key] = el }}
-                        className="jw-row"
-                        href={ROOMS[r].path}
-                        onClick={(e) => toRoom(e, r)}
-                        onPointerEnter={() => prefetch(r)}
-                        onFocus={() => prefetch(r)}
-                      >
-                        <item.Icon aria-hidden="true" className="jw-row-icon" strokeWidth={1.4} />
-                        <span>{item.label}</span>
-                        <ChevronRight aria-hidden="true" className="jw-row-go" />
-                      </a>
-                    </li>
-                    )
-                  })}
-                </ul>
-                <Link
-                  ref={(el) => { navLinks.current[CABINET.key] = el }}
-                  className="jw-row jw-row-cabinet"
-                  href={ROOMS.study.path}
-                  onClick={(e) => toRoom(e, "study")}
-                  onPointerEnter={() => prefetch("study")}
-                  onFocus={() => prefetch("study")}
-                >
-                  <CABINET.Icon aria-hidden="true" className="jw-row-icon" strokeWidth={1.4} />
-                  <span>{CABINET.label}</span>
-                  <ChevronRight aria-hidden="true" className="jw-row-go" />
-                </Link>
-              </nav>
-            </div>
-
-            <div ref={isle} className="jw-isle">
-              <span className="jw-shadow" aria-hidden="true" />
-              {/* eslint-disable-next-line @next/next/no-img-element -- the island: one layer of the composed scene */}
-              <img className="jw-layer" src="/world/island.webp" alt="" width={1672} height={941} fetchPriority="high" decoding="async" draggable={false} />
-              <span className="jw-layer jw-crown" aria-hidden="true" />
-              <span className="jw-layer jw-water" aria-hidden="true" />
+        <div ref={camera} className="jw-camera">
+          <div ref={scene} className="jw-scene">
+            <div ref={isle} className="jw-arch">
+              {/* eslint-disable-next-line @next/next/no-img-element -- the archipelago: the picture under the real names and glass */}
+              <img
+                className="jw-layer"
+                src="/world/archipelago.webp"
+                alt="Архипелаг студии LexIvrit: островки с книжной лавкой, беседкой, библиотекой, кафе и домиками, соединённые каменными мостиками; лисичка Little Ember сидит на смотровой площадке и смотрит на острова"
+                width={1672}
+                height={941}
+                fetchPriority="high"
+                decoding="async"
+                draggable={false}
+              />
+              <span className="jw-shimmer" aria-hidden="true" />
               {GLOWS.map((g) => (
                 <span key={`${g.x}-${g.y}`} className="jw-glow" aria-hidden="true" style={{ "--x": g.x, "--y": g.y, "--r": g.r, "--t": g.t } as CSSProperties} />
               ))}
-              <WorldFox />
-              <a className="jw-cta" href={ROOMS.booking.path} onClick={(e) => toRoom(e, "booking")} data-paw>
-                Бесплатное пробное занятие
-              </a>
+              <nav aria-label="Острова архипелага">
+                {ISLES.map((p) => (
+                  <div key={p.room} className="jw-place">
+                    <a
+                      className="jw-hit"
+                      href={ROOMS[p.room].path}
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      onClick={(e) => toRoom(e, p.room)}
+                      onPointerEnter={() => prefetch(p.room)}
+                      style={{ "--x0": p.box[0], "--y0": p.box[1], "--x1": p.box[2], "--y1": p.box[3] } as CSSProperties}
+                    />
+                    <a
+                      className="jw-sign"
+                      href={ROOMS[p.room].path}
+                      aria-label={`${p.name}: ${p.about}`}
+                      onClick={(e) => toRoom(e, p.room)}
+                      onPointerEnter={() => prefetch(p.room)}
+                      onFocus={() => prefetch(p.room)}
+                      style={{ "--x": p.x, "--y": p.y, "--line": p.line } as CSSProperties}
+                    >
+                      <p.Icon aria-hidden="true" strokeWidth={1.5} />
+                      {p.name}
+                    </a>
+                  </div>
+                ))}
+              </nav>
             </div>
           </div>
         </div>
@@ -518,7 +581,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
             </div>
 
             <Link className="jw-back" href="/" onClick={(e) => { e.preventDefault(); toIsland() }}>
-              <ArrowLeft aria-hidden="true" /> На остров
+              <ArrowLeft aria-hidden="true" /> К островам
             </Link>
           </div>
           <div className="jw-shop-sound">{soundButton()}</div>

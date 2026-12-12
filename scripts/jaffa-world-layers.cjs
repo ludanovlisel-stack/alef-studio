@@ -99,22 +99,75 @@ async function foxStill() {
 }
 
 /** The island at blue hour, cut out of its sky and sea */
-async function island() {
-  const { px, W, H } = await raw(path.join(SRC, "backgrounds", "01-home-island.webp"))
+/**
+ * The archipelago (the approved overview): its painted interface and the names over the islands go; the site puts
+ * there its own glass and real names. Little Ember stays as she is painted, on the lookout.
+ */
+async function archipelago() {
+  const { px, W, H } = await raw(path.join(SRC, "archipelago-reference.webp"))
+  const orig = px.slice()
+  const out = new Float32Array(px)
+
+  // what goes: the glass panel, the top bar, the names over the islands with their thin lines
+  const gone = new Uint8Array(W * H)
+  const rect = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) gone[y * W + x] = 1 }
+  rect(24, 94, 340, 610)          // the glass panel
+  rect(30, 6, 1645, 60)           // the top bar
+  const LABELS = [
+    [478, 142, 714, 180, 593, 226], [876, 64, 1038, 100, 952, 138], [1330, 80, 1532, 116, 1425, 152], [1171, 235, 1342, 272, 1247, 308],
+    [846, 266, 976, 302, 908, 334], [401, 379, 562, 416, 467, 448], [1041, 430, 1192, 467, 1097, 508], [1403, 406, 1540, 442, 1463, 472],
+  ]
+  for (const [x0, y0, x1, y1, lx, ly] of LABELS) { rect(x0, y0, x1, y1); rect(lx - 3, y1, lx + 3, ly) }
+
+  const smooth = new Uint8Array(W * H)
+  for (let i = 0; i < W * H; i++) smooth[i] = gone[i] === 1 ? 1 : 0
+  fill(px, W, H, smooth, 7)
+  // soft seams
+  const a = await sharp(Buffer.from(gone.map((v) => (v ? 255 : 0))), { raw: { width: W, height: H, channels: 1 } }).blur(2.2).extractChannel(0).raw().toBuffer()
+  for (let i = 0; i < W * H; i++) { const t = a[i] / 255; if (t) for (let c = 0; c < 3; c++) out[i * 3 + c] = orig[i * 3 + c] * (1 - t) + px[i * 3 + c] * t }
+  await sharp(toBuf(out), { raw: { width: W, height: H, channels: 3 } }).webp({ quality: 90, smartSubsample: true }).toFile(path.join(OUT, "archipelago.webp"))
+
+  // where the sea is, for its moving light (white with the sea in the alpha channel)
+  const sea = Buffer.alloc(W * H)
+  for (let i = 0; i < W * H; i++) { const r = out[i * 3], g = out[i * 3 + 1], b = out[i * 3 + 2]; if (b > r + 40 && b > g + 8 && b < 200) sea[i] = 255 }
+  const sb = await sharp(sea, { raw: { width: W, height: H, channels: 1 } }).blur(2).extractChannel(0).raw().toBuffer()
+  const sm = Buffer.alloc(W * H * 4, 255)
+  for (let i = 0; i < W * H; i++) sm[i * 4 + 3] = sb[i]
+  await sharp(sm, { raw: { width: W, height: H, channels: 4 } }).resize(836, 471).png({ palette: true }).toFile(path.join(OUT, "archipelago-sea.png"))
+}
+
+/** The main island */
+const island = () => cutIsle("01-home-island", "island", {
+  boat: [1576, 466, 1624, 514],
+  // a pale streak of cloud over the sea, right of the olive tree (the sailboat below it stays)
+  sky: (x, y) => x >= 1540 && y < 448,
+  pool: [[70, 600], [700, 590], [760, 640], [1120, 690], [1130, 790], [520, 800], [120, 780]],
+})
+
+/** The bookshop island: the shop with its walls open */
+const bookshopIsle = () => cutIsle("11-courses-isle", "isle-bookshop", {
+  boat: [0, 0, 0, 0],
+  // the pink clouds over the sea, left of the shop
+  // and the pink sky, sea and sailboat right of the olive trunk (the site's own sea is behind)
+  sky: (x, y) => (x < 500 && y < 540) || (x < 560 && y < 470) || (x > 1650 && y < 420) || (x > 1578 && y > 330 && y < 530),
+  pool: [[150, 690], [560, 680], [680, 700], [760, 760], [700, 800], [300, 800], [160, 760]],
+})
+
+/** An island cut out of its sky and sea (the site draws its own, behind the glass); its pool gets a light mask */
+async function cutIsle(src, out, { boat, sky: forceSky, pool }) {
+  const { px, W, H } = await raw(path.join(SRC, "backgrounds", src + ".webp"))
   const orig = px.slice()
 
   // Sky and sea go (the site draws its own, behind the glass); the island stays
   const lum = (i) => 0.3 * px[i * 3] + 0.59 * px[i * 3 + 1] + 0.11 * px[i * 3 + 2]
   const skyish = (i) => { const r = px[i * 3], g = px[i * 3 + 1], b = px[i * 3 + 2]; return b > r + 6 && b >= g - 3 }
   const sky = new Uint8Array(W * H)
-  const BOAT = [1576, 466, 1624, 514]
+  const BOAT = boat
   const inBoat = (x, y) => x >= BOAT[0] && x <= BOAT[2] && y >= BOAT[1] && y <= BOAT[3]
   const q = []
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x
-    // a pale streak of cloud over the sea, right of the olive tree (the sailboat below it stays)
-    const cloud = x >= 1540 && y < 448
-    if (cloud || ((x === 0 || y === 0 || x === W - 1 || y === H - 1) && skyish(i))) { sky[i] = 1; q.push(i) }
+    if (forceSky(x, y) || ((x === 0 || y === 0 || x === W - 1 || y === H - 1) && skyish(i))) { sky[i] = 1; q.push(i) }
   }
   while (q.length) {
     const i = q.pop(), x = i % W, y = (i / W) | 0
@@ -164,18 +217,17 @@ async function island() {
   const aBlur = await sharp(Buffer.from(alpha), { raw: { width: W, height: H, channels: 1 } }).blur(0.6).extractChannel(0).raw().toBuffer()
   const rgba = Buffer.alloc(W * H * 4)
   for (let i = 0; i < W * H; i++) { rgba[i * 4] = px[i * 3]; rgba[i * 4 + 1] = px[i * 3 + 1]; rgba[i * 4 + 2] = px[i * 3 + 2]; rgba[i * 4 + 3] = aBlur[i] }
-  await sharp(rgba, { raw: { width: W, height: H, channels: 4 } }).webp({ quality: 92, alphaQuality: 95, smartSubsample: true }).toFile(path.join(OUT, "island.webp"))
+  await sharp(rgba, { raw: { width: W, height: H, channels: 4 } }).webp({ quality: 92, alphaQuality: 95, smartSubsample: true }).toFile(path.join(OUT, out + ".webp"))
 
   // 5. The water of the pool, for its moving light (a mask)
-  const POOL = [[70, 600], [700, 590], [760, 640], [1120, 690], [1130, 790], [520, 800], [120, 780]]
-  const pm = polyMask(W, H, POOL)
+  const pm = polyMask(W, H, pool)
   const water = Buffer.alloc(W * H)
   for (let i = 0; i < W * H; i++) if (pm[i] && alpha[i] > 200) { const r = orig[i * 3], g = orig[i * 3 + 1], b = orig[i * 3 + 2]; if (b > r + 18 && g > r + 4) water[i] = 255 }
   // (white, with the water in the alpha channel: CSS masks read alpha)
   const wb = await sharp(water, { raw: { width: W, height: H, channels: 1 } }).blur(1.5).extractChannel(0).raw().toBuffer()
   const wm = Buffer.alloc(W * H * 4, 255)
   for (let i = 0; i < W * H; i++) wm[i * 4 + 3] = wb[i]
-  await sharp(wm, { raw: { width: W, height: H, channels: 4 } }).resize(836, 471).png({ palette: true }).toFile(path.join(OUT, "water-mask.png"))
+  await sharp(wm, { raw: { width: W, height: H, channels: 4 } }).resize(836, 471).png({ palette: true }).toFile(path.join(OUT, out === "island" ? "water-mask.png" : out + "-water.png"))
 
   // colours of the sky (left edge, outside the glass) for the backdrop
   const rows = []
@@ -197,8 +249,11 @@ async function rooms() {
 }
 
 ;(async () => {
+  if (process.argv[4] === "archipelago") { await archipelago(); console.log("done"); return }
+  if (process.argv[4] === "rooms") { await rooms(); console.log("done"); return }
   await foxStill()
   await island()
+  await bookshopIsle()
   await rooms()
   console.log("done")
 })()
