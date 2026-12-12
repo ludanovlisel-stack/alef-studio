@@ -59,7 +59,7 @@ export function MissionsHome({ data, banner }: { data: MissionsHomeData; banner?
               <div className="mt-3 flex items-start gap-4">
                 <span className="lx-mis-icon" aria-hidden="true">{m.emoji}</span>
                 <div className="min-w-0">
-                  <h2 id="mis-card-title" className="[font-family:var(--font-sans)] [font-size-adjust:none] text-[22px] font-bold leading-tight text-lx-text text-balance sm:text-[26px]">{m.title}</h2>
+                  <h2 id="mis-card-title" style={{ fontFamily: "var(--font-sans)", fontSizeAdjust: "none" }} className="text-[22px] font-bold leading-tight text-lx-text text-balance sm:text-[26px]">{m.title}</h2>
                   {m.scene && <p className="mt-1 text-[15px] leading-snug text-lx-text/90">{m.scene}</p>}
                 </div>
               </div>
@@ -183,7 +183,7 @@ function Achievements({ data }: { data: MissionsHomeData }) {
       <summary className="lx-btn-ghost ds-press inline-flex h-11 cursor-pointer list-none items-center gap-2 rounded-full px-4 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
         <Trophy className="h-4 w-4 text-[#f1cf9c]" aria-hidden="true" /> <span className="max-sm:sr-only">Достижения</span>
       </summary>
-      <div className="lx-glass absolute end-0 top-full z-30 mt-2 w-[min(320px,86vw)] p-4">
+      <div className="lx-glass lx-mis-pop absolute end-0 top-full z-30 mt-2 w-[min(320px,86vw)] p-4">
         <p className="text-[15px] font-semibold text-lx-text">Значки: {got} из {data.missions.length}</p>
         <ul className="mt-3 flex flex-wrap gap-3">
           {data.missions.map((m, i) => (

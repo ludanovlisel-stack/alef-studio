@@ -188,3 +188,8 @@
   .lx-mis-scene { animation: none; }
   .lx-mis-row { transition: none; }
 }
+
+/* the badges panel sits over the little map: solid enough to read on its own */
+.lx-mis-root .lx-mis-pop {
+  background: rgba(10, 40, 70, 0.95);
+}
