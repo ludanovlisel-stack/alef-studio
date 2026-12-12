@@ -30,26 +30,48 @@
   box-shadow: 0 0 0 5px rgba(20, 32, 44, 0.55);
 }
 
-/* ---------- The stage: the archipelago, one screen ---------- */
+/* ---------- The stage: a glass vitrine on its stand, the archipelago inside ---------- */
 
 /*
- * The picture covers the screen (1672 × 941). --u is one pixel of it at the current size; what is cut off
- * goes mostly from the right and the bottom (--ox, --oy), so the islands on the left stay clear of the pane.
+ * The vitrine: --fl, --ft, --fb are its distance from the sides, the top and the bottom (the stand).
+ * The picture (1672 × 941) covers the vitrine; --u is one pixel of it at the current size; what is cut off
+ * goes mostly from the right and the bottom (--ox, --oy).
  */
 .jw-stage {
   --px: 0;
   --py: 0;
-  --W: max(100vw, calc(100svh * 1672 / 941));
+  --fl: max(32px, 3vw, calc((100vw - 1560px) / 2));
+  --ft: 22px;
+  --fb: 104px;
+  --fr: 40px;
+  --fw: calc(100vw - 2 * var(--fl));
+  --fh: calc(100svh - var(--ft) - var(--fb));
+  --W: max(var(--fw), calc(var(--fh) * 1672 / 941));
   --H: calc(var(--W) * 941 / 1672);
   --u: calc(var(--W) / 1672);
-  --ox: calc((100vw - var(--W)) * 0.15);
-  --oy: calc((100svh - var(--H)) * 0.2);
+  --ox: calc(var(--fl) + (var(--fw) - var(--W)) * 0.3);
+  --oy: calc(var(--ft) + (var(--fh) - var(--H)) * 0.85);
+  --glass: rgba(11, 36, 35, 0.56);
+  --edge: rgba(226, 240, 232, 0.24);
+  --cream: #f4ead6;
+  --gold: #e4bd7c;
   position: relative;
   isolation: isolate;
   overflow: hidden;
   height: 100svh;
   min-height: 560px;
-  background: #123a55;
+  background:
+    radial-gradient(90% 70% at 50% 8%, rgba(60, 128, 112, 0.28), transparent 70%),
+    radial-gradient(60% 40% at 50% 100%, rgba(228, 189, 124, 0.12), transparent 70%),
+    linear-gradient(180deg, #0f2d2b, #0a1f1e 70%, #081816);
+}
+
+/* the window of the vitrine: it opens to the whole screen when the camera flies in */
+.jw-view {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  clip-path: inset(var(--ft) var(--fl) var(--fb) var(--fl) round var(--fr));
 }
 
 .jw-camera {
@@ -65,7 +87,7 @@
   width: var(--W);
   height: var(--H);
   /* the pointer moves the view a hair; a little larger, so no edge ever shows */
-  transform: scale(1.025) translate3d(calc(var(--px) * -7px), calc(var(--py) * -4px), 0);
+  transform: scale(1.03) translate3d(calc(var(--px) * -9px), calc(var(--py) * -5px), 0);
 }
 
 .jw-arch {
@@ -164,8 +186,10 @@
 .jw-sign {
   position: absolute;
   /* never cut by the right edge, nor under the bar on top */
-  left: min(calc(var(--x) * var(--u)), calc(100vw - var(--ox) - 135px));
-  top: max(calc(var(--y) * var(--u)), calc(80px - var(--oy)));
+  left: min(calc(var(--x) * var(--u)), calc(100vw - var(--fl) - var(--ox) - 120px));
+  top: max(calc(var(--y) * var(--u)), calc(var(--ft) + 86px - var(--oy)));
+  /* on the vitrine the names show when an island is pointed at (the map widget names them all) */
+  opacity: 0;
   transform: translate(-50%, 0);
   display: inline-flex;
   align-items: center;
@@ -176,7 +200,7 @@
   border: 1px solid rgba(245, 241, 234, 0.42);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02) 60%),
-    rgba(18, 58, 85, 0.5);
+    rgba(8, 30, 29, 0.6);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 18px rgba(6, 20, 34, 0.3);
   backdrop-filter: blur(8px) saturate(1.15);
   -webkit-backdrop-filter: blur(8px) saturate(1.15);
@@ -188,7 +212,7 @@
   white-space: nowrap;
   text-decoration: none;
   pointer-events: auto;
-  transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+  transition: opacity 0.3s, background-color 0.3s, border-color 0.3s, box-shadow 0.3s, transform 0.3s;
 }
 
 .jw-sign svg {
@@ -227,11 +251,12 @@
 
 .jw-place:hover .jw-sign,
 .jw-sign:focus-visible {
+  opacity: 1;
   transform: translate(-50%, -2px);
   border-color: rgba(245, 241, 234, 0.85);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04) 60%),
-    rgba(18, 58, 85, 0.62);
+    rgba(8, 30, 29, 0.72);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 24px rgba(6, 20, 34, 0.35), 0 0 22px rgba(197, 181, 219, 0.35);
 }
 
@@ -240,64 +265,269 @@
   color: #fff;
 }
 
-/* ---------- Glass: the bar on top and the pane on the left ---------- */
+/* ---------- The vitrine: its glass, the stand, the calm part under the words ---------- */
 
-.jw-ui {
-  border: 1px solid rgba(245, 241, 234, 0.34);
-  background:
-    linear-gradient(115deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.04) 26%, transparent 46%),
-    linear-gradient(180deg, rgba(18, 58, 85, 0.6), rgba(18, 58, 85, 0.46));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    inset 1px 0 0 rgba(255, 255, 255, 0.12),
-    0 18px 50px rgba(6, 20, 34, 0.3);
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+.jw-frame,
+.jw-scrim,
+.jw-stand {
+  position: absolute;
+  pointer-events: none;
 }
 
-.jw-top {
+/* the glass of the vitrine: a fine edge that catches the light, brighter at the top left */
+.jw-frame {
+  z-index: 2;
+  left: var(--fl);
+  right: var(--fl);
+  top: var(--ft);
+  bottom: var(--fb);
+  border-radius: var(--fr);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 0 0 1px rgba(226, 240, 232, 0.14),
+    inset 0 0 60px rgba(170, 225, 205, 0.08),
+    0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+.jw-frame::before {
+  content: "";
   position: absolute;
-  z-index: 5;
-  left: 16px;
-  right: 16px;
-  top: 12px;
-  height: 56px;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.1) 28%, rgba(255, 255, 255, 0.04) 64%, rgba(255, 255, 255, 0.34));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* a broad, faint reflection across the glass */
+.jw-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 22%, transparent 34%);
+}
+
+/* the calm part of the scene under the words: deeper sea-glass on the left and along the top */
+.jw-scrim {
+  z-index: 1;
+  left: var(--fl);
+  right: var(--fl);
+  top: var(--ft);
+  bottom: var(--fb);
+  border-radius: var(--fr);
+  background:
+    linear-gradient(90deg, rgba(7, 27, 26, 0.86) 0%, rgba(7, 27, 26, 0.7) 26%, rgba(7, 27, 26, 0.26) 42%, transparent 56%),
+    linear-gradient(180deg, rgba(9, 30, 32, 0.92) 0%, rgba(9, 30, 32, 0.78) 14%, rgba(9, 30, 32, 0.32) 30%, transparent 42%),
+    linear-gradient(270deg, rgba(7, 27, 26, 0.38) 0%, transparent 24%);
+}
+
+/* the stand: a thick slab of frosted glass the vitrine stands in */
+.jw-stand {
+  z-index: 3;
+  left: calc(var(--fl) - 18px);
+  right: calc(var(--fl) - 18px);
+  bottom: 14px;
+  height: calc(var(--fb) - 2px);
+  border-radius: 22px 22px 30px 30px;
+  border: 1px solid rgba(230, 242, 236, 0.3);
+  background:
+    linear-gradient(180deg, rgba(240, 248, 244, 0.26), rgba(210, 228, 220, 0.1) 30%, rgba(170, 200, 190, 0.08) 70%, rgba(220, 236, 228, 0.16)),
+    rgba(14, 40, 38, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18),
+    0 -6px 18px rgba(0, 0, 0, 0.22),
+    0 24px 40px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(12px) saturate(1.15);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+}
+
+/* its top face, where the vitrine stands, and the light on the floor under it */
+.jw-stand::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 0;
+  height: 16px;
+  border-radius: 20px 20px 6px 6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.06));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.jw-stand::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -14px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
+}
+
+/* ---------- Glass: the panels on the vitrine ---------- */
+
+.jw-head,
+.jw-hero,
+.jw-widgets,
+.jw-dock {
+  position: absolute;
+  z-index: 4;
+}
+
+/* the header: the frosted top of the vitrine */
+.jw-head {
+  left: var(--fl);
+  right: var(--fl);
+  top: var(--ft);
+  height: 76px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 8px 0 18px;
-  border-radius: 999px;
+  gap: clamp(12px, 2vw, 32px);
+  padding: 0 clamp(16px, 2vw, 30px);
+  border-radius: var(--fr) var(--fr) 0 0;
+  background: linear-gradient(180deg, rgba(8, 30, 29, 0.62), rgba(8, 30, 29, 0.34));
+  backdrop-filter: blur(12px) saturate(1.15);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+}
+
+.jw-head::after {
+  content: "";
+  position: absolute;
+  left: clamp(16px, 2vw, 30px);
+  right: clamp(16px, 2vw, 30px);
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(226, 240, 232, 0.05), rgba(226, 240, 232, 0.3) 20%, rgba(226, 240, 232, 0.3) 80%, rgba(226, 240, 232, 0.05));
 }
 
 .jw-logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-height: 44px;
-  color: #c5a66e;
+  color: var(--cream);
   text-decoration: none;
-  border-radius: 12px;
+  border-radius: 14px;
 }
 
-.jw-logo svg {
-  width: 30px;
-  height: 30px;
+.jw-logo-mark {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
 }
 
-.jw-logo b {
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-weight: 500;
-  font-size: 27px;
-  letter-spacing: 0.01em;
+.jw-logo-mark img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(228, 189, 124, 0.85);
+  box-shadow: 0 0 14px rgba(228, 189, 124, 0.3);
+}
+
+.jw-logo-mark i {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f2d7a6, #d7aa66);
+  color: #2a1c0c;
+  font-family: var(--font-noto-hebrew), sans-serif;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
   line-height: 1;
-  color: #d6bd8c;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.jw-logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.jw-logo-text b {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--cream);
+}
+
+.jw-logo-text small {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.jw-burger {
+  display: none;
+}
+
+.jw-menu {
+  margin-left: auto;
+}
+
+.jw-menu ul {
+  display: flex;
+  gap: clamp(2px, 0.6vw, 10px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jw-menu a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 clamp(8px, 0.9vw, 14px);
+  border-radius: 12px;
+  color: rgba(244, 234, 214, 0.92);
+  font-size: 15.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.25s, background-color 0.25s;
+}
+
+.jw-menu a::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 8px;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.jw-menu a:hover {
+  color: #fff;
+}
+
+.jw-menu a:hover::after {
+  opacity: 0.8;
+  transform: none;
 }
 
 .jw-tools {
-  margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .jw-iconbtn {
@@ -307,16 +537,16 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  border-radius: 999px;
-  border: 1px solid rgba(245, 241, 234, 0.3);
-  background: rgba(18, 58, 85, 0.3);
-  color: #f5f1ea;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--cream);
   cursor: pointer;
   transition: background-color 0.2s, border-color 0.2s;
 }
 
 .jw-iconbtn:hover {
-  background: rgba(245, 241, 234, 0.14);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .jw-iconbtn svg {
@@ -325,173 +555,487 @@
 }
 
 .jw-iconbtn[aria-pressed="true"] {
-  background: rgba(197, 166, 110, 0.28);
-  border-color: rgba(214, 189, 140, 0.8);
+  background: rgba(228, 189, 124, 0.24);
+  border-color: rgba(228, 189, 124, 0.8);
 }
 
+/* «Личный кабинет»: warm sand glass */
 .jw-cabinet {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
   padding: 0 18px 0 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(245, 241, 234, 0.5);
-  background: rgba(245, 241, 234, 0.08);
-  color: #f5f1ea;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 236, 200, 0.7);
+  background: linear-gradient(180deg, #f2d8a8, #ddb170);
+  color: #2a1c0c;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
-  transition: background-color 0.25s, border-color 0.25s;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 18px rgba(228, 189, 124, 0.28), 0 6px 16px rgba(0, 0, 0, 0.25);
+  transition: transform 0.25s, box-shadow 0.25s;
 }
 
 .jw-cabinet svg {
   width: 18px;
   height: 18px;
-  color: #dcd2bf;
 }
 
 .jw-cabinet:hover {
-  background: rgba(245, 241, 234, 0.16);
-  border-color: rgba(245, 241, 234, 0.85);
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 26px rgba(228, 189, 124, 0.45), 0 10px 22px rgba(0, 0, 0, 0.3);
 }
 
-/* The pane: the sections of the studio (in the picture's place for it, never off the screen) */
-.jw-pane {
-  position: absolute;
-  z-index: 4;
-  left: max(16px, calc(var(--ox) + 26 * var(--u)));
-  top: max(84px, calc(var(--oy) + 92 * var(--u)));
-  width: clamp(262px, calc(300 * var(--u)), 340px);
-  max-height: calc(100% - max(84px, calc(var(--oy) + 92 * var(--u))) - 16px);
-  overflow-y: auto;
-  padding: 20px 14px 16px;
-  border-radius: 28px;
-  transform: translate3d(calc(var(--px) * -2px), calc(var(--py) * -1px), 0);
+/* ---------- The words on the left ---------- */
+
+.jw-hero {
+  left: calc(var(--fl) + clamp(28px, 4.2vw, 72px));
+  top: calc(var(--ft) + 76px + clamp(20px, 7svh, 84px));
+  width: min(520px, 38vw);
+  /* the islands under the words can still be clicked */
+  pointer-events: none;
+  transform: translate3d(calc(var(--px) * -3px), calc(var(--py) * -2px), 0);
 }
 
-.jw-title {
-  margin: 0 6px 14px;
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-weight: 500;
-  font-size: 30px;
-  line-height: 1.04;
-  letter-spacing: 0.005em;
-  color: #f5f1ea;
+.jw-hero a {
+  pointer-events: auto;
 }
 
-.jw-title span {
+.jw-h1 {
+  margin: 0;
+  font-weight: 400;
+}
+
+.jw-h1 > span {
   display: block;
+  animation: jw-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
-.jw-list {
-  border-top: 1px solid rgba(245, 241, 234, 0.2);
+.jw-brand {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(64px, 7.4vw, 124px);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: -0.005em;
+  color: var(--cream);
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35), 0 0 40px rgba(228, 189, 124, 0.12);
 }
 
-.jw-list ul {
+.jw-sub {
+  margin-top: 12px;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: clamp(21px, 1.85vw, 29px);
+  font-weight: 500;
+  line-height: 1.2;
+  color: #eaf1ec;
+}
+
+.jw-h1 > .jw-sub {
+  animation-delay: 0.1s;
+}
+
+.jw-lead {
+  max-width: 26em;
+  margin: 18px 0 30px;
+  font-size: clamp(16px, 1.15vw, 18px);
+  line-height: 1.55;
+  color: rgba(234, 241, 236, 0.88);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+  animation: jw-rise 0.9s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+/* The free trial lesson: the one warm, glowing button */
+.jw-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 26px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 238, 205, 0.8);
+  background: linear-gradient(180deg, #f5dcae, #ddb06c);
+  color: #2a1c0c;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 12px 30px rgba(0, 0, 0, 0.32);
+  animation: jw-rise 0.9s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.jw-cta svg {
+  width: 19px;
+  height: 19px;
+  transition: transform 0.25s;
+}
+
+/* its warm light breathes slowly */
+.jw-hero .jw-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px rgba(255, 232, 190, 0.4), 0 0 26px 4px rgba(240, 192, 118, 0.55);
+  animation: jw-breathe 3.4s ease-in-out infinite;
+}
+
+/* a narrow glint passes over the glass on hover */
+.jw-cta::after,
+.jw-wg::after,
+.jw-dock a::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.36), transparent);
+  opacity: 0;
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.jw-cta:hover::after,
+.jw-wg:hover::after,
+.jw-dock a:hover::after {
+  opacity: 1;
+  transform: translateX(320%) skewX(-18deg);
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s;
+}
+
+.jw-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 16px 36px rgba(0, 0, 0, 0.36), 0 0 34px rgba(240, 192, 118, 0.5);
+}
+
+.jw-cta:hover svg {
+  transform: translateX(3px);
+}
+
+/* ---------- The widgets on the right ---------- */
+
+.jw-widgets {
+  right: calc(var(--fl) + clamp(18px, 2.2vw, 36px));
+  top: calc(var(--ft) + 76px + 18px);
+  bottom: calc(var(--fb) + 18px);
+  width: clamp(300px, 23.5vw, 360px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  /* the glass must not be cut where it lifts on hover */
+  padding: 4px 4px 8px;
+  margin: -4px -4px 0;
+  transform: translate3d(calc(var(--px) * -4px), calc(var(--py) * -3px), 0);
+}
+
+.jw-widgets::-webkit-scrollbar {
+  display: none;
+}
+
+.jw-wg {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  padding: 15px 16px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--edge);
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.04) 38%, transparent 60%),
+    var(--glass);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 16px 40px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  animation: jw-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(0.35s + var(--i, 0) * 0.14s);
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s, box-shadow 0.3s;
+}
+
+.jw-wg:hover {
+  transform: translateY(-2px);
+  border-color: rgba(236, 246, 240, 0.46);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 20px 46px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.jw-wg-title {
+  margin: 0 0 10px;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--cream);
+}
+
+.jw-levels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.jw-list li {
-  position: relative;
+.jw-lv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  align-items: baseline;
+  min-height: 50px;
+  min-width: 0;
+  padding: 6px 6px;
+  border-radius: 12px;
+  color: var(--cream);
+  text-decoration: none;
+  transition: background-color 0.25s;
 }
 
-.jw-list li + li::before {
+.jw-lv:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.jw-lv-mark {
+  grid-row: span 2;
+  min-width: 22px;
+  font-family: var(--font-noto-hebrew), sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--gold);
+}
+
+.jw-lv-mark:not([lang]) {
+  font-family: var(--font-manrope), sans-serif;
+  font-size: 14px;
+}
+
+.jw-lv-name,
+.jw-lv-hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jw-lv-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.jw-lv-hint {
+  grid-column: 2;
+  font-size: 12px;
+  line-height: 1.3;
+  color: rgba(234, 241, 236, 0.76);
+}
+
+/* the small map with the names of the islands */
+.jw-map {
+  position: relative;
+  aspect-ratio: 720 / 349;
+  border-radius: 14px;
+  border: 1px solid rgba(226, 240, 232, 0.18);
+  overflow: hidden;
+}
+
+.jw-map img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.jw-map ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jw-pin {
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 234, 214, 0.55);
+  background: rgba(8, 30, 29, 0.74);
+  color: var(--cream);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.jw-pin[data-align="start"] {
+  transform: translate(-22%, -50%);
+}
+
+/* a larger target than the small name */
+.jw-pin::before {
   content: "";
   position: absolute;
-  left: 46px;
-  right: 6px;
-  top: 0;
-  height: 1px;
-  background: rgba(245, 241, 234, 0.13);
+  inset: -9px -4px;
 }
 
-.jw-row {
+.jw-pin:hover,
+.jw-pin:focus-visible {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, #f2d8a8, #ddb170);
+  color: #2a1c0c;
+}
+
+.jw-map-hint {
+  min-height: 2.7em;
+  margin: 10px 2px 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: rgba(234, 241, 236, 0.8);
+}
+
+.jw-map-hint b {
+  color: var(--cream);
+  font-weight: 600;
+}
+
+/* the platform: a small window of the cabinet */
+.jw-window {
   position: relative;
+  border-radius: 12px;
+  border: 1px solid rgba(226, 240, 232, 0.22);
+  background: rgba(6, 22, 21, 0.6);
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+}
+
+.jw-window-bar {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 46px;
-  padding: 0 6px 0 10px;
-  border-radius: 14px;
-  color: #f5f1ea;
-  text-decoration: none;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: 0.005em;
-  transition: background-color 0.25s, color 0.25s;
+  gap: 5px;
+  padding: 7px 9px;
+  border-bottom: 1px solid rgba(226, 240, 232, 0.12);
 }
 
-.jw-row:hover,
-.jw-row:focus-visible {
-  background: linear-gradient(90deg, rgba(245, 241, 234, 0.13), rgba(245, 241, 234, 0.03) 75%, transparent);
+.jw-window-bar i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(244, 234, 214, 0.35);
 }
 
-.jw-row span {
-  flex: 1;
+.jw-window img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 6.4;
+  object-fit: cover;
+  object-position: 55% 40%;
 }
 
-.jw-row-icon {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  color: #dcd2bf;
-  transition: color 0.25s, filter 0.25s;
+.jw-wg-text {
+  margin: 10px 2px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(234, 241, 236, 0.82);
 }
 
-.jw-row:hover .jw-row-icon {
-  color: #fff;
-  filter: drop-shadow(0 0 6px rgba(197, 181, 219, 0.7));
-}
-
-.jw-row-go {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  color: rgba(245, 241, 234, 0.6);
-  transition: transform 0.25s, color 0.25s;
-}
-
-.jw-row:hover .jw-row-go {
-  transform: translateX(3px);
-  color: #f5f1ea;
-}
-
-/* The free trial lesson: the one emerald button */
-.jw-cta {
+.jw-mini-cta {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 50px;
-  margin-top: 14px;
-  padding: 8px 18px;
-  border-radius: 999px;
-  border: 1px solid rgba(197, 166, 110, 0.9);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 50%),
-    #17483d;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 22px rgba(6, 20, 34, 0.35);
-  color: #f5f1ea;
-  font-size: 16px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(228, 189, 124, 0.75);
+  background: rgba(228, 189, 124, 0.14);
+  color: #f7e4c2;
+  font-size: 14.5px;
   font-weight: 600;
-  line-height: 1.2;
-  text-align: center;
   text-decoration: none;
-  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  transition: background-color 0.25s, color 0.25s;
 }
 
-.jw-cta:hover {
-  transform: translateY(-1px);
-  border-color: #e0c793;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 26px rgba(6, 20, 34, 0.4), 0 0 20px rgba(197, 166, 110, 0.25);
+.jw-mini-cta svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.25s;
 }
 
-/* ---------- Phone and narrow screens: the bar, the archipelago to swipe across, the pane below ---------- */
+.jw-mini-cta:hover {
+  background: linear-gradient(180deg, #f2d8a8, #ddb170);
+  color: #2a1c0c;
+}
+
+.jw-mini-cta:hover svg {
+  transform: translateX(3px);
+}
+
+/* ---------- The glass buttons on the stand ---------- */
+
+.jw-dock {
+  left: 50%;
+  bottom: calc(14px + (var(--fb) - 2px - 46px) / 2 - 6px);
+  display: flex;
+  gap: 12px;
+  transform: translateX(-50%);
+}
+
+.jw-dock a {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px 0 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(236, 246, 240, 0.4);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06)), rgba(10, 34, 33, 0.42);
+  color: var(--cream);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 16px rgba(0, 0, 0, 0.25);
+  animation: jw-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: 0.7s;
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.25s, background-color 0.25s;
+}
+
+.jw-dock a svg {
+  width: 18px;
+  height: 18px;
+  color: var(--gold);
+}
+
+.jw-dock a:hover {
+  transform: translateY(-2px);
+  border-color: rgba(244, 234, 214, 0.8);
+}
+
+@keyframes jw-rise {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes jw-breathe {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+/* ---------- Tablets and phones: no stand; the words, the archipelago to swipe across, the widgets below ---------- */
 
 @media not all and (min-width: 1100px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
   .jw-stage {
@@ -500,42 +1044,143 @@
     --oy: 0px;
     height: auto;
     min-height: 100svh;
+    overflow: visible;
     display: flex;
     flex-direction: column;
     padding-bottom: 28px;
-    background: linear-gradient(180deg, #123a55, #0f3149 60%, #17483d);
   }
 
-  .jw-top {
+  .jw-frame,
+  .jw-scrim,
+  .jw-stand {
+    display: none;
+  }
+
+  .jw-head,
+  .jw-hero,
+  .jw-widgets,
+  .jw-dock {
     position: relative;
-    order: 0;
     left: auto;
     right: auto;
     top: auto;
+    bottom: auto;
+    transform: none;
+  }
+
+  .jw-head {
+    order: 0;
+    z-index: 6;
+    height: 62px;
     margin: 10px 10px 0;
-    padding: 0 6px 0 12px;
-    gap: 6px;
+    padding: 0 8px 0 12px;
+    gap: 8px;
+    border-radius: 20px;
+    border: 1px solid var(--edge);
   }
 
-  .jw-logo b {
-    font-size: 24px;
+  .jw-head::after {
+    display: none;
   }
 
-  .jw-logo svg {
-    width: 26px;
-    height: 26px;
+  .jw-logo-text b {
+    font-size: 23px;
   }
 
-  .jw-cabinet {
-    padding: 0 12px 0 10px;
-    font-size: 14px;
+  .jw-logo-mark,
+  .jw-logo-mark img {
+    width: 38px;
+    height: 38px;
+  }
+
+  .jw-burger {
+    order: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--edge);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--cream);
+    cursor: pointer;
+  }
+
+  .jw-burger svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .jw-tools {
+    margin-left: auto;
+    gap: 8px;
+  }
+
+  /* the menu drops down under the header */
+  .jw-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    margin: 0;
+    padding: 8px;
+    border-radius: 18px;
+    border: 1px solid var(--edge);
+    background: rgba(9, 31, 30, 0.94);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+    display: none;
+  }
+
+  .jw-menu[data-open] {
+    display: block;
+  }
+
+  .jw-menu ul {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .jw-menu a {
+    display: flex;
+    min-height: 48px;
+    padding: 0 14px;
+    font-size: 16px;
+  }
+
+  .jw-menu a::after {
+    display: none;
+  }
+
+  .jw-menu a:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .jw-hero {
+    order: 1;
+    width: auto;
+    padding: 30px 22px 26px;
+    pointer-events: auto;
+  }
+
+  .jw-brand {
+    font-size: clamp(58px, 17vw, 96px);
+  }
+
+  .jw-sub {
+    font-size: clamp(20px, 5.6vw, 28px);
+  }
+
+  .jw-view {
+    position: relative;
+    order: 2;
+    inset: auto;
+    clip-path: none;
   }
 
   .jw-camera {
     position: relative;
-    order: 1;
     inset: auto;
-    margin-top: 10px;
   }
 
   /* the archipelago, twice the screen wide: swiped sideways inside its own frame */
@@ -562,32 +1207,105 @@
     height: var(--H);
   }
 
+  /* no pointer to hover with: the names stay on the islands */
   .jw-sign {
     left: calc(var(--x) * var(--u));
     top: calc(var(--y) * var(--u));
+    opacity: 1;
     min-height: 32px;
     font-size: 12.5px;
     padding: 0 10px 0 8px;
   }
 
-  .jw-pane {
-    position: relative;
-    order: 2;
-    left: auto;
-    top: auto;
+  .jw-widgets {
+    order: 3;
     width: auto;
-    max-height: none;
+    margin: 16px 12px 0;
+    padding: 0;
     overflow: visible;
-    margin: -24px 10px 0;
-    transform: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 
-  .jw-title {
-    font-size: clamp(28px, 8.6vw, 40px);
+  .jw-dock {
+    order: 4;
+    margin: 14px 12px 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
 
-  .jw-row {
-    min-height: 48px;
+  .jw-dock a {
+    justify-content: center;
+    min-height: 50px;
+    padding: 0 12px;
+  }
+}
+
+@media not all and (min-width: 1100px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
+  @media (min-width: 700px) {
+    .jw-widgets {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .jw-wg-pf {
+      grid-column: span 2;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      column-gap: 18px;
+      align-items: start;
+    }
+
+    .jw-wg-pf .jw-wg-title {
+      grid-column: span 2;
+    }
+
+    .jw-wg-pf .jw-window {
+      grid-row: span 2;
+    }
+
+    .jw-dock {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+}
+
+@media (max-width: 420px) {
+  .jw-cabinet span {
+    display: none;
+  }
+
+  .jw-cabinet {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+/* low screens: the widgets get compact */
+@media (min-width: 1100px) and (max-height: 960px) {
+  .jw-window img {
+    aspect-ratio: 16 / 4.6;
+  }
+
+  .jw-wg-pf .jw-wg-text {
+    display: none;
+  }
+
+  .jw-wg-pf .jw-window {
+    margin-bottom: 12px;
+  }
+}
+
+@media (min-width: 1100px) and (max-height: 780px) {
+  .jw-map-hint {
+    display: none;
+  }
+
+  .jw-wg-pf .jw-window,
+  .jw-wg-pf .jw-wg-text {
+    display: none;
   }
 }
 
@@ -1586,8 +2304,20 @@
   .jw-shimmer::after,
   .jw-glow,
   .jw-lamp,
-  .jw-done-cup {
+  .jw-done-cup,
+  .jw-h1 > span,
+  .jw-lead,
+  .jw-cta,
+  .jw-wg,
+  .jw-dock a,
+  .jw-hero .jw-cta::before {
     animation: none;
+  }
+
+  .jw-cta::after,
+  .jw-wg::after,
+  .jw-dock a::after {
+    display: none;
   }
 
   .jw * {

@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
-import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChevronRight, CircleHelp, Coffee, ConciergeBell, GraduationCap, Laptop, UserRound, Volume2, VolumeX, Wallet, type LucideIcon } from "lucide-react"
-import { LogoMark } from "@/components/brand/Logo"
+import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChevronRight, CircleHelp, Coffee, ConciergeBell, Laptop, Mail, Menu, UserRound, Volume2, VolumeX, Wallet, X, type LucideIcon } from "lucide-react"
 import { useSeaSound } from "./useSeaSound"
 import { CafeLesson } from "./CafeLesson"
 import { Reception, type InquiryOutcome, type WorldPrice } from "./Reception"
@@ -70,19 +69,39 @@ const prefetch = (r: Room) => {
 
 const placeOf = (path: string | null): Place =>
   (Object.keys(ROOMS) as Room[]).find((r) => ROOMS[r].path === path) ?? "island"
-const roomOfNav = (key: string) => (Object.keys(ROOMS) as Room[]).find((r) => ROOMS[r].nav === key) ?? "bookshop"
 
-/** The navigation of the site, in its usual order: each item is a room of the world */
-type NavItem = { key: string; label: string; Icon: LucideIcon }
-const NAV: readonly NavItem[] = [
-  { key: "courses", label: "Курсы", Icon: GraduationCap },
-  { key: "platform", label: "Платформа", Icon: Laptop },
-  { key: "how", label: "Как проходят занятия", Icon: CalendarDays },
-  { key: "teacher", label: "Преподаватель", Icon: UserRound },
-  { key: "prices", label: "Стоимость", Icon: Wallet },
-  { key: "faq", label: "Вопросы", Icon: CircleHelp },
+/** The menu of the vitrine: each item is a room of the world (the blog joins it when there is one) */
+const MENU: ReadonlyArray<{ key: string; label: string; room: Room }> = [
+  { key: "courses", label: "Курсы", room: "bookshop" },
+  { key: "platform", label: "Платформа", room: "library" },
+  { key: "teacher", label: "О нас", room: "teacher" },
+  { key: "prices", label: "Стоимость", room: "reception" },
 ]
-const CABINET: NavItem = { key: "cabinet", label: "Личный кабинет", Icon: UserRound }
+
+/** The quick glass buttons on the stand (and «Контакты», the form at the end of the page) */
+const DOCK: ReadonlyArray<{ key: string; label: string; room: Room; Icon: LucideIcon }> = [
+  { key: "how", label: "Занятия", room: "lessons", Icon: CalendarDays },
+  { key: "teacher-dock", label: "Преподаватель", room: "teacher", Icon: UserRound },
+  { key: "faq", label: "Вопросы", room: "lounge", Icon: CircleHelp },
+]
+
+/** «Уровни & Маршруты»: each opens its course in the library (the index of the course there) */
+const LEVELS: ReadonlyArray<{ mark: string; he: boolean; name: string; hint: string; course: number }> = [
+  { mark: "א", he: true, name: "С нуля", hint: "алфавит и чтение", course: 0 },
+  { mark: "ב", he: true, name: "Разговорный", hint: "быт и работа", course: 1 },
+  { mark: "ג", he: true, name: "YAEL", hint: "к экзамену", course: 2 },
+  { mark: "6+", he: false, name: "Дети", hint: "игровые уроки", course: 3 },
+]
+
+/** «Островки студии»: the small map (the islands of the picture, 330–1630 × 70–700) and where each name stands on it */
+type MapPin = { room: Room; name: string; hint: string; x: number; y: number; align: "start" | "center" | "end" }
+const MAP: readonly MapPin[] = [
+  { room: "lessons", name: "Школа", hint: "как проходят занятия", x: 45.8, y: 17, align: "center" },
+  { room: "bookshop", name: "Библиотека", hint: "курсы и направления", x: 19.6, y: 38, align: "center" },
+  { room: "library", name: "Платформа", hint: "уроки, карточки и личный кабинет", x: 70, y: 46, align: "center" },
+  { room: "booking", name: "Приёмная", hint: "запись на бесплатное пробное занятие", x: 10.2, y: 70, align: "start" },
+  { room: "cafe", name: "Кафе", hint: "демо-урок за столиком у моря", x: 85.8, y: 76, align: "center" },
+]
 
 /**
  * The islands of the archipelago (picture pixels): the name over each (centre, top, length of the thin line down to
@@ -90,8 +109,8 @@ const CABINET: NavItem = { key: "cabinet", label: "Личный кабинет",
  */
 type Isle = { room: Room; name: string; about: string; Icon: LucideIcon; x: number; y: number; line: number; box: readonly [number, number, number, number] }
 const ISLES: readonly Isle[] = [
-  { room: "bookshop", name: "Книжный магазин", about: "курсы", Icon: BookOpen, x: 596, y: 142, line: 46, box: [420, 185, 740, 420] },
-  { room: "lessons", name: "Занятия", about: "как проходят занятия", Icon: CalendarDays, x: 957, y: 84, line: 18, box: [770, 100, 1080, 235] },
+  { room: "bookshop", name: "Библиотека", about: "курсы и направления", Icon: BookOpen, x: 596, y: 142, line: 46, box: [420, 185, 740, 420] },
+  { room: "lessons", name: "Школа", about: "как проходят занятия", Icon: CalendarDays, x: 957, y: 84, line: 18, box: [770, 100, 1080, 235] },
   { room: "teacher", name: "Преподаватель", about: "о преподавателе", Icon: UserRound, x: 1385, y: 96, line: 20, box: [1240, 115, 1560, 300] },
   { room: "lounge", name: "Вопросы", about: "частые вопросы", Icon: CircleHelp, x: 911, y: 266, line: 32, box: [790, 300, 1000, 400] },
   { room: "library", name: "Платформа", about: "учебная платформа", Icon: Laptop, x: 1256, y: 235, line: 36, box: [1080, 270, 1400, 430] },
@@ -158,6 +177,11 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
   const lastRoom = useRef<Room>("bookshop")
 
   const stage = useRef<HTMLElement>(null)
+  const view = useRef<HTMLDivElement>(null)
+  const clip = useRef<string | null>(null)
+  const wantCourse = useRef<number | null>(null)
+  const [menu, setMenu] = useState(false)
+  const [mapHint, setMapHint] = useState<MapPin | null>(null)
   const camera = useRef<HTMLDivElement>(null)
   const isle = useRef<HTMLDivElement>(null)
   const scene = useRef<HTMLDivElement>(null)
@@ -173,7 +197,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
 
   /* ---- the camera ---- */
 
-  const fades = () => Array.from(stage.current?.querySelectorAll<HTMLElement>(".jw-ui") ?? [])
+  const fades = () => Array.from(stage.current?.querySelectorAll<HTMLElement>(".jw-fade") ?? [])
 
   const measure = useCallback((spot: readonly [number, number], scale: number) => {
     const cam = camera.current, il = isle.current
@@ -208,6 +232,12 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
           { transform: z.to },
         ], { duration: 2100, fill: "forwards" }))
         steps.push(...fades().map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: "forwards" })))
+        const v = view.current
+        const from = v ? getComputedStyle(v).clipPath : "none"
+        if (v && from && from !== "none") {
+          clip.current = from
+          steps.push(v.animate([{ clipPath: from }, { clipPath: "inset(0px 0px 0px 0px round 0px)" }], { duration: 700, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }))
+        }
       }
     }
     setGoing(to)
@@ -233,6 +263,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
     const cam = camera.current, ov = shop.current, img = shopImg.current, pnl = panel.current
     const done = () => {
       cam?.getAnimations().forEach((a) => a.cancel())
+      view.current?.getAnimations().forEach((a) => a.cancel())
       fades().forEach((el) => el.getAnimations().forEach((a) => a.cancel()))
     }
     if (!cam || !ov || !img || !pnl) return done()
@@ -252,6 +283,9 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
       cam.animate([{ transform: z.to }, { transform: "none" }], { delay: 220, duration: 1350, easing, fill: "forwards" }),
       ...fades().map((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 1050, duration: 520, fill: "both" })),
     ]
+    if (view.current && clip.current) {
+      steps.push(view.current.animate([{ clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: clip.current }], { delay: 950, duration: 650, easing, fill: "both" }))
+    }
     await Promise.all(steps.map((a) => a.finished.catch(() => undefined)))
     zoom.current = null
     done()
@@ -274,6 +308,12 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
         shownRef.current = want
         setShown(want)
         setGoing(null)
+        // a level of «Уровни & Маршруты» opens its course in the library
+        if (want === "bookshop" && wantCourse.current !== null) {
+          const d = panel.current?.querySelectorAll<HTMLDetailsElement>(".jw-course")[wantCourse.current]
+          if (d) d.open = true
+        }
+        wantCourse.current = null
         panel.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true })
         return
       }
@@ -326,6 +366,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
   const toRoom = (e: MouseEvent<HTMLAnchorElement>, to: Room) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     e.preventDefault()
+    setMenu(false)
     if (placeOf(window.location.pathname) === to) return
     pushed.current = true
     travel(to)
@@ -355,6 +396,14 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [target, toIsland])
+
+  // The menu of a phone closes with Esc
+  useEffect(() => {
+    if (!menu) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false) }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [menu])
 
   // On a phone the archipelago is wider than the screen: it opens on the middle, with Little Ember and the islands
   useEffect(() => {
@@ -402,69 +451,189 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
   return (
     <div className="jw">
       <section ref={stage} className="jw-stage" aria-labelledby="jw-title">
-        <header className="jw-top jw-ui">
+        <header className="jw-head jw-fade">
           <Link href="/" className="jw-logo" aria-label="LexIvrit · Студия иврита — на главную">
-            <LogoMark />
-            <b>LexIvrit</b>
+            <span className="jw-logo-mark" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element -- Little Ember, the studio's fox */}
+              <img src="/world/fox-mark.webp" alt="" width={44} height={44} />
+              <i lang="he">א</i>
+            </span>
+            <span className="jw-logo-text">
+              <b>LexIvrit</b>
+              <small>студия иврита</small>
+            </span>
           </Link>
+          <button
+            type="button"
+            className="jw-burger"
+            aria-expanded={menu}
+            aria-controls="jw-menu"
+            aria-label={menu ? "Закрыть меню" : "Открыть меню"}
+            onClick={() => setMenu((m) => !m)}
+          >
+            {menu ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          </button>
+          <nav id="jw-menu" className="jw-menu" data-open={menu ? "" : undefined} aria-label="Разделы студии">
+            <ul>
+              {MENU.map((m) => (
+                <li key={m.key}>
+                  <a
+                    ref={(el) => { navLinks.current[m.key] = el }}
+                    href={ROOMS[m.room].path}
+                    onClick={(e) => toRoom(e, m.room)}
+                    onPointerEnter={() => prefetch(m.room)}
+                    onFocus={() => prefetch(m.room)}
+                  >
+                    {m.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <div className="jw-tools">
             {soundButton()}
             <a
-              ref={(el) => { navLinks.current[CABINET.key] = el }}
+              ref={(el) => { navLinks.current.cabinet = el }}
               className="jw-cabinet"
               href={ROOMS.study.path}
               onClick={(e) => toRoom(e, "study")}
               onPointerEnter={() => prefetch("study")}
               onFocus={() => prefetch("study")}
             >
-              <CABINET.Icon aria-hidden="true" strokeWidth={1.5} />
-              {CABINET.label}
+              <UserRound aria-hidden="true" strokeWidth={1.7} />
+              <span>Личный кабинет</span>
             </a>
           </div>
         </header>
 
-        <div className="jw-pane jw-ui">
-          <h1 id="jw-title" className="jw-title">
-            <span>Иврит для жизни</span> <span>в&nbsp;Израиле</span>
+        <div className="jw-hero jw-fade">
+          <h1 id="jw-title" className="jw-h1">
+            <span className="jw-brand">LexIvrit</span>
+            <span className="jw-sub">Иврит для жизни в&nbsp;Израиле</span>
           </h1>
-          <nav className="jw-list" aria-label="Разделы студии">
-            <ul>
-              {NAV.map((item) => {
-                const r = roomOfNav(item.key)
-                return (
-                  <li key={item.key}>
-                    <a
-                      ref={(el) => { navLinks.current[item.key] = el }}
-                      className="jw-row"
-                      href={ROOMS[r].path}
-                      onClick={(e) => toRoom(e, r)}
-                      onPointerEnter={() => prefetch(r)}
-                      onFocus={() => prefetch(r)}
-                    >
-                      <item.Icon aria-hidden="true" className="jw-row-icon" strokeWidth={1.4} />
-                      <span>{item.label}</span>
-                      <ChevronRight aria-hidden="true" className="jw-row-go" />
-                    </a>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
-          <a className="jw-cta" href={ROOMS.booking.path} onClick={(e) => toRoom(e, "booking")} onPointerEnter={() => prefetch("booking")}>
-            Бесплатное пробное занятие
+          <p className="jw-lead">Индивидуальные занятия, живая речь и&nbsp;интерактивная платформа для взрослых и&nbsp;детей</p>
+          <a
+            ref={(el) => { navLinks.current.trial = el }}
+            className="jw-cta"
+            href={ROOMS.booking.path}
+            onClick={(e) => toRoom(e, "booking")}
+            onPointerEnter={() => prefetch("booking")}
+            onFocus={() => prefetch("booking")}
+          >
+            Бесплатное пробное занятие <ArrowRight aria-hidden="true" />
           </a>
         </div>
 
+        <aside className="jw-widgets jw-fade" aria-label="Коротко о студии">
+          <section className="jw-wg" style={{ "--i": 0 } as CSSProperties} aria-labelledby="jw-wg-levels">
+            <h2 id="jw-wg-levels" className="jw-wg-title">Уровни &amp; Маршруты</h2>
+            <ul className="jw-levels">
+              {LEVELS.map((l) => (
+                <li key={l.name}>
+                  <a
+                    className="jw-lv"
+                    href={ROOMS.bookshop.path}
+                    aria-label={`${l.name}: ${l.hint}`}
+                    onClick={(e) => { wantCourse.current = l.course; toRoom(e, "bookshop") }}
+                    onPointerEnter={() => prefetch("bookshop")}
+                    onFocus={() => prefetch("bookshop")}
+                  >
+                    <span className="jw-lv-mark" lang={l.he ? "he" : undefined}>{l.mark}</span>
+                    <span className="jw-lv-name">{l.name}</span>
+                    <span className="jw-lv-hint">{l.hint}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="jw-wg" style={{ "--i": 1 } as CSSProperties} aria-labelledby="jw-wg-map">
+            <h2 id="jw-wg-map" className="jw-wg-title">Островки студии</h2>
+            <div className="jw-map">
+              {/* eslint-disable-next-line @next/next/no-img-element -- the small map: the names on it are real links */}
+              <img src="/world/archipelago-map.webp" alt="" width={360} height={175} loading="lazy" decoding="async" draggable={false} />
+              <ul>
+                {MAP.map((m) => (
+                  <li key={m.room}>
+                    <a
+                      className="jw-pin"
+                      data-align={m.align}
+                      href={ROOMS[m.room].path}
+                      aria-label={`${m.name}: ${m.hint}`}
+                      style={{ "--mx": `${m.x}%`, "--my": `${m.y}%` } as CSSProperties}
+                      onClick={(e) => toRoom(e, m.room)}
+                      onPointerEnter={() => { prefetch(m.room); setMapHint(m) }}
+                      onPointerLeave={() => setMapHint(null)}
+                      onFocus={() => { prefetch(m.room); setMapHint(m) }}
+                      onBlur={() => setMapHint(null)}
+                    >
+                      {m.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <p className="jw-map-hint" aria-hidden="true">
+              {mapHint ? <><b>{mapHint.name}</b> — {mapHint.hint}</> : "Нажмите на островок, чтобы зайти"}
+            </p>
+          </section>
+
+          <section className="jw-wg jw-wg-pf" style={{ "--i": 2 } as CSSProperties} aria-labelledby="jw-wg-pf">
+            <h2 id="jw-wg-pf" className="jw-wg-title">Интерактивная платформа</h2>
+            <div className="jw-window" aria-hidden="true">
+              <span className="jw-window-bar"><i /><i /><i /></span>
+              {/* eslint-disable-next-line @next/next/no-img-element -- a glimpse of the platform */}
+              <img src="/home/platform-flashcards.webp" alt="" width={320} height={200} loading="lazy" decoding="async" draggable={false} />
+            </div>
+            <p className="jw-wg-text">Уроки, карточки и упражнения с&nbsp;автопроверкой — в&nbsp;личном кабинете</p>
+            <a
+              ref={(el) => { navLinks.current.try = el }}
+              className="jw-mini-cta"
+              href={ROOMS.cafe.path}
+              onClick={(e) => toRoom(e, "cafe")}
+              onPointerEnter={() => prefetch("cafe")}
+              onFocus={() => prefetch("cafe")}
+            >
+              Пробное задание <ArrowRight aria-hidden="true" />
+            </a>
+          </section>
+        </aside>
+
+        <nav className="jw-dock jw-fade" aria-label="Быстрые ссылки">
+          {DOCK.map((d) => (
+            <a
+              key={d.key}
+              ref={(el) => { navLinks.current[d.key] = el }}
+              href={ROOMS[d.room].path}
+              onClick={(e) => toRoom(e, d.room)}
+              onPointerEnter={() => prefetch(d.room)}
+              onFocus={() => prefetch(d.room)}
+            >
+              <d.Icon aria-hidden="true" strokeWidth={1.6} />
+              {d.label}
+            </a>
+          ))}
+          <a href="#contact" onClick={() => setMenu(false)}>
+            <Mail aria-hidden="true" strokeWidth={1.6} />
+            Контакты
+          </a>
+        </nav>
+
+        <span className="jw-scrim jw-fade" aria-hidden="true" />
+        <span className="jw-frame jw-fade" aria-hidden="true" />
+        <span className="jw-stand jw-fade" aria-hidden="true" />
+
+        <div ref={view} className="jw-view">
         <div ref={camera} className="jw-camera">
           <div ref={scene} className="jw-scene">
             <div ref={isle} className="jw-arch">
               {/* eslint-disable-next-line @next/next/no-img-element -- the archipelago: the picture under the real names and glass */}
               <img
                 className="jw-layer"
-                src="/world/archipelago.webp"
-                srcSet={roomSrcSet("/world/archipelago.webp")}
+                src="/world/archipelago-teal.webp"
+                srcSet={roomSrcSet("/world/archipelago-teal.webp")}
                 sizes={`(max-width: 1099px) 210vw, ${ROOM_SIZES}`}
-                alt="Архипелаг студии LexIvrit: островки с книжной лавкой, беседкой, библиотекой, кафе и домиками, соединённые каменными мостиками; лисичка Little Ember сидит на смотровой площадке и смотрит на острова"
+                alt="Архипелаг студии LexIvrit: островки с библиотекой, школой-беседкой, платформой, кафе и приёмной, соединённые каменными мостиками; лисичка Little Ember сидит на смотровой площадке и смотрит на острова"
                 width={1672}
                 height={941}
                 fetchPriority="high"
@@ -504,6 +673,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
               </nav>
             </div>
           </div>
+        </div>
         </div>
       </section>
 
