@@ -1,26 +1,18 @@
 import Link from "next/link";
 import { CARD_PAYMENT_ON, payPlan, type PayPlanKey } from "@/lib/payments";
 import {
-  ArrowRight, BookOpenText, CheckCircle2, CreditCard, ClipboardCheck, Layers, MessageCircle, MessagesSquare, NotebookPen, PlayCircle, Route, Sparkles, TrendingUp,
+  BookOpenText, CheckCircle2, ClipboardCheck, Layers, MessageCircle, MessagesSquare, NotebookPen, PlayCircle, Route, Sparkles, TrendingUp,
   type LucideIcon,
 } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
 import { SceneBackdrop } from "@/components/brand/SceneBackdrop";
 import { Logo } from "@/components/brand/Logo";
 import { Reveal } from "@/components/brand/Reveal";
-import { Lantern, RouteVignette, type VignetteKind } from "@/components/brand/Illustrations";
+import { Lantern, type VignetteKind } from "@/components/brand/Illustrations";
 import { JaffaWorld, type WorldContent, type WorldCourse, type WorldPrice } from "@/components/world/JaffaWorld";
-import { PlatformShowcase, type PlatformView } from "@/components/home/PlatformShowcase";
-import { TryTask } from "@/components/home/TryTask";
 import { GoalPrograms } from "@/components/home/GoalPrograms";
-import { FaqList } from "@/components/home/FaqList";
 import { InquiryForm } from "@/components/home/InquiryForm";
-import { Fireflies, GlowSpot, LetterMark, OliveSprig, RouteMap, SectionDivider } from "@/components/home/Ornaments";
-import { TeacherPortrait, type PortraitVariant } from "@/components/home/TeacherPortrait";
+import { Fireflies, GlowSpot, OliveSprig, RouteMap } from "@/components/home/Ornaments";
 import "./home-glass.css";
-
-/** How the teacher's photo is framed: a large round portrait, or "medallion" for a tall oval */
-const TEACHER_PORTRAIT: PortraitVariant = "circle";
 
 // Everything said on this page must be true of the studio today: no invented reviews, numbers or features.
 // The look is «warm academia»: deep emerald, candle-gold light, olive sprigs and Hebrew letters as ornament.
@@ -60,34 +52,6 @@ const worldCourses: WorldCourse[] = [
     level: "от 6 лет",
     description: "Буквы, чтение по слогам и первые фразы — в игровой форме, с картинками и интерактивными заданиями.",
     features: ["Игровые уроки с картинками", "Интерактивные задания", "Свой детский кабинет", "Миссии-приключения для 9–12 лет"],
-  },
-];
-
-const platformViews: PlatformView[] = [
-  {
-    key: "lesson", tab: "Интерактивный урок", title: "Урок «Алфавит: буквы א–ה»",
-    text: "Материал по разделам, слова урока, заметки и упражнения с автопроверкой — всё на одном экране.",
-    image: "/home/platform-lesson.webp", alt: "Страница урока в личном кабинете: план урока, материал, слова урока и прогресс",
-  },
-  {
-    key: "lessons", tab: "Мои уроки", title: "Список уроков ученика",
-    text: "Уроки идут по порядку: новый открывается в день занятия, пройденные остаются доступны.",
-    image: "/home/platform-lessons.webp", alt: "Список уроков в личном кабинете",
-  },
-  {
-    key: "program", tab: "Программа и прогресс", title: "Маршрут обучения",
-    text: "Индивидуальная программа в виде маршрута: видно, что пройдено и что впереди.",
-    image: "/home/platform-program.webp", alt: "Маршрут обучения с уроками и полосой прогресса",
-  },
-  {
-    key: "flashcards", tab: "Личный словарь", title: "Карточки со словами",
-    text: "Все слова из ваших уроков на карточках: иврит с огласовками, перевод и повторение.",
-    image: "/home/platform-flashcards.webp", alt: "Личный словарь: карточка со словом на иврите",
-  },
-  {
-    key: "practice", tab: "Практика", title: "Практика между уроками",
-    text: "Карточки, чтение, разговорные фразы, грамматика и мини-тесты — из слов и тем ваших уроков.",
-    image: "/home/platform-practice.webp", alt: "Раздел практики: карточки слов, чтение, разговор, грамматика, мини-тесты",
   },
 ];
 
@@ -216,111 +180,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       {/* From here on: the glass of the vitrine, over the sea at night */}
       <div className="lx-sea relative z-10">
 
-        {/* Directions */}
-        <section id="courses" className="relative mx-auto max-w-[1240px] scroll-mt-4 px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20">
-          <GlowSpot className="-end-40 -top-10 h-[420px] w-[620px]" />
-          <Reveal className="relative grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
-            <div>
-              <Eyebrow>Направления обучения</Eyebrow>
-              <h2 className={`mt-3 ${h2}`}>Выберите свой маршрут</h2>
-            </div>
-            <p className={`max-w-[44ch] ${lead}`}>Не уверены, что подходит? Уровень и направление определим на бесплатном пробном занятии.</p>
-          </Reveal>
-
-          <div className="relative mt-8 grid gap-4 sm:mt-10 sm:gap-5 md:grid-cols-3">
-            {adultCourses.map((c, i) => (
-              <Reveal key={c.title} delay={i * 60} className="h-full">
-                <article className="group relative flex h-full flex-col overflow-hidden rounded-panel lx-glass lx-lift">
-                  <LetterMark letter={c.letter} className="absolute -bottom-8 end-3 text-[150px] text-lx-sand opacity-[0.07]" />
-                  <div className="relative h-[100px] overflow-hidden [mask-image:linear-gradient(180deg,#000_50%,transparent)] sm:h-[150px]">
-                    <RouteVignette kind={c.kind} className="opacity-90 transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100" />
-                    {/* A warm wash over the little picture, so it sits in the same evening light */}
-                    <div className="absolute inset-0 mix-blend-soft-light bg-[linear-gradient(180deg,rgba(255,190,120,0.35),transparent)]" />
-                    <span className="absolute start-4 top-4 rounded-full border border-lx-cream/35 bg-[rgba(14,30,36,0.72)] px-3 py-1 text-label font-medium text-lx-cream">{c.level}</span>
-                  </div>
-                  <div className="relative flex flex-1 flex-col px-5 pb-5 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-                    <h3 className="font-display text-h3 leading-tight text-lx-text">{c.title}</h3>
-                    <p className="mt-2 text-body leading-relaxed text-lx-muted">{c.description}</p>
-                    <ul className="mt-4 space-y-2 border-t border-lx-sand/16 pt-4">
-                      {c.features.map((f) => (
-                        <li key={f} className="flex items-start gap-2.5 text-small text-lx-text/90">
-                          <span className="mt-[8px] h-1.5 w-1.5 shrink-0 rotate-45 bg-lx-sand" aria-hidden="true" /> {f}
-                        </li>
-                      ))}
-                    </ul>
-                    <Link href="#contact" className="mt-auto flex items-center justify-between gap-2 pt-5 text-body font-medium text-lx-text sm:pt-6" aria-label={`Записаться на пробное занятие: ${c.title}`}>
-                      Записаться на пробное
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-lx-sand/60 text-lx-sand transition-colors group-hover:bg-lx-sand/16">
-                        <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
-                      </span>
-                    </Link>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-
-          {/* Children: a separate, warmer direction, so grown-ups do not take the game format for the whole studio */}
-          <Reveal className="relative mt-4 sm:mt-5">
-            <article className="group relative grid overflow-hidden rounded-panel lx-glass lx-glass-warm lx-lift md:grid-cols-[280px_minmax(0,1fr)_auto] md:items-center">
-              <div className="relative h-[120px] overflow-hidden [mask-image:linear-gradient(180deg,#000_45%,transparent)] md:h-full md:min-h-[190px] md:[mask-image:linear-gradient(90deg,#000_50%,transparent)]">
-                <RouteVignette kind="cube" className="transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100" />
-                <div className="absolute inset-0 mix-blend-soft-light bg-[linear-gradient(180deg,rgba(255,180,120,0.45),transparent)]" />
-              </div>
-              <div className="px-5 py-4 sm:px-6 sm:py-5 md:px-8">
-                <p className="text-label font-semibold uppercase tracking-[0.24em] text-[#f3cfa8]">Детское направление · от 6 лет</p>
-                <h3 className="mt-1.5 font-display text-h3 leading-tight text-lx-text">Иврит для детей</h3>
-                <p className="mt-2 max-w-[60ch] text-body leading-relaxed text-lx-text/90">
-                  Буквы, чтение по слогам и первые фразы — в игровой форме, с картинками и интерактивными заданиями.
-                  У ребёнка свой детский кабинет, а для 9–12 лет — миссии-приключения.
-                </p>
-              </div>
-              <div className="px-5 pb-5 sm:px-6 sm:pb-6 md:pb-0 md:pe-8 md:ps-0">
-                <Link href="#contact" className={buttonVariants({ variant: "outline", size: "lg", className: "px-5 font-medium" })}>
-                  Записать ребёнка <ArrowRight className="rtl:-scale-x-100" />
-                </Link>
-              </div>
-            </article>
-          </Reveal>
-        </section>
-
-        <SectionDivider letter="ל" className="-mb-2 sm:-mb-4" />
-
-        {/* The platform: a lit «desk» with the real cabinet on it */}
-        <section id="platform" className={`relative scroll-mt-4 overflow-hidden ${sectionY}`}>
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_45%_at_68%_42%,rgba(229,195,138,0.16),transparent_70%),radial-gradient(40%_40%_at_0%_100%,rgba(120,146,123,0.14),transparent_70%)]" />
-          <LetterMark letter="ל" className="absolute -start-6 top-4 text-[260px] text-lx-sand opacity-[0.04] sm:text-[380px]" />
-          <div className="relative mx-auto max-w-[1240px] px-5 sm:px-8">
-            <Reveal className="max-w-[760px]">
-              <Eyebrow>Образовательная платформа</Eyebrow>
-              <h2 className={`mt-3 ${h2}`}>Ваше личное пространство для изучения иврита</h2>
-              <p className={`mt-4 max-w-[60ch] ${lead}`}>
-                Все уроки, материалы, задания и прогресс — в одном месте. Продолжайте обучение между занятиями в удобном для вас темпе.
-              </p>
-            </Reveal>
-
-            <Reveal className="lx-glass lx-window mt-8 sm:mt-12">
-              <PlatformShowcase views={platformViews} />
-            </Reveal>
-
-            <ul className="mt-10 grid grid-cols-2 gap-3 sm:mt-16 sm:gap-4 lg:grid-cols-4">
-              {platformFeatures.map((f) => (
-                <li key={f.title} className="lx-glass-sm lx-lift rounded-card p-4 sm:p-5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-card bg-lx-sand/13 text-lx-sand shadow-[0_0_18px_rgba(229,195,138,0.15)]" aria-hidden="true">
-                    <f.icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
-                  </span>
-                  <p className="mt-3 text-small font-semibold leading-snug text-lx-text sm:text-body">{f.title}</p>
-                  <p className="mt-1 text-small leading-relaxed text-lx-muted sm:text-small">{f.text}</p>
-                </li>
-              ))}
-            </ul>
-
-            <div id="try" className="mt-8 scroll-mt-6 sm:mt-10">
-              <TryTask />
-            </div>
-          </div>
-        </section>
-
         {/* Individual programme: a route across a soft landscape */}
         <section id="program" className="relative scroll-mt-4 bg-[radial-gradient(70%_60%_at_0%_30%,rgba(229,195,138,0.08),transparent_65%)]">
           <div className={`mx-auto grid max-w-[1240px] gap-8 px-5 sm:gap-10 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 ${sectionY}`}>
@@ -338,72 +197,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <Reveal delay={80}>
               <GoalPrograms />
             </Reveal>
-          </div>
-        </section>
-
-        {/* Teacher: a warm study, lamplight and olive leaves around the portrait */}
-        <section id="teacher" className="relative scroll-mt-4 overflow-hidden">
-          {/* Soft edges, so the warm study fades in and out of the page instead of starting with a line */}
-          <GlowSpot className="-start-32 top-0 h-[560px] w-[640px] opacity-90" />
-          <Fireflies className="hidden lg:block" count={6} />
-          <div className={`relative mx-auto grid max-w-[1240px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:gap-16 ${sectionY}`}>
-            <Reveal className="py-4 sm:py-6">
-              {/* "circle" or "medallion" (a tall oval); see TeacherPortrait */}
-              <TeacherPortrait variant={TEACHER_PORTRAIT} />
-            </Reveal>
-            <Reveal delay={80}>
-              <Eyebrow>Основатель студии</Eyebrow>
-              <h2 className={`mt-3 ${h2}`}>Знакомьтесь, Лисэль</h2>
-              <p className="mt-3 font-display text-title italic leading-snug text-lx-cream sm:text-h3">Преподаватель иврита, переводчик и создатель студии LexIvrit.</p>
-              <div className={`mt-5 space-y-4 sm:mt-6 ${lead} text-lx-text/90`}>
-                {teacherAbout.map((t) => <p key={t}>{t}</p>)}
-              </div>
-              <ul className="mt-7 grid gap-3 sm:mt-8 sm:grid-cols-2">
-                {teacherFacts.map(([t, d]) => (
-                  <li key={t} className="lx-glass-sm rounded-card px-4 py-3">
-                    <p className="text-body font-semibold text-lx-text">{t}</p>
-                    <p className="text-small text-lx-muted">{d}</p>
-                  </li>
-                ))}
-              </ul>
-              <Link href="#contact" data-paw className={buttonVariants({ size: "lg", className: "mt-7 flex w-full px-6 sm:mt-8 sm:inline-flex sm:w-auto" })}>
-                <span className="sm:hidden">Бесплатное пробное занятие</span>
-                <span className="hidden sm:inline">Познакомиться на бесплатном пробном занятии</span>
-                <ArrowRight className="rtl:-scale-x-100" />
-              </Link>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* How it works: a cream «page of a book» between the dark sections */}
-        <section id="how" className="relative scroll-mt-4 px-3 py-12 sm:px-6 sm:py-20">
-          <div className="lx-glass relative mx-auto max-w-[1240px] overflow-hidden rounded-panel px-5 py-12 sm:px-10 sm:py-16">
-            <OliveSprig className="absolute -start-4 -top-2 h-[60px] w-[130px] -rotate-[8deg] opacity-80 sm:h-[86px] sm:w-[190px]" />
-            <OliveSprig flip className="absolute -bottom-3 -end-4 h-[60px] w-[130px] -rotate-[8deg] opacity-80 sm:h-[86px] sm:w-[190px]" />
-            <Reveal className="text-center">
-              <Eyebrow center>Шаг за шагом</Eyebrow>
-              <h2 className="mt-3 font-display text-h2 leading-[1.08] text-lx-text sm:text-h1">Как проходят занятия</h2>
-            </Reveal>
-            <ol className="relative mx-auto mt-10 grid max-w-[1100px] gap-8 sm:mt-14 md:grid-cols-4 md:gap-6">
-              {/* The thread that joins the steps: across on wide screens, down on phones */}
-              <span className="pointer-events-none absolute inset-x-[12.5%] top-[35px] hidden h-px bg-[linear-gradient(90deg,transparent,rgba(229,195,138,0.45)_15%,rgba(229,195,138,0.45)_85%,transparent)] md:block" aria-hidden="true" />
-              <span className="pointer-events-none absolute bottom-8 start-[35px] top-8 w-px bg-[linear-gradient(180deg,rgba(229,195,138,0.45),rgba(229,195,138,0.12))] md:hidden" aria-hidden="true" />
-              {steps.map((s, i) => (
-                <Reveal key={s.title} delay={i * 90} className="relative">
-                  <li className="flex list-none items-start gap-5 md:flex-col md:items-center md:text-center">
-                    <span lang="he" className="relative flex h-[70px] w-[70px] shrink-0 items-center justify-center rounded-t-[36px] rounded-b-[14px] border border-[#c9a463] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03))] font-hebrew text-[34px] text-lx-cream shadow-[0_10px_24px_rgba(23,51,47,0.28),inset_0_1px_0_rgba(255,240,210,0.25)]" aria-hidden="true">
-                      {s.step}
-                    </span>
-                    <div className="pt-2 md:pt-0">
-                      <h3 className="font-display text-h3 text-lx-text md:mt-4">
-                        <span className="sr-only">Шаг {i + 1}. </span>{s.title}
-                      </h3>
-                      <p className="mt-1 max-w-[30ch] text-body leading-relaxed text-lx-muted md:mx-auto">{s.desc}</p>
-                    </div>
-                  </li>
-                </Reveal>
-              ))}
-            </ol>
           </div>
         </section>
 
@@ -431,69 +224,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
         </section>
 
-        <SectionDivider letter="מ" />
-
-        {/* Pricing */}
-        <section id="prices" className={`relative scroll-mt-4 overflow-hidden ${sectionY}`}>
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_40%_at_50%_55%,rgba(229,195,138,0.13),transparent_70%)]" />
-          <div className="relative mx-auto max-w-[1240px] px-5 sm:px-8">
-            <Reveal className="text-center">
-              <Eyebrow center>Стоимость</Eyebrow>
-              <h2 className={`mt-3 ${h2}`}>Стоимость занятий</h2>
-              <p className={`mx-auto mt-4 max-w-[58ch] ${lead}`}>Все занятия — онлайн, 60 минут. Занимайтесь в своём темпе: сколько раз в неделю — решаете вы.</p>
-            </Reveal>
-
-            <div className="mx-auto mt-7 flex max-w-3xl items-center justify-center gap-3 rounded-full border border-lx-sand/45 bg-lx-sand/8 px-5 py-3 text-center text-body shadow-[0_0_30px_rgba(229,195,138,0.12)] sm:mt-8">
-              <Sparkles className="hidden h-4 w-4 shrink-0 text-lx-sand sm:block" strokeWidth={1.6} aria-hidden="true" />
-              <span className="font-semibold text-lx-text">Первое занятие — бесплатно.</span>
-              <span className="hidden text-lx-muted sm:inline">45 минут: знакомство, диагностика уровня и план.</span>
-            </div>
-
-            <div className="mt-8 grid items-stretch gap-4 sm:mt-10 sm:gap-5 md:grid-cols-3">
-              {prices.map((p, i) => (
-                <Reveal key={p.title} delay={i * 70} className="h-full">
-                  <div className={`lx-lift lx-lift-open relative flex h-full flex-col rounded-panel p-6 sm:p-7 ${p.highlight ? "lx-gold-edge" : "lx-glass"}`}>
-                    {p.badge && (
-                      <span className="absolute -top-3 start-7 rounded-full border border-lx-sand/70 bg-[#1b2f36] px-3 py-1 text-label font-medium text-lx-sand">
-                        {p.badge}
-                      </span>
-                    )}
-                    <h3 className="font-display text-h3 leading-tight text-lx-text">{p.title}</h3>
-                    <p className="mt-1 text-small leading-snug text-lx-muted md:min-h-[4.2em]">{p.subtitle}</p>
-                    <p className="mt-5 font-display text-[50px] font-semibold leading-none text-lx-cream [font-size-adjust:none] sm:mt-6 sm:text-[52px]">{p.price} ₪</p>
-                    <p className="mt-2 text-small text-lx-sand">{p.perLesson}</p>
-                    <ul className="mt-5 flex-1 space-y-2.5 border-t border-lx-sand/16 pt-5 sm:mt-6">
-                      {p.features.map((f) => (
-                        <li key={f} className="flex items-start gap-2.5 text-small text-lx-text/90">
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-lx-sand" strokeWidth={1.5} /> {f}
-                        </li>
-                      ))}
-                    </ul>
-                    {payPlan(p.plan) ? (
-                      <>
-                        <Link href={`/pay/${p.plan}`} className={buttonVariants({ variant: p.highlight ? "default" : "outline", size: "lg", className: "mt-6 sm:mt-7" })}>
-                          <CreditCard strokeWidth={1.8} /> Оплатить картой
-                        </Link>
-                        <Link href="#contact" className="mt-3 text-center text-small text-lx-muted underline-offset-2 hover:text-lx-text hover:underline">
-                          или сначала бесплатное занятие
-                        </Link>
-                      </>
-                    ) : (
-                      <Link href="#contact" className={buttonVariants({ variant: p.highlight ? "default" : "outline", size: "lg", className: "mt-6 sm:mt-7" })}>
-                        Записаться
-                      </Link>
-                    )}
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-            <p className="mx-auto mt-7 max-w-[70ch] text-center text-small leading-relaxed text-lx-muted sm:mt-8">
-              Пакет из 10 занятий действует 3 месяца, из 20 занятий — 6 месяцев. Темп освоения уровня зависит от начальной подготовки,
-              частоты занятий и самостоятельной практики.
-            </p>
-          </div>
-        </section>
-
         {/* Reviews: shown only when there are real ones */}
         {testimonials.length > 0 && (
           <section id="reviews" className={`mx-auto max-w-[1240px] scroll-mt-4 px-5 sm:px-8 ${sectionY}`}>
@@ -509,21 +239,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </div>
           </section>
         )}
-
-        {/* FAQ */}
-        <section id="faq" className="relative scroll-mt-4">
-          <div className={`mx-auto grid max-w-[1240px] gap-8 px-5 sm:gap-10 sm:px-8 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16 ${sectionY}`}>
-            <div className="relative">
-              <Eyebrow>Вопросы</Eyebrow>
-              <h2 className={`mt-3 ${h2}`}>Частые вопросы</h2>
-              <p className={`mt-4 sm:mt-5 ${lead}`}>Не нашли ответ? <Link href="#contact" className="text-lx-sand underline underline-offset-4 hover:text-lx-cream">Напишите</Link> — отвечу лично.</p>
-              <OliveSprig className="mt-8 hidden h-[80px] w-[180px] opacity-80 lg:block" />
-            </div>
-            <div className="lx-glass rounded-panel px-5 sm:px-8">
-              <FaqList items={faq} />
-            </div>
-          </div>
-        </section>
 
         {/* Contact form: the warmest, most lit place of the page */}
         <section id="contact" className="relative scroll-mt-4 overflow-hidden bg-[radial-gradient(60%_70%_at_12%_25%,rgba(229,195,138,0.16),transparent_65%)]">
@@ -576,11 +291,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <span lang="he" dir="rtl" className="text-small text-lx-muted">סטודיו לעברית</span>
             </div>
             <nav aria-label="Ссылки в подвале" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-small text-lx-muted">
-              <Link href="#courses" className="hover:text-lx-text">Курсы</Link>
-              <Link href="#platform" className="hover:text-lx-text">Платформа</Link>
-              <Link href="#prices" className="hover:text-lx-text">Стоимость</Link>
-              <Link href="#faq" className="hover:text-lx-text">Вопросы</Link>
-              <Link href="#contact" className="hover:text-lx-text">Записаться</Link>
+              <Link href="/courses" className="hover:text-lx-text">Курсы</Link>
+              <Link href="/platform" className="hover:text-lx-text">Платформа</Link>
+              <Link href="/prices" className="hover:text-lx-text">Стоимость</Link>
+              <Link href="/faq" className="hover:text-lx-text">Вопросы</Link>
+              <Link href="/trial" className="hover:text-lx-text">Записаться</Link>
               <Link href="/login" className="hover:text-lx-text">Личный кабинет</Link>
               <Link href="/terms" className="hover:text-lx-text">Условия покупки</Link>
               <Link href="/privacy" className="hover:text-lx-text">Конфиденциальность</Link>
