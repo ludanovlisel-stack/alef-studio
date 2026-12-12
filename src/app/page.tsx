@@ -17,6 +17,7 @@ import { FaqList } from "@/components/home/FaqList";
 import { InquiryForm } from "@/components/home/InquiryForm";
 import { Fireflies, GlowSpot, LetterMark, OliveSprig, RouteMap, SectionDivider } from "@/components/home/Ornaments";
 import { TeacherPortrait, type PortraitVariant } from "@/components/home/TeacherPortrait";
+import "./home-glass.css";
 
 /** How the teacher's photo is framed: a large round portrait, or "medallion" for a tall oval */
 const TEACHER_PORTRAIT: PortraitVariant = "circle";
@@ -212,8 +213,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       {/* The first screen: «Glass Jerusalem» — the island, the glass pane with the navigation, the front ledge and the fox */}
       <JaffaWorld courses={worldCourses} prices={worldPrices} content={worldContent} inquiry={submitted ? "sent" : error ?? null} />
 
-      {/* From here on the painting recedes into a warm, candle-lit reading space */}
-      <div className="relative z-10 bg-[linear-gradient(180deg,rgba(12,44,40,0)_0,rgba(12,44,40,0.86)_150px,rgba(11,41,38,0.93)_100%)]">
+      {/* From here on: the glass of the vitrine, over the sea at night */}
+      <div className="lx-sea relative z-10">
 
         {/* Directions */}
         <section id="courses" className="relative mx-auto max-w-[1240px] scroll-mt-4 px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20">
@@ -229,14 +230,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <div className="relative mt-8 grid gap-4 sm:mt-10 sm:gap-5 md:grid-cols-3">
             {adultCourses.map((c, i) => (
               <Reveal key={c.title} delay={i * 60} className="h-full">
-                <article className="group relative flex h-full flex-col overflow-hidden rounded-panel border border-lx-sand/22 bg-[linear-gradient(180deg,rgba(27,72,64,0.78),rgba(18,54,48,0.82))] shadow-[0_18px_50px_rgba(5,20,16,0.35)] transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-lx-sand/55 hover:shadow-[0_22px_60px_rgba(5,20,16,0.4),0_0_40px_rgba(229,195,138,0.12)] motion-reduce:hover:translate-y-0">
+                <article className="group relative flex h-full flex-col overflow-hidden rounded-panel lx-glass lx-lift">
                   <LetterMark letter={c.letter} className="absolute -bottom-8 end-3 text-[150px] text-lx-sand opacity-[0.07]" />
-                  <div className="relative h-[100px] overflow-hidden sm:h-[150px]">
+                  <div className="relative h-[100px] overflow-hidden [mask-image:linear-gradient(180deg,#000_50%,transparent)] sm:h-[150px]">
                     <RouteVignette kind={c.kind} className="opacity-90 transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100" />
                     {/* A warm wash over the little picture, so it sits in the same evening light */}
                     <div className="absolute inset-0 mix-blend-soft-light bg-[linear-gradient(180deg,rgba(255,190,120,0.35),transparent)]" />
-                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,44,40,0.05)_30%,rgba(27,72,64,0.97))]" />
-                    <span className="absolute start-4 top-4 rounded-full border border-lx-cream/35 bg-[rgba(12,40,36,0.72)] px-3 py-1 text-label font-medium text-lx-cream">{c.level}</span>
+                    <span className="absolute start-4 top-4 rounded-full border border-lx-cream/35 bg-[rgba(14,30,36,0.72)] px-3 py-1 text-label font-medium text-lx-cream">{c.level}</span>
                   </div>
                   <div className="relative flex flex-1 flex-col px-5 pb-5 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
                     <h3 className="font-display text-h3 leading-tight text-lx-text">{c.title}</h3>
@@ -262,11 +262,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
           {/* Children: a separate, warmer direction, so grown-ups do not take the game format for the whole studio */}
           <Reveal className="relative mt-4 sm:mt-5">
-            <article className="group relative grid overflow-hidden rounded-panel border border-[rgba(240,190,150,0.38)] bg-[linear-gradient(110deg,rgba(120,84,52,0.42),rgba(27,72,64,0.75)_55%,rgba(27,72,64,0.6))] shadow-[0_18px_50px_rgba(5,20,16,0.35)] md:grid-cols-[280px_minmax(0,1fr)_auto] md:items-center">
-              <div className="relative h-[120px] overflow-hidden md:h-full md:min-h-[190px]">
+            <article className="group relative grid overflow-hidden rounded-panel lx-glass lx-glass-warm lx-lift md:grid-cols-[280px_minmax(0,1fr)_auto] md:items-center">
+              <div className="relative h-[120px] overflow-hidden [mask-image:linear-gradient(180deg,#000_45%,transparent)] md:h-full md:min-h-[190px] md:[mask-image:linear-gradient(90deg,#000_50%,transparent)]">
                 <RouteVignette kind="cube" className="transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100" />
                 <div className="absolute inset-0 mix-blend-soft-light bg-[linear-gradient(180deg,rgba(255,180,120,0.45),transparent)]" />
-                <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(60,62,48,0.9))] md:bg-[linear-gradient(90deg,transparent_50%,rgba(70,66,50,0.85))]" />
               </div>
               <div className="px-5 py-4 sm:px-6 sm:py-5 md:px-8">
                 <p className="text-label font-semibold uppercase tracking-[0.24em] text-[#f3cfa8]">Детское направление · от 6 лет</p>
@@ -300,13 +299,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </p>
             </Reveal>
 
-            <Reveal className="mt-8 sm:mt-12">
+            <Reveal className="lx-glass lx-window mt-8 sm:mt-12">
               <PlatformShowcase views={platformViews} />
             </Reveal>
 
             <ul className="mt-10 grid grid-cols-2 gap-3 sm:mt-16 sm:gap-4 lg:grid-cols-4">
               {platformFeatures.map((f) => (
-                <li key={f.title} className="rounded-card border border-lx-sand/14 bg-[linear-gradient(160deg,rgba(27,72,64,0.55),rgba(14,46,42,0.4))] p-4 sm:p-5">
+                <li key={f.title} className="lx-glass-sm lx-lift rounded-card p-4 sm:p-5">
                   <span className="flex h-9 w-9 items-center justify-center rounded-card bg-lx-sand/13 text-lx-sand shadow-[0_0_18px_rgba(229,195,138,0.15)]" aria-hidden="true">
                     <f.icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
                   </span>
@@ -323,7 +322,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </section>
 
         {/* Individual programme: a route across a soft landscape */}
-        <section id="program" className="relative scroll-mt-4 bg-[radial-gradient(70%_60%_at_0%_30%,rgba(229,195,138,0.11),transparent_65%),linear-gradient(180deg,rgba(27,72,64,0)_0%,rgba(27,72,64,0.5)_18%,rgba(27,72,64,0.4)_80%,rgba(27,72,64,0)_100%)]">
+        <section id="program" className="relative scroll-mt-4 bg-[radial-gradient(70%_60%_at_0%_30%,rgba(229,195,138,0.08),transparent_65%)]">
           <div className={`mx-auto grid max-w-[1240px] gap-8 px-5 sm:gap-10 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 ${sectionY}`}>
             <Reveal>
               <Eyebrow>Индивидуальная программа</Eyebrow>
@@ -343,10 +342,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </section>
 
         {/* Teacher: a warm study, lamplight and olive leaves around the portrait */}
-        <section id="teacher" className="relative scroll-mt-4 overflow-hidden bg-[linear-gradient(135deg,#21453a_0%,#183c34_45%,#11312e_100%)]">
+        <section id="teacher" className="relative scroll-mt-4 overflow-hidden">
           {/* Soft edges, so the warm study fades in and out of the page instead of starting with a line */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[linear-gradient(180deg,rgba(11,41,38,0.95),transparent)]" />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-[linear-gradient(0deg,rgba(11,41,38,0.95),transparent)]" />
           <GlowSpot className="-start-32 top-0 h-[560px] w-[640px] opacity-90" />
           <Fireflies className="hidden lg:block" count={6} />
           <div className={`relative mx-auto grid max-w-[1240px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:gap-16 ${sectionY}`}>
@@ -363,7 +360,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </div>
               <ul className="mt-7 grid gap-3 sm:mt-8 sm:grid-cols-2">
                 {teacherFacts.map(([t, d]) => (
-                  <li key={t} className="rounded-card border border-lx-sand/18 bg-lx-cream/5 px-4 py-3">
+                  <li key={t} className="lx-glass-sm rounded-card px-4 py-3">
                     <p className="text-body font-semibold text-lx-text">{t}</p>
                     <p className="text-small text-lx-muted">{d}</p>
                   </li>
@@ -380,28 +377,28 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
         {/* How it works: a cream «page of a book» between the dark sections */}
         <section id="how" className="relative scroll-mt-4 px-3 py-12 sm:px-6 sm:py-20">
-          <div className="lx-paper relative mx-auto max-w-[1240px] overflow-hidden rounded-panel px-5 py-12 shadow-[0_30px_80px_rgba(4,16,12,0.45)] sm:px-10 sm:py-16">
-            <OliveSprig tone="ink" className="absolute -start-4 -top-2 h-[60px] w-[130px] -rotate-[8deg] opacity-80 sm:h-[86px] sm:w-[190px]" />
-            <OliveSprig tone="ink" flip className="absolute -bottom-3 -end-4 h-[60px] w-[130px] -rotate-[8deg] opacity-80 sm:h-[86px] sm:w-[190px]" />
+          <div className="lx-glass relative mx-auto max-w-[1240px] overflow-hidden rounded-panel px-5 py-12 sm:px-10 sm:py-16">
+            <OliveSprig className="absolute -start-4 -top-2 h-[60px] w-[130px] -rotate-[8deg] opacity-80 sm:h-[86px] sm:w-[190px]" />
+            <OliveSprig flip className="absolute -bottom-3 -end-4 h-[60px] w-[130px] -rotate-[8deg] opacity-80 sm:h-[86px] sm:w-[190px]" />
             <Reveal className="text-center">
-              <Eyebrow center ink>Шаг за шагом</Eyebrow>
-              <h2 className="mt-3 font-display text-h2 leading-[1.08] text-paper-ink sm:text-h1">Как проходят занятия</h2>
+              <Eyebrow center>Шаг за шагом</Eyebrow>
+              <h2 className="mt-3 font-display text-h2 leading-[1.08] text-lx-text sm:text-h1">Как проходят занятия</h2>
             </Reveal>
             <ol className="relative mx-auto mt-10 grid max-w-[1100px] gap-8 sm:mt-14 md:grid-cols-4 md:gap-6">
               {/* The thread that joins the steps: across on wide screens, down on phones */}
-              <span className="pointer-events-none absolute inset-x-[12.5%] top-[35px] hidden h-px bg-[linear-gradient(90deg,transparent,rgba(138,106,51,0.55)_15%,rgba(138,106,51,0.55)_85%,transparent)] md:block" aria-hidden="true" />
-              <span className="pointer-events-none absolute bottom-8 start-[35px] top-8 w-px bg-[linear-gradient(180deg,rgba(138,106,51,0.55),rgba(138,106,51,0.15))] md:hidden" aria-hidden="true" />
+              <span className="pointer-events-none absolute inset-x-[12.5%] top-[35px] hidden h-px bg-[linear-gradient(90deg,transparent,rgba(229,195,138,0.45)_15%,rgba(229,195,138,0.45)_85%,transparent)] md:block" aria-hidden="true" />
+              <span className="pointer-events-none absolute bottom-8 start-[35px] top-8 w-px bg-[linear-gradient(180deg,rgba(229,195,138,0.45),rgba(229,195,138,0.12))] md:hidden" aria-hidden="true" />
               {steps.map((s, i) => (
                 <Reveal key={s.title} delay={i * 90} className="relative">
                   <li className="flex list-none items-start gap-5 md:flex-col md:items-center md:text-center">
-                    <span lang="he" className="relative flex h-[70px] w-[70px] shrink-0 items-center justify-center rounded-t-[36px] rounded-b-[14px] border border-[#c9a463] bg-[linear-gradient(180deg,#22513f,#163d36)] font-hebrew text-[34px] text-lx-cream shadow-[0_10px_24px_rgba(23,51,47,0.28),inset_0_1px_0_rgba(255,240,210,0.25)]" aria-hidden="true">
+                    <span lang="he" className="relative flex h-[70px] w-[70px] shrink-0 items-center justify-center rounded-t-[36px] rounded-b-[14px] border border-[#c9a463] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03))] font-hebrew text-[34px] text-lx-cream shadow-[0_10px_24px_rgba(23,51,47,0.28),inset_0_1px_0_rgba(255,240,210,0.25)]" aria-hidden="true">
                       {s.step}
                     </span>
                     <div className="pt-2 md:pt-0">
-                      <h3 className="font-display text-h3 text-paper-ink md:mt-4">
+                      <h3 className="font-display text-h3 text-lx-text md:mt-4">
                         <span className="sr-only">Шаг {i + 1}. </span>{s.title}
                       </h3>
-                      <p className="mt-1 max-w-[30ch] text-body leading-relaxed text-paper-ink-2 md:mx-auto">{s.desc}</p>
+                      <p className="mt-1 max-w-[30ch] text-body leading-relaxed text-lx-muted md:mx-auto">{s.desc}</p>
                     </div>
                   </li>
                 </Reveal>
@@ -423,7 +420,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               {reasons.map((r, i) => (
                 <li
                   key={r.title}
-                  className={`rounded-card border p-5 sm:p-6 ${i % 3 === 0 ? "border-lx-sand/30 bg-[linear-gradient(150deg,rgba(229,195,138,0.13),rgba(27,72,64,0.35))]" : "border-lx-cream/10 bg-[rgba(27,72,64,0.32)]"}`}
+                  className={`lx-glass-sm lx-lift rounded-card p-5 sm:p-6 ${i % 3 === 0 ? "lx-glass-warm" : ""}`}
                 >
                   <p className="font-display text-h3 italic leading-none text-lx-sand">{String(i + 1).padStart(2, "0")}</p>
                   <h3 className="mt-2 font-display text-title leading-tight text-lx-text">{r.title}</h3>
@@ -455,9 +452,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <div className="mt-8 grid items-stretch gap-4 sm:mt-10 sm:gap-5 md:grid-cols-3">
               {prices.map((p, i) => (
                 <Reveal key={p.title} delay={i * 70} className="h-full">
-                  <div className={`relative flex h-full flex-col rounded-panel border p-6 sm:p-7 ${p.highlight ? "border-lx-sand/70 bg-[linear-gradient(180deg,rgba(229,195,138,0.16),rgba(27,72,64,0.82)_45%)] shadow-[0_24px_60px_rgba(5,18,14,0.4),0_0_50px_rgba(229,195,138,0.16)]" : "border-lx-cream/14 bg-[rgba(27,72,64,0.4)]"}`}>
+                  <div className={`lx-lift lx-lift-open relative flex h-full flex-col rounded-panel p-6 sm:p-7 ${p.highlight ? "lx-gold-edge" : "lx-glass"}`}>
                     {p.badge && (
-                      <span className="absolute -top-3 start-7 rounded-full border border-lx-sand/70 bg-[#183c34] px-3 py-1 text-label font-medium text-lx-sand">
+                      <span className="absolute -top-3 start-7 rounded-full border border-lx-sand/70 bg-[#1b2f36] px-3 py-1 text-label font-medium text-lx-sand">
                         {p.badge}
                       </span>
                     )}
@@ -504,7 +501,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <h2 className={`mt-3 ${h2}`}>Что говорят ученики</h2>
             <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {testimonials.map((t) => (
-                <figure key={t.name} className="rounded-card border border-lx-sand/18 bg-[rgba(27,72,64,0.35)] p-6">
+                <figure key={t.name} className="lx-glass-sm rounded-card p-6">
                   <blockquote className="text-body leading-relaxed text-lx-text">«{t.text}»</blockquote>
                   <figcaption className="mt-3 text-small text-lx-sand">{t.name}</figcaption>
                 </figure>
@@ -514,7 +511,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         )}
 
         {/* FAQ */}
-        <section id="faq" className="relative scroll-mt-4 bg-[linear-gradient(180deg,rgba(27,72,64,0)_0%,rgba(27,72,64,0.3)_30%,rgba(27,72,64,0.35)_100%)]">
+        <section id="faq" className="relative scroll-mt-4">
           <div className={`mx-auto grid max-w-[1240px] gap-8 px-5 sm:gap-10 sm:px-8 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16 ${sectionY}`}>
             <div className="relative">
               <Eyebrow>Вопросы</Eyebrow>
@@ -522,12 +519,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <p className={`mt-4 sm:mt-5 ${lead}`}>Не нашли ответ? <Link href="#contact" className="text-lx-sand underline underline-offset-4 hover:text-lx-cream">Напишите</Link> — отвечу лично.</p>
               <OliveSprig className="mt-8 hidden h-[80px] w-[180px] opacity-80 lg:block" />
             </div>
-            <FaqList items={faq} />
+            <div className="lx-glass rounded-panel px-5 sm:px-8">
+              <FaqList items={faq} />
+            </div>
           </div>
         </section>
 
         {/* Contact form: the warmest, most lit place of the page */}
-        <section id="contact" className="relative scroll-mt-4 overflow-hidden bg-[radial-gradient(60%_70%_at_12%_25%,rgba(229,195,138,0.2),transparent_65%),linear-gradient(180deg,rgba(33,69,58,0.85),rgba(17,49,44,0.95))]">
+        <section id="contact" className="relative scroll-mt-4 overflow-hidden bg-[radial-gradient(60%_70%_at_12%_25%,rgba(229,195,138,0.16),transparent_65%)]">
           <Fireflies className="hidden sm:block" count={5} />
           <div className={`relative mx-auto grid max-w-[1240px] gap-10 px-5 sm:gap-12 sm:px-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16 ${sectionY}`}>
             <div>
@@ -551,7 +550,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 <OliveSprig className="relative h-[70px] w-[160px]" />
               </div>
             </div>
-            <div className="rounded-panel border border-lx-sand/28 bg-[rgba(12,40,36,0.86)] p-5 shadow-[0_30px_80px_rgba(5,18,14,0.45),0_0_60px_rgba(229,195,138,0.1)] sm:p-9">
+            <div className="lx-glass lx-glass-deep rounded-panel p-5 sm:p-9">
               {(submitted || error) && (
                 <p role="status" className={`mb-6 flex items-start gap-3 rounded-card border px-4 py-3 text-body ${submitted ? "border-success/45 bg-success/8" : "border-danger/50 bg-danger/8"}`}>
                   {submitted ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-lx-success" /> : <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-lx-coral" />}
@@ -570,7 +569,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       </main>
 
       {/* Footer: outside <main>, over its own solid background */}
-      <footer className="relative z-10 border-t border-lx-sand/14 bg-[#0c2420] py-10 sm:py-12">
+      <footer className="relative z-10 border-t border-lx-sand/14 bg-[#0b1f22] py-10 sm:py-12">
           <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-between gap-6 px-5 sm:px-8 md:flex-row md:items-start">
             <div className="flex flex-col items-center gap-1 md:items-start">
               <Logo />

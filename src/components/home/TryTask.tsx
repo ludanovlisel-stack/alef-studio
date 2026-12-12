@@ -55,7 +55,7 @@ export function TryTask() {
 
   if (!open) {
     return (
-      <div className="relative flex flex-col items-start gap-4 overflow-hidden rounded-panel border border-lx-sand/40 bg-[linear-gradient(120deg,rgba(229,195,138,0.2),rgba(27,72,64,0.88)_42%,rgba(12,42,38,0.92))] p-5 shadow-[0_20px_50px_rgba(5,18,14,0.35)] sm:flex-row sm:items-center sm:justify-between sm:p-7">
+      <div className="relative flex flex-col items-start gap-4 overflow-hidden rounded-panel lx-glass lx-glass-warm p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
         {/* A big faint aleph, like a watermark on the card */}
         <span aria-hidden="true" lang="he" className="pointer-events-none absolute -bottom-10 end-[30%] font-hebrew text-[180px] leading-none text-lx-sand opacity-[0.07]">א</span>
         <div className="relative">
@@ -73,7 +73,7 @@ export function TryTask() {
   }
 
   return (
-    <section ref={task} tabIndex={-1} aria-label="Пример интерактивного задания" className="outline-none rounded-card border border-lx-sand/28 bg-[rgba(12,42,38,0.92)] p-5 sm:p-8">
+    <section ref={task} tabIndex={-1} aria-label="Пример интерактивного задания" className="outline-none rounded-card lx-glass lx-glass-deep p-5 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ol className="flex items-center gap-2 text-small" aria-label="Шаги задания">
           {STEPS.map((s, i) => (

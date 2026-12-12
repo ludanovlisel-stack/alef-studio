@@ -1,0 +1,129 @@
+/*
+ * The home page below the vitrine: the same glass as the vitrine itself, over a deep sea at night
+ * (slate-blue under the vitrine, sinking into emerald further down). Blur only on large panels.
+ */
+
+.lx-sea {
+  background:
+    radial-gradient(42% 26% at 88% 6%, rgba(120, 190, 200, 0.13), transparent 70%),
+    radial-gradient(38% 20% at 6% 22%, rgba(229, 195, 138, 0.1), transparent 70%),
+    radial-gradient(46% 22% at 92% 46%, rgba(90, 170, 150, 0.12), transparent 70%),
+    radial-gradient(40% 18% at 8% 66%, rgba(229, 195, 138, 0.08), transparent 70%),
+    radial-gradient(50% 20% at 80% 90%, rgba(80, 160, 140, 0.12), transparent 70%),
+    linear-gradient(180deg, #1c2f39 0, #172b33 520px, #12292d 30%, #0f2729 70%, #0d2326 100%);
+}
+
+/* a large pane of glass */
+.lx-glass,
+.lx-glass-sm {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgba(214, 234, 238, 0.2);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035) 42%, rgba(160, 210, 220, 0.05));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 22px 50px rgba(3, 14, 18, 0.34);
+}
+
+.lx-glass {
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+}
+
+/* a small one: no blur, a lighter shadow */
+.lx-glass-sm {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025) 50%, rgba(160, 210, 220, 0.04));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 12px 28px rgba(3, 14, 18, 0.24);
+}
+
+/* warm glass: the light of the studio's lamps in it */
+.lx-glass-warm {
+  border-color: rgba(246, 214, 170, 0.32);
+  background: linear-gradient(155deg, rgba(246, 200, 140, 0.16), rgba(255, 255, 255, 0.04) 46%, rgba(160, 210, 220, 0.04));
+}
+
+/* deeper glass under a form: the words on it read easily */
+.lx-glass-deep {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(10, 28, 32, 0.6) 30%, rgba(10, 28, 32, 0.72));
+}
+
+/* the gold edge of the most popular price, as on the vitrine's warm buttons */
+.lx-gold-edge {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(160deg, rgba(246, 205, 150, 0.1), rgba(18, 40, 46, 0.78) 40%, rgba(14, 34, 38, 0.82)) padding-box,
+    linear-gradient(140deg, #fbe2b8, #c8924f 35%, #f3cf98 60%, #b9853f) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 215, 0.3),
+    0 0 40px rgba(240, 190, 120, 0.2),
+    0 26px 60px rgba(3, 14, 18, 0.4);
+}
+
+/* lifts a little under the pointer, and a light runs across the glass */
+.lx-lift {
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s;
+}
+
+.lx-lift::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+  opacity: 0;
+  transform: translateX(-130%) skewX(-18deg);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .lx-lift:hover {
+    transform: translateY(-2px);
+  }
+
+  .lx-lift:hover::after {
+    opacity: 1;
+    transform: translateX(330%) skewX(-18deg);
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s;
+  }
+}
+
+/* a window in a window: the platform, framed by a pane of glass with its own small bar */
+.lx-window {
+  padding: 12px;
+  border-radius: calc(var(--radius-panel) + 8px);
+}
+
+@media (min-width: 640px) {
+  .lx-window {
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lx-lift,
+  .lx-lift::after {
+    transition: none;
+  }
+
+  .lx-lift:hover {
+    transform: none;
+  }
+
+  .lx-lift:hover::after {
+    opacity: 0;
+  }
+}
+
+/* a card with a badge over its edge: it lifts, without the light running across (that would be cut off with the badge) */
+.lx-lift.lx-lift-open {
+  overflow: visible;
+}
+
+.lx-lift.lx-lift-open::after {
+  display: none;
+}
