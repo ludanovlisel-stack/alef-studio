@@ -8,7 +8,6 @@ import { useSeaSound } from "./useSeaSound"
 import { CafeLesson } from "./CafeLesson"
 import { Reception, type InquiryOutcome, type WorldPrice } from "./Reception"
 import { CabinetRoom, FaqRoom, HowRoom, PlatformRoom, TeacherRoom, TrialRoom, type WorldContent } from "./Rooms"
-import { PanoramaFox } from "./PanoramaFox"
 import "./world.css"
 
 export type { WorldPrice, WorldContent }
@@ -772,7 +771,6 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
                 decoding="async"
                 draggable={false}
               />
-              <PanoramaFox />
               {GLOWS.map((g) => (
                 <span key={`${g.x}-${g.y}`} className="jw-glow" aria-hidden="true" style={{ "--x": g.x, "--y": g.y, "--r": g.r, "--t": g.t } as CSSProperties} />
               ))}
