@@ -17,7 +17,8 @@ interface PageProps {
 export default async function LessonPreviewPage({ params }: PageProps) {
   const { id } = await params
   const session = await auth()
-  if (!session?.user) redirect("/login")
+  // The page checks the role itself: a student's request must not reach its data even past the layout (audit 12.12.2026)
+  if (session?.user?.role !== "TEACHER") redirect("/login")
 
   const lesson = await db.lesson.findFirst({
     where: { id, authorId: session.user.id, deletedAt: null },

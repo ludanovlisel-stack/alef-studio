@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 
 import { auth } from "@/auth";
+import { redirect } from "next/navigation"
 import { db } from "@/server/db";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,8 @@ export default async function StudentsPage({
   searchParams: Promise<{ filter?: string }>
 }) {
   const session = await auth();
+  // The page checks the role itself, not only the layout (audit 12.12.2026)
+  if (session?.user?.role !== "TEACHER") redirect("/login");
   const sp = await searchParams;
   const filter = sp.filter ?? "all";
 

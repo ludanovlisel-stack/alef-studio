@@ -12,7 +12,8 @@ interface Props { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params
-  const course = await db.course.findUnique({ where: { slug } })
+  // Same rule as the page: a draft or deleted course does not give its title away
+  const course = await db.course.findUnique({ where: { slug, isPublished: true, deletedAt: null }, select: { titleRu: true } })
   return { title: course?.titleRu ?? "Курс" }
 }
 

@@ -28,7 +28,8 @@ export default async function LessonsPage({
   searchParams: Promise<{ tab?: string; q?: string }>
 }) {
   const session = await auth()
-  if (!session?.user) redirect("/login")
+  // The page checks the role itself: a student's request must not reach its data even past the layout (audit 12.12.2026)
+  if (session?.user?.role !== "TEACHER") redirect("/login")
 
   const sp = await searchParams
   const tab = (sp.tab ?? "all") as Tab

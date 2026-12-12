@@ -37,6 +37,11 @@ function extForMime(mime: string) {
   return map[mime] ?? "bin"
 }
 
+/** Pages and scripts are never stored: opened from the storage they could run code (as in materials/upload) */
+const BLOCKED_TYPES = /^(text\/html|application\/xhtml|image\/svg|application\/(x-)?javascript|text\/javascript)/i
+/** Types the storage may serve as they are; any other file is kept as a plain download */
+const SAFE_TYPES = new Set(["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "text/plain", "image/jpeg", "image/png", "image/gif", "image/webp", "audio/mpeg", "audio/wav", "video/mp4"])
+
 export async function POST(req: NextRequest) {
   const session = await auth()
   if (session?.user?.role !== "TEACHER") {
@@ -44,8 +49,12 @@ export async function POST(req: NextRequest) {
   }
 
   const { fileId, fileName, mimeType, driveFileVersion } = await req.json()
-  if (!fileId || !fileName || !mimeType) {
+  if (!fileId || !fileName || !mimeType || typeof fileName !== "string" || typeof mimeType !== "string") {
     return NextResponse.json({ error: "Missing fields" }, { status: 400 })
+  }
+  // The type comes from the browser: a page or a script is refused before anything is downloaded (audit 12.12.2026)
+  if (BLOCKED_TYPES.test(mimeType) || /\.(html?|xhtml|svg|js|mjs)$/i.test(fileName)) {
+    return NextResponse.json({ error: "Такой тип файла загрузить нельзя" }, { status: 415 })
   }
 
   const existing = await db.driveSync.findUnique({ where: { driveFileId: fileId } })
@@ -60,7 +69,9 @@ export async function POST(req: NextRequest) {
     if (e instanceof FileTooLargeError) return NextResponse.json({ error: "Файл больше 50 МБ" }, { status: 413 })
     throw e
   }
-  const { buffer, mimeType: actualMime } = downloaded
+  const { buffer } = downloaded
+  // Only a known safe type is stored as it is; anything else becomes a plain download the browser does not open as a page
+  const actualMime = SAFE_TYPES.has(downloaded.mimeType) ? downloaded.mimeType : "application/octet-stream"
 
   const materialType: MaterialType = MIME_TO_TYPE[actualMime] ?? MIME_TO_TYPE[mimeType] ?? "OTHER"
   const ext = extForMime(actualMime)

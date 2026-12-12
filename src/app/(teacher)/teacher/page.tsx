@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 
 import { auth } from "@/auth";
+import { redirect } from "next/navigation"
 import { db } from "@/server/db";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -15,6 +16,8 @@ export default async function TeacherDashboard({
   searchParams: Promise<{ group?: string }>
 }) {
   const session = await auth();
+  // The page checks the role itself, not only the layout (audit 12.12.2026)
+  if (session?.user?.role !== "TEACHER") redirect("/login");
   const { group } = await searchParams;
 
   const teacher = await db.teacherProfile.findUnique({

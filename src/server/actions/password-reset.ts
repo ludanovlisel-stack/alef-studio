@@ -20,15 +20,18 @@ export async function requestPasswordReset(rawEmail: string) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { success: false as const, error: "Введите email, с которым вы входите на сайт" }
 
   try {
-    // The same lookup as signing in: e-mail case does not matter
-    const user = await db.user.findFirst({
+    // The same lookup as signing in: e-mail case does not matter, but the final check is exact,
+    // so «%» or «_» in the typed address cannot pick some other account (audit 12.12.2026)
+    const found = await db.user.findMany({
       where: { email: { equals: email, mode: "insensitive" } },
+      take: 10,
       select: {
-        id: true, deletedAt: true,
+        id: true, email: true, deletedAt: true,
         teacherProfile: { select: { isDemo: true } },
         studentProfile: { select: { id: true, firstName: true, lastName: true, teacher: { select: { userId: true, isDemo: true } } } },
       },
     })
+    const user = found.find((u) => u.email.toLowerCase() === email) ?? null
     const demo = email === process.env.DEMO_EMAIL?.trim().toLowerCase() || user?.teacherProfile?.isDemo || user?.studentProfile?.teacher.isDemo
     if (!user || user.deletedAt || demo) return { success: true as const }
 

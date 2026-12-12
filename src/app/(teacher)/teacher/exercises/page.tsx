@@ -14,7 +14,8 @@ import { Plus, BookOpen } from "lucide-react"
 
 export default async function ExercisesPage() {
   const session = await auth()
-  if (!session?.user) redirect("/login")
+  // The page checks the role itself: a student's request must not reach its data even past the layout (audit 12.12.2026)
+  if (session?.user?.role !== "TEACHER") redirect("/login")
 
   // The test cabinet lists its own lessons' exercises and the shared practice tasks only
   const demo = await isDemoTeacherUser(session.user.id)

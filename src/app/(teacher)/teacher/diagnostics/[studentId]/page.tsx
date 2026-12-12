@@ -12,13 +12,18 @@ import { AdjustLevelForm } from "@/components/teacher/AdjustLevelForm"
 interface Props { params: Promise<{ studentId: string }> }
 
 export async function generateMetadata({ params }: Props) {
+  // The title runs apart from the page: it names only a student of the teacher who asks,
+  // otherwise anyone could read a name by the number in the address (audit 12.12.2026, Н-1)
+  const session = await auth()
+  const fallback = { title: "Диагностика" }
+  if (session?.user?.role !== "TEACHER") return fallback
   const { studentId } = await params
-  const student = await db.studentProfile.findUnique({
-    where: { id: studentId },
-    include: { user: { select: { name: true, email: true } } },
+  const student = await db.studentProfile.findFirst({
+    where: { id: studentId, teacher: { userId: session.user.id } },
+    select: { user: { select: { name: true, email: true } } },
   })
-  const name = student?.user.name ?? student?.user.email ?? "Ученик"
-  return { title: `Диагностика — ${name}` }
+  if (!student) return fallback
+  return { title: `Диагностика — ${student.user.name ?? student.user.email ?? "Ученик"}` }
 }
 
 export default async function StudentDiagnosticPage({ params }: Props) {

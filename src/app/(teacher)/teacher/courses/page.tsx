@@ -18,7 +18,8 @@ export default async function StudentPlanPage({
   searchParams: Promise<{ student?: string }>
 }) {
   const session = await auth()
-  if (!session?.user) redirect("/login")
+  // The page checks the role itself: a student's request must not reach its data even past the layout (audit 12.12.2026)
+  if (session?.user?.role !== "TEACHER") redirect("/login")
 
   const teacher = await db.teacherProfile.findUnique({
     where: { userId: session.user.id },

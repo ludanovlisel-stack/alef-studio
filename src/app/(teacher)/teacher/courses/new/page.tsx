@@ -9,7 +9,8 @@ import CourseForm from "@/components/course/CourseForm"
 
 export default async function NewCoursePage() {
   const session = await auth()
-  if (!session?.user) redirect("/login")
+  // The page checks the role itself: a student's request must not reach its data even past the layout (audit 12.12.2026)
+  if (session?.user?.role !== "TEACHER") redirect("/login")
 
   return (
     <div className="p-6 max-w-2xl mx-auto">

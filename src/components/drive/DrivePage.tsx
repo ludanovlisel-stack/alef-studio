@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useSyncExternalStore } from "react"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 import { DriveFileBrowser } from "./DriveFileBrowser"
@@ -16,8 +16,15 @@ type Props = {
   flash: string | null
 }
 
+/** The site's address: empty in the server's HTML, filled in the browser, so the two never differ (React #418, audit B-09) */
+const noSubscribe = () => () => {}
+function useOrigin() {
+  return useSyncExternalStore(noSubscribe, () => window.location.origin, () => "")
+}
+
 export function DrivePage({ connected, driveEmail, lastSyncAt, hasCredentials, flash }: Props) {
   const router = useRouter()
+  const origin = useOrigin()
   const [disconnecting, setDisconnecting] = useState(false)
   const [showBrowser, setShowBrowser] = useState(connected)
 
@@ -75,7 +82,7 @@ export function DrivePage({ connected, driveEmail, lastSyncAt, hasCredentials, f
                 <li>Создайте проект → APIs &amp; Services → Enable APIs → Google Drive API</li>
                 <li>OAuth consent screen → External → добавьте scope: drive.readonly</li>
                 <li>Credentials → OAuth 2.0 Client ID → Web application</li>
-                <li>Redirect URI: <code className="font-mono text-xs">{typeof window !== "undefined" ? window.location.origin : "http://localhost:3000"}/api/drive/callback</code></li>
+                <li>Redirect URI: <code className="font-mono text-xs">{origin}/api/drive/callback</code></li>
                 <li>Скопируйте Client ID и Secret → вставьте в .env.local</li>
               </ol>
             </div>
@@ -91,7 +98,7 @@ export function DrivePage({ connected, driveEmail, lastSyncAt, hasCredentials, f
                 {driveEmail && <p className="text-sm text-muted-foreground">{driveEmail}</p>}
                 {lastSyncAt && (
                   <p className="text-xs text-muted-foreground">
-                    Последняя синхронизация: {new Date(lastSyncAt).toLocaleString("ru-RU")}
+                    Последняя синхронизация: {new Date(lastSyncAt).toLocaleString("ru-RU", { timeZone: "Asia/Jerusalem" })}
                   </p>
                 )}
               </div>
