@@ -2,12 +2,13 @@
  * The panorama of the home page: the approved picture (design-system/jaffa-world/panorama-clean.webp, 1344 × 756),
  * made four times sharper by Real-ESRGAN x4plus (its result is the first argument), with the grey placeholder bars
  * of the left column painted out (harmonic fill under a soft edge), so the real words stand on clear glass.
- * The grey table under the glass box is made see-through, so the sea of the page goes on under it.
+ * The dark ground under the glass is made see-through, so the sea of the page goes on under it.
  * Writes public/world/panorama.webp, @2x, @3x and panorama-map.webp (the small map of «Островки студии», for phones).
  *   node scripts/jaffa-panorama.cjs <x4 png>
  */
 const sharp = require("sharp")
-const SRC = "design-system/jaffa-world/panorama-clean.webp"
+// the approved picture at 1344 × 756 (the newer one, panorama-v2.webp 1672 × 941, is laid out the same: pass it resized)
+const SRC = process.env.PANO_SRC || "design-system/jaffa-world/panorama-clean.webp"
 const X4 = process.argv[2]
 // the placeholder bars, in pixels of the picture (with a margin)
 const BARS = [[72, 166, 361, 210], [72, 209, 312, 254], [72, 267, 345, 295], [72, 292, 287, 321]]
@@ -57,28 +58,21 @@ const BARS = [[72, 166, 361, 210], [72, 209, 312, 254], [72, 267, 345, 295], [72
   const mask = await sharp(m, { raw: { width: pw, height: ph, channels: 1 } }).resize(pw * 4, ph * 4).blur(6).raw().toBuffer()
   const patchRGBA = await sharp(patch).removeAlpha().joinChannel(mask, { raw: { width: pw * 4, height: ph * 4, channels: 1 } }).png().toBuffer()
   const big = await sharp(X4).removeAlpha().composite([{ input: patchRGBA, left: px * 4, top: py * 4 }]).png().toBuffer()
-  // the grey table under the glass box (bottom right) becomes see-through: the page's sea shows there instead
-  const one = await sharp(big).resize(1344, 756, { kernel: "lanczos3" }).raw().toBuffer()
-  const like = new Uint8Array(W * H)
-  for (let i = 0; i < W * H; i++) {
-    const r = one[i * 3], g = one[i * 3 + 1], b = one[i * 3 + 2]
-    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = 0.3 * r + 0.59 * g + 0.11 * b
-    like[i] = mx - mn < 34 && l < 118 && l > 14 ? 1 : 0
+  // the dark ground under the glass and its block of water becomes see-through, melting from y = 560 down, so the
+  // page's sea goes on under the vitrine; the glass panel (with the block) and the dock stay whole
+  const PANEL = [44, 0, 1300, 700], DOCK = [404, 672, 940, 756], R0 = 22
+  const inPanel = (x, y) => {
+    const [x0, y0, x1, y1] = PANEL
+    if (x < x0 || x > x1 || y < y0 || y > y1) return false
+    const cx = x < x0 + R0 ? x0 + R0 : x > x1 - R0 ? x1 - R0 : x, cy = y > y1 - R0 ? y1 - R0 : y
+    return (x - cx) ** 2 + (y - cy) ** 2 <= R0 * R0
   }
-  const floor = new Uint8Array(W * H)
-  const q = []
-  for (const [x, y] of [[W - 3, H - 2], [W - 3, 700], [1000, H - 3]]) { const i = y * W + x; if (like[i]) { floor[i] = 1; q.push(i) } }
-  while (q.length) {
-    const i = q.pop(), x = i % W, y = (i / W) | 0
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const X = x + dx, Y = y + dy
-      if (X < 0 || Y < 560 || X >= W || Y >= H) continue
-      const j = Y * W + X
-      if (!floor[j] && like[j]) { floor[j] = 1; q.push(j) }
-    }
-  }
+  const inDock = (x, y) => x >= DOCK[0] && x <= DOCK[2] && y >= DOCK[1]
   const keep = Buffer.alloc(W * H)
-  for (let i = 0; i < W * H; i++) keep[i] = floor[i] ? 0 : 255
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x
+    keep[i] = y < 560 || inPanel(x + 0.5, y + 0.5) || inDock(x + 0.5, y + 0.5) ? 255 : Math.round(255 * Math.max(0, 1 - (y - 560) / 120))
+  }
   const write = async (w, h, q, file) => {
     const rgb = await sharp(big).resize(w, h, { kernel: "lanczos3" }).raw().toBuffer()
     const al = await sharp(keep, { raw: { width: W, height: H, channels: 1 } }).blur(1.4).resize(w, h).extractChannel(0).raw().toBuffer()

@@ -1,6 +1,6 @@
 /**
- * The first screen on a phone: the approved vertical vitrine (design-system/jaffa-world/phone-vitrine-clean.webp,
- * 864 × 1152), enlarged ×4 with Real-ESRGAN (x4plus) beforehand. The grey table under the glass stand is made
+ * The first screen on a phone: the approved vertical vitrine (design-system/jaffa-world/phone-vitrine-v2.webp,
+ * 1086 × 1448, laid out as 864 × 1152), enlarged ×4 with Real-ESRGAN (x4plus) beforehand. The dark ground under the block of water is made
  * see-through, so the sea of the page shows under it.
  *   node scripts/jaffa-phone-vitrine.cjs <x4 png> [check.jpg]
  * Writes public/world/phone-vitrine.webp, @2x, @3x.
@@ -10,8 +10,8 @@ const [, , X4, CHECK] = process.argv
 const W = 864, H = 1152
 
 ;(async () => {
-  // the stand (glass and its silver base), traced on the picture: everything below TOP outside it is the table
-  const STAND = [[48, 60], [815, 60], [815, 930], [831, 952], [829, 992], [802, 1016], [745, 1052], [232, 1062], [165, 1062], [142, 1046], [38, 878], [38, 860]]
+  // the glass and its block of water, traced on the picture: everything below TOP outside it is the table
+  const STAND = [[48, 60], [815, 60], [808, 960], [800, 985], [780, 1000], [200, 1069], [160, 1062], [120, 1036], [62, 992], [48, 880]]
   const inside = (x, y) => {
     let c = false
     for (let i = 0, j = STAND.length - 1; i < STAND.length; j = i++) {
