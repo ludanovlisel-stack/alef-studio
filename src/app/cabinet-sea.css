@@ -381,3 +381,20 @@
 .lx-cab-sea [role="dialog"] .lx-glass {
   background: rgba(8, 32, 56, 0.97) !important;
 }
+
+/* The young children's lesson in the sea: the coloured picture tiles and the game circles lean into the evening
+   blue instead of the old teal, keeping their hue so each word still has its own colour */
+.lx-cab-sea .lx-kids-play {
+  --color-sky-100: color-mix(in oklab, oklch(50% 0.134 242.749) 34%, #0f3652);
+  --color-sky-200: color-mix(in oklab, oklch(58.8% 0.158 241.966) 44%, #0f3652);
+  --color-amber-100: color-mix(in oklab, oklch(55.5% 0.163 48.998) 34%, #0f3652);
+  --color-amber-200: color-mix(in oklab, oklch(66.6% 0.179 58.318) 44%, #0f3652);
+  --color-emerald-100: color-mix(in oklab, oklch(50.8% 0.118 165.612) 34%, #0f3652);
+  --color-emerald-200: color-mix(in oklab, oklch(59.6% 0.145 163.225) 44%, #0f3652);
+  --color-rose-100: color-mix(in oklab, oklch(51.4% 0.222 16.935) 34%, #0f3652);
+  --color-rose-200: color-mix(in oklab, oklch(58.6% 0.253 17.585) 44%, #0f3652);
+  --color-orange-100: color-mix(in oklab, oklch(55.3% 0.195 38.402) 34%, #0f3652);
+  --color-orange-200: color-mix(in oklab, oklch(64.6% 0.222 41.116) 44%, #0f3652);
+  --color-lime-100: color-mix(in oklab, oklch(53.2% 0.157 131.589) 34%, #0f3652);
+  --color-lime-200: color-mix(in oklab, oklch(64.8% 0.2 131.684) 44%, #0f3652);
+}

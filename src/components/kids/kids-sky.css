@@ -33,3 +33,9 @@
 .lx-kids-title {
   text-shadow: 0 2px 12px rgba(10, 40, 80, 0.45);
 }
+
+/* in a lesson the same sky goes soft and dark, so the pictures and letters stay the clearest thing on screen */
+.lx-kid-sky[data-lesson] {
+  filter: blur(16px) brightness(0.5) saturate(0.9);
+  transform: scale(1.08);
+}

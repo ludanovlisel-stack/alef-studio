@@ -154,7 +154,7 @@ export function KidsLessonPlayer({ lesson, game, preview = false, backHref = "/s
 
   return (
     <OlderContext.Provider value={older}>
-    <div className="mx-auto flex min-h-[calc(100dvh-7rem)] max-w-3xl flex-col px-4 py-4 sm:px-6">
+    <div className="lx-kids-play mx-auto flex min-h-[calc(100dvh-7rem)] max-w-3xl flex-col px-4 py-4 sm:px-6">
       <div className="flex items-center gap-3">
         <Link href={backHref} aria-label="Выйти из урока" className="ds-press flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink shadow-sm">
           <X className="h-5 w-5" />

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import { preload } from "react-dom"
 import { signOut } from "next-auth/react"
 import { LogOut } from "lucide-react"
-import { SceneBackdrop } from "@/components/brand/SceneBackdrop"
+import { SeaHtml } from "@/components/layout/SeaHtml"
 import { cn } from "@/lib/utils"
 import "@/app/cabinet-sea.css"
 import "./kids-sky.css"
@@ -16,11 +16,14 @@ export function KidsShell({ firstName, children }: { firstName: string; children
   const inLesson = /\/kids\/[^/]+/.test(usePathname() ?? "")
   // The sky is a CSS background, which the browser finds only after the styles: asking for it in the page head lets
   // it come with the page. Normal priority: the first island is what a child waits for (audit 12.12.2026)
-  if (!inLesson) preload("/kids/sky.webp", { as: "image", imageSrcSet: "/kids/sky.webp 1x, /kids/sky@2x.webp 2x" })
+  preload("/kids/sky.webp", { as: "image", imageSrcSet: "/kids/sky.webp 1x, /kids/sky@2x.webp 2x" })
   return (
-    // The map lies under a day sky over the sea (the teacher's reference); a lesson keeps its own calm frame
-    <div className={cn("relative min-h-dvh", !inLesson && "lx-cab-sea lx-kids")}>
-      {inLesson ? <SceneBackdrop variant="lesson" /> : <div className="lx-kid-sky" aria-hidden="true" />}
+    // The map lies under a day sky over the sea (the teacher's reference); in a lesson the same sky goes soft and dark,
+    // with the sea glass of the cabinets
+    <div className={cn("lx-cab-sea relative isolate min-h-dvh", !inLesson && "lx-kids")}>
+      {inLesson && <SeaHtml />}
+      {inLesson && <div className="lx-cab-sea-bg" aria-hidden="true" />}
+      <div className="lx-kid-sky" data-lesson={inLesson ? "" : undefined} aria-hidden="true" />
       <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 pt-4 sm:px-6">
         <Link href="/student/kids" className="lx-glass flex items-center gap-2.5 rounded-full py-1.5 pe-5 ps-1.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[linear-gradient(160deg,#fbe2b8,#e2ad6c)] font-hebrew text-title text-[#3a230e]">א</span>

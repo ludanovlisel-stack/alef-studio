@@ -4,7 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { signOut } from "next-auth/react"
 import { LogOut } from "lucide-react"
-import { SceneBackdrop } from "@/components/brand/SceneBackdrop"
+import { SeaHtml } from "@/components/layout/SeaHtml"
 import "@/app/cabinet-sea.css"
 import "./missions-sea.css"
 import { MissionsNameContext } from "./MissionsHome"
@@ -21,8 +21,11 @@ export function MissionsShell({ firstName, children }: { firstName: string; chil
     </MissionsNameContext.Provider>
   )
   return (
-    <div className="relative min-h-dvh">
-      <SceneBackdrop variant="lesson" />
+    // A mission sits in the cabinet's sea, with the study room soft and dark behind it, like an adult's lesson
+    <div className="lx-cab-sea relative isolate min-h-dvh">
+      <SeaHtml />
+      <div className="lx-cab-sea-bg" aria-hidden="true" />
+      <div className="lx-cab-room" data-focus="" aria-hidden="true" />
       <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 pt-4 sm:px-6">
         <Link href="/student/missions" className="lx-glass flex items-center gap-2.5 rounded-2xl py-1.5 pe-4 ps-1.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[linear-gradient(160deg,#fbe2b8,#e2ad6c)] font-hebrew text-[20px] text-[#3a230e]">א</span>
