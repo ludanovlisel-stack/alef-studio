@@ -1,9 +1,10 @@
 import Link from "next/link"
 import {
-  ArrowRight, BarChart3, Bell, BookOpen, CalendarDays, CheckCircle2, ClipboardCheck, Info, Layers, Lock, Map as MapIcon, RotateCcw,
-  Sparkles, Star, Target,
+  ArrowRight, BarChart3, Bell, BookOpen, CalendarDays, CheckCircle2, ClipboardCheck, Info, Layers, Lock, RotateCcw,
+  Star, Target,
 } from "lucide-react"
 import { cn, getLevelLabel } from "@/lib/utils"
+import { CourseIslands } from "./CourseIslands"
 import { LocalDateTime } from "@/components/calendar/LocalTime"
 import { FoxCompanion } from "@/components/brand/FoxCompanion"
 import { EmberSlot } from "@/components/ember/EmberSlot"
@@ -79,14 +80,23 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
 
   return (
     <div className="relative pb-6">
-      <header className="mb-5 mt-1 px-1">
-        <h1 className="text-[44px] leading-none text-lx-text sm:text-[52px]">Кабинет ученика</h1>
-        <p className="mt-2 text-lead text-lx-cream/90">Добро пожаловать, {data.firstName}!</p>
+      <header className="mb-6 mt-2 px-1">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[#f1cf9c]">Кабинет ученика</p>
+        <h1 className="mt-2 text-[40px] leading-[1.05] text-lx-text sm:text-[54px]">Шалом, {data.firstName}!</h1>
+        <p className="mt-2 max-w-[60ch] text-[16px] text-lx-cream/90 sm:text-[17px]">
+          {!data.current
+            ? "Как только преподаватель откроет первый урок, он появится здесь."
+            : data.programDone
+              ? "Все уроки программы пройдены — поздравляем!"
+              : locked
+                ? "Следующий урок откроется в день занятия — а пока можно повторить пройденное."
+                : <>Ваш урок — «{data.current.title}». Лисичка уже ждёт вас на острове.</>}
+        </p>
       </header>
 
       {/* Current course and level */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
-        <section className="lx-glass lx-rim relative overflow-hidden p-5 sm:p-6" aria-label="Текущий урок">
+        <section className="lx-glass lx-glass-warm lx-rim relative overflow-hidden p-5 sm:p-6" aria-label="Текущий урок">
           <div className="flex flex-wrap items-center gap-5">
             <div className="relative hidden h-[120px] w-[150px] shrink-0 overflow-hidden rounded-2xl sm:block">
               <RouteVignette kind="scroll" />
@@ -194,9 +204,11 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
         </div>
       )}
 
+      <CourseIslands lessons={data.playlist} currentId={data.currentAssignmentId} courseTitle={data.courseTitle} />
+
       {/* Four quick panels */}
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Tile icon={CalendarDays} title="Календарь" href="/student/calendar">
+        <Tile icon={CalendarDays} title="Календарь" he="לוח שנה" href="/student/calendar">
           {data.nextEvent ? (
             <>
               <span className="block truncate">{data.nextEvent.title}</span>
@@ -206,7 +218,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
             <span>Занятие пока не назначено</span>
           )}
         </Tile>
-        <Tile icon={ClipboardCheck} title="Домашнее задание" href="/student/homework" badge={data.homeworkOpen || undefined}>
+        <Tile icon={ClipboardCheck} title="Домашнее задание" he="שיעורי בית" href="/student/homework" badge={data.homeworkOpen || undefined}>
           {data.homeworkOpen ? (
             <>
               <span className="block">{plural(data.homeworkOpen, "задание", "задания", "заданий")}</span>
@@ -216,19 +228,18 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
             <span>Всё сдано</span>
           )}
         </Tile>
-        <Tile icon={Layers} title="Карточки слов" href="/student/flashcards">
+        <Tile icon={Layers} title="Карточки слов" he="כרטיסיות" href="/student/flashcards">
           <span className="block">{plural(data.cardsTotal, "слово", "слова", "слов")}</span>
           <span className="block">К повторению: {data.cardsDue}</span>
         </Tile>
-        <Tile icon={BarChart3} title="Мой прогресс" href="/student/progress">
+        <Tile icon={BarChart3} title="Мой прогресс" he="התקדמות" href="/student/progress">
           <span className="block">Пройдено уроков: {data.completedLessons} из {data.totalLessons}</span>
           <span className="block font-display text-title font-semibold text-lx-text [font-size-adjust:none]">{progress}%</span>
         </Tile>
       </div>
 
-      {/* Route, goals, milestones */}
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.85fr)]">
-        <RouteCard levels={data.levels} />
+      {/* Goals and milestones (the route is the islands above) */}
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
 
         <section className="lx-glass lx-rim p-5" aria-labelledby="goals-title">
           <h2 id="goals-title" className="flex items-center gap-2.5 text-[24px] text-lx-text">
@@ -259,7 +270,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
           )}
         </section>
 
-        <section className="lx-glass lx-rim p-5 lg:col-span-2 xl:col-span-1" aria-labelledby="ach-title">
+        <section className="lx-glass lx-rim p-5" aria-labelledby="ach-title">
           <h2 id="ach-title" className="flex items-center gap-2.5 text-[24px] text-lx-text">
             <Star className="h-6 w-6 text-lx-sand" strokeWidth={1.5} /> Достижения
           </h2>
@@ -326,7 +337,7 @@ export function Chip({ icon: Icon, children, href, flip }: { icon: typeof BookOp
   return href ? <Link href={href} className={cn(cls, "hover:bg-lx-cream/12")}>{inner}</Link> : <span className={cls}>{inner}</span>
 }
 
-export function Tile({ icon: Icon, title, href, badge, children }: { icon: typeof BookOpen; title: string; href: string; badge?: number; children: React.ReactNode }) {
+export function Tile({ icon: Icon, title, he, href, badge, children }: { icon: typeof BookOpen; title: string; he?: string; href: string; badge?: number; children: React.ReactNode }) {
   return (
     <Link href={href} className="lx-glass lx-rim group relative flex min-h-[132px] gap-3.5 p-5 pe-4 transition-transform duration-200 hover:-translate-y-0.5">
       <span className="relative shrink-0 pt-0.5">
@@ -334,58 +345,14 @@ export function Tile({ icon: Icon, title, href, badge, children }: { icon: typeo
         {badge ? <span className="absolute -end-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#f9dcae,#d9a26a)] px-1 text-[11px] font-bold text-lx-on-sand">{badge}</span> : null}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-display text-[clamp(17px,1.45vw,21px)] leading-tight text-lx-text">{title}</span>
+        {he && <span className="hebrew-text mb-1 block text-end text-[13px] text-[#f1cf9c]/90" dir="rtl" lang="he" aria-hidden="true">{he}</span>}
+        <span className="block text-balance font-display text-[clamp(17px,1.45vw,21px)] leading-tight text-lx-text">{title}</span>
         <span className="mt-1.5 block space-y-0.5 text-small text-lx-cream/90">{children}</span>
       </span>
       <span className="absolute bottom-4 end-4 flex h-9 w-9 items-center justify-center rounded-full border border-lx-cream/45 text-lx-cream transition-colors group-hover:bg-lx-cream/12">
         <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
       </span>
     </Link>
-  )
-}
-
-function RouteCard({ levels }: { levels: StudentHomeData["levels"] }) {
-  // A winding path from the bottom left up to the top right, one portal per level
-  const pts = [[48, 188], [126, 168], [204, 182], [282, 142], [356, 108], [430, 92], [506, 54]]
-  const path = pts.map(([x, y], i) => (i === 0 ? `M${x} ${y}` : `S${(pts[i - 1][0] + x) / 2} ${y + 26} ${x} ${y}`)).join(" ")
-  return (
-    <section className="lx-glass lx-rim relative overflow-hidden p-0" aria-labelledby="route-title">
-      <div className="absolute inset-0 opacity-70"><RouteVignette kind="stairs" /></div>
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,52,55,0.75),rgba(8,52,55,0.35)_40%,rgba(8,52,55,0.7))]" />
-      <div className="relative p-5">
-        <h2 id="route-title" className="flex items-center gap-2.5 text-[24px] text-lx-text">
-          <MapIcon className="h-6 w-6 text-lx-sand" strokeWidth={1.5} /> Мой маршрут обучения
-        </h2>
-        <svg viewBox="0 0 560 240" className="mt-1 h-auto w-full" role="img" aria-label="Уровни иврита от А0 до Хей; текущий выделен">
-          <path d={path} fill="none" stroke="#ffd796" strokeWidth="5" strokeLinecap="round" opacity="0.5" filter="url(#route-glow)" />
-          <path d={path} fill="none" stroke="#fff1d4" strokeWidth="2" strokeDasharray="1 9" strokeLinecap="round" />
-          <defs>
-            <filter id="route-glow"><feGaussianBlur stdDeviation="3" /></filter>
-            <radialGradient id="route-node"><stop offset="0" stopColor="#fff5e0" /><stop offset="1" stopColor="#d9b27f" /></radialGradient>
-          </defs>
-          {levels.map((l, i) => {
-            const [x, y] = pts[i]
-            const cur = l.state === "current"
-            return (
-              <g key={l.code}>
-                {cur && <circle cx={x} cy={y} r="40" fill="#ffd796" opacity="0.25" filter="url(#route-glow)" />}
-                <path d={`M${x - 31} ${y + 20} L${x - 31} ${y - 6} A31 31 0 0 1 ${x + 31} ${y - 6} L${x + 31} ${y + 20} Z`}
-                  fill={cur ? "url(#route-node)" : l.state === "done" ? "rgba(246,230,204,0.35)" : "rgba(8,52,55,0.85)"}
-                  stroke={cur ? "#fff1d4" : "rgba(246,230,204,0.55)"} strokeWidth="1.5" />
-                <text x={x} y={y + 6} textAnchor="middle" fontSize={getLevelLabel(l.code).length > 4 ? 14 : 18} fontWeight="600"
-                  fill={cur ? "#142d2c" : "#fff5e5"} fontFamily="var(--font-manrope), sans-serif">{getLevelLabel(l.code)}</text>
-                <text x={x} y={y + 40} textAnchor="middle" fontSize="13.5" fill={cur ? "#ffe2b0" : "#c5dad4"} fontFamily="var(--font-manrope), sans-serif">
-                  {cur ? "Сейчас" : l.state === "done" ? "Пройден" : "Впереди"}
-                </text>
-              </g>
-            )
-          })}
-        </svg>
-        <Link href="/student/program" className="lx-btn-ghost mt-1 inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm">
-          <Sparkles className="h-4 w-4 text-lx-sand" /> Открыть мою программу
-        </Link>
-      </div>
-    </section>
   )
 }
 

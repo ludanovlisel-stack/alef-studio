@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import { X } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -11,6 +11,7 @@ import { MobileNav } from "@/components/shell/MobileNav"
 import { useLocale } from "@/components/shell/use-locale"
 import { useMediaQuery, usePref } from "@/components/shell/prefs"
 import { useUnreadMessages } from "@/components/shell/use-unread"
+import "@/app/cabinet-sea.css"
 
 interface AppShellProps {
   role: "teacher" | "student"
@@ -54,12 +55,28 @@ export function AppShell({ role, displayName, sidebar, layout, yaelPrep, school,
     else setDrawerOpen(!drawerOpen)
   }
 
+  // The adult student's cabinet wears the sea of the home page (children have their own shells, the teacher keeps hers)
+  const sea = role === "student"
+  useEffect(() => {
+    if (!sea) return
+    // on <html> too, so menus and dialogs opened in a portal take the same glass
+    document.documentElement.classList.add("lx-cab-sea")
+    return () => document.documentElement.classList.remove("lx-cab-sea")
+  }, [sea])
+
   const bento = layout ? layout === "bento" : BENTO_ROUTES.some((re) => re.test(pathname))
   const showPanel = hasSidebar && panelPref === "open" && !focus
 
   return (
-    <div className="relative min-h-dvh">
-      <SceneBackdrop variant={focus ? "lesson" : "app"} />
+    <div className={cn("relative min-h-dvh", sea && "lx-cab-sea")}>
+      {sea ? (
+        <>
+          <div className="lx-cab-sea-bg" aria-hidden="true" />
+          <div className="lx-cab-room" data-focus={focus || undefined} aria-hidden="true" />
+        </>
+      ) : (
+        <SceneBackdrop variant={focus ? "lesson" : "app"} />
+      )}
 
       <TopBar
         role={role}

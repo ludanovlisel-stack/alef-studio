@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Концепция: кабинет ученика в стиле главной</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --text: #f6f4ef; --muted: #c6d6e2; --sand: #f1cf9c; --deep: #061a2e;
+    --gold: linear-gradient(180deg, #fbe2b8, #ecbf83 55%, #e2ad6c);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: Manrope, system-ui, sans-serif; color: var(--text); min-height: 100vh;
+    background:
+      radial-gradient(900px 420px at 78% 22%, rgba(120, 190, 230, 0.16), transparent 70%),
+      radial-gradient(700px 500px at 10% 80%, rgba(60, 150, 190, 0.12), transparent 70%),
+      linear-gradient(180deg, #143a55 0, #1a4d69 260px, #1c5674 40%, #164866 70%, #0c2b45 100%);
+  }
+  /* the study room of the home page (where «Личный кабинет» leads), softly behind the greeting, melting into the sea */
+  .sky { position: absolute; inset: 0 0 auto; height: 520px; background:
+      linear-gradient(90deg, rgba(12,40,62,.92) 0, rgba(12,40,62,.7) 30%, rgba(12,40,62,.25) 60%, rgba(12,40,62,.15)),
+      url(img/sky.webp) center 42% / cover;
+    -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent);
+            mask-image: linear-gradient(180deg, #000 35%, transparent); }
+  .ripple { position: fixed; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: soft-light;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='360'%3E%3Cfilter id='f'%3E%3CfeTurbulence baseFrequency='0.0045 0.055' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.7 -0.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); }
+  .serif { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; }
+
+  .glass {
+    border: 1px solid rgba(196, 228, 250, 0.26); border-radius: 22px;
+    background: linear-gradient(158deg, rgba(160, 210, 240, 0.17), rgba(60, 120, 165, 0.12) 42%, rgba(8, 36, 62, 0.42));
+    box-shadow: inset 0 1px 0 rgba(236, 248, 255, 0.36), 0 0 26px rgba(110, 190, 235, 0.08), 0 20px 46px rgba(2, 14, 30, 0.38);
+    backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  }
+  .warm { border-color: rgba(236, 220, 190, 0.34);
+    background: linear-gradient(158deg, rgba(255, 226, 184, 0.16), rgba(120, 110, 120, 0.12) 45%, rgba(8, 36, 62, 0.45)); }
+  .gold { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px;
+    border-radius: 12px; border: 1px solid rgba(255, 236, 205, .85); background: var(--gold); color: #3a230e; font-weight: 700;
+    text-decoration: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 0 18px rgba(244,186,112,.45), 0 6px 16px rgba(0,0,0,.25); }
+  .ghost { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px;
+    border: 1px solid rgba(196, 228, 250, .3); color: var(--text); text-decoration: none; background: rgba(255,255,255,.05); }
+  .eyebrow { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--sand); }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* ---- shell ---- */
+  main, .grid > * { min-width: 0; }
+  .shell { position: relative; display: grid; grid-template-columns: 250px 1fr; gap: 28px; max-width: 1360px; margin: 0 auto; padding: 24px 28px 60px; }
+  .rail { position: sticky; top: 24px; align-self: start; padding: 18px 14px; display: flex; flex-direction: column; gap: 4px; min-height: calc(100vh - 48px); }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; margin-bottom: 8px; border-bottom: 1px solid rgba(196,228,250,.18); }
+  .brand img { width: 40px; }
+  .brand small { display: block; font-size: 11px; letter-spacing: .24em; color: #d9cdb8; }
+  .brand b { font-size: 20px; letter-spacing: .05em; }
+  .nav a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; color: var(--muted); text-decoration: none; font-size: 15px; }
+  .nav a.on { color: var(--text); background: rgba(160, 210, 240, .14); box-shadow: inset 0 0 0 1px rgba(196,228,250,.25); }
+  .nav a .n { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--gold); color: #3a230e; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+  .rail .foot { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(196,228,250,.18); display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+  .ava { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(241,207,156,.2); color: var(--sand); font-weight: 700; }
+
+  /* ---- page ---- */
+  .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 70px 4px 26px; }
+  .hello h1 { margin: 6px 0 0; font-size: 58px; line-height: 1; }
+  .hello p { margin: 12px 0 0; color: var(--muted); font-size: 17px; }
+  .fox { width: 120px; filter: drop-shadow(0 12px 18px rgba(0,0,0,.35)); }
+
+  .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; }
+  .now { padding: 26px 28px; display: grid; grid-template-columns: 1fr auto; gap: 18px 24px; align-items: end; }
+  .now h2 { margin: 8px 0 4px; font-size: 40px; line-height: 1.05; }
+  .now .meta { color: var(--muted); font-size: 15px; display: flex; gap: 16px; flex-wrap: wrap; }
+  .bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
+  .bar i { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .bar i::before { content: ""; display: block; width: 40%; height: 100%; background: var(--gold); border-radius: 4px; }
+
+  .next { padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .next h3 { margin: 0; font-size: 26px; }
+  .when { display: flex; align-items: center; gap: 14px; }
+  .day { width: 64px; height: 68px; border-radius: 14px; display: grid; place-items: center; text-align: center; background: rgba(241,207,156,.14); border: 1px solid rgba(241,207,156,.35); }
+  .day b { font-size: 26px; display: block; line-height: 1; } .day span { font-size: 12px; color: var(--sand); }
+  .when p { margin: 0; color: var(--muted); font-size: 15px; } .when p strong { color: var(--text); font-size: 17px; }
+
+  /* the route: lessons are islands linked by a dotted wake */
+  .route { grid-column: 1 / -1; padding: 24px 28px 30px; }
+  .route header { display: flex; justify-content: space-between; align-items: baseline; }
+  .route h3 { margin: 6px 0 0; font-size: 30px; }
+  .isles { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 22px; }
+  .isles::before { content: ""; position: absolute; left: 7%; right: 7%; top: 62px; border-top: 2px dashed rgba(241,207,156,.45); }
+  .isle { position: relative; text-align: center; color: var(--text); text-decoration: none; }
+  .isle .pic { width: 124px; height: 124px; margin: 0 auto; border-radius: 50%; background: center / cover; border: 2px solid rgba(196,228,250,.35);
+    box-shadow: 0 10px 24px rgba(0,0,0,.35), 0 0 0 6px rgba(20,58,85,.6); }
+  .isle.done .pic { border-color: rgba(150, 220, 190, .7); }
+  .isle.cur .pic { border-color: #f1cf9c; box-shadow: 0 0 0 6px rgba(20,58,85,.6), 0 0 28px rgba(244,186,112,.55); }
+  .isle.lock .pic { filter: grayscale(.7) brightness(.6); }
+  .isle .k { margin-top: 12px; font-size: 12px; letter-spacing: .16em; color: var(--sand); text-transform: uppercase; }
+  .isle .t { margin-top: 4px; font-size: 16px; font-weight: 600; line-height: 1.25; }
+  .isle .s { margin-top: 3px; font-size: 13px; color: var(--muted); }
+  .isle .badge { position: absolute; top: 4px; left: calc(50% + 36px); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #3f9c7e; border: 2px solid #d9f3e8; }
+  .isle .badge svg { width: 16px; height: 16px; stroke: #fff; }
+  .isle .ember { position: absolute; width: 64px; top: -34px; left: calc(50% - 72px); }
+
+  .tiles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .tile { padding: 20px; min-height: 150px; display: flex; flex-direction: column; gap: 10px; color: var(--text); text-decoration: none; position: relative; }
+  .tile .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(160,210,240,.16); border: 1px solid rgba(196,228,250,.28); color: var(--sand); }
+  .tile .he { position: absolute; top: 20px; right: 20px; font-size: 14px; color: var(--muted); direction: rtl; }
+  .tile h4 { margin: auto 0 0; font-size: 24px; }
+  .tile p { margin: 0; color: var(--muted); font-size: 14px; }
+  .tile .n { position: absolute; top: 16px; right: 16px; }
+
+  .note { grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 13px; padding-top: 6px; }
+  .mbar { display: none; }
+
+  /* ---- phone ---- */
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; padding: 14px 14px 110px; gap: 0; }
+    .rail { display: none; }
+    .sky { height: 300px; }
+    .top { padding: 16px 2px 18px; align-items: center; }
+    .mhead { display: flex; align-items: center; justify-content: space-between; }
+    .hello h1 { font-size: 40px; }
+    .hello p { font-size: 15px; }
+    .fox { width: 84px; }
+    .grid { grid-template-columns: 1fr; gap: 14px; }
+    .now { grid-template-columns: 1fr; padding: 20px; }
+    .now h2 { font-size: 32px; }
+    .now .gold { width: 100%; }
+    .route { padding: 20px 16px; }
+    .route header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .route header .ghost { order: 2; }
+    .isles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 112px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+    .isles::before { left: 40px; right: auto; width: 600px; top: 50px; }
+    .isle { scroll-snap-align: start; }
+    .isle .pic { width: 100px; height: 100px; }
+    .isle .badge { left: calc(50% + 26px); }
+    .isle .ember { width: 52px; left: calc(50% - 60px); }
+    .tiles { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .tile { min-height: 132px; padding: 16px; }
+    .tile h4 { font-size: 21px; }
+    .mbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 10px; right: 10px; bottom: 10px; padding: 6px; z-index: 5; border-radius: 20px; }
+    .mbar a { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; border-radius: 14px; color: var(--muted); text-decoration: none; font-size: 11px; }
+    .mbar a.on { color: var(--text); background: rgba(160,210,240,.16); }
+  }
+  @media (min-width: 861px) { .mhead { display: none; } }
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<div class="ripple" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5"/></symbol>
+  <symbol id="dumb" viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></symbol>
+  <symbol id="cards" viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v11"/></symbol>
+  <symbol id="hw" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="msg" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+</svg>
+
+<div class="shell">
+  <aside class="rail glass">
+    <div class="brand"><img src="img/logo.webp" alt=""><span><small>STUDIO</small><b>LEXIVRIT</b></span></div>
+    <nav class="nav">
+      <a class="on" href="#"><svg class="i"><use href="#home"/></svg>Главная</a>
+      <a href="#"><svg class="i"><use href="#route"/></svg>Программа обучения</a>
+      <a href="#"><svg class="i"><use href="#book"/></svg>Уроки</a>
+      <a href="#"><svg class="i"><use href="#dumb"/></svg>Практика</a>
+      <a href="#"><svg class="i"><use href="#cards"/></svg>Карточки</a>
+      <a href="#"><svg class="i"><use href="#hw"/></svg>Домашние задания<span class="n">1</span></a>
+      <a href="#"><svg class="i"><use href="#chart"/></svg>Прогресс</a>
+      <a href="#"><svg class="i"><use href="#msg"/></svg>Сообщения</a>
+      <a href="#"><svg class="i"><use href="#more"/></svg>Ещё</a>
+    </nav>
+    <div class="foot"><span class="ava">А</span>Анна (пример)</div>
+  </aside>
+
+  <main>
+    <div class="mhead"><span class="brand" style="border:0;padding:0;margin:0"><img src="img/logo.webp" alt=""><span><small>STUDIO</small><b>LEXIVRIT</b></span></span><span class="ava">А</span></div>
+    <div class="top">
+      <div class="hello">
+        <div class="eyebrow">Кабинет ученика</div>
+        <h1 class="serif">Шалом, Анна!</h1>
+        <p>Сегодня — урок «Знакомство». Лисичка уже ждёт вас на острове.</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="glass warm now" aria-label="Текущий урок">
+        <div>
+          <div class="eyebrow">Продолжить · урок 2 из 12</div>
+          <h2 class="serif">Знакомство</h2>
+          <div class="meta"><span>Как представиться и спросить имя</span><span>· 60 мин</span><span>· уровень ZERO</span></div>
+        </div>
+        <a class="gold" href="#">Продолжить урок <svg class="i"><use href="#arrow"/></svg></a>
+        <div class="bar">Пройдено<i></i>40%</div>
+      </section>
+
+      <section class="glass next" aria-label="Следующее занятие">
+        <div class="eyebrow">Следующее занятие</div>
+        <div class="when"><div class="day"><div><b>16</b><span>дек</span></div></div><p><strong>Вторник, 18:00</strong><br>С преподавателем · Zoom</p></div>
+        <a class="ghost" href="#"><svg class="i"><use href="#cal"/></svg>Открыть календарь</a>
+      </section>
+
+      <section class="glass route" aria-labelledby="rt">
+        <header><div><div class="eyebrow">Мой маршрут · Иврит с нуля</div><h3 id="rt" class="serif">Острова курса</h3></div><a class="ghost" href="#">Вся программа</a></header>
+        <div class="isles">
+          <a class="isle done" href="#"><div class="pic" style="background-image:url(img/isle-lighthouse.webp)"></div><span class="badge"><svg class="i"><use href="#check"/></svg></span><div class="k">Урок 1</div><div class="t">Алфавит: א–ה</div><div class="s">Пройден</div></a>
+          <a class="isle cur" href="#"><img class="ember" src="img/fox.webp" alt=""><div class="pic" style="background-image:url(img/isle-school.webp)"></div><div class="k">Урок 2</div><div class="t">Знакомство</div><div class="s">Сейчас</div></a>
+          <a class="isle" href="#"><div class="pic" style="background-image:url(img/isle-library.webp)"></div><div class="k">Урок 3</div><div class="t">Числа 1–10</div><div class="s">Дальше</div></a>
+          <a class="isle lock" href="#"><div class="pic" style="background-image:url(img/isle-teacher.webp)"></div><div class="k">Урок 4</div><div class="t">Моя семья</div><div class="s">Откроется после 3-го</div></a>
+          <a class="isle lock" href="#"><div class="pic" style="background-image:url(img/isle-platform.webp)"></div><div class="k">Урок 5</div><div class="t">В магазине</div><div class="s">&nbsp;</div></a>
+          <a class="isle lock" href="#"><div class="pic" style="background-image:url(img/isle-cafe.webp)"></div><div class="k">Урок 6</div><div class="t">В кафе</div><div class="s">&nbsp;</div></a>
+        </div>
+      </section>
+
+      <div class="tiles">
+        <a class="glass tile" href="#"><span class="ic"><svg class="i"><use href="#hw"/></svg></span><span class="n gold" style="min-height:28px;padding:0 10px;font-size:13px">1 новое</span><h4 class="serif">Домашнее задание</h4><p>Сдать до пятницы</p></a>
+        <a class="glass tile" href="#"><span class="ic"><svg class="i"><use href="#cards"/></svg></span><span class="he">כרטיסיות</span><h4 class="serif">Карточки слов</h4><p>24 слова · 6 на повтор</p></a>
+        <a class="glass tile" href="#"><span class="ic"><svg class="i"><use href="#dumb"/></svg></span><span class="he">תרגול</span><h4 class="serif">Практика</h4><p>Чтение, разговор, тесты</p></a>
+        <a class="glass tile" href="#"><span class="ic"><svg class="i"><use href="#chart"/></svg></span><span class="he">התקדמות</span><h4 class="serif">Мой прогресс</h4><p>1 из 12 уроков · 3 цели</p></a>
+      </div>
+      <p class="note">Концепция: данные выдуманы, кнопки не работают</p>
+    </div>
+  </main>
+</div>
+
+<nav class="mbar glass" aria-label="Меню">
+  <a class="on" href="#"><svg class="i"><use href="#home"/></svg>Главная</a>
+  <a href="#"><svg class="i"><use href="#route"/></svg>Программа</a>
+  <a href="#"><svg class="i"><use href="#cards"/></svg>Карточки</a>
+  <a href="#"><svg class="i"><use href="#hw"/></svg>Задания</a>
+  <a href="#"><svg class="i"><use href="#more"/></svg>Ещё</a>
+</nav>
+</body>
+</html>
