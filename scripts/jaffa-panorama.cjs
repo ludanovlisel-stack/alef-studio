@@ -2,6 +2,7 @@
  * The panorama of the home page: the approved picture (design-system/jaffa-world/panorama-clean.webp, 1344 × 756),
  * made four times sharper by Real-ESRGAN x4plus (its result is the first argument), with the grey placeholder bars
  * of the left column painted out (harmonic fill under a soft edge), so the real words stand on clear glass.
+ * The grey table under the glass box is made see-through, so the sea of the page goes on under it.
  * Writes public/world/panorama.webp, @2x, @3x and panorama-map.webp (the small map of «Островки студии», for phones).
  *   node scripts/jaffa-panorama.cjs <x4 png>
  */
@@ -56,9 +57,38 @@ const BARS = [[72, 166, 361, 210], [72, 209, 312, 254], [72, 267, 345, 295], [72
   const mask = await sharp(m, { raw: { width: pw, height: ph, channels: 1 } }).resize(pw * 4, ph * 4).blur(6).raw().toBuffer()
   const patchRGBA = await sharp(patch).removeAlpha().joinChannel(mask, { raw: { width: pw * 4, height: ph * 4, channels: 1 } }).png().toBuffer()
   const big = await sharp(X4).removeAlpha().composite([{ input: patchRGBA, left: px * 4, top: py * 4 }]).png().toBuffer()
-  await sharp(big).resize(1344, 756, { kernel: "lanczos3" }).webp({ quality: 90 }).toFile("public/world/panorama.webp")
-  await sharp(big).resize(2688, 1512, { kernel: "lanczos3" }).webp({ quality: 84 }).toFile("public/world/panorama@2x.webp")
-  await sharp(big).resize(4032, 2268, { kernel: "lanczos3" }).webp({ quality: 78 }).toFile("public/world/panorama@3x.webp")
+  // the grey table under the glass box (bottom right) becomes see-through: the page's sea shows there instead
+  const one = await sharp(big).resize(1344, 756, { kernel: "lanczos3" }).raw().toBuffer()
+  const like = new Uint8Array(W * H)
+  for (let i = 0; i < W * H; i++) {
+    const r = one[i * 3], g = one[i * 3 + 1], b = one[i * 3 + 2]
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = 0.3 * r + 0.59 * g + 0.11 * b
+    like[i] = mx - mn < 34 && l < 118 && l > 14 ? 1 : 0
+  }
+  const floor = new Uint8Array(W * H)
+  const q = []
+  for (const [x, y] of [[W - 3, H - 2], [W - 3, 700], [1000, H - 3]]) { const i = y * W + x; if (like[i]) { floor[i] = 1; q.push(i) } }
+  while (q.length) {
+    const i = q.pop(), x = i % W, y = (i / W) | 0
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const X = x + dx, Y = y + dy
+      if (X < 0 || Y < 560 || X >= W || Y >= H) continue
+      const j = Y * W + X
+      if (!floor[j] && like[j]) { floor[j] = 1; q.push(j) }
+    }
+  }
+  const keep = Buffer.alloc(W * H)
+  for (let i = 0; i < W * H; i++) keep[i] = floor[i] ? 0 : 255
+  const write = async (w, h, q, file) => {
+    const rgb = await sharp(big).resize(w, h, { kernel: "lanczos3" }).raw().toBuffer()
+    const al = await sharp(keep, { raw: { width: W, height: H, channels: 1 } }).blur(1.4).resize(w, h).extractChannel(0).raw().toBuffer()
+    const rgba = Buffer.alloc(w * h * 4)
+    for (let i = 0; i < w * h; i++) { rgba[i * 4] = rgb[i * 3]; rgba[i * 4 + 1] = rgb[i * 3 + 1]; rgba[i * 4 + 2] = rgb[i * 3 + 2]; rgba[i * 4 + 3] = al[i] }
+    await sharp(rgba, { raw: { width: w, height: h, channels: 4 } }).webp({ quality: q, alphaQuality: 90 }).toFile(file)
+  }
+  await write(1344, 756, 90, "public/world/panorama.webp")
+  await write(2688, 1512, 84, "public/world/panorama@2x.webp")
+  await write(4032, 2268, 78, "public/world/panorama@3x.webp")
   await sharp(big).extract({ left: 4224, top: 1280, width: 824, height: 448 }).resize(412, 224, { kernel: "lanczos3" }).webp({ quality: 88 }).toFile("public/world/panorama-map.webp")
   await sharp(big).extract({ left: 200, top: 560, width: 1600, height: 800 }).resize(800).jpeg({ quality: 85 }).toFile(process.argv[3] || "panorama-check.jpg")
 })()

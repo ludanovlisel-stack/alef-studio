@@ -11,7 +11,7 @@
 }
 
 /*
- * The sea goes on below the first screen: it starts in the grey-teal of the first screen's lower edge,
+ * The sea goes on below the first screen: it starts in the grey-teal of the first screen's lower edge (on a phone),
  * opens into turquoise-blue, then sinks to a deep sea blue by the footer. No hard edges between sections.
  */
 .lx-sea {
@@ -22,6 +22,18 @@
     radial-gradient(38% 24% at 6% 58%, rgba(60, 140, 185, 0.12), transparent 70%),
     radial-gradient(50% 20% at 70% 88%, rgba(40, 110, 160, 0.14), transparent 70%),
     linear-gradient(180deg, #384749 0, #2f5361 150px, #22607a 340px, #1c5674 22%, #164866 46%, #113a58 72%, #0c2b45 100%);
+}
+
+/* on a computer the first screen ends in deep blue sea (world.css), so the sea starts in it */
+@media (min-width: 1100px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
+  .lx-sea {
+    background:
+      radial-gradient(62% 380px at 50% 360px, rgba(70, 170, 200, 0.2), transparent 72%),
+      radial-gradient(40% 30% at 92% 34%, rgba(60, 150, 190, 0.14), transparent 70%),
+      radial-gradient(38% 24% at 6% 58%, rgba(60, 140, 185, 0.12), transparent 70%),
+      radial-gradient(50% 20% at 70% 88%, rgba(40, 110, 160, 0.14), transparent 70%),
+      linear-gradient(180deg, #143a55 0, #1a4d69 170px, #21607b 380px, #1c5674 22%, #164866 46%, #113a58 72%, #0c2b45 100%);
+  }
 }
 
 /* the texture of the water: long low ripples, faint; it starts only after the seam with the first screen */
