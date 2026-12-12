@@ -2934,6 +2934,9 @@
     pointer-events: none;
     color: #f4efe6;
     font-family: var(--font-manrope), system-ui, sans-serif;
+    /* the words keep the size of the picture (no inflating by the phone's browser) */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   .jw-pover a,
@@ -3123,7 +3126,7 @@
 
   .jw-p-sub {
     margin-top: calc(8 * var(--pu));
-    font-size: max(calc(27 * var(--pu)), 13px);
+    font-size: calc(27 * var(--pu));
     white-space: nowrap;
     font-weight: 500;
     line-height: 1.15;
@@ -3131,7 +3134,7 @@
 
   .jw-p-lead {
     margin: 0;
-    font-size: max(calc(23 * var(--pu)), 12px);
+    font-size: calc(23 * var(--pu));
     line-height: 1.3;
     color: #d8dde0;
   }
