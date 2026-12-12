@@ -57,7 +57,7 @@ export default async function HomeworkDetailPage({ params }: Props) {
 
       {/* Header */}
       <div className="bg-card border rounded-card p-5 mb-5">
-        <div className="flex items-start justify-between gap-4 mb-3">
+        <div className="flex flex-wrap items-start justify-between gap-y-3 gap-4 mb-3">
           <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">{hw.title}</h1>
           <Badge className={
             hw.status === "SUBMITTED" ? "bg-orange-100 text-orange-700 hover:bg-orange-100" :

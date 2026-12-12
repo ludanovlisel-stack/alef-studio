@@ -93,7 +93,7 @@ export default function EditExercisePage() {
             Назад
           </Button>
         </Link>
-        <div className="flex items-start justify-between">
+        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-3">
           <div>
             <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Редактировать упражнение</h1>
             <p className="text-muted-foreground text-small mt-1">{EXERCISE_TYPE_LABELS[exercise.type as ExerciseType]}</p>

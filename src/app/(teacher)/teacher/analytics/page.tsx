@@ -99,7 +99,7 @@ export default async function ProgressPage({
 
   return (
     <div className="p-5 max-w-2xl mx-auto space-y-5 pb-10">
-      <div className="pt-1 flex items-center justify-between gap-3">
+      <div className="pt-1 flex flex-wrap items-center justify-between gap-y-3 gap-3">
         <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Прогресс</h1>
 
         <StudentSelector students={students} selectedId={selectedStudent.id} basePath="/teacher/analytics" />

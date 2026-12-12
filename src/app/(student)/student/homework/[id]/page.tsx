@@ -52,7 +52,7 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
 
       {/* Header */}
       <div className="lx-glass lx-rim mb-5 p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-4 mb-3">
+        <div className="flex flex-wrap items-start justify-between gap-y-3 gap-4 mb-3">
           <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">{hw.title}</h1>
           {isReviewed && <span className="shrink-0 rounded-full border border-lx-glow/50 px-3 py-1 text-label font-semibold text-lx-glow">Проверено</span>}
           {isSubmitted && <span className="shrink-0 rounded-full border border-lx-sand/50 px-3 py-1 text-label font-semibold text-lx-sand">Ждёт проверки</span>}

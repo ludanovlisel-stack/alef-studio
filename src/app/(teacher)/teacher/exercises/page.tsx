@@ -26,7 +26,7 @@ export default async function ExercisesPage() {
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3 mb-6">
         <div>
           <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Упражнения</h1>
           <p className="text-muted-foreground text-small mt-1">{exercises.length} упражнений</p>

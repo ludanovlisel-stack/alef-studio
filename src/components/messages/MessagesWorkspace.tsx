@@ -45,9 +45,9 @@ export function MessagesWorkspace({
   }
 
   return (
-    <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-[minmax(240px,320px)_minmax(0,1fr)]">
+    <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 md:grid-cols-[minmax(240px,320px)_minmax(0,1fr)]">
       {/* Students */}
-      <div className={cn("flex min-h-0 flex-col rounded-xl border border-border bg-card", current && "hidden md:flex")}>
+      <div className={cn("flex min-h-0 min-w-0 flex-col rounded-xl border border-border bg-card", current && "hidden md:flex")}>
         <div className="border-b border-border p-3">
           <label className="flex items-center gap-2 rounded-lg border border-border px-3">
             <Search className="h-4 w-4 text-muted-foreground" />
@@ -94,7 +94,7 @@ export function MessagesWorkspace({
       </div>
 
       {/* Thread */}
-      <div className={cn("flex min-h-[420px] flex-col rounded-xl border border-border bg-card p-4", !current && "hidden md:flex")}>
+      <div className={cn("flex min-h-[420px] min-w-0 flex-col rounded-xl border border-border bg-card p-4", !current && "hidden md:flex")}>
         {current ? (
           <>
             <div className="mb-3 flex items-center gap-2 border-b border-border pb-3">

@@ -65,7 +65,7 @@ export default async function TeacherHomeworkPage({
   return (
     <div className="p-5 max-w-2xl mx-auto space-y-5 pb-10">
       {/* Header */}
-      <div className="pt-1 flex items-start justify-between gap-3">
+      <div className="pt-1 flex flex-wrap items-start justify-between gap-y-3 gap-3">
         <div>
           <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Домашние задания</h1>
           <p className="text-small text-muted-foreground mt-1">Назначай задания и отмечай выполненные шаги.</p>

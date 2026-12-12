@@ -77,9 +77,9 @@ export default async function LessonsPage({
   return (
     <div className="p-5 max-w-2xl mx-auto space-y-5 pb-10">
       {/* Header */}
-      <div className="pt-1 flex items-center justify-between gap-3">
+      <div className="pt-1 flex flex-wrap items-center justify-between gap-y-3 gap-3">
         <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Мои уроки</h1>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
           <LessonMerger lessons={allLessonsForMerger} />
           <Button asChild className="bg-gray-900 hover:bg-gray-800 text-white rounded-card font-semibold" size="sm">
             <Link href="/teacher/lessons/new">
@@ -149,11 +149,12 @@ export default async function LessonsPage({
                   {isPublished && <CheckCircle className="h-4 w-4 text-emerald-500" />}
                   {isDraft && <FileEdit className="h-4 w-4 text-amber-400" />}
                   {isArchived && <Archive className="h-4 w-4 text-muted-foreground/40" />}
+                  <span className="sr-only sm:hidden">{isPublished ? "Пройден" : isArchived ? "Архив" : "Черновик"}</span>
                 </div>
 
                 {/* Title */}
                 <div className="flex-1 min-w-0">
-                  <p className="text-small font-medium truncate group-hover:text-violet-600 transition-colors">
+                  <p className="text-small font-medium line-clamp-2 sm:truncate group-hover:text-violet-600 transition-colors">
                     {lesson.titleRu}
                   </p>
                   {lesson.titleHe && (
@@ -173,7 +174,7 @@ export default async function LessonsPage({
 
                 {/* Badge */}
                 <span
-                  className={`text-label font-semibold rounded-full px-2.5 py-0.5 shrink-0 ${
+                  className={`hidden sm:inline-block text-label font-semibold rounded-full px-2.5 py-0.5 shrink-0 ${
                     isPublished
                       ? "bg-emerald-50 text-emerald-700 border border-emerald-100"
                       : isArchived
