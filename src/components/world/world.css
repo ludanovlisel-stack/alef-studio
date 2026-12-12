@@ -30,18 +30,18 @@
   box-shadow: 0 0 0 5px rgba(20, 32, 44, 0.55);
 }
 
-/* ---------- The stage: the vitrine of the approved picture, in the middle of its own dark room ---------- */
+/* ---------- The stage: the panorama of the approved picture, the whole width of the screen ---------- */
 
 /*
- * The picture (753 × 955) is as tall as the screen; --u is one pixel of it. Every real word and button of the
- * vitrine is placed in those pixels (.jw-at: --x, --y, --w, --h), so it stays on its place at any size.
+ * The picture (1344 × 756) is as wide as the screen (as tall as it, on a screen wider than 16:9); --u is one pixel
+ * of it. Every real word and button is placed in those pixels (.jw-at: --x, --y, --w, --h), so it stays on its place.
  */
 .jw-stage {
   --px: 0;
   --py: 0;
-  --H: max(560px, 100svh);
-  --W: calc(var(--H) * 753 / 955);
-  --u: calc(var(--H) / 955);
+  --W: min(100vw, 100svh * 1344 / 756);
+  --H: calc(var(--W) * 756 / 1344);
+  --u: calc(var(--W) / 1344);
   --ox: calc((100vw - var(--W)) / 2);
   --oy: 0px;
   --cream: #f4ead6;
@@ -60,7 +60,7 @@
   position: absolute;
   inset: -80px;
   z-index: -1;
-  background: url("/world/vitrine-scene.webp") center / 100% 100% no-repeat;
+  background: url("/world/panorama.webp") center / 100% 100% no-repeat;
   filter: blur(70px) saturate(0.9) brightness(0.8);
   opacity: 0.9;
 }
@@ -101,8 +101,9 @@
   height: 100%;
   user-select: none;
   /* its edges melt into the room */
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  /* its bottom edge melts into the page below */
+  -webkit-mask-image: linear-gradient(180deg, #000 94%, transparent);
+  mask-image: linear-gradient(180deg, #000 94%, transparent);
 }
 
 /* Lanterns and lit windows: a soft, milky glow, slightly uneven */
@@ -1084,7 +1085,7 @@
 .jw-o-brand {
   font-family: var(--font-cormorant), Georgia, serif;
   width: max-content;
-  font-size: calc(78 * var(--u));
+  font-size: calc(66 * var(--u));
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.01em;
@@ -1099,7 +1100,7 @@
 .jw-o-sub {
   margin-top: calc(4 * var(--u));
   font-family: var(--font-manrope), system-ui, sans-serif;
-  font-size: calc(24.5 * var(--u));
+  font-size: calc(23 * var(--u));
   font-weight: 500;
   line-height: 1.2;
   color: #ece7de;
@@ -1107,7 +1108,7 @@
 
 .jw-o-lead {
   margin: 0;
-  font-size: calc(16.5 * var(--u));
+  font-size: calc(15 * var(--u));
   line-height: 1.55;
   color: #d9d6cf;
 }
@@ -1262,7 +1263,6 @@
   align-items: center;
   justify-content: center;
   border-radius: calc(8 * var(--u));
-  transform: rotate(-4.5deg);
   color: #f0f2f3;
   font-size: calc(14.5 * var(--u));
   font-weight: 500;
@@ -1453,25 +1453,25 @@
     inset: auto;
   }
 
-  /* the islands of the vitrine (its part 60–740 × 375–900), as wide as the screen */
+  /* the islands of the panorama (its part 260–1060 × 110–600), as wide as the screen */
   .jw-scene {
-    --u: calc(100vw / 680);
+    --u: calc(100vw / 800);
     position: relative;
     left: auto;
     top: auto;
     width: 100%;
-    height: calc(525 * var(--u));
+    height: calc(490 * var(--u));
     overflow: hidden;
     transform: none;
   }
 
   .jw-arch {
-    left: calc(-60 * var(--u));
-    top: calc(-375 * var(--u));
+    left: calc(-260 * var(--u));
+    top: calc(-110 * var(--u));
     right: auto;
     bottom: auto;
-    width: calc(753 * var(--u));
-    height: calc(955 * var(--u));
+    width: calc(1344 * var(--u));
+    height: calc(756 * var(--u));
   }
 
   .jw-arch .jw-layer {
