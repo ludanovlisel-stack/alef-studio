@@ -30,7 +30,7 @@ export function ProgramRouteView({ lessons, completed, program }: { lessons: Rou
         <section className="lx-glass lx-rim relative mx-auto mt-5 max-w-3xl overflow-hidden p-0">
           <div className="absolute inset-y-0 end-0 hidden w-1/2 opacity-50 sm:block">
             <RouteVignette kind="stairs" />
-            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,52,55,1),rgba(8,52,55,0.3))] rtl:bg-[linear-gradient(270deg,rgba(8,52,55,1),rgba(8,52,55,0.3))]" />
+            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(var(--lx-tint,8_52_55)/1),rgb(var(--lx-tint,8_52_55)/0.3))] rtl:bg-[linear-gradient(270deg,rgb(var(--lx-tint,8_52_55)/1),rgb(var(--lx-tint,8_52_55)/0.3))]" />
           </div>
           <div className="relative p-5 sm:p-6">
             {program && (

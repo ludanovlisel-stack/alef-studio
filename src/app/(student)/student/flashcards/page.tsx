@@ -103,7 +103,7 @@ export default async function StudentFlashcardsPage() {
             {flashcards.map((f) => {
               const prog = f.progress[0]
               return (
-                <div key={f.id} className="flex items-center gap-3 rounded-card border border-lx-cream/10 bg-[rgba(8,52,55,0.7)] px-4 py-3">
+                <div key={f.id} className="flex items-center gap-3 rounded-card border border-lx-cream/10 bg-[rgb(var(--lx-tint,8_52_55)/0.7)] px-4 py-3">
                   <span className="hebrew-text w-24 flex-shrink-0 text-right text-xl text-lx-text" dir="rtl">
                     {f.wordHe}
                   </span>

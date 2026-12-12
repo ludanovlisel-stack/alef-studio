@@ -108,14 +108,14 @@ export default function SpokenDialogue({ exerciseId, content, correctAnswer, onA
             <div key={i} className="flex items-start gap-3">
               <span className="flex w-20 shrink-0 items-center justify-end gap-2 pt-2 text-label font-semibold text-lx-sand">
                 <span className="truncate">{line.speaker}</span>
-                <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-lx-cream/45 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.45),rgba(16,73,75,0.7))] text-label text-lx-text">
+                <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-lx-cream/45 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.45),rgb(var(--lx-tint-mid,16_73_75)/0.7))] text-label text-lx-text">
                   {line.speaker?.trim().charAt(0)}
                 </span>
               </span>
 
               {!line.isBlank ? (
                 <div className="flex flex-1 items-start gap-2">
-                  <p className="flex-1 rounded-card border border-lx-glow/28 bg-[linear-gradient(135deg,rgba(131,198,190,0.16),rgba(8,52,55,0.55))] px-4 py-2.5 text-[19px] hebrew-text text-lx-text" dir="rtl">
+                  <p className="flex-1 rounded-card border border-lx-glow/28 bg-[linear-gradient(135deg,rgba(131,198,190,0.16),rgb(var(--lx-tint,8_52_55)/0.55))] px-4 py-2.5 text-[19px] hebrew-text text-lx-text" dir="rtl">
                     {line.text}
                   </p>
                   <button

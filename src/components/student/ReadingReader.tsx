@@ -128,7 +128,7 @@ function Quiz({ questions, onReread, onRetry }: { questions: ExerciseData[]; onR
   if (finished) {
     return (
       <div className="lx-glass lx-rim mt-6 flex flex-col items-center px-6 py-10 text-center">
-        <span className="flex h-20 w-20 items-center justify-center rounded-full border border-lx-cream/40 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.35),rgba(16,73,75,0.6))] shadow-[0_0_34px_rgba(223,189,145,0.35)]" aria-hidden="true">
+        <span className="flex h-20 w-20 items-center justify-center rounded-full border border-lx-cream/40 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.35),rgb(var(--lx-tint-mid,16_73_75)/0.6))] shadow-[0_0_34px_rgba(223,189,145,0.35)]" aria-hidden="true">
           {correct === questions.length ? <Trophy className="h-9 w-9 text-lx-sand" strokeWidth={1.4} /> : <BookOpenText className="h-9 w-9 text-lx-sand" strokeWidth={1.4} />}
         </span>
         <h2 className="mt-4 text-h2 text-lx-text">Верно {correct} из {questions.length}</h2>

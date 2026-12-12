@@ -101,7 +101,7 @@ export function ChatThread({ studentId, viewerIsTeacher, myInitial, otherInitial
                       "inline-block max-w-full whitespace-pre-wrap break-words rounded-[18px] border px-3.5 py-2.5 text-start text-small leading-snug",
                       mine
                         ? "rounded-se-[6px] border-lx-cream/50 bg-[linear-gradient(160deg,#fbf0dc,#e9d1a8)] text-[#173c3a]"
-                        : "rounded-ss-[6px] border-lx-glow/28 bg-[linear-gradient(135deg,rgba(131,198,190,0.18),rgba(8,52,55,0.7))] text-lx-text",
+                        : "rounded-ss-[6px] border-lx-glow/28 bg-[linear-gradient(135deg,rgba(131,198,190,0.18),rgb(var(--lx-tint,8_52_55)/0.7))] text-lx-text",
                     )}
                   >
                     {m.text}

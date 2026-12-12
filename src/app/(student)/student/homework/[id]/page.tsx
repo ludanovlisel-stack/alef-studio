@@ -83,7 +83,7 @@ export default async function StudentHomeworkDetailPage({ params }: Props) {
 
       {/* Reviewed: show feedback */}
       {isReviewed && (
-        <div className="lx-glass mb-5 p-5 !border-lx-glow/45 bg-[linear-gradient(135deg,rgba(40,124,121,0.32),rgba(8,52,55,0.86))]">
+        <div className="lx-glass mb-5 p-5 !border-lx-glow/45 bg-[linear-gradient(135deg,rgb(var(--lx-tint-teal,40_124_121)/0.32),rgb(var(--lx-tint,8_52_55)/0.86))]">
           <div className="flex items-center gap-2 mb-3">
             <CheckCircle2 className="w-4 h-4 text-lx-glow" />
             <p className="text-small font-semibold text-lx-text">Задание проверено</p>

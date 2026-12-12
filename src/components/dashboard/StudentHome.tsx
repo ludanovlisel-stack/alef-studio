@@ -283,7 +283,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
                     m.done ? "bg-[linear-gradient(180deg,#f6dcaa,#b8884f)]" : "bg-lx-cream/12",
                   )}
                 >
-                  <span className={cn("flex h-[52px] w-[46px] items-center justify-center [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]", m.done ? "bg-[#0f4a4b]" : "bg-[#0b3c3f]")}>
+                  <span className={cn("flex h-[52px] w-[46px] items-center justify-center [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]", m.done ? "bg-[rgb(var(--lx-tint-hex1,15_74_75))]" : "bg-[rgb(var(--lx-tint-hex2,11_60_63))]")}>
                     <m.icon className={cn("h-5 w-5", m.done ? "text-lx-sand" : "text-lx-muted/50")} strokeWidth={1.5} />
                   </span>
                 </span>

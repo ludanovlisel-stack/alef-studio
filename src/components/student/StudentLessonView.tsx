@@ -186,7 +186,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
           {/* The student's own screen: Little Ember celebrates with them. The teacher's shared screen keeps the mark only
               (no 3D while the video call runs) */}
           {show ? (
-            <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-lx-cream/40 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.35),rgba(16,73,75,0.6))] shadow-[0_0_30px_rgba(223,189,145,0.35)]">
+            <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-lx-cream/40 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.35),rgb(var(--lx-tint-mid,16_73_75)/0.6))] shadow-[0_0_30px_rgba(223,189,145,0.35)]">
               <CheckCircle2 className="h-8 w-8 text-lx-sand" strokeWidth={1.5} />
             </span>
           ) : (
@@ -438,7 +438,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
   const sheet = sheetOpen && (
     <div className={cn("fixed inset-0 z-50", !show && "xl:hidden")} role="dialog" aria-modal="true" aria-label="Содержание урока">
       <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-[rgba(2,16,19,0.6)] backdrop-blur-[2px]" onClick={() => setSheetOpen(false)} />
-      <div className="lx-glass absolute inset-y-0 end-0 flex w-[min(440px,100vw)] flex-col gap-5 overflow-y-auto scrollbar-thin !rounded-none !bg-[rgba(6,40,44,0.97)] p-5 md:inset-y-3 md:end-3 md:!rounded-panel">
+      <div className="lx-glass absolute inset-y-0 end-0 flex w-[min(440px,100vw)] flex-col gap-5 overflow-y-auto scrollbar-thin !rounded-none !bg-[rgb(var(--lx-tint-deep,6_40_44)/0.97)] p-5 md:inset-y-3 md:end-3 md:!rounded-panel">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 text-title text-lx-text"><ListTree className="h-5 w-5 text-lx-sand" /> План урока</h2>
@@ -469,7 +469,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
   if (show) {
     return (
       <>
-        <section className="flex h-dvh flex-col overflow-hidden bg-[rgba(6,40,44,0.9)]" aria-label="Урок">
+        <section className="flex h-dvh flex-col overflow-hidden bg-[rgb(var(--lx-tint-deep,6_40_44)/0.9)]" aria-label="Урок">
           <header className="flex items-start justify-between gap-3 border-b border-lx-cream/10 px-5 pb-3 pt-4 sm:px-7 sm:pt-5">
             <div className="min-w-0">
               <p className="text-label text-lx-muted">
@@ -738,7 +738,7 @@ function SeedBlockNode({ block }: { block: SeedBlock }) {
 
     case "example":
       return (
-        <div className="space-y-1 rounded-card border border-lx-glow/30 bg-[linear-gradient(135deg,rgba(131,198,190,0.17),rgba(8,52,55,0.55))] px-5 py-3.5">
+        <div className="space-y-1 rounded-card border border-lx-glow/30 bg-[linear-gradient(135deg,rgba(131,198,190,0.17),rgb(var(--lx-tint,8_52_55)/0.55))] px-5 py-3.5">
           <p className="hebrew-text text-[26px] font-medium leading-loose text-lx-text" dir="rtl">{nikud(block.he)}</p>
           {block.transliteration && (
             <p className="text-label italic text-lx-muted">{block.transliteration}</p>

@@ -104,7 +104,7 @@ function FileViewer({
   if (type === "AUDIO" || mimeType?.startsWith("audio/")) {
     return (
       <div className="lx-glass lx-rim p-8 flex flex-col items-center gap-4">
-        <div className="w-16 h-16 rounded-full border border-lx-cream/40 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.3),rgba(16,73,75,0.6))] flex items-center justify-center">
+        <div className="w-16 h-16 rounded-full border border-lx-cream/40 bg-[radial-gradient(circle_at_35%_30%,rgba(249,220,174,0.3),rgb(var(--lx-tint-mid,16_73_75)/0.6))] flex items-center justify-center">
           <Music className="w-8 h-8 text-lx-sand" strokeWidth={1.4} />
         </div>
         <p className="text-small font-medium text-lx-text">{title}</p>

@@ -87,6 +87,28 @@
   --ds-mint: rgba(140, 196, 230, 0.2);
   --ds-lavgray: rgba(198, 214, 226, 0.14);
   --ds-card-shadow: 0 6px 18px rgba(2, 14, 30, 0.3);
+
+  /* the shadcn-style tokens the inner pages use (text-muted-foreground, bg-card, border…), teal → sea */
+  --background: 206 62% 14%;
+  --card: 206 58% 17%;
+  --popover: 206 60% 15%;
+  --primary-foreground: 28 60% 13%;
+  --secondary: 205 44% 23%;
+  --muted: 205 45% 20%;
+  --muted-foreground: 205 28% 84%;
+  --accent: 204 38% 28%;
+  --border: 204 30% 32%;
+  --input: 204 30% 35%;
+
+  /* teal tints written by hand in the pages (rgb(var(--lx-tint…, teal fallback))), turned to the sea */
+  --lx-tint: 10 40 66;
+  --lx-tint-deep: 8 32 56;
+  --lx-tint-mid: 20 64 96;
+  --lx-tint-teal: 47 111 150;
+  --lx-tint-pub: 14 50 80;
+  --lx-tint-ghost: 14 50 80;
+  --lx-tint-hex1: 18 66 98;
+  --lx-tint-hex2: 12 48 76;
 }
 
 /* ---- the sea under the cabinet ---- */
