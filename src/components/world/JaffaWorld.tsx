@@ -180,6 +180,8 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
     for (let i = 0; i < 60 && shop.current?.dataset.room !== to; i++) await nextFrame()
     const ov = shop.current, img = shopImg.current, pnl = panel.current
     if (!ov || !img || !pnl) return
+    // from one room into another the same layers are reused: what the way out left on them goes
+    for (const el of [ov, img, pnl]) el.getAnimations().forEach((an) => an.cancel())
     if (!motion) {
       await ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: "both" }).finished
       return
