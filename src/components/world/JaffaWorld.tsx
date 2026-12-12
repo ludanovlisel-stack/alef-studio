@@ -374,6 +374,42 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
     travel(placeOf(window.location.pathname))
   }, [target, travel])
 
+  // On a phone the words must stay on their painted places whatever the phone does to text (Android's font size
+  // setting enlarges all text, in any browser): if one spills out of its place, all of them get smaller together
+  useEffect(() => {
+    const st = stage.current
+    if (!st) return
+    let raf = 0
+    const fit = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        const ov = st.querySelector<HTMLElement>(".jw-pover")
+        if (!ov || getComputedStyle(ov).display === "none") return
+        let tz = 1
+        for (let i = 0; i < 4; i++) {
+          ov.style.setProperty("--tz", tz.toFixed(3))
+          // the words themselves (not the larger invisible finger targets around small buttons) against their place
+          let r = 1
+          const range = document.createRange()
+          ov.querySelectorAll<HTMLElement>("[data-fit]").forEach((el) => {
+            const box = el.getBoundingClientRect()
+            range.selectNodeContents(el)
+            const t = range.getBoundingClientRect()
+            // the width of every one; the height of the lines that wrap (glyph boxes of a display font are taller than its lines)
+            if (box.width) r = Math.max(r, (t.width - 1) / box.width, el.dataset.fit === "lines" ? (t.height - 1) / box.height : 1)
+          })
+          if (r <= 1.005) break
+          tz = Math.min(2, tz * r)
+        }
+      })
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(st)
+    void document.fonts?.ready.then(fit)
+    return () => { ro.disconnect(); cancelAnimationFrame(raf) }
+  }, [])
+
   // The two most visited rooms are fetched while the visitor looks at the island; the others when pointed at
   useEffect(() => {
     const load = () => { prefetch("bookshop"); prefetch("booking") }
@@ -781,7 +817,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
 
         {/* The vitrine on a phone: the same real words and buttons, on their places of the vertical picture */}
         <div className="jw-pover jw-fade">
-          <div className="jw-pat jw-p-bar" style={pat(84, 84, 400, 60)}>
+          <div className="jw-pat jw-p-bar" data-fit style={pat(84, 84, 400, 60)}>
             <Link href="/" className="jw-p-logo" aria-label="LexIvrit · Студия иврита — на главную">
               {/* eslint-disable-next-line @next/next/no-img-element -- the fox and alef of the studio's sign */}
               <img src="/world/vitrine-logo.webp" alt="" width={48} height={50} />
@@ -803,7 +839,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
           </div>
           <a
             ref={(el) => { navLinks.current["p:cabinet"] = el }}
-            className="jw-pat jw-p-gold jw-p-cabinet"
+            className="jw-pat jw-p-gold jw-p-cabinet" data-fit
             style={pat(644, 96, 138, 40)}
             href={ROOMS.study.path}
             aria-label="Личный кабинет"
@@ -830,16 +866,16 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
             </ul>
           </nav>
 
-          <h1 className="jw-pat jw-p-h1" style={pat(92, 172, 432, 126)}>
+          <h1 data-fit className="jw-pat jw-p-h1" style={pat(92, 172, 432, 126)}>
             <span className="jw-p-brand">LexIvrit</span>
             <span className="jw-p-sub">Иврит для жизни в&nbsp;Израиле</span>
           </h1>
-          <p className="jw-pat jw-p-lead" style={pat(93, 304, 420, 100)}>
+          <p data-fit="lines" className="jw-pat jw-p-lead" style={pat(93, 304, 420, 100)}>
             Индивидуальные занятия, живая речь и&nbsp;интерактивная платформа для взрослых и&nbsp;детей
           </p>
           <a
             ref={(el) => { navLinks.current["p:trial"] = el }}
-            className="jw-pat jw-p-gold jw-p-cta"
+            className="jw-pat jw-p-gold jw-p-cta" data-fit
             style={pat(92, 412, 352, 62)}
             href={ROOMS.booking.path}
             onClick={(e) => toRoom(e, "booking")}
@@ -848,7 +884,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
             Бесплатное пробное занятие <ArrowRight aria-hidden="true" />
           </a>
 
-          <section className="jw-pat jw-p-wg" style={pat(533, 183, 244, 124)} aria-labelledby="jw-p-levels">
+          <section data-fit className="jw-pat jw-p-wg" style={pat(533, 183, 244, 124)} aria-labelledby="jw-p-levels">
             <h2 id="jw-p-levels" className="jw-p-title">Уровни и маршруты</h2>
           </section>
           <ul className="jw-p-list">
@@ -868,7 +904,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
             ))}
           </ul>
 
-          <section className="jw-pat jw-p-wg" style={pat(533, 323, 244, 197)} aria-labelledby="jw-p-isles">
+          <section data-fit className="jw-pat jw-p-wg" style={pat(533, 323, 244, 197)} aria-labelledby="jw-p-isles">
             <h2 id="jw-p-isles" className="jw-p-title">Островки студии</h2>
           </section>
           <ul className="jw-p-list">
@@ -891,7 +927,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
 
           <a
             ref={(el) => { navLinks.current["p:try"] = el }}
-            className="jw-pat jw-p-wg jw-p-pf"
+            className="jw-pat jw-p-wg jw-p-pf" data-fit
             style={pat(557, 535, 216, 170)}
             href={ROOMS.cafe.path}
             aria-label="Интерактивная платформа: пробное задание"
@@ -907,7 +943,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
               <a
                 key={d.key}
                 ref={(el) => { navLinks.current["p:" + d.key] = el }}
-                className="jw-pat jw-p-btn"
+                className="jw-pat jw-p-btn" data-fit
                 style={pat(d.at[0] - d.at[2] / 2, d.at[1] - d.at[3] / 2, d.at[2], d.at[3])}
                 href={d.room ? ROOMS[d.room].path : "#contact"}
                 onClick={d.room ? (e) => toRoom(e, d.room as Room) : undefined}
