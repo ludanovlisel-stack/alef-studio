@@ -67,17 +67,31 @@ const pat = (x: number, y: number, w: number, h: number) => ({ "--x": x, "--y": 
 /** Every picture comes in two sizes: 1672 px wide, and twice that (name@2x.webp) for screens with fine pixels */
 const ROOM_SIZES = "max(100vw, 177.7svh)"
 const roomSrcSet = (img: string) => `${img} 1672w, ${img.replace(".webp", "@2x.webp")} 3344w`
+/** The same paintings as AVIF: half the weight, the same look (approved 12.12.2026, docs/world-avif). The WebP stay
+ *  for browsers without AVIF (iOS before 16.4) */
+const roomAvifSet = (img: string) => roomSrcSet(img).replaceAll(".webp", ".avif")
+/** Whether this browser shows AVIF: asked once, with a 1×1 picture */
+let avifOk: Promise<boolean> | null = null
+const canAvif = () =>
+  (avifOk ??= new Promise<boolean>((done) => {
+    const im = new Image()
+    im.onload = () => done(im.width > 0)
+    im.onerror = () => done(false)
+    im.src = "data:image/avif;base64,AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAAANZtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAACJpbG9jAAAAAERAAAEAAQAAAAAA+gABAAAAAAAAAB0AAAAjaWluZgAAAAAAAQAAABVpbmZlAgAAAAABAABhdjAxAAAAAA5waXRtAAAAAAABAAAAVmlwcnAAAAA4aXBjbwAAAAxhdjFDgSACAAAAABRpc3BlAAAAAAAAAAEAAAABAAAAEHBpeGkAAAAAAwgICAAAABZpcG1hAAAAAAAAAAEAAQOBAgMAAAAlbWRhdBIACgc4AAaQENBpMhAZQmMEwAA0AACQQM6Xt10S"
+  }))
 /** A room's picture is fetched and decoded ahead (once), so it is ready when the camera gets there */
 const fetched = new Set<Room>()
 const prefetch = (r: Room) => {
   if (fetched.has(r)) return
   fetched.add(r)
-  const im = new Image()
-  // the same choice as the room's picture: the sharp one for fine screens
-  im.sizes = ROOM_SIZES
-  im.srcset = roomSrcSet(ROOMS[r].img)
-  im.src = ROOMS[r].img
-  void im.decode?.().catch(() => undefined)
+  void canAvif().then((avif) => {
+    const im = new Image()
+    // the same choice as the room's picture: the same format, the sharp one for fine screens
+    im.sizes = ROOM_SIZES
+    im.srcset = avif ? roomAvifSet(ROOMS[r].img) : roomSrcSet(ROOMS[r].img)
+    im.src = avif ? ROOMS[r].img.replace(".webp", ".avif") : ROOMS[r].img
+    void im.decode?.().catch(() => undefined)
+  })
 }
 
 const placeOf = (path: string | null): Place =>
@@ -1038,8 +1052,12 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
           data-arriving={shown === room ? undefined : ""}
         >
           <div className="jw-shop-scene">
-            {/* eslint-disable-next-line @next/next/no-img-element -- the room, a picture under the real glass panel */}
-            <img ref={shopImg} className="jw-shop-img" src={ROOMS[room].img} srcSet={roomSrcSet(ROOMS[room].img)} sizes={ROOM_SIZES} alt="" width={1672} height={941} decoding="async" draggable={false} />
+            {/* The room, a picture under the real glass panel. display: contents keeps the box the img's own,
+                so the camera and the CSS still move the img itself */}
+            <picture style={{ display: "contents" }}>
+              <source type="image/avif" srcSet={roomAvifSet(ROOMS[room].img)} sizes={ROOM_SIZES} />
+              <img ref={shopImg} className="jw-shop-img" src={ROOMS[room].img} srcSet={roomSrcSet(ROOMS[room].img)} sizes={ROOM_SIZES} alt="" width={1672} height={941} decoding="async" draggable={false} />
+            </picture>
             {ROOMS[room].glows.map(([x, y, r], i) => (
               <span key={`${x}-${y}`} className="jw-lamp" aria-hidden="true" style={{ "--x": `${x}%`, "--y": `${y}%`, "--r": `${r}%`, "--t": `${3.4 + i * 1.3}s` } as CSSProperties} />
             ))}
