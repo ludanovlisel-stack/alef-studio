@@ -480,7 +480,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
   if (show) {
     return (
       <>
-        <section className="flex h-dvh flex-col overflow-hidden bg-[rgb(var(--lx-tint-deep,6_40_44)/0.9)]" aria-label="Урок">
+        <section className="flex h-dvh flex-col overflow-hidden bg-[rgb(var(--lx-tint-deep,6_40_44)/0.6)]" aria-label="Урок">
           <header className="flex items-start justify-between gap-3 border-b border-lx-cream/10 px-5 pb-3 pt-4 sm:px-7 sm:pt-5">
             <div className="min-w-0">
               <p className="text-label text-lx-muted">

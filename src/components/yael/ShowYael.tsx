@@ -388,7 +388,7 @@ export function ShowYael({ tests, initialTestId }: { tests: ShowYaelTest[]; init
   const button = "lx-btn-ghost flex h-10 w-10 items-center justify-center rounded-full disabled:opacity-40"
 
   return (
-    <div className="min-h-dvh bg-[rgba(6,40,44,0.82)]">
+    <div className="min-h-dvh bg-[rgba(10,38,60,0.6)]">
       <header className="sticky top-0 z-10 border-b border-line bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2">
           <nav className="flex flex-1 flex-wrap gap-1" aria-label="Части урока">

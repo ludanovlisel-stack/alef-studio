@@ -147,7 +147,7 @@ export function ShowDiagnostic({ levels: raw }: { levels: ShowLevel[] }) {
   const input = "w-full rounded-2xl border border-line bg-transparent px-4 py-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-ink-3"
 
   return (
-    <div className="flex h-dvh flex-col bg-[rgba(6,40,44,0.88)]">
+    <div className="flex h-dvh flex-col bg-[rgba(10,38,60,0.6)]">
       <header className="flex items-center justify-between gap-3 border-b border-neutral-soft px-5 py-3">
         <div className="min-w-0">
           <p className="text-xs text-ink-2">
