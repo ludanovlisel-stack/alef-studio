@@ -141,7 +141,7 @@
   pointer-events: none;
   background:
     linear-gradient(90deg, rgba(12, 40, 62, 0.94) 0, rgba(12, 40, 62, 0.74) 30%, rgba(12, 40, 62, 0.3) 62%, rgba(12, 40, 62, 0.2)),
-    image-set(url("/world/study.webp") 1x, url("/world/study@2x.webp") 2x) center 42% / cover;
+    url("/world/study-head.webp") center 42% / cover;
   -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent);
   mask-image: linear-gradient(180deg, #000 35%, transparent);
 }
@@ -152,7 +152,7 @@
   /* darker than the student's: the teacher's page text starts further right, over the window */
   background:
     linear-gradient(90deg, rgba(12, 40, 62, 0.94) 0, rgba(12, 40, 62, 0.8) 30%, rgba(12, 40, 62, 0.62) 62%, rgba(12, 40, 62, 0.55)),
-    image-set(url("/world/lessons.webp") 1x, url("/world/lessons@2x.webp") 2x) center 45% / cover;
+    url("/world/lessons-head.webp") center 45% / cover;
 }
 
 .lx-cab-room[data-focus] {
@@ -167,6 +167,15 @@
 @media (max-width: 1023px) {
   .lx-cab-room {
     height: 360px;
+    /* a phone shows the room 360 px tall under a dark veil: a light picture is enough */
+    background-image:
+      linear-gradient(90deg, rgba(12, 40, 62, 0.94) 0, rgba(12, 40, 62, 0.74) 30%, rgba(12, 40, 62, 0.3) 62%, rgba(12, 40, 62, 0.2)),
+      url("/world/study-head-m.webp");
+  }
+  .lx-cab-room[data-room="lessons"] {
+    background-image:
+      linear-gradient(90deg, rgba(12, 40, 62, 0.94) 0, rgba(12, 40, 62, 0.8) 30%, rgba(12, 40, 62, 0.62) 62%, rgba(12, 40, 62, 0.55)),
+      url("/world/lessons-head-m.webp");
   }
 }
 

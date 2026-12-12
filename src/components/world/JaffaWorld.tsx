@@ -410,8 +410,11 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
     return () => { ro.disconnect(); cancelAnimationFrame(raf) }
   }, [])
 
-  // The two most visited rooms are fetched while the visitor looks at the island; the others when pointed at
+  // The two most visited rooms are fetched while the visitor looks at the island; the others when pointed at.
+  // Only on a computer with a good connection: on a phone they were 1.7 MB nobody had asked for yet.
   useEffect(() => {
+    const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+    if (!window.matchMedia(DESKTOP).matches || net?.saveData || /(^|-)(2g|3g)$/.test(net?.effectiveType ?? "")) return
     const load = () => { prefetch("bookshop"); prefetch("booking") }
     const w = window as Window & { requestIdleCallback?: (cb: () => void) => number }
     if (w.requestIdleCallback) w.requestIdleCallback(load); else setTimeout(load, 1500)
