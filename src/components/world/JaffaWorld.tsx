@@ -52,12 +52,18 @@ const ROOMS: Record<Room, RoomDef> = {
   cafe: { path: "/try", nav: "try", img: "/world/cafe.webp", indoors: false, spot: [1445, 540], zoom: 3.4,
     panel: { side: "right", at: 4, top: 6, w: 37 }, back: 4, focus: 30, glows: [[22, 16, 6], [13, 71, 7], [87, 44, 3]] },
 }
+/** Every picture comes in two sizes: 1672 px wide, and twice that (name@2x.webp) for screens with fine pixels */
+const ROOM_SIZES = "max(100vw, 177.7svh)"
+const roomSrcSet = (img: string) => `${img} 1672w, ${img.replace(".webp", "@2x.webp")} 3344w`
 /** A room's picture is fetched and decoded ahead (once), so it is ready when the camera gets there */
 const fetched = new Set<Room>()
 const prefetch = (r: Room) => {
   if (fetched.has(r)) return
   fetched.add(r)
   const im = new Image()
+  // the same choice as the room's picture: the sharp one for fine screens
+  im.sizes = ROOM_SIZES
+  im.srcset = roomSrcSet(ROOMS[r].img)
   im.src = ROOMS[r].img
   void im.decode?.().catch(() => undefined)
 }
@@ -456,6 +462,8 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
               <img
                 className="jw-layer"
                 src="/world/archipelago.webp"
+                srcSet={roomSrcSet("/world/archipelago.webp")}
+                sizes={`(max-width: 1099px) 210vw, ${ROOM_SIZES}`}
                 alt="Архипелаг студии LexIvrit: островки с книжной лавкой, беседкой, библиотекой, кафе и домиками, соединённые каменными мостиками; лисичка Little Ember сидит на смотровой площадке и смотрит на острова"
                 width={1672}
                 height={941}
@@ -515,7 +523,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
         >
           <div className="jw-shop-scene">
             {/* eslint-disable-next-line @next/next/no-img-element -- the room, a picture under the real glass panel */}
-            <img ref={shopImg} className="jw-shop-img" src={ROOMS[room].img} alt="" width={1672} height={941} decoding="async" draggable={false} />
+            <img ref={shopImg} className="jw-shop-img" src={ROOMS[room].img} srcSet={roomSrcSet(ROOMS[room].img)} sizes={ROOM_SIZES} alt="" width={1672} height={941} decoding="async" draggable={false} />
             {ROOMS[room].glows.map(([x, y, r], i) => (
               <span key={`${x}-${y}`} className="jw-lamp" aria-hidden="true" style={{ "--x": `${x}%`, "--y": `${y}%`, "--r": `${r}%`, "--t": `${3.4 + i * 1.3}s` } as CSSProperties} />
             ))}

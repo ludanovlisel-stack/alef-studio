@@ -126,6 +126,8 @@ async function archipelago() {
   const a = await sharp(Buffer.from(gone.map((v) => (v ? 255 : 0))), { raw: { width: W, height: H, channels: 1 } }).blur(2.2).extractChannel(0).raw().toBuffer()
   for (let i = 0; i < W * H; i++) { const t = a[i] / 255; if (t) for (let c = 0; c < 3; c++) out[i * 3 + c] = orig[i * 3 + c] * (1 - t) + px[i * 3 + c] * t }
   await sharp(toBuf(out), { raw: { width: W, height: H, channels: 3 } }).webp({ quality: 90, smartSubsample: true }).toFile(path.join(OUT, "archipelago.webp"))
+  // a lossless copy, for the upscaler (scripts: realesrgan, then «upscaled»)
+  if (process.argv[5]) await sharp(toBuf(out), { raw: { width: W, height: H, channels: 3 } }).png().toFile(process.argv[5])
 
   // where the sea is, for its moving light (white with the sea in the alpha channel)
   const sea = Buffer.alloc(W * H)
@@ -248,7 +250,22 @@ async function rooms() {
   }
 }
 
+/**
+ * Twice as sharp, for screens with fine pixels: the pictures enlarged 4× by Real-ESRGAN (realesrgan-x4plus, run
+ * locally), brought down to 2× (3344 × 1882). Served as name@2x.webp next to the usual ones.
+ * Usage: node scripts/jaffa-world-layers.cjs <src> <out> upscaled <folder with the 4× PNGs>
+ */
+async function upscaled(dir) {
+  const names = { "00-archipelago": "archipelago", ...ROOMS }
+  for (const [src, name] of Object.entries(names)) {
+    const file = path.join(dir, src + ".png")
+    if (!require("fs").existsSync(file)) { console.log("missing", src); continue }
+    await sharp(file).resize(3344, 1882, { fit: "fill", kernel: "lanczos3" }).webp({ quality: 80, smartSubsample: true }).toFile(path.join(OUT, name + "@2x.webp"))
+  }
+}
+
 ;(async () => {
+  if (process.argv[4] === "upscaled") { await upscaled(process.argv[5]); console.log("done"); return }
   if (process.argv[4] === "archipelago") { await archipelago(); console.log("done"); return }
   if (process.argv[4] === "rooms") { await rooms(); console.log("done"); return }
   await foxStill()
