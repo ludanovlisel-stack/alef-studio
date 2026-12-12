@@ -253,13 +253,14 @@ function Island({ isle, index, state }: { isle: Isle; index: number; state: "don
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`${art.src}.webp`}
-          srcSet={`${art.src}.webp 480w, ${art.src}@2x.webp 960w`}
+          srcSet={`${art.src}.webp 480w, ${art.src}@1.5x.webp 720w, ${art.src}@2x.webp 960w`}
           sizes="(max-width: 440px) 78vw, 340px"
           alt=""
           width={art.w}
           height={art.h}
           className={cn("relative block h-full w-full drop-shadow-[0_18px_22px_rgba(10,40,80,0.35)]", flip && "-scale-x-100")}
           loading={index > 2 ? "lazy" : undefined}
+          fetchPriority={index === 0 ? "high" : undefined}
         />
         {/* the lesson on the plaque over the door */}
         <span

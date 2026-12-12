@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Home from "../page";
 
 export const metadata: Metadata = {
-  title: "Курсы иврита — книжная лавка LexIvrit",
+  title: { absolute: "Курсы иврита — книжная лавка LexIvrit" },
   description: "Иврит с нуля, разговорный иврит, подготовка к экзаменам и иврит для детей. Бесплатное пробное занятие.",
   alternates: { canonical: "/courses" },
 };

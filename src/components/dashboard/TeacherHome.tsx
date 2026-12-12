@@ -198,7 +198,7 @@ export function TeacherHome({ data }: { data: TeacherHomeData }) {
                     <p className="text-xs text-lx-muted">{a.studentName}</p>
                   </div>
                   <span className={cn(
-                    "rounded-full px-2.5 py-1 text-[11px] font-semibold",
+                    "rounded-full px-2.5 py-1 text-xs font-semibold",
                     a.completed ? "bg-lx-glow/18 text-lx-glow" : "bg-lx-sand/18 text-lx-sand",
                   )}>
                     {a.completed ? "Пройден" : "Новый"}

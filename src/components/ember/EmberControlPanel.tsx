@@ -22,7 +22,7 @@ import {
 
 type Sections = Record<EmberSectionId, EmberSection>
 
-/** The approved clips of little-ember.v1.glb and where they are used (docs/little-ember-platform.md) */
+/** The approved clips of little-ember.v2.glb (the same clips as v1) and where they are used (docs/little-ember-platform.md) */
 const CLIPS: { name: string; label: string; use: string; ok: boolean }[] = [
   { name: "sitting_idle", label: "Сидит, моргает, дышит", use: "Основное состояние во всех разделах", ok: true },
   { name: "surprise", label: "Любопытный наклон головы", use: "Приветствие, нажатие, завершение урока, награда", ok: true },

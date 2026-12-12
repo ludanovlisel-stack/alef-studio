@@ -3,7 +3,7 @@ import Home from "../page"
 
 // The reception of the island: the home page with the camera inside, at the prices and the trial-lesson form
 export const metadata: Metadata = {
-  title: "Стоимость занятий и запись на пробное — LexIvrit",
+  title: { absolute: "Стоимость занятий и запись на пробное — LexIvrit" },
   description: "Разовое занятие, пакеты из 10 и 20 занятий и запись на бесплатное пробное занятие по ивриту онлайн.",
   alternates: { canonical: "/prices" },
 }

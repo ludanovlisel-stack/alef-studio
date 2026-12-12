@@ -104,6 +104,9 @@ export function FoxActor({
                 key={i}
                 data-fox-frame={i}
                 src={`/brand/fox-hop/f${i}.webp`}
+                // Only the sleeping frame is seen at first; the others wait for a leap, so they load after the page's own
+                // pictures instead of taking the line from them (a child's map waited for them, audit 12.12.2026)
+                fetchPriority={i === ASLEEP ? undefined : "low"}
                 alt=""
                 draggable={false}
                 className={`absolute max-w-none select-none ${shadow}`}

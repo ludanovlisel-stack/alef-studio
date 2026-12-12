@@ -45,8 +45,8 @@ export default function DeleteLessonButton({ lessonId, title, compact = false, a
       size="sm"
       onClick={handleDelete}
       disabled={busy}
-      aria-label="Удалить урок навсегда"
-      title="Удалить навсегда"
+      aria-label="Удалить навсегда"
+      title="Удалить урок навсегда"
       className="text-red-600 hover:bg-red-50 hover:text-red-700 shrink-0"
     >
       {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}

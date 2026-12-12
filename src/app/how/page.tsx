@@ -3,7 +3,7 @@ import Home from "../page"
 
 // The lesson room of the island: how the lessons go: the home page with the camera inside that room
 export const metadata: Metadata = {
-  title: "Как проходят занятия по ивриту — LexIvrit",
+  title: { absolute: "Как проходят занятия по ивриту — LexIvrit" },
   description: "Индивидуальные онлайн-уроки иврита по 60 минут: диагностика, программа, уроки и практика между занятиями.",
   alternates: { canonical: "/how" },
 }

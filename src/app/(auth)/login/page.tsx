@@ -3,6 +3,8 @@ export const dynamic = "force-dynamic"
 import { db } from "@/server/db"
 import { LoginForm } from "./LoginForm"
 
+export const metadata = { title: "Вход в личный кабинет" }
+
 // «Нет аккаунта? Обратитесь к преподавателю»: the buttons lead to the real teacher's messengers (not the test cabinet's)
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams

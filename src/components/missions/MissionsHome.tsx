@@ -40,6 +40,8 @@ export function MissionsHome({ data, banner }: { data: MissionsHomeData; banner?
 
   return (
     <div className="relative min-h-dvh pb-8">
+      {/* The page heading for screen readers and search; the painted scene already says it visually */}
+      <h1 className="sr-only">Миссии</h1>
       {/* the scene of the chosen mission behind everything */}
       <div className="lx-mis-scene" aria-hidden="true" style={{ backgroundImage: SCENE }} />
 

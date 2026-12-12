@@ -17,8 +17,8 @@ type Tab = "all" | "done" | "new" | "archive"
 
 const TAB_LABELS: Record<Tab, string> = {
   all: "Все",
-  done: "Пройденные",
-  new: "Новые",
+  done: "Опубликованные",
+  new: "Черновики",
   archive: "Архив",
 }
 
@@ -183,7 +183,7 @@ export default async function LessonsPage({
                       : "bg-amber-50 text-amber-700 border border-amber-100"
                   }`}
                 >
-                  {isPublished ? "✓ Пройден" : isArchived ? "Архив" : "Черновик"}
+                  {isPublished ? "✓ Опубликован" : isArchived ? "Архив" : "Черновик"}
                 </span>
               </Link>
               {isArchived && <DeleteLessonButton lessonId={lesson.id} title={lesson.titleRu} compact />}

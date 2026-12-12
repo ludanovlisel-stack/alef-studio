@@ -6,7 +6,10 @@
  * only the stage around her (camera, light, books) and the behaviour.
  */
 
-export const EMBER_MODEL_URL = "/ember/little-ember.v1.glb"
+// v2 = v1 with its two JPEG normal maps re-encoded as WebP (5.6 MB instead of 8.9 MB); geometry, clips and the
+// other textures are byte for byte the same (audit 12.12.2026, docs/little-ember-review/13-normal-webp/rebuild-normal-webp.cjs).
+// v1 stays in public/ember for pages that were opened before this version
+export const EMBER_MODEL_URL = "/ember/little-ember.v2.glb"
 
 /**
  * Her ground. The clips were made without a floor: sitting, her paws stand at one height; curled up, her fur reaches

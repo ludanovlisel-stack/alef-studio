@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { preload } from "react-dom"
 import { signOut } from "next-auth/react"
 import { LogOut } from "lucide-react"
 import { SceneBackdrop } from "@/components/brand/SceneBackdrop"
@@ -13,6 +14,9 @@ import "./kids-sky.css"
 export function KidsShell({ firstName, children }: { firstName: string; children: React.ReactNode }) {
   // Inside a lesson the scene goes soft, so the pictures and letters stay the clearest thing on screen
   const inLesson = /\/kids\/[^/]+/.test(usePathname() ?? "")
+  // The sky is a CSS background, which the browser finds only after the styles: asking for it in the page head lets
+  // it come with the page. Normal priority: the first island is what a child waits for (audit 12.12.2026)
+  if (!inLesson) preload("/kids/sky.webp", { as: "image", imageSrcSet: "/kids/sky.webp 1x, /kids/sky@2x.webp 2x" })
   return (
     // The map lies under a day sky over the sea (the teacher's reference); a lesson keeps its own calm frame
     <div className={cn("relative min-h-dvh", !inLesson && "lx-cab-sea lx-kids")}>

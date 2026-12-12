@@ -3,7 +3,7 @@ import Home from "../page"
 
 // The café of the island: the home page with the camera at the café table (a one-minute sample lesson)
 export const metadata: Metadata = {
-  title: "Пробный урок иврита в кафе — LexIvrit",
+  title: { absolute: "Пробный урок иврита в кафе — LexIvrit" },
   description: "Закажите кофе на иврите: короткий интерактивный урок без регистрации — фраза, слово, перевод и заказ.",
   alternates: { canonical: "/try" },
 }

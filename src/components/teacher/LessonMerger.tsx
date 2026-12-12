@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { mergeLessons } from "@/server/actions/lessons"
 import { Button } from "@/components/ui/button"
 import { GitMerge, X } from "lucide-react"
+import { getLevelLabel } from "@/lib/utils"
 
 interface LessonItem {
   id: string
@@ -89,11 +90,11 @@ export function LessonMerger({ lessons }: LessonMergerProps) {
   }
 
   return (
-    <div className="bg-violet-50 border border-violet-200 rounded-card p-5 space-y-4">
+    <section aria-labelledby="merge-lessons-title" className="bg-violet-50 border border-violet-200 rounded-card p-5 space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <GitMerge className="h-5 w-5 text-violet-600" />
-          <h2 className="font-semibold text-violet-900">Объединить уроки</h2>
+          <h2 id="merge-lessons-title" className="font-semibold text-violet-900">Объединить уроки</h2>
         </div>
         <button aria-label="Закрыть"
           onClick={handleClose}
@@ -121,7 +122,7 @@ export function LessonMerger({ lessons }: LessonMergerProps) {
               className="accent-violet-600 h-4 w-4 shrink-0"
             />
             <span className="text-small font-medium flex-1 truncate">{lesson.titleRu}</span>
-            <span className="text-label text-muted-foreground shrink-0">{lesson.level}</span>
+            <span className="text-label text-muted-foreground shrink-0">{getLevelLabel(lesson.level, "ru")}</span>
           </label>
         ))}
       </div>
@@ -184,6 +185,6 @@ export function LessonMerger({ lessons }: LessonMergerProps) {
           Отмена
         </Button>
       </div>
-    </div>
+    </section>
   )
 }

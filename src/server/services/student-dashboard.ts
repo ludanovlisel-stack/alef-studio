@@ -17,6 +17,12 @@ const LEVELS = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"] as c
  * Only reads; private teacher notes never leave the server.
  */
 export async function loadStudentHome(userId: string): Promise<{ redirect: string } | { data: StudentHomeData }> {
+  // Young children have their own cabinet with picture lessons and no diagnostic test. A light look first: the full
+  // query below is the adult cabinet's, and a child waited for it before being sent on (audit 12.12.2026)
+  const kind = await db.studentProfile.findUnique({ where: { userId }, select: { isKid: true, kidAge: true } })
+  if (!kind) return { redirect: "/login" }
+  if (kind.isKid) return { redirect: kind.kidAge === "teen" ? "/student/missions" : "/student/kids" }
+
   const now = new Date()
   const student = await db.studentProfile.findUnique({
     where: { userId },
@@ -47,8 +53,6 @@ export async function loadStudentHome(userId: string): Promise<{ redirect: strin
   })
 
   if (!student) return { redirect: "/login" }
-  // Young children have their own cabinet with picture lessons and no diagnostic test
-  if (student.isKid) return { redirect: student.kidAge === "teen" ? "/student/missions" : "/student/kids" }
 
   const completedDiag = await db.diagnosticSession.findFirst({
     where: { studentId: student.id, status: "COMPLETED" },

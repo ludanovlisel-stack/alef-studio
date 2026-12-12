@@ -3,7 +3,7 @@ import Home from "../page"
 
 // The teacher's study: her portrait and her own words: the home page with the camera inside that room
 export const metadata: Metadata = {
-  title: "Преподаватель иврита Лисэль — LexIvrit",
+  title: { absolute: "Преподаватель иврита Лисэль — LexIvrit" },
   description: "Лисэль — преподаватель иврита, переводчик и создатель студии LexIvrit. Индивидуальные занятия для взрослых и детей.",
   alternates: { canonical: "/about" },
 }
