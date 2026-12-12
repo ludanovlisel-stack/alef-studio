@@ -9,9 +9,7 @@ import { Field, fieldHintId } from "@/components/ui/field";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, MessageCircle, Send } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
-import { SceneBackdrop } from "@/components/brand/SceneBackdrop";
-import { FoxCompanion } from "@/components/brand/FoxCompanion";
-import { EmberSlot } from "@/components/ember/EmberSlot";
+import { EntryRoom } from "../EntryRoom";
 
 /** How a person without an account reaches the teacher: her messengers from the profile, and the request form */
 export interface TeacherContacts { whatsapp: string | null; telegram: string | null }
@@ -62,8 +60,8 @@ export function LoginForm({ contacts, next }: { contacts: TeacherContacts; next?
   }
 
   return (
-    <div className="relative flex min-h-dvh flex-col">
-      <SceneBackdrop variant="app" />
+    <div className="lx-cab-sea relative isolate flex min-h-dvh flex-col">
+      <EntryRoom />
 
       <header className="flex items-center justify-between px-4 py-4 sm:px-8 sm:py-6">
         <Logo />
@@ -74,7 +72,7 @@ export function LoginForm({ contacts, next }: { contacts: TeacherContacts; next?
 
       <main className="flex flex-1 items-center justify-center px-4 pb-10 lg:justify-start lg:ps-[9vw]">
         <div className="lx-reveal w-full max-w-[440px]">
-          <section className="lx-glass lx-rim p-6 sm:p-8" aria-labelledby="login-title">
+          <section className="lx-glass lx-rim lx-entry-glass p-6 sm:p-8" aria-labelledby="login-title">
             <p className="text-label font-semibold uppercase tracking-[0.32em] text-lx-sand">Личный кабинет</p>
             <h1 id="login-title" className="mt-2 text-h2 leading-tight text-lx-text sm:text-h1">Добро пожаловать</h1>
             <p className="mt-2 text-body text-lx-muted">Войдите, чтобы продолжить свой маршрут в иврите</p>
@@ -157,13 +155,6 @@ export function LoginForm({ contacts, next }: { contacts: TeacherContacts; next?
         </div>
       </main>
 
-      {/* Little Ember meets the student at the door (3D where the teacher keeps her on; the drawn fox otherwise) */}
-      <EmberSlot
-        section="welcome"
-        label="Лисичка Little Ember встречает вас"
-        className="pointer-events-auto fixed bottom-4 end-4 hidden md:flex xl:end-[6vw]"
-        fallback={<FoxCompanion width={340} priority />}
-      />
     </div>
   );
 }

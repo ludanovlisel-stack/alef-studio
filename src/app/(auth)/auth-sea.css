@@ -1,0 +1,32 @@
+/*
+ * The sign-in pages in the look of the home page: the studio's reception at blue hour, the sea in its window,
+ * the smoky blue glass of the cabinets (.lx-cab-sea, cabinet-sea.css). A dark veil on the side of the form.
+ */
+.lx-entry-room {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(8, 30, 48, 0.55) 0, rgba(8, 30, 48, 0) 22%),
+    linear-gradient(90deg, rgba(8, 30, 48, 0.86) 0, rgba(8, 30, 48, 0.6) 38%, rgba(8, 30, 48, 0.18) 72%, rgba(8, 30, 48, 0.1)),
+    url("/world/reception-entry.webp") center 55% / cover,
+    #0c304a;
+}
+
+/* a phone: the window and the sea in the middle of the room, darker under the form */
+@media (max-width: 1023px) {
+  .lx-entry-room {
+    background:
+      linear-gradient(180deg, rgba(8, 30, 48, 0.6) 0, rgba(8, 30, 48, 0.35) 30%, rgba(8, 30, 48, 0.78) 62%, rgba(8, 30, 48, 0.9)),
+      url("/world/reception-entry-m.webp") center / cover,
+      #0c304a;
+  }
+}
+
+/* the form's glass: denser than the cabinets', the room behind it is busy (chairs, a lamp) */
+.lx-cab-sea .lx-entry-glass {
+  background: linear-gradient(160deg, rgba(14, 46, 72, 0.8), rgba(9, 32, 52, 0.84));
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1);
+}
