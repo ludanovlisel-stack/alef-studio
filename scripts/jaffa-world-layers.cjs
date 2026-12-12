@@ -122,6 +122,28 @@ async function archipelago() {
   const smooth = new Uint8Array(W * H)
   for (let i = 0; i < W * H; i++) smooth[i] = gone[i] === 1 ? 1 : 0
   fill(px, W, H, smooth, 7)
+  // Where the painted pane was, the smooth fill reads as a blur once the real pane fades (on the way to an island):
+  // the ripples of the sea next to it are laid over it (their fine detail only, the tone stays the fill's)
+  {
+    const SX = 342, SY = 64, SW = 84, SH = 150
+    const { data: sb } = await sharp(path.join(SRC, "archipelago-reference.webp")).removeAlpha().extract({ left: SX, top: SY, width: SW, height: SH }).blur(5).raw().toBuffer({ resolveWithObject: true })
+    const hf = new Float32Array(SW * SH * 3)
+    for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) for (let c = 0; c < 3; c++) {
+      const k = (y * SW + x) * 3 + c
+      hf[k] = orig[((SY + y) * W + SX + x) * 3 + c] - sb[k]
+    }
+    // mirrored tiles, so no seam shows
+    const at = (v, n) => { const m = v % (2 * n); return m < n ? m : 2 * n - 1 - m }
+    for (const R of [[24, 94, 340, 610], [30, 6, 1645, 60]]) {
+    const F = 14
+    for (let y = R[1]; y <= R[3]; y++) for (let x = R[0]; x <= R[2]; x++) {
+      const d = Math.min(x - R[0], R[2] - x, y - R[1], R[3] - y)
+      const w = Math.min(1, (d + 1) / F)
+      const tx = at(x - R[0] + 37, SW), ty = at(y - R[1] + 11, SH)
+      for (let c = 0; c < 3; c++) px[(y * W + x) * 3 + c] = clamp(px[(y * W + x) * 3 + c] + hf[(ty * SW + tx) * 3 + c] * w, 0, 255)
+    }
+    }
+  }
   // soft seams
   const a = await sharp(Buffer.from(gone.map((v) => (v ? 255 : 0))), { raw: { width: W, height: H, channels: 1 } }).blur(2.2).extractChannel(0).raw().toBuffer()
   for (let i = 0; i < W * H; i++) { const t = a[i] / 255; if (t) for (let c = 0; c < 3; c++) out[i * 3 + c] = orig[i * 3 + c] * (1 - t) + px[i * 3 + c] * t }
