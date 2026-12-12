@@ -163,8 +163,9 @@
 
 .jw-sign {
   position: absolute;
-  left: calc(var(--x) * var(--u));
-  top: calc(var(--y) * var(--u));
+  /* never cut by the right edge, nor under the bar on top */
+  left: min(calc(var(--x) * var(--u)), calc(100vw - var(--ox) - 135px));
+  top: max(calc(var(--y) * var(--u)), calc(80px - var(--oy)));
   transform: translate(-50%, 0);
   display: inline-flex;
   align-items: center;
@@ -562,6 +563,8 @@
   }
 
   .jw-sign {
+    left: calc(var(--x) * var(--u));
+    top: calc(var(--y) * var(--u));
     min-height: 32px;
     font-size: 12.5px;
     padding: 0 10px 0 8px;

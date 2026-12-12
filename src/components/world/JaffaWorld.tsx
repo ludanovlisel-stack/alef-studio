@@ -85,13 +85,13 @@ const CABINET: NavItem = { key: "cabinet", label: "Личный кабинет",
 type Isle = { room: Room; name: string; about: string; Icon: LucideIcon; x: number; y: number; line: number; box: readonly [number, number, number, number] }
 const ISLES: readonly Isle[] = [
   { room: "bookshop", name: "Книжный магазин", about: "курсы", Icon: BookOpen, x: 596, y: 142, line: 46, box: [420, 185, 740, 420] },
-  { room: "lessons", name: "Занятия", about: "как проходят занятия", Icon: CalendarDays, x: 957, y: 64, line: 38, box: [770, 100, 1080, 235] },
-  { room: "teacher", name: "Преподаватель", about: "о преподавателе", Icon: UserRound, x: 1431, y: 80, line: 36, box: [1240, 115, 1560, 300] },
+  { room: "lessons", name: "Занятия", about: "как проходят занятия", Icon: CalendarDays, x: 957, y: 84, line: 18, box: [770, 100, 1080, 235] },
+  { room: "teacher", name: "Преподаватель", about: "о преподавателе", Icon: UserRound, x: 1385, y: 96, line: 20, box: [1240, 115, 1560, 300] },
   { room: "lounge", name: "Вопросы", about: "частые вопросы", Icon: CircleHelp, x: 911, y: 266, line: 32, box: [790, 300, 1000, 400] },
   { room: "library", name: "Платформа", about: "учебная платформа", Icon: Laptop, x: 1256, y: 235, line: 36, box: [1080, 270, 1400, 430] },
   { room: "booking", name: "Приёмная", about: "запись на бесплатное пробное занятие", Icon: ConciergeBell, x: 481, y: 379, line: 32, box: [340, 425, 590, 600] },
   { room: "reception", name: "Стоимость", about: "цены на занятия", Icon: Wallet, x: 1116, y: 430, line: 41, box: [840, 480, 1260, 710] },
-  { room: "cafe", name: "Кафе", about: "демонстрационный урок", Icon: Coffee, x: 1471, y: 406, line: 30, box: [1300, 450, 1590, 630] },
+  { room: "cafe", name: "Кафе", about: "демонстрационный урок", Icon: Coffee, x: 1458, y: 406, line: 30, box: [1300, 450, 1590, 630] },
 ]
 
 /** Lanterns and lit windows of the picture (x, y, radius in picture pixels; flicker period): milky light */
