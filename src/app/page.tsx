@@ -1,17 +1,17 @@
 import Link from "next/link";
 import { CARD_PAYMENT_ON, payPlan, type PayPlanKey } from "@/lib/payments";
 import {
-  BookOpenText, CheckCircle2, ClipboardCheck, Layers, MessageCircle, MessagesSquare, NotebookPen, PlayCircle, Route, Sparkles, TrendingUp,
+  CheckCircle2, ClipboardCheck, Layers, MessageCircle, MessagesSquare, NotebookPen, PlayCircle, Route, Sparkles, TrendingUp,
   type LucideIcon,
 } from "lucide-react";
 import { SceneBackdrop } from "@/components/brand/SceneBackdrop";
 import { Logo } from "@/components/brand/Logo";
 import { Reveal } from "@/components/brand/Reveal";
-import { Lantern, type VignetteKind } from "@/components/brand/Illustrations";
+import { type VignetteKind } from "@/components/brand/Illustrations";
 import { JaffaWorld, type WorldContent, type WorldCourse, type WorldPrice } from "@/components/world/JaffaWorld";
 import { GoalPrograms } from "@/components/home/GoalPrograms";
 import { InquiryForm } from "@/components/home/InquiryForm";
-import { Fireflies, GlowSpot, OliveSprig, RouteMap } from "@/components/home/Ornaments";
+import { SeaDepth } from "@/components/home/SeaDepth";
 import "./home-glass.css";
 
 // Everything said on this page must be true of the studio today: no invented reviews, numbers or features.
@@ -177,13 +177,24 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       {/* The first screen: «Glass Jerusalem» — the island, the glass pane with the navigation, the front ledge and the fox */}
       <JaffaWorld courses={worldCourses} prices={worldPrices} content={worldContent} inquiry={submitted ? "sent" : error ?? null} />
 
-      {/* From here on: the glass of the vitrine, over the sea at night */}
-      <div className="lx-sea relative z-10">
+      {/* From here on: the sea of the first screen goes on, with pieces of its shore at the edges */}
+      <div className="lx-sea lx-sea-ink relative z-10 overflow-hidden">
+        <SeaDepth />
+        <div className="lx-sea-water" data-sea-drift="0.05" aria-hidden="true" />
+        <span className="lx-sea-glint" aria-hidden="true" style={{ top: "9%", left: "8%", ["--gw" as string]: "320px", ["--gt" as string]: "12s" }} />
+        <span className="lx-sea-glint" aria-hidden="true" style={{ top: "21%", right: "14%", ["--gw" as string]: "220px", ["--gh" as string]: "8px", ["--gt" as string]: "9s" }} />
+        <span className="lx-sea-glint" aria-hidden="true" style={{ top: "43%", left: "38%", ["--gw" as string]: "280px", ["--gt" as string]: "14s" }} />
+        <span className="lx-sea-glint" aria-hidden="true" style={{ top: "62%", right: "6%", ["--gw" as string]: "240px", ["--gh" as string]: "9px", ["--gt" as string]: "10s" }} />
+        <span className="lx-sea-glint" aria-hidden="true" style={{ top: "84%", left: "22%", ["--gw" as string]: "300px", ["--gt" as string]: "13s" }} />
 
         {/* Individual programme: a route across a soft landscape */}
-        <section id="program" className="relative scroll-mt-4 bg-[radial-gradient(70%_60%_at_0%_30%,rgba(229,195,138,0.08),transparent_65%)]">
+        <section id="program" className="relative isolate scroll-mt-4">
+          <div className="lx-deco right-0 top-[38%] hidden w-[clamp(150px,13vw,220px)] lg:block" data-sea-depth="-0.07" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a decoration with its own fixed size */}
+            <img src="/world/sea/bridge.webp" alt="" width={292} height={580} loading="lazy" decoding="async" draggable={false} />
+          </div>
           <div className={`mx-auto grid max-w-[1240px] gap-8 px-5 sm:gap-10 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 ${sectionY}`}>
-            <Reveal>
+            <Reveal className="lx-shade">
               <Eyebrow>Индивидуальная программа</Eyebrow>
               <h2 className={`mt-3 ${h2}`}>Программа строится вокруг вашей цели</h2>
               <p className={`mt-4 sm:mt-5 ${lead}`}>
@@ -192,7 +203,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <p className={`mt-4 ${lead}`}>
                 По ходу обучения план корректируется — по результатам уроков, по тому, что даётся легко, а что требует повторения.
               </p>
-              <RouteMap className="mt-6 w-full max-w-[420px] sm:mt-10" />
             </Reveal>
             <Reveal delay={80}>
               <GoalPrograms />
@@ -201,19 +211,23 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </section>
 
         {/* Why LexIvrit */}
-        <section id="why" className="relative mx-auto max-w-[1240px] scroll-mt-4 px-5 pb-16 pt-6 sm:px-8 sm:pb-24 sm:pt-10">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16">
-            <Reveal className="relative">
+        <section id="why" className="relative isolate scroll-mt-4">
+          <div className="lx-deco bottom-[2%] left-0 hidden w-[clamp(220px,22vw,340px)] lg:block" data-sea-depth="0.06" aria-hidden="true">
+            <span className="lx-lamp-glow left-[6%] top-[4%] h-[62%] w-[46%]" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- a decoration with its own fixed size */}
+            <img className="relative" src="/world/sea/lantern.webp" alt="" width={500} height={480} loading="lazy" decoding="async" draggable={false} />
+          </div>
+          <div className="mx-auto grid max-w-[1240px] gap-8 px-5 pb-16 pt-6 sm:px-8 sm:pb-24 sm:pt-10 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16 lg:pb-32">
+            <Reveal className="lx-shade relative">
               <Eyebrow>Почему LexIvrit</Eyebrow>
               <h2 className={`mt-3 ${h2}`}>Больше, чем уроки с репетитором</h2>
               <p className={`mt-4 sm:mt-5 ${lead}`}>Занятия с преподавателем и собственная платформа работают вместе: на уроке — объяснение и практика, между уроками — повторение и задания.</p>
-              <Lantern className="mt-8 hidden h-[120px] w-[74px] lg:block" />
             </Reveal>
             <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4">
               {reasons.map((r, i) => (
                 <li
                   key={r.title}
-                  className={`lx-glass-sm lx-lift rounded-card p-5 sm:p-6 ${i % 3 === 0 ? "lx-glass-warm" : ""}`}
+                  className="lx-glass-sm lx-lift rounded-card p-5 sm:p-6"
                 >
                   <p className="font-display text-h3 italic leading-none text-lx-sand">{String(i + 1).padStart(2, "0")}</p>
                   <h3 className="mt-2 font-display text-title leading-tight text-lx-text">{r.title}</h3>
@@ -241,10 +255,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         )}
 
         {/* Contact form: the warmest, most lit place of the page */}
-        <section id="contact" className="relative scroll-mt-4 overflow-hidden bg-[radial-gradient(60%_70%_at_12%_25%,rgba(229,195,138,0.16),transparent_65%)]">
-          <Fireflies className="hidden sm:block" count={5} />
+        <section id="contact" className="relative isolate scroll-mt-4">
           <div className={`relative mx-auto grid max-w-[1240px] gap-10 px-5 sm:gap-12 sm:px-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16 ${sectionY}`}>
-            <div>
+            <Reveal className="lx-shade">
               <Eyebrow>Пробное занятие</Eyebrow>
               <h2 className={`mt-3 ${h2}`}>Начните с бесплатного пробного занятия</h2>
               <p className={`mt-4 sm:mt-5 ${lead}`}>
@@ -257,15 +270,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   </li>
                 ))}
               </ul>
-              {/* A small still life of the studio: books, lamplight and an olive sprig */}
-              <div className="relative mt-10 hidden items-end gap-4 lg:flex" aria-hidden="true">
-                <GlowSpot className="-start-10 -top-16 h-[220px] w-[320px]" />
-                <BookOpenText className="relative h-14 w-14 text-lx-sand" strokeWidth={1.1} />
-                <Lantern className="relative h-[110px] w-[68px]" />
-                <OliveSprig className="relative h-[70px] w-[160px]" />
-              </div>
-            </div>
-            <div className="lx-glass lx-glass-deep rounded-panel p-5 sm:p-9">
+            </Reveal>
+            <Reveal delay={80} className="lx-glass lx-glass-deep rounded-panel p-5 sm:p-9">
               {(submitted || error) && (
                 <p role="status" className={`mb-6 flex items-start gap-3 rounded-card border px-4 py-3 text-body ${submitted ? "border-success/45 bg-success/8" : "border-danger/50 bg-danger/8"}`}>
                   {submitted ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-lx-success" /> : <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-lx-coral" />}
@@ -276,7 +282,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 </p>
               )}
               <InquiryForm />
-            </div>
+            </Reveal>
           </div>
         </section>
 
@@ -284,7 +290,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       </main>
 
       {/* Footer: outside <main>, over its own solid background */}
-      <footer className="relative z-10 border-t border-lx-sand/14 bg-[#0b1f22] py-10 sm:py-12">
+      <footer className="lx-shore lx-sea-ink relative isolate z-10 overflow-hidden pb-24 pt-10 sm:pb-28 sm:pt-12">
+          <div className="lx-shore-line mx-auto mb-10 max-w-[900px] sm:mb-12" aria-hidden="true" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- the shore in the corners: decoration */}
+          <img className="lx-deco bottom-0 left-0 w-[clamp(150px,19vw,300px)]" src="/world/sea/bl.webp" alt="" width={480} height={348} loading="lazy" decoding="async" draggable={false} aria-hidden="true" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- the shore in the corners: decoration */}
+          <img className="lx-deco bottom-0 right-0 w-[clamp(120px,14vw,230px)]" src="/world/sea/br.webp" alt="" width={304} height={172} loading="lazy" decoding="async" draggable={false} aria-hidden="true" />
           <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-between gap-6 px-5 sm:px-8 md:flex-row md:items-start">
             <div className="flex flex-col items-center gap-1 md:items-start">
               <Logo />

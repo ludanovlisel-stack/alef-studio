@@ -3,14 +3,147 @@
  * (slate-blue under the vitrine, sinking into emerald further down). Blur only on large panels.
  */
 
+/* the ink of the sea: pearl-white words, smoky-blue secondary text, navy fields */
+.lx-sea-ink {
+  --lx-text: #f6f4ef;
+  --lx-muted: #c6d6e2;
+  --lx-deep: #061a2e;
+}
+
+/*
+ * The sea goes on below the first screen: it starts in the grey-teal of the first screen's lower edge,
+ * opens into turquoise-blue, then sinks to a deep sea blue by the footer. No hard edges between sections.
+ */
 .lx-sea {
+  isolation: isolate;
   background:
-    radial-gradient(42% 26% at 88% 6%, rgba(120, 190, 200, 0.13), transparent 70%),
-    radial-gradient(38% 20% at 6% 22%, rgba(229, 195, 138, 0.1), transparent 70%),
-    radial-gradient(46% 22% at 92% 46%, rgba(90, 170, 150, 0.12), transparent 70%),
-    radial-gradient(40% 18% at 8% 66%, rgba(229, 195, 138, 0.08), transparent 70%),
-    radial-gradient(50% 20% at 80% 90%, rgba(80, 160, 140, 0.12), transparent 70%),
-    linear-gradient(180deg, #1c2f39 0, #172b33 520px, #12292d 30%, #0f2729 70%, #0d2326 100%);
+    radial-gradient(62% 380px at 50% 360px, rgba(70, 170, 200, 0.2), transparent 72%),
+    radial-gradient(40% 30% at 92% 34%, rgba(60, 150, 190, 0.14), transparent 70%),
+    radial-gradient(38% 24% at 6% 58%, rgba(60, 140, 185, 0.12), transparent 70%),
+    radial-gradient(50% 20% at 70% 88%, rgba(40, 110, 160, 0.14), transparent 70%),
+    linear-gradient(180deg, #384749 0, #2f5361 150px, #22607a 340px, #1c5674 22%, #164866 46%, #113a58 72%, #0c2b45 100%);
+}
+
+/* the texture of the water: long low ripples, faint; it starts only after the seam with the first screen */
+.lx-sea-water {
+  position: absolute;
+  inset: -160px 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='360'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0045 0.055' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.78 0 0 0 0 0.9 0 0 0 0 1 0 0 0 1.6 -0.72'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 720px 360px;
+  opacity: 0.42;
+  mix-blend-mode: soft-light;
+  -webkit-mask-image: linear-gradient(180deg, transparent 300px, #000 560px, #000 85%, rgba(0, 0, 0, 0.55));
+  mask-image: linear-gradient(180deg, transparent 300px, #000 560px, #000 85%, rgba(0, 0, 0, 0.55));
+  will-change: transform;
+}
+
+/* light on the water: long pale glints that drift and breathe */
+.lx-sea-glint {
+  position: absolute;
+  z-index: -1;
+  width: var(--gw, 260px);
+  height: var(--gh, 10px);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(225, 245, 255, 0.34), rgba(190, 230, 250, 0.1) 55%, transparent);
+  filter: blur(1.5px);
+  pointer-events: none;
+  animation: lx-glint var(--gt, 11s) ease-in-out infinite alternate;
+}
+
+@keyframes lx-glint {
+  from {
+    opacity: 0.35;
+    transform: translateX(-14px) scaleX(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(18px) scaleX(1.06);
+  }
+}
+
+/* pieces of the world at the edges of the screen */
+.lx-deco {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+
+.lx-deco img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* the milky light of a lantern */
+.lx-lamp-glow {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 252, 244, 0.36), rgba(255, 246, 226, 0.12) 55%, transparent);
+  animation: lx-lamp 5.5s ease-in-out infinite alternate;
+}
+
+@keyframes lx-lamp {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+
+/* a soft shade of deeper water under the words, so they read easily over the ripples */
+.lx-shade {
+  position: relative;
+}
+
+.lx-shade::before {
+  content: "";
+  position: absolute;
+  inset: -40px -60px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(6, 26, 44, 0.42), transparent);
+  pointer-events: none;
+}
+
+/* the shore at the very bottom: the footer is the same sea, not a slab */
+.lx-shore {
+  background: linear-gradient(180deg, #0c2b45, #081f34 70%, #071a2c);
+}
+
+.lx-shore-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(200, 230, 250, 0.3) 25%, rgba(246, 220, 180, 0.45) 50%, rgba(200, 230, 250, 0.3) 75%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lx-sea-glint,
+  .lx-lamp-glow {
+    animation: none;
+  }
+}
+
+/* smoky-blue glass with a thin edge of light, over the sea */
+.lx-sea .lx-glass,
+.lx-sea .lx-glass-sm {
+  border: 1px solid rgba(196, 228, 250, 0.26);
+  background: linear-gradient(158deg, rgba(160, 210, 240, 0.17), rgba(60, 120, 165, 0.12) 42%, rgba(8, 36, 62, 0.4));
+  box-shadow:
+    inset 0 1px 0 rgba(236, 248, 255, 0.36),
+    inset 0 -1px 0 rgba(150, 210, 240, 0.08),
+    0 0 26px rgba(110, 190, 235, 0.08),
+    0 20px 46px rgba(2, 14, 30, 0.38);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+
+.lx-sea .lx-glass-warm {
+  border-color: rgba(236, 220, 190, 0.3);
+}
+
+/* under the form: deeper and calmer, the fields read clearly */
+.lx-sea .lx-glass-deep {
+  background: linear-gradient(160deg, rgba(160, 210, 240, 0.14), rgba(8, 32, 56, 0.66) 30%, rgba(6, 26, 46, 0.78));
 }
 
 /* a large pane of glass */

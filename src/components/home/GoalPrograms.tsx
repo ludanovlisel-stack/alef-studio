@@ -89,7 +89,7 @@ export function GoalPrograms() {
               {i < g.items.length - 1 && (
                 <span aria-hidden="true" className="absolute bottom-0 start-[15px] top-8 border-s border-dashed border-lx-sand/50" />
               )}
-              <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-lx-sand/70 bg-[#1a2f36] font-display text-body text-lx-sand shadow-[0_0_14px_rgba(229,195,138,0.18)]">{i + 1}</span>
+              <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-lx-sand/70 bg-[#0f3150] font-display text-body text-lx-sand shadow-[0_0_14px_rgba(229,195,138,0.18)]">{i + 1}</span>
               <span className="pt-1 leading-6">{it}</span>
             </li>
           ))}
