@@ -2858,10 +2858,349 @@
   }
 }
 
-/* on a phone the islands (at their own scale) melt into the same sea at their upper and lower edges */
+/* ---------- The phone: the approved vertical vitrine (864 × 1152, shown from x 34 to 830), real words on it ---------- */
+
+.jw-arch picture {
+  display: contents;
+}
+
+.jw-pover {
+  display: none;
+}
+
 @media not all and (min-width: 1100px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
+  .jw-stage {
+    --pu: calc(100vw / 796);
+    display: block;
+    height: calc(1120 * var(--pu));
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .jw-head,
+  .jw-hero,
+  .jw-widgets,
+  .jw-dock {
+    display: none;
+  }
+
+  .jw-view,
+  .jw-camera {
+    position: absolute;
+    inset: 0;
+  }
+
   .jw-scene {
-    -webkit-mask-image: linear-gradient(180deg, transparent, #000 7%, #000 80%, transparent);
-    mask-image: linear-gradient(180deg, transparent, #000 7%, #000 80%, transparent);
+    --u: var(--pu);
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .jw-arch {
+    left: calc(-34 * var(--pu));
+    top: 0;
+    width: calc(864 * var(--pu));
+    height: calc(1152 * var(--pu));
+  }
+
+  /* the picture is whole: its stand ends on the sea (the table under it is see-through) */
+  .jw-arch .jw-layer {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .jw-sign,
+  .jw-glow,
+  .jw-place[data-phone="none"] {
+    display: none;
+  }
+
+  .jw-hit {
+    left: calc(var(--px0) * var(--pu));
+    top: calc(var(--py0) * var(--pu));
+    width: calc((var(--px1) - var(--px0)) * var(--pu));
+    height: calc((var(--py1) - var(--py0)) * var(--pu));
+  }
+
+  .jw-pover {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    color: #f4efe6;
+    font-family: var(--font-manrope), system-ui, sans-serif;
+  }
+
+  .jw-pover a,
+  .jw-pover button,
+  .jw-pover section {
+    pointer-events: auto;
+  }
+
+  .jw-pover ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .jw-pat {
+    position: absolute;
+    left: calc((var(--x) - 34) * var(--pu));
+    top: calc(var(--y) * var(--pu));
+    width: calc(var(--w) * var(--pu));
+    height: calc(var(--h) * var(--pu));
+    box-sizing: border-box;
+  }
+
+  /* a finger needs more than the painted shape: an invisible 44 px target around the small ones */
+  .jw-p-cabinet::before,
+  .jw-p-lv::before,
+  .jw-p-btn::before,
+  .jw-p-pin::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+
+  .jw-pover :focus-visible {
+    outline: 2px solid #fbe2b8;
+    outline-offset: 2px;
+  }
+
+  .jw-p-bar {
+    display: flex;
+    align-items: center;
+  }
+
+  .jw-p-logo {
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--pu));
+    color: #f4efe6;
+    text-decoration: none;
+  }
+
+  .jw-p-logo img {
+    width: calc(44 * var(--pu));
+    height: auto;
+  }
+
+  .jw-p-logo span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+
+  .jw-p-logo small {
+    font-size: calc(15 * var(--pu));
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #d9cdb8;
+  }
+
+  .jw-p-logo b {
+    margin-top: calc(3 * var(--pu));
+    font-size: calc(30 * var(--pu));
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .jw-p-tools {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: calc(10 * var(--pu));
+  }
+
+  .jw-p-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #f4efe6;
+    cursor: pointer;
+  }
+
+  .jw-p-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .jw-p-gold {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(8 * var(--pu));
+    border: 1px solid rgba(255, 236, 205, 0.85);
+    border-radius: calc(10 * var(--pu));
+    background: linear-gradient(180deg, #fbe2b8, #ecbf83 55%, #e2ad6c);
+    color: #3a230e;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 calc(18 * var(--pu)) rgba(244, 186, 112, 0.5), 0 6px 16px rgba(0, 0, 0, 0.25);
+  }
+
+  .jw-p-cabinet {
+    font-size: calc(22 * var(--pu));
+  }
+
+  .jw-p-cta {
+    font-size: calc(22 * var(--pu));
+  }
+
+  .jw-p-cta svg {
+    width: calc(22 * var(--pu));
+    height: calc(22 * var(--pu));
+    flex: none;
+  }
+
+  .jw-p-menu {
+    position: absolute;
+    top: calc(150 * var(--pu));
+    right: 14px;
+    z-index: 4;
+    display: none;
+    min-width: 200px;
+    padding: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 16px;
+    background: rgba(18, 34, 46, 0.92);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+    pointer-events: auto;
+  }
+
+  .jw-p-menu[data-open] {
+    display: block;
+  }
+
+  .jw-p-menu a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 10px;
+    color: #f4efe6;
+    font-size: 16px;
+    text-decoration: none;
+  }
+
+  .jw-p-menu a:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .jw-p-h1 {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    font-weight: 400;
+  }
+
+  .jw-p-brand {
+    font-family: var(--font-cormorant), serif;
+    font-size: calc(84 * var(--pu));
+    font-weight: 500;
+    line-height: 0.95;
+    background: linear-gradient(180deg, #fff6e6, #e9cfa4);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .jw-p-sub {
+    margin-top: calc(8 * var(--pu));
+    font-size: max(calc(27 * var(--pu)), 13px);
+    white-space: nowrap;
+    font-weight: 500;
+    line-height: 1.15;
+  }
+
+  .jw-p-lead {
+    margin: 0;
+    font-size: max(calc(23 * var(--pu)), 12px);
+    line-height: 1.3;
+    color: #d8dde0;
+  }
+
+  .jw-p-wg {
+    display: block;
+    padding: calc(14 * var(--pu)) calc(18 * var(--pu));
+    border-radius: calc(16 * var(--pu));
+    color: #f4efe6;
+    text-decoration: none;
+  }
+
+  .jw-p-title {
+    display: block;
+    margin: 0;
+    font-size: calc(22 * var(--pu));
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .jw-p-lv {
+    display: flex;
+    align-items: center;
+    padding-left: calc(26 * var(--pu));
+    color: #f4efe6;
+    font-size: calc(19 * var(--pu));
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .jw-p-pin {
+    border-radius: 50%;
+  }
+
+  .jw-p-pf {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .jw-p-go {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(6 * var(--pu));
+    font-size: calc(19 * var(--pu));
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .jw-p-go svg {
+    width: calc(19 * var(--pu));
+    height: calc(19 * var(--pu));
+  }
+
+  /* the glass buttons of the stand: the words on the painted glass, turned with it */
+  .jw-p-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(10 * var(--pu));
+    color: #f4f6f7;
+    font-size: calc(20 * var(--pu));
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    transform: rotate(-5deg);
   }
 }
