@@ -129,10 +129,26 @@ const ISLES = ["isle-studio", "isle-house", "isle-shop", "isle-cafe", "isle-gaze
  * title; a mission without its own picture shows an island of the home page with its emoji.
  */
 const ART: Array<{ match: RegExp; name: string }> = [
+  // the first match wins: narrower topics come before wider ones («зоопарк» before «парк», «рынок» before «обед»)
+  { match: /день рождени|торт|именин/i, name: "birthday" },
+  { match: /зоопарк|животн|звер/i, name: "zoo" },
   { match: /аэропорт|прил[её]т|самол[её]т/i, name: "airport" },
+  { match: /поезд|электричк|железн/i, name: "train" },
   { match: /автобус|вокзал|остановк/i, name: "bus" },
   { match: /рын|шук|кармел|фрукт/i, name: "market" },
+  { match: /магазин|супермаркет|покупк|продукт/i, name: "shop" },
+  { match: /кафе|ресторан|фалафел|меню|пицц|обед|ужин|завтрак/i, name: "cafe" },
+  { match: /врач|доктор|больниц|аптек|болит|здоров/i, name: "doctor" },
+  { match: /школ|класс|учител|парт[аеуы]/i, name: "school" },
+  { match: /гостиниц|отел/i, name: "hotel" },
+  { match: /экскурс|музе|иерусалим|старый город|достопримечат/i, name: "excursion" },
+  { match: /праздн|шаббат|ханук|песах|пурим|суккот|рош/i, name: "holiday" },
+  { match: /спорт|футбол|мяч|баскетбол|бассейн|плаван/i, name: "sport" },
+  { match: /погод|одежд|дожд|зонт|холодн|жарк|зим[аы]|лет[оа](?![а-яё])/i, name: "weather" },
+  { match: /парк|площадк|прогулк/i, name: "park" },
   { match: /мор|пляж|лодк|парус|яфф/i, name: "boat" },
+  { match: /дом(?:а|у|ой)?(?![а-яё])|семь|комнат|квартир/i, name: "home" },
+  { match: /друз|друг|подруг|знаком/i, name: "friends" },
 ]
 function artOf(m: { title: string; place: string | null }) {
   return ART.find((a) => a.match.test(`${m.title} ${m.place ?? ""}`))?.name ?? null
