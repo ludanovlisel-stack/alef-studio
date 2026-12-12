@@ -9,7 +9,7 @@ import { SceneBackdrop } from "@/components/brand/SceneBackdrop";
 import { Logo } from "@/components/brand/Logo";
 import { Reveal } from "@/components/brand/Reveal";
 import { Lantern, RouteVignette, type VignetteKind } from "@/components/brand/Illustrations";
-import { JaffaWorld, type WorldCourse } from "@/components/world/JaffaWorld";
+import { JaffaWorld, type WorldCourse, type WorldPrice } from "@/components/world/JaffaWorld";
 import { PlatformShowcase, type PlatformView } from "@/components/home/PlatformShowcase";
 import { TryTask } from "@/components/home/TryTask";
 import { GoalPrograms } from "@/components/home/GoalPrograms";
@@ -142,6 +142,12 @@ const prices = [
   },
 ];
 
+// The same plans for the island's reception (/prices): card payment only where its link is set
+const worldPrices: WorldPrice[] = prices.map((p) => ({
+  title: p.title, subtitle: p.subtitle, price: p.price, perLesson: p.perLesson, badge: p.badge, highlight: p.highlight,
+  features: p.features, pay: payPlan(p.plan) ? `/pay/${p.plan}` : null,
+}));
+
 // Real reviews only. Add {name, text} here when there are texts from students — the section appears by itself.
 const testimonials: Array<{ name: string; text: string }> = [];
 
@@ -184,7 +190,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       <main>
       {/* The first screen: «Glass Jerusalem» — the island, the glass pane with the navigation, the front ledge and the fox */}
-      <JaffaWorld courses={worldCourses} />
+      <JaffaWorld courses={worldCourses} prices={worldPrices} inquiry={submitted ? "sent" : error ?? null} />
 
       {/* From here on the painting recedes into a warm, candle-lit reading space */}
       <div className="relative z-10 bg-[linear-gradient(180deg,rgba(12,44,40,0)_0,rgba(12,44,40,0.86)_150px,rgba(11,41,38,0.93)_100%)]">

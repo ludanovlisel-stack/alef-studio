@@ -184,7 +184,7 @@ async function island() {
   const aBlur = await sharp(Buffer.from(alpha), { raw: { width: W, height: H, channels: 1 } }).blur(0.6).extractChannel(0).raw().toBuffer()
   const rgba = Buffer.alloc(W * H * 4)
   for (let i = 0; i < W * H; i++) { rgba[i * 4] = px[i * 3]; rgba[i * 4 + 1] = px[i * 3 + 1]; rgba[i * 4 + 2] = px[i * 3 + 2]; rgba[i * 4 + 3] = aBlur[i] }
-  await sharp(rgba, { raw: { width: W, height: H, channels: 4 } }).webp({ quality: 84, alphaQuality: 90, smartSubsample: true }).toFile(path.join(OUT, "island.webp"))
+  await sharp(rgba, { raw: { width: W, height: H, channels: 4 } }).webp({ quality: 92, alphaQuality: 95, smartSubsample: true }).toFile(path.join(OUT, "island.webp"))
 
   // 5. The water of the pool, for its moving light (a mask)
   const POOL = [[70, 600], [700, 590], [760, 640], [1120, 690], [1130, 790], [520, 800], [120, 780]]
@@ -214,7 +214,7 @@ async function bookshop() {
   fill(px, W, H, polyMask(W, H, [[124, 72], [214, 64], [364, 92], [366, 360], [214, 368], [120, 360]], 3), 3)
   fill(px, W, H, polyMask(W, H, [[100, 420], [232, 420], [232, 454], [100, 454]], 2), 5)
   await sharp(toBuf(px), { raw: { width: W, height: H, channels: 3 } })
-    .resize(W * 2, H * 2, { kernel: "lanczos3" }).sharpen({ sigma: 0.8 }).webp({ quality: 82 }).toFile(path.join(OUT, "bookshop.webp"))
+    .resize(W * 2, H * 2, { kernel: "lanczos3" }).webp({ quality: 90 }).toFile(path.join(OUT, "bookshop.webp"))
 }
 
 async function cafe() {
@@ -225,12 +225,24 @@ async function cafe() {
   // the painted glass card «Закажите кофе» over the sea: sky, horizon and sea are filled in row by row
   fill(px, W, H, polyMask(W, H, [[497, 37], [800, 27], [810, 306], [497, 292]], 5), 9)
   await sharp(toBuf(px), { raw: { width: W, height: H, channels: 3 } })
-    .resize(W * 2, H * 2, { kernel: "lanczos3" }).sharpen({ sigma: 0.8 }).webp({ quality: 82 }).toFile(path.join(OUT, "cafe.webp"))
+    .resize(W * 2, H * 2, { kernel: "lanczos3" }).webp({ quality: 90 }).toFile(path.join(OUT, "cafe.webp"))
+}
+
+async function reception() {
+  const { px: all, W: CW, H: CH } = await raw(path.join(SRC, "locations-reference.webp"))
+  const X = 836, Y = 471, W = CW - X, H = CH - Y
+  const px = new Float32Array(W * H * 3)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let c = 0; c < 3; c++) px[(y * W + x) * 3 + c] = all[((y + Y) * CW + x + X) * 3 + c]
+  // the painted card «Знакомство с преподавателем» between the window and the bookshelves
+  fill(px, W, H, polyMask(W, H, [[383, 74], [700, 57], [706, 306], [385, 302]], 5), 11)
+  await sharp(toBuf(px), { raw: { width: W, height: H, channels: 3 } })
+    .resize(W * 2, H * 2, { kernel: "lanczos3" }).webp({ quality: 90 }).toFile(path.join(OUT, "reception.webp"))
 }
 
 ;(async () => {
   const r = await island()
   await bookshop()
   await cafe()
+  await reception()
   console.log("done", JSON.stringify(r))
 })()

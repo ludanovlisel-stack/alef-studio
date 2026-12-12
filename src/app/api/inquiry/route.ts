@@ -6,19 +6,21 @@ import { inquiryLevel, inquiryRateLimited, recordInquiry } from "@/server/servic
 import { requestIp } from "@/server/services/login-guard";
 import { cleanUtm } from "@/lib/marketing";
 
-/** Back to the form on the home page, with the outcome shown next to it */
-function back(req: NextRequest, query: string) {
-  return NextResponse.redirect(new URL(`/?${query}#contact`, req.url), 303);
+/** Back to the form, with the outcome shown next to it: on the home page, or in the island's reception (/prices) */
+function back(req: NextRequest, query: string, from?: FormData) {
+  const reception = from?.get("return_to") === "/prices";
+  return NextResponse.redirect(new URL(reception ? `/prices?${query}#trial` : `/?${query}#contact`, req.url), 303);
 }
 
 const text = (v: FormDataEntryValue | null, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export async function POST(req: NextRequest) {
+  let formData: FormData | undefined;
   try {
-    const formData = await req.formData();
+    formData = await req.formData();
 
     // A field people never see: only bots fill it. They get the usual answer and nothing is saved.
-    if (text(formData.get("website"), 200)) return back(req, "submitted=true");
+    if (text(formData.get("website"), 200)) return back(req, "submitted=true", formData);
 
     const name = text(formData.get("name"), 100);
     const level = inquiryLevel(text(formData.get("level"), 100));
@@ -36,10 +38,10 @@ export async function POST(req: NextRequest) {
       method = "email";
       contact = cleanContact("email", text(formData.get("email"), 200));
     }
-    if (!name || !contact) return back(req, "error=validation");
+    if (!name || !contact) return back(req, "error=validation", formData);
 
     const ip = requestIp(req);
-    if (await inquiryRateLimited(ip)) return back(req, "error=rate");
+    if (await inquiryRateLimited(ip)) return back(req, "error=rate", formData);
 
     const legacyPhone = text(formData.get("phone"), 40);
     // Where the visitor came from: utm_* of the first page they opened, or the site that linked here
@@ -69,9 +71,9 @@ export async function POST(req: NextRequest) {
     // The teacher hears about a new trial-lesson request right away, in Telegram
     after(() => notifyTeachers("bookings", inquiryMessage(inquiry)));
 
-    return back(req, "submitted=true");
+    return back(req, "submitted=true", formData);
   } catch (error) {
     console.error("Inquiry error:", error);
-    return back(req, "error=server");
+    return back(req, "error=server", formData);
   }
 }

@@ -8,17 +8,20 @@ import { LogoMark } from "@/components/brand/Logo"
 import { WorldFox } from "./WorldFox"
 import { useSeaSound } from "./useSeaSound"
 import { CafeLesson } from "./CafeLesson"
+import { Reception, type InquiryOutcome, type WorldPrice } from "./Reception"
 import "./world.css"
 
+export type { WorldPrice }
 export type WorldCourse = { title: string; level: string; description: string; features: string[] }
 
-type Room = "bookshop" | "cafe"
+type Room = "bookshop" | "cafe" | "reception"
 type Place = "island" | Room
 
 /** The rooms of the island: their address, the spot the camera flies into (picture pixels), their picture */
 const ROOMS: Record<Room, { path: string; spot: readonly [number, number]; zoom: number; img: string; nav: string; indoors: boolean }> = {
   bookshop: { path: "/courses", spot: [1090, 400], zoom: 3.6, img: "/world/bookshop.webp", nav: "courses", indoors: true },
   cafe: { path: "/try", spot: [862, 492], zoom: 3.4, img: "/world/cafe.webp", nav: "how", indoors: false },
+  reception: { path: "/prices", spot: [1010, 610], zoom: 3, img: "/world/reception.webp", nav: "prices", indoors: true },
 }
 const placeOf = (path: string | null): Place =>
   (Object.keys(ROOMS) as Room[]).find((r) => ROOMS[r].path === path) ?? "island"
@@ -36,7 +39,7 @@ const NAV: readonly NavItem[] = [
   { key: "platform", label: "Платформа", href: "#platform", Icon: Laptop, spot: [770, 420] },
   { key: "how", label: "Как проходят занятия", href: "/try", Icon: CalendarDays, spot: [862, 492] },
   { key: "teacher", label: "Преподаватель", href: "#teacher", Icon: UserRound, spot: [1290, 470] },
-  { key: "prices", label: "Стоимость", href: "#prices", Icon: Wallet, spot: [1020, 640] },
+  { key: "prices", label: "Стоимость", href: "/prices", Icon: Wallet, spot: [1010, 610] },
   { key: "faq", label: "Вопросы", href: "#faq", Icon: CircleHelp, spot: [640, 430] },
 ]
 const CABINET: NavItem = { key: "cabinet", label: "Личный кабинет", href: "/login", Icon: UserRound, spot: [960, 230] }
@@ -71,11 +74,16 @@ function inertOthers(keep: HTMLElement): () => void {
 /**
  * The LexIvrit world: the island at blue hour with its glass pane, the bookshop and the café.
  * «Курсы» takes the camera through the green door into the bookshop (address /courses), «Как проходят занятия»
- * to the café table by the sea (/try); «На остров», Esc or the browser's Back bring it out again.
+ * to the café table by the sea (/try), «Стоимость» and the trial-lesson button into the reception (/prices);
+ * «На остров», Esc or the browser's Back bring it out again.
  * Direct links work both ways.
  * The picture layers are decoration only; every word, link and button is a real element.
  */
-export function JaffaWorld({ courses }: { courses: ReadonlyArray<WorldCourse> }) {
+export function JaffaWorld({ courses, prices, inquiry }: {
+  courses: ReadonlyArray<WorldCourse>
+  prices: ReadonlyArray<WorldPrice>
+  inquiry: InquiryOutcome
+}) {
   const pathname = usePathname()
   const target = placeOf(pathname)
   // what is on screen once the camera has arrived
@@ -280,14 +288,21 @@ export function JaffaWorld({ courses }: { courses: ReadonlyArray<WorldCourse> })
     return () => { root.style.overflow = was; wake() }
   }, [open])
 
-  const toRoom = (to: Room) => (e: MouseEvent<HTMLAnchorElement>) => {
+  const toRoom = (e: MouseEvent<HTMLAnchorElement>, to: Room, hash = "") => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     e.preventDefault()
     if (placeOf(window.location.pathname) === to) return
     pushed.current = true
     travel(to)
-    window.history.pushState(null, "", ROOMS[to].path)
+    window.history.pushState(null, "", ROOMS[to].path + hash)
   }
+
+  // «Записаться» in a room: on to the reception, at the trial-lesson form («На остров» there goes home, not back)
+  const toTrial = useCallback(() => {
+    pushed.current = false
+    travel("reception")
+    window.history.pushState(null, "", "/prices#trial")
+  }, [travel])
 
   const toIsland = useCallback((hash = "") => {
     travel("island")
@@ -372,7 +387,7 @@ export function JaffaWorld({ courses }: { courses: ReadonlyArray<WorldCourse> })
                         ref={(el) => { navLinks.current[item.key] = el }}
                         className="jw-row"
                         href={r ? ROOMS[r].path : `/${item.href}`}
-                        onClick={r ? toRoom(r) : go(item)}
+                        onClick={(e) => (r ? toRoom(e, r) : go(item)(e))}
                       >
                         <item.Icon aria-hidden="true" className="jw-row-icon" strokeWidth={1.4} />
                         <span>{item.label}</span>
@@ -400,7 +415,7 @@ export function JaffaWorld({ courses }: { courses: ReadonlyArray<WorldCourse> })
                 <span key={`${g.x}-${g.y}`} className="jw-glow" aria-hidden="true" style={{ "--x": g.x, "--y": g.y, "--r": g.r, "--t": g.t } as CSSProperties} />
               ))}
               <WorldFox />
-              <a className="jw-cta" href="#contact" data-paw>
+              <a className="jw-cta" href="/prices#trial" onClick={(e) => toRoom(e, "reception", "#trial")} data-paw>
                 Бесплатное пробное занятие
               </a>
             </div>
@@ -447,9 +462,9 @@ export function JaffaWorld({ courses }: { courses: ReadonlyArray<WorldCourse> })
                               </ul>
                               <Link
                                 className="jw-btn"
-                                href="/#contact"
+                                href="/prices#trial"
                                 aria-label={`Записаться на пробное занятие: ${c.title}`}
-                                onClick={(e) => { e.preventDefault(); toIsland("#contact") }}
+                                onClick={(e) => { e.preventDefault(); toTrial() }}
                               >
                                 Записаться на пробное <ArrowRight aria-hidden="true" />
                               </Link>
@@ -460,13 +475,15 @@ export function JaffaWorld({ courses }: { courses: ReadonlyArray<WorldCourse> })
                     </ul>
                     <div className="jw-shop-foot">
                       <span>Не знаете, что выбрать?</span>
-                      <Link className="jw-btn" href="/#contact" onClick={(e) => { e.preventDefault(); toIsland("#contact") }}>
+                      <Link className="jw-btn" href="/prices#trial" onClick={(e) => { e.preventDefault(); toTrial() }}>
                         Бесплатное пробное занятие
                       </Link>
                     </div>
                   </>
+                ) : room === "cafe" ? (
+                  <CafeLesson onTrial={toTrial} onHow={() => toIsland("#how")} />
                 ) : (
-                  <CafeLesson onTrial={() => toIsland("#contact")} onHow={() => toIsland("#how")} />
+                  <Reception prices={prices} inquiry={inquiry} />
                 )}
               </div>
             </div>

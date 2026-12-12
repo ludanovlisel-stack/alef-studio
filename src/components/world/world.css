@@ -565,7 +565,7 @@
   .jw-stage {
     height: auto;
     min-height: 100svh;
-    padding-bottom: 10px;
+    padding-bottom: 72px;
   }
 
   .jw-camera {
@@ -659,20 +659,21 @@
     margin-top: 10px;
   }
 
-  /* The island, larger than the screen: the studio, the door and the fox in view */
+  /* The whole island across the screen: its rocks reach both edges, nothing is cut off */
   .jw-isle {
     position: relative;
     inset: auto;
-    width: 150vw;
-    margin-left: -43vw;
+    width: 108vw;
+    margin-left: -4vw;
     aspect-ratio: 1672 / 941;
-    margin-top: calc(-0.3 * 150vw * 941 / 1672);
+    margin-top: calc(-0.3 * 108vw * 941 / 1672);
     transform: none;
   }
 
+  /* under the island, so it covers none of it */
   .jw-cta {
-    left: 93vw;
-    top: calc(800 * var(--u));
+    left: 54vw;
+    top: calc(100% + 30px);
     width: min(340px, calc(100vw - 28px));
     height: 56px;
     translate: -50% -50%;
@@ -1335,6 +1336,317 @@
   }
 }
 
+/* ---------- The reception: prices and the trial-lesson form ---------- */
+
+/* the table lamp and the lamp by the window */
+.jw-room-reception .jw-shop-glow {
+  background:
+    radial-gradient(6% 10% at 14.4% 41%, rgba(255, 200, 120, 0.4), transparent),
+    radial-gradient(4% 7% at 11% 50%, rgba(255, 196, 112, 0.32), transparent);
+  mix-blend-mode: screen;
+  animation: jw-flicker 5.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.jw-room-reception .jw-shop-img {
+  transform-origin: 58% 50%;
+}
+
+/* between the window and the bookshelves, where the mock-up's card stood */
+.jw-room-reception .jw-shop-panel-wrap {
+  left: auto;
+  right: max(14%, calc(50% - 50vw + 24px));
+  top: max(8%, calc(50% - 50svh + 28px));
+  width: 41%;
+  min-height: min(70%, calc(100svh - 120px));
+  max-height: min(84%, calc(100svh - 56px));
+}
+
+.jw-room-reception .jw-shop-panel {
+  transform: rotateY(-5deg);
+  transform-origin: right center;
+}
+
+.jw-room-reception .jw-back {
+  left: max(7%, calc(50% - 50vw + 24px));
+}
+
+.jw-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 14px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 239, 230, 0.2);
+  background: rgba(16, 26, 38, 0.35);
+}
+
+.jw-tab {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgba(244, 239, 230, 0.82);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.jw-tab:hover {
+  color: var(--jw-pearl);
+}
+
+.jw-tab[aria-selected="true"] {
+  background: linear-gradient(180deg, #2a4a66, #1b3349);
+  box-shadow: inset 0 0 0 1.5px #c9a56c;
+  color: var(--jw-pearl);
+}
+
+.jw-tabpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.jw-free {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(214, 181, 125, 0.5);
+  background: rgba(196, 160, 106, 0.12);
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(244, 239, 230, 0.9);
+}
+
+.jw-free svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: #e3c48c;
+}
+
+.jw-free b {
+  color: var(--jw-pearl);
+}
+
+.jw-plans {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jw-plan {
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(244, 239, 230, 0.2);
+  background: rgba(20, 32, 46, 0.36);
+}
+
+.jw-plan[data-highlight] {
+  border-color: rgba(214, 181, 125, 0.75);
+  background: linear-gradient(160deg, rgba(196, 160, 106, 0.16), rgba(20, 32, 46, 0.4) 55%);
+  box-shadow: 0 0 30px rgba(229, 177, 106, 0.12);
+}
+
+.jw-plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.jw-plan-head h3 {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.jw-plan-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 181, 125, 0.7);
+  font-size: 12px;
+  color: #f0d9ad;
+}
+
+.jw-plan-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 6px 0 0;
+}
+
+.jw-plan-price b {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+  color: #fbf1df;
+}
+
+/* the shekel sign: Cormorant has none, so it comes from the text font */
+.jw-cur {
+  margin-left: 4px;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: 0.62em;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.jw-plan-price span {
+  font-size: 13.5px;
+  color: #ecd3a4;
+}
+
+.jw-plan-more {
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.jw-plan-more summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  color: rgba(244, 239, 230, 0.86);
+  cursor: pointer;
+  list-style: none;
+}
+
+.jw-plan-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.jw-plan-more summary svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.2s;
+}
+
+.jw-plan-more[open] summary svg {
+  transform: rotate(90deg);
+}
+
+.jw-plan-more p {
+  margin: 2px 0 6px;
+  line-height: 1.45;
+  color: rgba(244, 239, 230, 0.84);
+}
+
+.jw-plan-more ul,
+.jw-trial {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jw-plan-more li,
+.jw-trial li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.4;
+  color: rgba(244, 239, 230, 0.9);
+}
+
+.jw-plan-more li svg,
+.jw-trial li svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  color: #e3c48c;
+}
+
+.jw-trial {
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  font-size: 14px;
+}
+
+.jw-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 10px;
+}
+
+.jw-plan-actions .jw-btn {
+  min-height: 44px;
+}
+
+.jw-link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(244, 239, 230, 0.84);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.jw-link:hover {
+  color: var(--jw-pearl);
+}
+
+.jw-note {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(244, 239, 230, 0.76);
+}
+
+.jw-outcome {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid #e7a08c;
+  background: rgba(120, 48, 34, 0.4);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.jw-outcome[data-ok] {
+  border-color: #8fd1a8;
+  background: rgba(37, 77, 67, 0.6);
+}
+
+.jw-outcome svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+}
+
+/* the site's own form, on glass: its fields a little darker than the panel */
+.jw-form input:not([type="hidden"]),
+.jw-form select {
+  background-color: rgba(12, 20, 30, 0.55);
+}
+
 /* «To the island»: where the mock-up has it, bottom left */
 .jw-back {
   position: absolute;
@@ -1436,8 +1748,30 @@
     transform: none;
   }
 
-  .jw-room-cafe .jw-back {
+  .jw-room-cafe .jw-back,
+  .jw-room-reception .jw-back {
     left: 12px;
+  }
+
+  .jw-room-reception .jw-shop-img {
+    object-position: 50% 50%;
+  }
+
+  .jw-room-reception .jw-shop-panel-wrap {
+    left: 10px;
+    right: 10px;
+    top: auto;
+    width: auto;
+    min-height: 0;
+    max-height: calc(100% - 86px);
+  }
+
+  .jw-room-reception .jw-shop-panel {
+    transform: none;
+  }
+
+  .jw-trial {
+    grid-template-columns: 1fr;
   }
 
   .jw-phrase [lang="he"] {

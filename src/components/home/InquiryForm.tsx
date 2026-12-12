@@ -19,7 +19,8 @@ const field = cn(fieldClass, "h-12 text-body")
  * The trial-lesson request: a name and one way to reach the visitor; level and goal are optional.
  * A plain form POST to /api/inquiry: it works without scripts, and the thank-you appears only after the server saved it.
  */
-export function InquiryForm() {
+export function InquiryForm({ idPrefix = "inq", returnTo }: { idPrefix?: string; returnTo?: "/prices" } = {}) {
+  const id = (name: string) => `${idPrefix}-${name}`
   const [method, setMethod] = useState<ContactMethod>("whatsapp")
   const [contact, setContact] = useState("")
   const [touched, setTouched] = useState(false)
@@ -51,20 +52,21 @@ export function InquiryForm() {
       method="POST"
       className="space-y-5 text-start"
       onSubmit={(e) => {
-        if (!contactOk) { e.preventDefault(); setTouched(true); document.getElementById("inq-contact")?.focus(); return }
+        if (!contactOk) { e.preventDefault(); setTouched(true); document.getElementById(id("contact"))?.focus(); return }
         setSending(true)
       }}
     >
       {/* Only bots fill this in */}
       <div aria-hidden="true" className="absolute -start-[9999px] h-px w-px overflow-hidden">
-        <label htmlFor="inq-website">Сайт</label>
-        <input id="inq-website" name="website" tabIndex={-1} autoComplete="off" />
+        <label htmlFor={id("website")}>Сайт</label>
+        <input id={id("website")} name="website" tabIndex={-1} autoComplete="off" />
       </div>
       {ORIGIN_FIELDS.map((k) => <input key={k} type="hidden" name={k} defaultValue="" />)}
+      {returnTo && <input type="hidden" name="return_to" value={returnTo} />}
 
       <div>
-        <label htmlFor="inq-name" className="mb-1.5 block text-small font-medium text-lx-cream">Как к вам обращаться <span className="text-lx-sand">*</span></label>
-        <input id="inq-name" name="name" required maxLength={100} className={field} placeholder="Имя" autoComplete="name" />
+        <label htmlFor={id("name")} className="mb-1.5 block text-small font-medium text-lx-cream">Как к вам обращаться <span className="text-lx-sand">*</span></label>
+        <input id={id("name")} name="name" required maxLength={100} className={field} placeholder="Имя" autoComplete="name" />
       </div>
 
       <fieldset>
@@ -94,9 +96,9 @@ export function InquiryForm() {
             </button>
           ))}
         </div>
-        <label htmlFor="inq-contact" className="mb-1.5 mt-4 block text-small font-medium text-lx-cream">{m.field}</label>
+        <label htmlFor={id("contact")} className="mb-1.5 mt-4 block text-small font-medium text-lx-cream">{m.field}</label>
         <input
-          id="inq-contact"
+          id={id("contact")}
           name="contact"
           required
           maxLength={120}
@@ -108,10 +110,10 @@ export function InquiryForm() {
           autoComplete={m.autoComplete}
           placeholder={m.placeholder}
           aria-invalid={showError || undefined}
-          aria-describedby="inq-contact-hint"
+          aria-describedby={id("contact-hint")}
           className={cn(field, showError && "border-danger")}
         />
-        <p id="inq-contact-hint" aria-live="polite" className={cn("mt-1.5 flex items-start gap-1.5 text-small", showError ? "text-danger" : "text-lx-muted")}>
+        <p id={id("contact-hint")} aria-live="polite" className={cn("mt-1.5 flex items-start gap-1.5 text-small", showError ? "text-danger" : "text-lx-muted")}>
           {showError && <CircleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />}
           {showError
             ? method === "email" ? "Проверьте адрес почты" : method === "telegram" ? "Укажите ник (например, @username) или номер" : "Укажите номер полностью, с кодом страны или с 0"
@@ -121,8 +123,8 @@ export function InquiryForm() {
 
       <div className="grid gap-5">
         <div>
-          <label htmlFor="inq-level" className="mb-1.5 block text-small font-medium text-lx-cream">Уровень иврита <span className="font-normal text-lx-muted">— по желанию</span></label>
-          <Select id="inq-level" name="level" className="h-12 text-body" defaultValue="">
+          <label htmlFor={id("level")} className="mb-1.5 block text-small font-medium text-lx-cream">Уровень иврита <span className="font-normal text-lx-muted">— по желанию</span></label>
+          <Select id={id("level")} name="level" className="h-12 text-body" defaultValue="">
             <option value="">Не знаю / определим на занятии</option>
             <option value="zero">С нуля — не знаю ни одной буквы</option>
             <option value="alef">Знаю алфавит, немного читаю</option>
@@ -133,8 +135,8 @@ export function InquiryForm() {
           </Select>
         </div>
         <div>
-          <label htmlFor="inq-goals" className="mb-1.5 block text-small font-medium text-lx-cream">Цель обучения <span className="font-normal text-lx-muted">— по желанию</span></label>
-          <input id="inq-goals" name="goals" maxLength={2000} className={field} placeholder="Например: работа, учёба, жизнь в Израиле" />
+          <label htmlFor={id("goals")} className="mb-1.5 block text-small font-medium text-lx-cream">Цель обучения <span className="font-normal text-lx-muted">— по желанию</span></label>
+          <input id={id("goals")} name="goals" maxLength={2000} className={field} placeholder="Например: работа, учёба, жизнь в Израиле" />
         </div>
       </div>
 
