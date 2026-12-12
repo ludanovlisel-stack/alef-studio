@@ -26,9 +26,9 @@ export default async function KidsMapPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-[34px] leading-tight text-lx-text">Мои уроки</h1>
-        <span className="lx-glass inline-flex h-11 items-center gap-2 rounded-full px-4 text-lead font-semibold text-lx-text">
+      <div className="relative flex items-center justify-center gap-3">
+        <h1 className="lx-kids-title font-display text-[40px] leading-tight text-lx-text sm:text-[48px]">Мои уроки</h1>
+        <span className="lx-glass inline-flex h-11 shrink-0 sm:absolute sm:end-0 items-center gap-2 rounded-full px-4 text-lead font-semibold text-lx-text" aria-label={`Звёзд: ${total}`}>
           ⭐ {total}
         </span>
       </div>

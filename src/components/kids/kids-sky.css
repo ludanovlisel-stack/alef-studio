@@ -1,0 +1,35 @@
+/*
+ * The young children's map in the look of the home page, after the teacher's reference
+ * (design-system/kids-concept/reference-islands.webp): a day sky over the sea and old Jaffa, painted floating islands,
+ * the home page's sea glass (.lx-cab-sea from cabinet-sea.css). Lessons keep their own frame.
+ */
+.lx-kid-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background: #2f8fd0 image-set(url("/kids/sky.webp") 1x, url("/kids/sky@2x.webp") 2x) center bottom / cover no-repeat;
+}
+
+/* on a wide screen (until a landscape painting arrives) the portrait one is cut lower: the horizon, sailboats and
+   Jaffa along the bottom, the sky above */
+@media (min-aspect-ratio: 1/1) {
+  .lx-kid-sky {
+    background-position: center 88%;
+  }
+}
+
+/* glass reads on the bright sky: a touch more body than over the evening sea */
+.lx-kids .lx-glass {
+  background: linear-gradient(158deg, rgba(170, 215, 245, 0.32), rgba(60, 120, 170, 0.32) 45%, rgba(14, 50, 86, 0.55));
+  border-color: rgba(220, 240, 255, 0.5);
+}
+
+.lx-kisle-next {
+  border-color: rgba(255, 226, 170, 0.9) !important;
+  box-shadow: 0 0 0 1px rgba(255, 226, 170, 0.6), 0 0 26px rgba(255, 206, 130, 0.65), 0 16px 30px rgba(10, 40, 80, 0.35) !important;
+}
+
+.lx-kids-title {
+  text-shadow: 0 2px 12px rgba(10, 40, 80, 0.45);
+}

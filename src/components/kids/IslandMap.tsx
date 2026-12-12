@@ -172,14 +172,14 @@ export function IslandMap({ isles, nextId, storeKey }: { isles: Isle[]; nextId: 
               y={-7.5}
               transform={`translate(${p.x} ${p.y}) rotate(${p.rot})`}
               filter={lit ? "url(#lx-paw-glow)" : undefined}
-              className={cn(lit ? "fill-[#ffd99a]" : "fill-lx-text/25", walking && "[animation:lx-paw-light_.5s_ease-out_both]")}
+              className={cn(lit ? "fill-[#ffd99a]" : "fill-white/55", walking && "[animation:lx-paw-light_.5s_ease-out_both]")}
               style={walking ? { animationDelay: `${delay}ms` } : undefined}
             />
           )
         })}
       </svg>
 
-      <ol className="relative z-10 flex flex-col gap-4 sm:gap-2">
+      <ol className="relative z-10 flex flex-col gap-2 sm:-mt-2 sm:gap-0">
         {isles.map((isle, i) => (
           <li key={isle.id} className={cn("flex", i % 2 ? "justify-end" : "justify-start")}>
             <Island isle={isle} index={i} state={i === nextIdx ? "next" : nextIdx < 0 || i < nextIdx ? "done" : "ahead"} />
@@ -225,90 +225,79 @@ function cumulative(pts: Pt[]): number[] {
   return out
 }
 
-/** One floating island: moss on a rock that narrows to a point, a carved tablet, a lantern, a waterfall */
+/**
+ * The painted floating islands (public/kids): a house on a rock with an empty plaque over the door, where the
+ * lesson's letters or picture are written. `plaque` is that board in % of the picture. Every second one is mirrored,
+ * so a row of the same house still reads as a winding path.
+ */
+const ISLES = [
+  { src: "/kids/isle-house-1", w: 1132, h: 1000, plaque: { l: 51.3, t: 18.3, w: 21, h: 10.6 }, anchor: { x: 47, y: 53 } },
+] as const
+
+/** One floating island: the painted house on its rock, the lesson on its plaque, the name and stars in glass */
 function Island({ isle, index, state }: { isle: Isle; index: number; state: "done" | "next" | "ahead" }) {
-  const fall = index % 3 !== 1
+  const art = ISLES[index % ISLES.length]
+  const flip = index % 2 === 1
+  const plaqueLeft = flip ? 100 - art.plaque.l - art.plaque.w : art.plaque.l
   return (
     <Link
       href={isle.href}
-      className="group relative block w-[min(300px,72vw)] rounded-[40px] focus-visible:outline-offset-8"
+      className="lx-kisle group relative block w-[min(340px,78vw)] rounded-[40px] focus-visible:outline-offset-8"
+      data-state={state}
       aria-label={`${isle.title}${state === "next" ? " — играть" : ""}, ${isle.stars} из 3 звёзд`}
     >
-      <div className="relative h-[226px] transition-transform duration-300 group-hover:-translate-y-1.5">
+      <div className="relative transition-transform duration-300 group-hover:-translate-y-1.5" style={{ aspectRatio: `${art.w} / ${art.h}` }}>
         {state === "next" && (
-          <span aria-hidden="true" className="absolute inset-x-0 -top-4 bottom-10 rounded-full bg-[radial-gradient(closest-side,rgba(255,214,150,0.35),transparent)]" />
+          <span aria-hidden="true" className="absolute inset-[-6%] rounded-full bg-[radial-gradient(closest-side,rgba(255,230,170,0.55),transparent)]" />
         )}
-        {/* rock */}
-        <svg viewBox="0 0 250 130" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[156px] w-full overflow-visible">
-          <defs>
-            <linearGradient id={`rock-${index}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#7d8884" />
-              <stop offset=".45" stopColor="#4c5856" />
-              <stop offset="1" stopColor="#1e2c2e" />
-            </linearGradient>
-            <linearGradient id={`moss-${index}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#7fa35a" />
-              <stop offset="1" stopColor="#3e6430" />
-            </linearGradient>
-            <linearGradient id={`fall-${index}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#e9fbff" stopOpacity=".9" />
-              <stop offset="1" stopColor="#bfe9ef" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          {/* body narrowing to a point, with strata */}
-          <path d="M10 22 C14 46 34 56 52 72 C64 84 80 92 96 110 L112 126 L122 114 L134 128 L150 106 C168 90 190 78 206 62 C222 48 238 40 240 22 Z" fill={`url(#rock-${index})`} />
-          <path d="M30 44 C70 54 120 52 170 50 M60 70 C100 78 150 76 196 66 M92 96 C112 100 136 100 160 94" stroke="#26353a" strokeOpacity=".55" strokeWidth="2" fill="none" />
-          {/* hanging roots */}
-          <path d="M70 60 C68 74 74 82 70 96 M178 58 C182 70 176 80 180 90 M122 104 C120 112 124 118 121 126" stroke="#2f3d22" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-          {/* rim and moss */}
-          <ellipse cx="125" cy="24" rx="117" ry="20" fill="#5c6764" />
-          <ellipse cx="125" cy="20" rx="112" ry="17" fill={`url(#moss-${index})`} />
-          <path d="M22 22 l3 -7 l2 7 M46 12 l2 -6 l3 6 M204 13 l3 -7 l2 7 M226 22 l2 -6 l3 6" stroke="#9cc46a" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-          {fall && (
-            <rect x={index % 3 ? 196 : 40} y="30" width="9" height="92" rx="4" fill={`url(#fall-${index})`} className="motion-safe:[animation:lx-fall_2.4s_linear_infinite]" />
-          )}
-        </svg>
-        {/* the middle of the moss: where the trail meets the island */}
-        <span data-isle-anchor aria-hidden="true" className="absolute bottom-[132px] left-1/2 h-0 w-0" />
-        {/* tablet */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`${art.src}.webp`}
+          srcSet={`${art.src}.webp 480w, ${art.src}@2x.webp 960w`}
+          sizes="(max-width: 440px) 78vw, 340px"
+          alt=""
+          width={art.w}
+          height={art.h}
+          className={cn("relative block h-full w-full drop-shadow-[0_18px_22px_rgba(10,40,80,0.35)]", flip && "-scale-x-100")}
+          loading={index > 2 ? "lazy" : undefined}
+        />
+        {/* the lesson on the plaque over the door */}
         <span
-          className={cn(
-            "absolute bottom-[134px] left-[calc(50%+44px)] flex h-[110px] w-[100px] -translate-x-1/2 items-center justify-center rounded-b-[8px] rounded-t-[30px] border border-white/15",
-            "bg-[linear-gradient(170deg,#9aa29d,#6a7370_55%,#4a5351)] shadow-[inset_0_2px_0_rgba(255,255,255,0.25),inset_0_-6px_12px_rgba(0,0,0,0.35),0_8px_16px_rgba(0,0,0,0.35)]",
-            state === "next" && "shadow-[inset_0_2px_0_rgba(255,255,255,0.25),inset_0_-6px_12px_rgba(0,0,0,0.35),0_0_28px_rgba(255,206,130,0.55)]",
-          )}
+          aria-hidden="true"
+          className="absolute flex items-center justify-center"
+          style={{ left: `${plaqueLeft + 1.2}%`, top: `${art.plaque.t + 1.2}%`, width: `${art.plaque.w - 2.4}%`, height: `${art.plaque.h - 2.4}%` }}
         >
-          <span className="absolute inset-[7px] rounded-b-[5px] rounded-t-[24px] border border-black/20" aria-hidden="true" />
           {isle.glyph.kind === "letters" ? (
-            <span
-              dir="rtl"
-              className={cn("relative font-hebrew text-[40px] font-semibold leading-none", state === "ahead" ? "text-lx-cream/70" : "text-[#ffe2a8]")}
-              style={{ textShadow: state === "ahead" ? "0 1px 0 rgba(0,0,0,.4)" : "0 0 12px rgba(255,196,110,.9), 0 1px 0 rgba(0,0,0,.4)" }}
-            >
+            <span dir="rtl" className="font-hebrew text-[clamp(20px,7vw,30px)] font-bold leading-none text-[#ffe2a8] [text-shadow:0_0_10px_rgba(255,196,110,0.9),0_1px_0_rgba(0,0,0,0.5)]">
               {isle.glyph.text}
             </span>
           ) : (
-            <span className="relative text-[46px] leading-none drop-shadow-[0_0_10px_rgba(255,210,140,0.6)]">{isle.glyph.text}</span>
+            <span className="text-[clamp(18px,6vw,26px)] leading-none drop-shadow-[0_0_8px_rgba(255,210,140,0.7)]">{isle.glyph.text}</span>
           )}
         </span>
-        {/* lantern */}
-        <span aria-hidden="true" className="absolute bottom-[134px] right-[16px] flex flex-col items-center">
-          <span className="h-[6px] w-[16px] rounded-t-md bg-[#2b2118]" />
-          <span className="relative h-[24px] w-[18px] rounded-[4px] border-2 border-[#2b2118] bg-[#ffcf7a] shadow-[0_0_18px_6px_rgba(255,190,100,0.55)] motion-safe:[animation:lx-flicker_3s_ease-in-out_infinite]" />
-          <span className="h-[4px] w-[20px] rounded-sm bg-[#2b2118]" />
+        {/* where the trail meets the island and the fox lies: the middle of the paving */}
+        <span data-isle-anchor aria-hidden="true" className="absolute h-0 w-0" style={{ left: `${flip ? 100 - art.anchor.x : art.anchor.x}%`, top: `${art.anchor.y}%` }} />
+
+        {/* name and stars, on the rock */}
+        <span className={cn("lx-glass absolute bottom-[3%] left-1/2 block w-max max-w-[86%] -translate-x-1/2 rounded-2xl px-5 py-2 text-center", state === "next" && "lx-kisle-next")}>
+          <span className="block text-[18px] font-semibold leading-tight text-lx-text [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]"><bdi>{isle.title}</bdi></span>
+          <span className="mt-1 flex justify-center gap-1" aria-hidden="true">
+            {[1, 2, 3].map((n) => <Star key={n} on={n <= isle.stars} />)}
+          </span>
+          {state === "next" && (
+            <span className="lx-btn-sand mt-2 inline-flex h-11 items-center gap-1.5 rounded-full px-6 text-[16px] font-bold">Играть ▶</span>
+          )}
         </span>
       </div>
-
-      {/* name and stars */}
-      <span className="lx-glass relative mx-auto -mt-1 block w-max max-w-full rounded-2xl px-4 py-2 text-center">
-        <span className="block text-[17px] font-semibold leading-tight text-lx-text">{isle.title}</span>
-        <span className="mt-0.5 block text-body tracking-[2px]" aria-hidden="true">
-          {[1, 2, 3].map((n) => <span key={n} className={n > isle.stars ? "opacity-25 grayscale" : ""}>⭐</span>)}
-        </span>
-        {state === "next" && (
-          <span className="lx-btn-sand mt-1.5 inline-flex h-8 items-center rounded-full px-4 text-sm font-semibold">Играть ▶</span>
-        )}
-      </span>
     </Link>
+  )
+}
+
+function Star({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5">
+      <path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"
+        fill={on ? "#f6c768" : "rgba(255,255,255,0.18)"} stroke={on ? "#ffe7b0" : "rgba(255,255,255,0.45)"} strokeWidth=".8" />
+    </svg>
   )
 }
