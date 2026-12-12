@@ -516,6 +516,7 @@ export function AIPanel() {
               <User className="w-4 h-4 text-muted-foreground shrink-0" />
               <div className="relative flex-1">
                 <select
+                  aria-label="Ученик"
                   value={selectedStudentId}
                   onChange={(e) => {
                     setSelectedStudentId(e.target.value)
@@ -647,7 +648,7 @@ export function AIPanel() {
                 <div key={i} className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={img.preview} alt="" className="w-16 h-16 object-cover rounded-lg border" />
-                  <button
+                  <button aria-label="Убрать картинку"
                     onClick={() => setPendingImages((prev) => prev.filter((_, idx) => idx !== i))}
                     className="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-background border border-border flex items-center justify-center hover:bg-destructive hover:text-white transition-colors"
                   >
@@ -693,7 +694,7 @@ export function AIPanel() {
               className="flex-1 px-3 py-2.5 bg-background border border-input rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
             />
             <div className="flex flex-col gap-1">
-              <Button onClick={() => sendChat()} disabled={isSending || (!chatInput.trim() && !pendingImages.length)} size="sm" className="px-3 py-2 h-auto">
+              <Button aria-label="Отправить" onClick={() => sendChat()} disabled={isSending || (!chatInput.trim() && !pendingImages.length)} size="sm" className="px-3 py-2 h-auto">
                 {isSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               </Button>
             </div>
@@ -774,6 +775,7 @@ export function AIPanel() {
             ) : (
               <div className="relative">
                 <select
+                  aria-label="Урок"
                   value={lessonId}
                   onChange={(e) => onLessonChange(e.target.value)}
                   className="w-full h-10 ps-3 pe-9 bg-background border border-input rounded-lg text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
@@ -792,6 +794,7 @@ export function AIPanel() {
             <label className="block text-sm font-medium text-foreground mb-1.5">Уровень</label>
             <div className="relative">
               <select
+                aria-label="Уровень"
                 value={level}
                 onChange={(e) => setLevel(e.target.value)}
                 className="w-full h-10 ps-3 pe-9 bg-background border border-input rounded-lg text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
@@ -920,7 +923,7 @@ export function AIPanel() {
                 Упражнений: {exCount}
               </label>
               <input
-                type="range" min={3} max={15} value={exCount}
+                type="range" min={3} max={15} value={exCount} aria-label="Сколько упражнений"
                 onChange={(e) => setExCount(Number(e.target.value))}
                 className="w-full accent-primary"
               />
@@ -935,7 +938,7 @@ export function AIPanel() {
                 Карточек: {fcCount}
               </label>
               <input
-                type="range" min={5} max={25} value={fcCount}
+                type="range" min={5} max={25} value={fcCount} aria-label="Сколько карточек"
                 onChange={(e) => setFcCount(Number(e.target.value))}
                 className="w-full accent-primary"
               />

@@ -95,7 +95,7 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
 
       {/* Month nav */}
       <div className="flex items-center justify-between mb-5">
-        <a
+        <a aria-label="Предыдущий месяц"
           href={`?y=${prevYear}&m=${prevMonth}`}
           className="p-2 rounded-chip hover:bg-muted transition-colors"
         >
@@ -104,7 +104,7 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
         <h2 className="text-lead font-semibold">
           {MONTH_NAMES[month]} {year}
         </h2>
-        <a
+        <a aria-label="Следующий месяц"
           href={`?y=${nextYear}&m=${nextMonth}`}
           className="p-2 rounded-chip hover:bg-muted transition-colors"
         >

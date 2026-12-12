@@ -111,7 +111,7 @@ export default async function MaterialsListPage({
   return (
     <div className="p-5 max-w-2xl mx-auto space-y-5 pb-10">
       <div className="pt-1 flex items-center gap-3">
-        <Link href="/teacher/materials" className="text-muted-foreground hover:text-foreground transition-colors">
+        <Link aria-label="Назад к материалам" href="/teacher/materials" className="text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="h-5 w-5 rtl:-scale-x-100" />
         </Link>
         <div>
@@ -187,6 +187,7 @@ export default async function MaterialsListPage({
         <div className="relative flex-1 min-w-48">
           <input
             name="search"
+            aria-label="Поиск материалов"
             defaultValue={search}
             placeholder="Название, имя файла или папка"
             className="w-full ps-9 pe-4 py-2 rounded-card border bg-white text-small"
@@ -194,6 +195,7 @@ export default async function MaterialsListPage({
         </div>
         <select
           name="level"
+          aria-label="Уровень"
           defaultValue={level ?? ""}
           className="rounded-card border bg-white px-3 py-2 text-small"
         >

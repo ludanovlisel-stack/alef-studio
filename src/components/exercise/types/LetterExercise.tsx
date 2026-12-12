@@ -60,7 +60,7 @@ export default function LetterExercise({ content, correctAnswer, onAnswer, showR
           <span key={idx} className="text-3xl font-bold hebrew-text px-2">{letter}</span>
         ))}
       </div>
-      <input
+      <input aria-label="Ваш ответ"
         type="text"
         value={value}
         onChange={(e) => { setValue(e.target.value); onAnswer({ answer: e.target.value }) }}

@@ -78,7 +78,7 @@ export default function NewStudentPage() {
     <div className="p-6 max-w-2xl mx-auto space-y-6">
       <div className="flex items-center gap-4">
         <Button asChild variant="ghost" size="icon">
-          <Link href="/teacher/students">
+          <Link aria-label="Назад к ученикам" href="/teacher/students">
             <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
           </Link>
         </Button>
@@ -183,7 +183,7 @@ export default function NewStudentPage() {
                   required
                   minLength={8}
                 />
-                <Button
+                <Button aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
                   type="button"
                   variant="ghost"
                   size="icon-sm"

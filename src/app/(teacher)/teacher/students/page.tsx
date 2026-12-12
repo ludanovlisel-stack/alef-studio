@@ -178,7 +178,7 @@ export default async function StudentsPage({
                     </Link>
 
                     {/* Settings icon */}
-                    <Link
+                    <Link aria-label="Открыть карточку ученика"
                       href={`/teacher/students/${student.id}`}
                       className="text-muted-foreground hover:text-foreground transition-colors"
                     >

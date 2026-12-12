@@ -110,7 +110,7 @@ export function MaterialFolderButton({ materialId, currentFolder, allFolders }: 
               placeholder="Новая папка…"
               className="flex-1 px-2 py-1 text-xs rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
-            <button
+            <button aria-label="Сохранить папку"
               onClick={() => input.trim() && assign(input.trim())}
               disabled={!input.trim()}
               className="p-1.5 rounded-lg bg-primary text-primary-foreground disabled:opacity-40 hover:bg-primary/90 transition-colors"

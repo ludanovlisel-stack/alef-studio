@@ -109,7 +109,7 @@ export default function EditExercisePage() {
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label>Уровень</Label>
-            <select
+            <select aria-label="Уровень"
               value={form.level}
               onChange={(e) => setForm((f) => ({ ...f, level: e.target.value as typeof f.level }))}
               className="w-full px-3 py-2 border border-input bg-background rounded-chip text-small focus:outline-none"
@@ -119,7 +119,7 @@ export default function EditExercisePage() {
           </div>
           <div className="space-y-1.5">
             <Label>Время (сек)</Label>
-            <Input type="number" min={10} max={600} value={form.durationSeconds}
+            <Input aria-label="Время (сек)" type="number" min={10} max={600} value={form.durationSeconds}
               onChange={(e) => setForm((f) => ({ ...f, durationSeconds: parseInt(e.target.value) || 60 }))} />
           </div>
         </div>
@@ -130,11 +130,11 @@ export default function EditExercisePage() {
         </div>
         <div className="space-y-1.5">
           <Label>Инструкция для ученика</Label>
-          <Input value={form.instructions} onChange={(e) => setForm((f) => ({ ...f, instructions: e.target.value }))} />
+          <Input aria-label="Инструкция для ученика" value={form.instructions} onChange={(e) => setForm((f) => ({ ...f, instructions: e.target.value }))} />
         </div>
         <div className="space-y-1.5">
           <Label>Пояснение (показывается после ответа)</Label>
-          <Input value={form.explanation} onChange={(e) => setForm((f) => ({ ...f, explanation: e.target.value }))} />
+          <Input aria-label="Пояснение (показывается после ответа)" value={form.explanation} onChange={(e) => setForm((f) => ({ ...f, explanation: e.target.value }))} />
         </div>
 
         <div className="pt-2 border-t border-border">

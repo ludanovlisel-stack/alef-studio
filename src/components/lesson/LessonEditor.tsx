@@ -81,6 +81,7 @@ export default function LessonEditor({
     editorProps: {
       attributes: {
         class: "prose prose-sm max-w-none focus:outline-none min-h-[400px] p-4",
+        "aria-label": "Текст урока",
       },
     },
     onUpdate: ({ editor: e }) => {

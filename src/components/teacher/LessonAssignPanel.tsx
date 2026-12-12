@@ -172,7 +172,7 @@ export function LessonAssignPanel({ studentId, allLessons, assignments: initialA
                     )}
                   </div>
                 </div>
-                <Button
+                <Button aria-label="Назначить урок"
                   size="sm"
                   variant="outline"
                   onClick={() => handleAssign(lesson)}

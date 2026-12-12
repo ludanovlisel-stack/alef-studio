@@ -142,12 +142,12 @@ export function YaelQuestionCard({ testId, index, q }: { testId: string; index: 
   return (
     <div className="space-y-2 rounded-card border-2 border-ink-3 px-4 py-3">
       <p className="text-xs text-ink-2">{index + 1}. {TYPE_LABEL[q.type].ru} — правка{q.type === "completion" ? ` (пропуск: ${BLANK})` : ""}</p>
-      <textarea dir="rtl" value={stem} onChange={(e) => setStem(e.target.value)} rows={2} className={cn(field, "font-hebrew text-[17px]")} />
+      <textarea aria-label="Текст вопроса" dir="rtl" value={stem} onChange={(e) => setStem(e.target.value)} rows={2} className={cn(field, "font-hebrew text-[17px]")} />
       {options.map((o, k) => (
         <div key={k} className="flex items-center gap-2">
           <input type="radio" name={`ans-${q.id}`} checked={answer === k} onChange={() => setAnswer(k)} aria-label="Правильный ответ" className="h-4 w-4 accent-[#171717]" />
           <span className="text-sm text-ink-2">{MARKS[k]}</span>
-          <input dir="rtl" value={o} onChange={(e) => setOptions((l) => l.map((x, j) => (j === k ? e.target.value : x)))} className={cn(field, "font-hebrew text-body")} />
+          <input aria-label={`Вариант ${MARKS[k]}`} dir="rtl" value={o} onChange={(e) => setOptions((l) => l.map((x, j) => (j === k ? e.target.value : x)))} className={cn(field, "font-hebrew text-body")} />
         </div>
       ))}
       <textarea value={explanation} onChange={(e) => setExplanation(e.target.value)} rows={2} placeholder="Объяснение на русском" className={field} />
@@ -202,7 +202,7 @@ export function YaelPassageCard({ testId, sectionIndex, passageIndex, text }: { 
       ) : (
         <div className="mt-2 space-y-2">
           <p className="text-xs text-ink-2">Каждая строка — отдельная строка буклета (они нумеруются). Если меняете строки, проверьте вопросы «בשורה …».</p>
-          <textarea dir="rtl" value={value} onChange={(e) => setValue(e.target.value)} rows={14} className={cn(field, "font-hebrew text-body leading-relaxed")} />
+          <textarea aria-label="Текст для чтения" dir="rtl" value={value} onChange={(e) => setValue(e.target.value)} rows={14} className={cn(field, "font-hebrew text-body leading-relaxed")} />
           <div className="flex gap-2">
             <button type="button" disabled={pending}
               onClick={() => start(async () => {
@@ -232,7 +232,7 @@ export function YaelEssayTopicEditor({ testId, topic, minutes }: { testId: strin
   return (
     <section className="mt-8 rounded-[20px] border border-line p-5">
       <h2 className="text-lead font-normal text-ink">Сочинение · {minutes} мин · 12–15 строк</h2>
-      <textarea dir="rtl" value={value} onChange={(e) => setValue(e.target.value)} rows={2} className={cn(field, "mt-2 font-hebrew text-lead")} />
+      <textarea aria-label="Тема сочинения" dir="rtl" value={value} onChange={(e) => setValue(e.target.value)} rows={2} className={cn(field, "mt-2 font-hebrew text-lead")} />
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button type="button" disabled={pending || value.trim() === topic}
           onClick={() => start(async () => {

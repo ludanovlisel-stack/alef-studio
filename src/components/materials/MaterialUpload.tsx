@@ -102,7 +102,7 @@ export function MaterialUpload({ onUploaded }: { onUploaded?: (id: string) => vo
                   </div>
                 )}
               </div>
-              <button
+              <button aria-label="Убрать файл"
                 onClick={(e) => { e.stopPropagation(); setFiles((prev) => prev.filter((_, j) => j !== i)) }}
                 className="text-muted-foreground hover:text-destructive"
               >

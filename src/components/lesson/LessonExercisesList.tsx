@@ -97,7 +97,7 @@ export default function LessonExercisesList({ lessonId, initialExercises }: Prop
                 )}
               </div>
               <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                <Link
+                <Link aria-label="Изменить упражнение"
                   href={`/teacher/exercises/${ex.id}`}
                   className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
                 >
@@ -120,7 +120,7 @@ export default function LessonExercisesList({ lessonId, initialExercises }: Prop
                     </button>
                   </div>
                 ) : (
-                  <button
+                  <button aria-label="Удалить упражнение"
                     onClick={() => setConfirmDelete(ex.id)}
                     className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-destructive"
                   >

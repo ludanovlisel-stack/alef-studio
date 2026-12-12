@@ -33,6 +33,7 @@ export function StudentLevelForm({ studentId, currentLevel }: Props) {
     <div className="flex items-center gap-2">
       <div className="relative flex-1">
         <select
+          aria-label="Уровень ученика"
           value={level}
           onChange={(e) => setLevel(e.target.value)}
           className="w-full h-9 ps-3 pe-9 bg-background border border-input rounded-chip text-small appearance-none focus:outline-none focus:ring-2 focus:ring-ring"

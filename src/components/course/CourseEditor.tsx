@@ -309,7 +309,7 @@ export default function CourseEditor({ course, courseLessons, availableLessons }
                       </Badge>
                       <span className="text-sm truncate">{lesson.titleRu}</span>
                     </div>
-                    <Button
+                    <Button aria-label="Добавить урок в курс"
                       size="sm"
                       variant="outline"
                       disabled={isPending && addingId === lesson.id}

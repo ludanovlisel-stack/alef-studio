@@ -130,7 +130,7 @@ export default function LessonFlashcardsList({ lessonId, initialFlashcards }: Pr
                     <label className="text-label font-medium text-muted-foreground block mb-1">
                       Слово (иврит) *
                     </label>
-                    <input
+                    <input aria-label="Слово (иврит)"
                       dir="rtl"
                       value={editForm.wordHe}
                       onChange={(e) => setEditForm((f) => ({ ...f, wordHe: e.target.value }))}
@@ -141,7 +141,7 @@ export default function LessonFlashcardsList({ lessonId, initialFlashcards }: Pr
                     <label className="text-label font-medium text-muted-foreground block mb-1">
                       Перевод (рус) *
                     </label>
-                    <input
+                    <input aria-label="Перевод (рус)"
                       value={editForm.translationRu}
                       onChange={(e) => setEditForm((f) => ({ ...f, translationRu: e.target.value }))}
                       className="w-full text-small px-3 py-1.5 border rounded-chip bg-background focus:outline-none focus:ring-1 focus:ring-ring"
@@ -151,7 +151,7 @@ export default function LessonFlashcardsList({ lessonId, initialFlashcards }: Pr
                     <label className="text-label font-medium text-muted-foreground block mb-1">
                       С огласовками (опц.)
                     </label>
-                    <input
+                    <input aria-label="С огласовками"
                       dir="rtl"
                       value={editForm.wordHeVowels ?? ""}
                       onChange={(e) => setEditForm((f) => ({ ...f, wordHeVowels: e.target.value || null }))}
@@ -173,7 +173,7 @@ export default function LessonFlashcardsList({ lessonId, initialFlashcards }: Pr
                     <label className="text-label font-medium text-muted-foreground block mb-1">
                       Пример на иврите (опц.)
                     </label>
-                    <input
+                    <input aria-label="Пример на иврите"
                       dir="rtl"
                       value={editForm.exampleHe ?? ""}
                       onChange={(e) => setEditForm((f) => ({ ...f, exampleHe: e.target.value || null }))}
@@ -184,7 +184,7 @@ export default function LessonFlashcardsList({ lessonId, initialFlashcards }: Pr
                     <label className="text-label font-medium text-muted-foreground block mb-1">
                       Перевод примера (опц.)
                     </label>
-                    <input
+                    <input aria-label="Перевод примера"
                       value={editForm.exampleRu ?? ""}
                       onChange={(e) => setEditForm((f) => ({ ...f, exampleRu: e.target.value || null }))}
                       className="w-full text-small px-3 py-1.5 border rounded-chip bg-background focus:outline-none focus:ring-1 focus:ring-ring"
@@ -230,7 +230,7 @@ export default function LessonFlashcardsList({ lessonId, initialFlashcards }: Pr
                 </div>
 
                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                  <button
+                  <button aria-label="Изменить карточку"
                     onClick={() => startEdit(card)}
                     className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
                   >
@@ -253,7 +253,7 @@ export default function LessonFlashcardsList({ lessonId, initialFlashcards }: Pr
                       </button>
                     </div>
                   ) : (
-                    <button
+                    <button aria-label="Удалить карточку"
                       onClick={() => setConfirmDelete(card.id)}
                       className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-destructive"
                     >

@@ -49,7 +49,7 @@ export function ResetStudentPasswordForm({ studentId }: { studentId: string }) {
             placeholder="Новый пароль"
             className="w-full px-3 py-1.5 pe-9 text-small rounded-chip border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
-          <button
+          <button aria-label={showPw ? "Скрыть пароль" : "Показать пароль"}
             type="button"
             onClick={() => setShowPw((v) => !v)}
             className="absolute end-2 top-1.5 text-muted-foreground hover:text-foreground"

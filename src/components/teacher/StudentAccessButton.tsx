@@ -70,7 +70,7 @@ export function StudentAccessButton({ studentId, studentEmail }: StudentAccessBu
           </div>
 
           <div className="flex gap-2">
-            <input
+            <input aria-label="Ссылка для входа ученика"
               readOnly
               value={link}
               className="flex-1 text-label bg-white border border-violet-200 rounded-chip px-3 py-2 font-mono truncate"

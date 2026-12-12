@@ -267,7 +267,7 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
             <CardContent className="p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-semibold">{editEvent ? "Редактировать" : "Новое событие"}</h2>
-                <button onClick={() => setShowForm(false)}><X className="h-4 w-4 text-muted-foreground" /></button>
+                <button aria-label="Закрыть" onClick={() => setShowForm(false)}><X className="h-4 w-4 text-muted-foreground" /></button>
               </div>
               <input
                 className="w-full border rounded-lg px-3 py-2 text-sm bg-background"
@@ -277,7 +277,7 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
               />
               {!editEvent && (
                 <>
-                  <select
+                  <select aria-label="Ученик"
                     className="w-full border rounded-lg px-3 py-2 text-sm bg-background"
                     value={fStudentId}
                     onChange={(e) => setFStudentId(e.target.value)}
@@ -286,7 +286,7 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
                       <option key={s.id} value={s.id}>{s.firstName} {s.lastName}</option>
                     ))}
                   </select>
-                  <select
+                  <select aria-label="Тип занятия"
                     className="w-full border rounded-lg px-3 py-2 text-sm bg-background"
                     value={fType}
                     onChange={(e) => setFType(e.target.value)}
@@ -300,7 +300,7 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="text-xs text-muted-foreground">Начало *</label>
-                  <input
+                  <input aria-label="Начало"
                     type="datetime-local"
                     className="w-full border rounded-lg px-3 py-2 text-sm bg-background"
                     value={fStart}
@@ -309,7 +309,7 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground">Конец *</label>
-                  <input
+                  <input aria-label="Конец"
                     type="datetime-local"
                     className="w-full border rounded-lg px-3 py-2 text-sm bg-background"
                     value={fEnd}
@@ -349,11 +349,11 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
             <CardContent className="p-4">
               {/* Nav */}
               <div className="flex items-center justify-between mb-4">
-                <button onClick={prevMonth} className="p-1 rounded hover:bg-muted">
+                <button aria-label="Предыдущий месяц" onClick={prevMonth} className="p-1 rounded hover:bg-muted">
                   <ChevronLeft className="h-5 w-5 rtl:-scale-x-100" />
                 </button>
                 <h2 className="font-semibold">{MONTH_NAMES[month]} {year}</h2>
-                <button onClick={nextMonth} className="p-1 rounded hover:bg-muted">
+                <button aria-label="Следующий месяц" onClick={nextMonth} className="p-1 rounded hover:bg-muted">
                   <ChevronRight className="h-5 w-5 rtl:-scale-x-100" />
                 </button>
               </div>
@@ -479,7 +479,7 @@ export function CalendarView({ students, initialYear, initialMonth }: Props) {
                           <button onClick={() => openEdit(event)} className="text-xs px-2 py-0.5 rounded hover:bg-muted text-muted-foreground">
                             Изменить
                           </button>
-                          <button onClick={() => deleteEvent(event.id)} className="text-xs px-2 py-0.5 rounded hover:bg-destructive/10 text-destructive ms-auto">
+                          <button aria-label="Удалить событие" onClick={() => deleteEvent(event.id)} className="text-xs px-2 py-0.5 rounded hover:bg-destructive/10 text-destructive ms-auto">
                             <Trash2 className="h-3 w-3" />
                           </button>
                         </div>

@@ -360,7 +360,7 @@ export default async function StudentProfilePage({ params }: Props) {
         {student.homeworks.length === 0 ? (
           <div className="text-center py-6 text-small text-muted-foreground">
             Заданий пока нет.{" "}
-            <Link href={`/teacher/homework/new?studentId=${student.id}`} className="text-primary hover:underline">
+            <Link href={`/teacher/homework/new?studentId=${student.id}`} className="text-primary underline underline-offset-2">
               Создать первое
             </Link>
           </div>

@@ -95,7 +95,7 @@ export function LessonMerger({ lessons }: LessonMergerProps) {
           <GitMerge className="h-5 w-5 text-violet-600" />
           <h2 className="font-semibold text-violet-900">Объединить уроки</h2>
         </div>
-        <button
+        <button aria-label="Закрыть"
           onClick={handleClose}
           className="p-1 rounded-chip text-violet-400 hover:text-violet-600 hover:bg-violet-100 transition-colors"
         >

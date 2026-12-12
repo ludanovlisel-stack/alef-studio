@@ -54,6 +54,7 @@ export function AdjustLevelForm({
 
       <div className="relative">
         <select
+          aria-label="Уровень ученика"
           value={level}
           onChange={(e) => setLevel(e.target.value)}
           className="w-full h-10 ps-3 pe-9 bg-background border border-input rounded-chip text-small appearance-none focus:outline-none focus:ring-2 focus:ring-ring"

@@ -176,7 +176,7 @@ export function MissionEditor({ initial }: { initial: Initial }) {
       </section>
 
       <Section title="Завязка" hint="Одно предложение на русском: что происходит в этой главе.">
-        <textarea value={c.scene} onChange={(e) => patch("scene", e.target.value)} rows={2} className={field} />
+        <textarea aria-label="Завязка" value={c.scene} onChange={(e) => patch("scene", e.target.value)} rows={2} className={field} />
       </Section>
 
       <Section title="Комикс (5–6 реплик)" hint="Говорящий по-русски: Ноам, Майя, Продавец… Аватар подбирается по имени.">

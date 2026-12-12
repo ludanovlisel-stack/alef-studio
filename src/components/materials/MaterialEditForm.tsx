@@ -205,7 +205,7 @@ export function MaterialEditForm({ material, allFolders = [] }: { material: Mate
           <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1 block">
             Название
           </label>
-          <input
+          <input aria-label="Название"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className="w-full px-3 py-2 rounded-lg border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
@@ -238,7 +238,7 @@ export function MaterialEditForm({ material, allFolders = [] }: { material: Mate
           <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1 block">
             Уровень
           </label>
-          <select
+          <select aria-label="Уровень"
             value={level}
             onChange={(e) => setLevel(e.target.value as HebrewLevel | "")}
             className="w-full px-3 py-2 rounded-lg border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
@@ -259,7 +259,7 @@ export function MaterialEditForm({ material, allFolders = [] }: { material: Mate
             {topics.map((t) => (
               <span key={t} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium">
                 {t}
-                <button onClick={() => setTopics((p) => p.filter((x) => x !== t))} className="hover:text-destructive transition-colors">
+                <button aria-label="Убрать тему" onClick={() => setTopics((p) => p.filter((x) => x !== t))} className="hover:text-destructive transition-colors">
                   <X className="w-3 h-3" />
                 </button>
               </span>
@@ -273,7 +273,7 @@ export function MaterialEditForm({ material, allFolders = [] }: { material: Mate
               placeholder="Добавить тему…"
               className="flex-1 px-3 py-1.5 rounded-lg border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
-            <button
+            <button aria-label="Добавить тему"
               onClick={addTopic}
               className="px-3 py-1.5 rounded-lg border hover:bg-muted transition-colors"
             >
@@ -291,7 +291,7 @@ export function MaterialEditForm({ material, allFolders = [] }: { material: Mate
             {tags.map((t) => (
               <span key={t} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground text-xs font-medium">
                 {t}
-                <button onClick={() => setTags((p) => p.filter((x) => x !== t))} className="hover:text-destructive transition-colors">
+                <button aria-label="Убрать метку" onClick={() => setTags((p) => p.filter((x) => x !== t))} className="hover:text-destructive transition-colors">
                   <X className="w-3 h-3" />
                 </button>
               </span>
@@ -305,7 +305,7 @@ export function MaterialEditForm({ material, allFolders = [] }: { material: Mate
               placeholder="Добавить тег…"
               className="flex-1 px-3 py-1.5 rounded-lg border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
-            <button
+            <button aria-label="Добавить метку"
               onClick={addTag}
               className="px-3 py-1.5 rounded-lg border hover:bg-muted transition-colors"
             >

@@ -37,7 +37,7 @@ export default function FillBlank({ content, correctAnswer, onAnswer, showResult
           <span key={i} className="flex items-center gap-1 flex-wrap">
             {part && <span className="hebrew-text" dir="rtl">{part}</span>}
             {i < blankCount && (
-              <input
+              <input aria-label={`Пропуск ${i + 1}`}
                 type="text"
                 value={values[i] ?? ""}
                 onChange={(e) => update(i, e.target.value)}

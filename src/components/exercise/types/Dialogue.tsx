@@ -58,7 +58,7 @@ function TypedDialogue({ content, correctAnswer, onAnswer, showResult, userAnswe
               </span>
               {line.isBlank ? (
                 <div className="flex-1 space-y-1">
-                <input
+                <input aria-label="Ваш ответ"
                   type="text"
                   value={answers[currentBlankIdx] ?? ""}
                   onChange={(e) => update(currentBlankIdx, e.target.value)}

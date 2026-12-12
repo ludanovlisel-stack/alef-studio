@@ -92,7 +92,7 @@ export default async function TeacherHomeworkPage({
 
       {/* Topic filter */}
       <div className="relative">
-        <select className="w-full appearance-none bg-white border rounded-card ps-4 pe-10 py-2.5 text-small focus:outline-none focus:ring-2 focus:ring-violet-200">
+        <select aria-label="Тема" className="w-full appearance-none bg-white border rounded-card ps-4 pe-10 py-2.5 text-small focus:outline-none focus:ring-2 focus:ring-violet-200">
           <option>Все темы</option>
         </select>
         <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />

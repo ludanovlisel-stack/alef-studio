@@ -273,7 +273,7 @@ function PostCard({ post, venues, checked, onCheck }: { post: PostItem; venues: 
             {post.aiGenerated && <span className="text-muted-foreground">· ИИ</span>}
           </div>
           {editing ? (
-            <input className={`${field} mt-2 font-semibold`} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} />
+            <input aria-label="Заголовок поста" className={`${field} mt-2 font-semibold`} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} />
           ) : (
             <h3 className="font-semibold mt-1.5 break-words">{post.title}</h3>
           )}
@@ -282,7 +282,7 @@ function PostCard({ post, venues, checked, onCheck }: { post: PostItem; venues: 
 
       {editing ? (
         <>
-          <textarea className={`${field} min-h-[220px]`} value={body} onChange={(e) => setBody(e.target.value)} maxLength={6000} />
+          <textarea aria-label="Текст поста" className={`${field} min-h-[220px]`} value={body} onChange={(e) => setBody(e.target.value)} maxLength={6000} />
           <input className={field} placeholder="Фраза для картинки" value={imageText} onChange={(e) => setImageText(e.target.value)} maxLength={200} />
           <div className="flex gap-2">
             <Button size="sm" onClick={save} loading={pending}>Сохранить</Button>

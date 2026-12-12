@@ -23,6 +23,7 @@ export function StudentSelector({ students, selectedId, basePath }: StudentSelec
   return (
     <div className="relative max-w-full">
       <select
+        aria-label="Ученик"
         defaultValue={selectedId}
         onChange={(e) => router.push(`${basePath}?student=${e.target.value}`)}
         className="max-w-full min-h-11 truncate appearance-none bg-white border rounded-card ps-3 pe-8 py-2 text-small font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-200"

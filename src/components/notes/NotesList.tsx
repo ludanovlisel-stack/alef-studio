@@ -143,7 +143,7 @@ export function NotesList({ initialNotes, students }: Props) {
           <CardContent className="p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold">{editingId ? "Редактировать заметку" : "Новая заметка"}</h2>
-              <button onClick={resetForm}><X className="h-4 w-4 text-muted-foreground" /></button>
+              <button aria-label="Закрыть" onClick={resetForm}><X className="h-4 w-4 text-muted-foreground" /></button>
             </div>
             <input
               className="w-full border rounded-lg px-3 py-2 text-sm bg-background"
@@ -161,6 +161,7 @@ export function NotesList({ initialNotes, students }: Props) {
               <div className="flex gap-3">
                 <select
                   className="flex-1 border rounded-lg px-3 py-2 text-sm bg-background"
+                  aria-label="Тип заметки"
                   value={noteType}
                   onChange={(e) => setNoteType(e.target.value)}
                 >
@@ -170,6 +171,7 @@ export function NotesList({ initialNotes, students }: Props) {
                 </select>
                 <select
                   className="flex-1 border rounded-lg px-3 py-2 text-sm bg-background"
+                  aria-label="Ученик"
                   value={noteStudentId}
                   onChange={(e) => setNoteStudentId(e.target.value)}
                 >
@@ -201,6 +203,7 @@ export function NotesList({ initialNotes, students }: Props) {
       <div className="flex gap-3 flex-wrap">
         <select
           className="border rounded-lg px-3 py-1.5 text-sm bg-background"
+          aria-label="Ученик"
           value={filterStudent}
           onChange={(e) => setFilterStudent(e.target.value)}
         >
@@ -211,6 +214,7 @@ export function NotesList({ initialNotes, students }: Props) {
         </select>
         <select
           className="border rounded-lg px-3 py-1.5 text-sm bg-background"
+          aria-label="Тип заметки"
           value={filterType}
           onChange={(e) => setFilterType(e.target.value)}
         >

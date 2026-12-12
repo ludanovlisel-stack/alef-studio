@@ -63,7 +63,7 @@ export default function VowelExercise({ content, correctAnswer, onAnswer, showRe
       ) : (
         <div className="space-y-2">
           <p className="text-small text-lx-muted">Введите слово с огласовками (никуд):</p>
-          <input
+          <input aria-label="Слово с огласовками"
             type="text"
             value={value}
             onChange={(e) => { setValue(e.target.value); onAnswer({ answer: e.target.value }) }}

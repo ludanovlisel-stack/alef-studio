@@ -30,7 +30,7 @@ export default function ErrorCorrection({ content, correctAnswer, onAnswer, show
 
       <div className="space-y-2">
         <p className="text-small text-lx-muted">Введите исправленный вариант:</p>
-        <input
+        <input aria-label="Исправленный вариант"
           type="text"
           value={value}
           onChange={(e) => { setValue(e.target.value); onAnswer({ correction: e.target.value }) }}

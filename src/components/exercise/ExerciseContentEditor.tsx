@@ -122,7 +122,7 @@ function SingleChoiceEditor({ initial, onChange }: { initial: { content?: unknow
               placeholder={`Вариант ${i + 1}`}
             />
             {options.length > 2 && (
-              <Button size="icon" variant="ghost" className="shrink-0 h-8 w-8" onClick={() => setOptions(options.filter((_, j) => j !== i))}>
+              <Button aria-label="Удалить вариант" size="icon" variant="ghost" className="shrink-0 h-8 w-8" onClick={() => setOptions(options.filter((_, j) => j !== i))}>
                 <Trash2 className="w-3.5 h-3.5" />
               </Button>
             )}
@@ -198,7 +198,7 @@ function MultipleChoiceEditor({ initial, onChange }: { initial: { content?: unkn
               placeholder={`Вариант ${i + 1}`}
             />
             {options.length > 2 && (
-              <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setOptions(options.filter((_, j) => j !== i))}>
+              <Button aria-label="Удалить вариант" size="icon" variant="ghost" className="h-8 w-8" onClick={() => setOptions(options.filter((_, j) => j !== i))}>
                 <Trash2 className="w-3.5 h-3.5" />
               </Button>
             )}
@@ -297,7 +297,7 @@ function MatchingEditor({ initial, onChange }: { initial: { content?: unknown; a
           <span className="text-muted-foreground">↔</span>
           <Input value={p.right} onChange={(e) => { const n = [...pairs]; n[i] = { ...n[i], right: e.target.value }; setPairs(n) }} dir="rtl" className="flex-1 text-right" placeholder="מילה (עברית)" />
           {pairs.length > 2 && (
-            <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" onClick={() => setPairs(pairs.filter((_, j) => j !== i))}>
+            <Button aria-label="Удалить пару" size="icon" variant="ghost" className="h-8 w-8 shrink-0" onClick={() => setPairs(pairs.filter((_, j) => j !== i))}>
               <Trash2 className="w-3.5 h-3.5" />
             </Button>
           )}
@@ -341,7 +341,7 @@ function DragOrderEditor({ initial, onChange }: { initial: { content?: unknown; 
               placeholder={`Слово ${i + 1}`}
             />
             {words.length > 2 && (
-              <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" onClick={() => setWords(words.filter((_, j) => j !== i))}>
+              <Button aria-label="Удалить слово" size="icon" variant="ghost" className="h-8 w-8 shrink-0" onClick={() => setWords(words.filter((_, j) => j !== i))}>
                 <Trash2 className="w-3.5 h-3.5" />
               </Button>
             )}
@@ -381,7 +381,7 @@ function TranslateEditor({ initial, onChange }: { initial: { content?: unknown; 
   return (
     <div className="space-y-4">
       <FieldRow label="Направление перевода">
-        <select
+        <select aria-label="Направление перевода"
           value={sourceLang}
           onChange={(e) => setSourceLang(e.target.value as "ru" | "he")}
           className="w-full px-3 py-2 border border-input bg-background rounded-chip text-small focus:outline-none"
@@ -503,7 +503,7 @@ function LetterExerciseEditor({ initial, onChange }: { initial: { content?: unkn
   return (
     <div className="space-y-4">
       <FieldRow label="Режим">
-        <select value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className="w-full px-3 py-2 border border-input bg-background rounded-chip text-small">
+        <select aria-label="Режим" value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className="w-full px-3 py-2 border border-input bg-background rounded-chip text-small">
           <option value="identify">Определить букву</option>
           <option value="write">Написать букву</option>
           <option value="order">Упорядочить</option>
@@ -615,7 +615,7 @@ function DialogueEditor({ initial, onChange }: { initial: { content?: unknown; a
               <label htmlFor={`blank-${i}`} className="text-label text-muted-foreground">пропуск</label>
             </div>
             {lines.length > 2 && (
-              <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" onClick={() => setLines(lines.filter((_, j) => j !== i))}>
+              <Button aria-label="Удалить строку" size="icon" variant="ghost" className="h-8 w-8 shrink-0" onClick={() => setLines(lines.filter((_, j) => j !== i))}>
                 <Trash2 className="w-3.5 h-3.5" />
               </Button>
             )}
@@ -678,7 +678,7 @@ function WrittenEditor({ initial, onChange }: { initial: { content?: unknown; an
         <Input value={promptHe} onChange={(e) => setPromptHe(e.target.value)} dir="rtl" className="text-right" placeholder="תאר את משפחתך בעברית..." />
       </FieldRow>
       <FieldRow label="Минимальное количество слов (0 = без ограничения)">
-        <Input type="number" min={0} value={minWords} onChange={(e) => setMinWords(parseInt(e.target.value) || 0)} />
+        <Input aria-label="Минимальное количество слов" type="number" min={0} value={minWords} onChange={(e) => setMinWords(parseInt(e.target.value) || 0)} />
       </FieldRow>
       <FieldRow label="Подсказки (через запятую)">
         <Input value={hints} onChange={(e) => setHints(e.target.value)} placeholder="אבא, אמא, אח, אחות" />
@@ -802,7 +802,7 @@ function ListeningEditor({ initial, onChange }: { initial: { content?: unknown; 
                 placeholder={`Вариант ${i + 1}`}
               />
               {(options.length || 2) > 2 && (
-                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setOptions(options.filter((_, j) => j !== i))}>
+                <Button aria-label="Удалить вариант" size="icon" variant="ghost" className="h-8 w-8" onClick={() => setOptions(options.filter((_, j) => j !== i))}>
                   <Trash2 className="w-3.5 h-3.5" />
                 </Button>
               )}

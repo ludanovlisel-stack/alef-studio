@@ -143,7 +143,7 @@ export default async function StudentPlanPage({
       <div className="bg-white border rounded-card p-5 shadow-sm space-y-3">
         <h2 className="font-semibold">Урок для подготовки</h2>
         <div className="relative">
-          <select defaultValue={nextAssignment?.lessonId ?? ""} className="w-full appearance-none bg-muted/30 border rounded-card ps-4 pe-10 py-2.5 text-small focus:outline-none focus:ring-2 focus:ring-violet-200">
+          <select aria-label="Урок для подготовки" defaultValue={nextAssignment?.lessonId ?? ""} className="w-full appearance-none bg-muted/30 border rounded-card ps-4 pe-10 py-2.5 text-small focus:outline-none focus:ring-2 focus:ring-violet-200">
             {!nextAssignment && <option value="">Выберите урок</option>}
             {lessons.map((l) => (
               <option key={l.id} value={l.id}>{l.titleRu}</option>
@@ -155,7 +155,7 @@ export default async function StudentPlanPage({
         <div className="space-y-1">
           <p className="text-label font-medium text-muted-foreground">Учебный материал</p>
           <div className="relative">
-            <select className="w-full appearance-none bg-muted/30 border rounded-card ps-4 pe-10 py-2.5 text-small focus:outline-none focus:ring-2 focus:ring-violet-200">
+            <select aria-label="Учебный материал" className="w-full appearance-none bg-muted/30 border rounded-card ps-4 pe-10 py-2.5 text-small focus:outline-none focus:ring-2 focus:ring-violet-200">
               <option>Подобрать по уровню и теме</option>
             </select>
             <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />

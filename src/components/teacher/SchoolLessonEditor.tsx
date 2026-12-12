@@ -291,9 +291,9 @@ export function SchoolLessonEditor({ initial }: { initial: Initial }) {
       </section>
 
       <Section title="Объяснение" hint="По-русски, школьные термины на иврите в скобках.">
-        <textarea value={c.intro} onChange={(e) => patch("intro", e.target.value)} rows={6} className={field} />
+        <textarea aria-label="Объяснение" value={c.intro} onChange={(e) => patch("intro", e.target.value)} rows={6} className={field} />
         <p className="mt-3 text-xs font-medium text-ink-2">Запомни (каждое правило с новой строки)</p>
-        <textarea dir="auto" value={pointsText} onChange={(e) => setPointsText(e.target.value)} rows={4} className={field} />
+        <textarea aria-label="Запомни" dir="auto" value={pointsText} onChange={(e) => setPointsText(e.target.value)} rows={4} className={field} />
       </Section>
 
       <Section title="Примеры">
@@ -322,9 +322,9 @@ export function SchoolLessonEditor({ initial }: { initial: Initial }) {
       </Section>
 
       <Section title="Письменное задание" hint="Ученик пишет в тетради и показывает вам. Если пусто — задания нет.">
-        <textarea dir="auto" value={c.writing.task} onChange={(e) => patch("writing", { ...c.writing, task: e.target.value })} rows={4} className={field} />
+        <textarea aria-label="Письменное задание" dir="auto" value={c.writing.task} onChange={(e) => patch("writing", { ...c.writing, task: e.target.value })} rows={4} className={field} />
         <p className="mt-3 text-xs font-medium text-ink-2">Подсказки (каждая с новой строки)</p>
-        <textarea dir="auto" value={tipsText} onChange={(e) => setTipsText(e.target.value)} rows={3} className={field} />
+        <textarea aria-label="Подсказки" dir="auto" value={tipsText} onChange={(e) => setTipsText(e.target.value)} rows={3} className={field} />
       </Section>
 
       <div className="mt-5 flex flex-wrap items-center gap-4">
