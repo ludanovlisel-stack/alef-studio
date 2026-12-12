@@ -8,8 +8,9 @@ import { cleanUtm } from "@/lib/marketing";
 
 /** Back to the form, with the outcome shown next to it: on the home page, or in the island's reception (/prices) */
 function back(req: NextRequest, query: string, from?: FormData) {
-  const reception = from?.get("return_to") === "/prices";
-  return NextResponse.redirect(new URL(reception ? `/prices?${query}#trial` : `/?${query}#contact`, req.url), 303);
+  const ret = from?.get("return_to");
+  const to = ret === "/trial" || ret === "/prices" ? `/trial?${query}` : `/?${query}#contact`;
+  return NextResponse.redirect(new URL(to, req.url), 303);
 }
 
 const text = (v: FormDataEntryValue | null, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");

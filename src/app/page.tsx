@@ -9,7 +9,7 @@ import { SceneBackdrop } from "@/components/brand/SceneBackdrop";
 import { Logo } from "@/components/brand/Logo";
 import { Reveal } from "@/components/brand/Reveal";
 import { Lantern, RouteVignette, type VignetteKind } from "@/components/brand/Illustrations";
-import { JaffaWorld, type WorldCourse, type WorldPrice } from "@/components/world/JaffaWorld";
+import { JaffaWorld, type WorldContent, type WorldCourse, type WorldPrice } from "@/components/world/JaffaWorld";
 import { PlatformShowcase, type PlatformView } from "@/components/home/PlatformShowcase";
 import { TryTask } from "@/components/home/TryTask";
 import { GoalPrograms } from "@/components/home/GoalPrograms";
@@ -149,6 +149,19 @@ const worldPrices: WorldPrice[] = prices.map((p) => ({
 }));
 
 // Real reviews only. Add {name, text} here when there are texts from students — the section appears by itself.
+// The teacher, in her own words (the page and her study on the island say the same)
+const teacherAbout = [
+  "Я помогаю русскоязычным ученикам освоить иврит, разобраться в логике языка и почувствовать себя увереннее в Израиле.",
+  "Для каждого ученика я составляю индивидуальную программу с учётом его уровня, целей и темпа обучения. На занятиях мы не просто запоминаем слова и грамматические правила, а учимся применять язык в реальных жизненных ситуациях.",
+  "Мне важно, чтобы обучение было понятным, комфортным и позволяло ученику видеть собственный прогресс. Для взрослых и детей используются разные подходы и учебные материалы.",
+];
+const teacherFacts: Array<[string, string]> = [
+  ["Живу в Израиле", "Современный, актуальный иврит"],
+  ["Взрослые и дети от 6 лет", "Разные подходы и материалы"],
+  ["Программа под ученика", "Уровень, цели и темп"],
+  ["Без страха ошибок", "Спокойная атмосфера и видимый прогресс"],
+];
+
 const testimonials: Array<{ name: string; text: string }> = [];
 
 const faq: Array<{ q: string; a: string }> = [
@@ -181,6 +194,13 @@ const h2 = "font-display text-h2 leading-[1.08] text-lx-text sm:text-h1";
 const lead = "text-body leading-relaxed text-lx-muted sm:text-lead";
 const sectionY = "py-16 sm:py-24";
 
+const worldContent: WorldContent = {
+  platform: platformFeatures.map(({ title, text }) => ({ title, text })),
+  steps,
+  faq,
+  teacher: { about: teacherAbout, facts: teacherFacts },
+};
+
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ submitted?: string; error?: string }> }) {
   const { submitted, error } = await searchParams;
 
@@ -190,7 +210,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       <main>
       {/* The first screen: «Glass Jerusalem» — the island, the glass pane with the navigation, the front ledge and the fox */}
-      <JaffaWorld courses={worldCourses} prices={worldPrices} inquiry={submitted ? "sent" : error ?? null} />
+      <JaffaWorld courses={worldCourses} prices={worldPrices} content={worldContent} inquiry={submitted ? "sent" : error ?? null} />
 
       {/* From here on the painting recedes into a warm, candle-lit reading space */}
       <div className="relative z-10 bg-[linear-gradient(180deg,rgba(12,44,40,0)_0,rgba(12,44,40,0.86)_150px,rgba(11,41,38,0.93)_100%)]">
@@ -339,17 +359,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <h2 className={`mt-3 ${h2}`}>Знакомьтесь, Лисэль</h2>
               <p className="mt-3 font-display text-title italic leading-snug text-lx-cream sm:text-h3">Преподаватель иврита, переводчик и создатель студии LexIvrit.</p>
               <div className={`mt-5 space-y-4 sm:mt-6 ${lead} text-lx-text/90`}>
-                <p>Я помогаю русскоязычным ученикам освоить иврит, разобраться в логике языка и почувствовать себя увереннее в Израиле.</p>
-                <p>Для каждого ученика я составляю индивидуальную программу с учётом его уровня, целей и темпа обучения. На занятиях мы не просто запоминаем слова и грамматические правила, а учимся применять язык в реальных жизненных ситуациях.</p>
-                <p>Мне важно, чтобы обучение было понятным, комфортным и позволяло ученику видеть собственный прогресс. Для взрослых и детей используются разные подходы и учебные материалы.</p>
+                {teacherAbout.map((t) => <p key={t}>{t}</p>)}
               </div>
               <ul className="mt-7 grid gap-3 sm:mt-8 sm:grid-cols-2">
-                {[
-                  ["Живу в Израиле", "Современный, актуальный иврит"],
-                  ["Взрослые и дети от 6 лет", "Разные подходы и материалы"],
-                  ["Программа под ученика", "Уровень, цели и темп"],
-                  ["Без страха ошибок", "Спокойная атмосфера и видимый прогресс"],
-                ].map(([t, d]) => (
+                {teacherFacts.map(([t, d]) => (
                   <li key={t} className="rounded-card border border-lx-sand/18 bg-lx-cream/5 px-4 py-3">
                     <p className="text-body font-semibold text-lx-text">{t}</p>
                     <p className="text-small text-lx-muted">{d}</p>

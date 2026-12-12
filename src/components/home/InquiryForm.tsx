@@ -19,7 +19,7 @@ const field = cn(fieldClass, "h-12 text-body")
  * The trial-lesson request: a name and one way to reach the visitor; level and goal are optional.
  * A plain form POST to /api/inquiry: it works without scripts, and the thank-you appears only after the server saved it.
  */
-export function InquiryForm({ idPrefix = "inq", returnTo }: { idPrefix?: string; returnTo?: "/prices" } = {}) {
+export function InquiryForm({ idPrefix = "inq", returnTo }: { idPrefix?: string; returnTo?: "/trial" } = {}) {
   const id = (name: string) => `${idPrefix}-${name}`
   const [method, setMethod] = useState<ContactMethod>("whatsapp")
   const [contact, setContact] = useState("")

@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, CircleHelp, GraduationCap, Laptop, UserRound, Volume2, VolumeX, Wallet, type LucideIcon } from "lucide-react"
 import { LogoMark } from "@/components/brand/Logo"
@@ -9,40 +9,75 @@ import { WorldFox } from "./WorldFox"
 import { useSeaSound } from "./useSeaSound"
 import { CafeLesson } from "./CafeLesson"
 import { Reception, type InquiryOutcome, type WorldPrice } from "./Reception"
+import { CabinetRoom, FaqRoom, HowRoom, PlatformRoom, TeacherRoom, TrialRoom, type WorldContent } from "./Rooms"
 import "./world.css"
 
-export type { WorldPrice }
+export type { WorldPrice, WorldContent }
 export type WorldCourse = { title: string; level: string; description: string; features: string[] }
 
-type Room = "bookshop" | "cafe" | "reception"
+type Room = "bookshop" | "library" | "lessons" | "teacher" | "reception" | "lounge" | "study" | "booking" | "cafe"
 type Place = "island" | Room
 
-/** The rooms of the island: their address, the spot the camera flies into (picture pixels), their picture */
-const ROOMS: Record<Room, { path: string; spot: readonly [number, number]; zoom: number; img: string; nav: string; indoors: boolean }> = {
-  bookshop: { path: "/courses", spot: [1090, 400], zoom: 3.6, img: "/world/bookshop.webp", nav: "courses", indoors: true },
-  cafe: { path: "/try", spot: [862, 492], zoom: 3.4, img: "/world/cafe.webp", nav: "how", indoors: false },
-  reception: { path: "/prices", spot: [1010, 610], zoom: 3, img: "/world/reception.webp", nav: "prices", indoors: true },
+/**
+ * The rooms of the world. All sizes are in % of the room picture (1672 × 941):
+ *   spot, zoom — where on the island the camera flies in (picture pixels) and how close
+ *   panel      — the glass panel: its side, its distance from that side, top and width (on an empty wall of the picture)
+ *   back       — where «На остров» stands (left edge), clear of the panel
+ *   focus      — what stays in sight on a phone, where the picture is cropped
+ *   glows      — its lamps and lanterns, softly alive (x, y, size)
+ */
+type RoomDef = {
+  path: string; nav: string; img: string; indoors: boolean
+  spot: readonly [number, number]; zoom: number
+  panel: { side: "left" | "right"; at: number; top: number; w: number }
+  back: number; focus: number
+  glows: ReadonlyArray<readonly [number, number, number]>
 }
+const ROOMS: Record<Room, RoomDef> = {
+  bookshop: { path: "/courses", nav: "courses", img: "/world/bookshop.webp", indoors: true, spot: [1090, 400], zoom: 3.6,
+    panel: { side: "left", at: 8.5, top: 9, w: 34 }, back: 46, focus: 62, glows: [[62, 10, 9], [81, 49, 6], [54, 20, 4]] },
+  library: { path: "/platform", nav: "platform", img: "/world/library.webp", indoors: true, spot: [790, 400], zoom: 3.4,
+    panel: { side: "left", at: 5.5, top: 8, w: 36 }, back: 45, focus: 66, glows: [[65, 44, 6], [10, 11, 5], [38, 22, 4]] },
+  lessons: { path: "/how", nav: "how", img: "/world/lessons.webp", indoors: true, spot: [740, 520], zoom: 3.2,
+    panel: { side: "left", at: 9, top: 8, w: 34 }, back: 46, focus: 60, glows: [[58.5, 7, 7], [5.6, 44, 6], [48, 67, 4], [89, 20, 4]] },
+  teacher: { path: "/about", nav: "teacher", img: "/world/teacher.webp", indoors: true, spot: [1290, 470], zoom: 3,
+    panel: { side: "left", at: 30, top: 7, w: 38 }, back: 6, focus: 50, glows: [[18, 45, 7], [55, 21, 4]] },
+  reception: { path: "/prices", nav: "prices", img: "/world/reception.webp", indoors: true, spot: [1010, 610], zoom: 3,
+    panel: { side: "left", at: 5, top: 8, w: 38 }, back: 46, focus: 70, glows: [[15.5, 26, 6], [73, 43, 6]] },
+  lounge: { path: "/faq", nav: "faq", img: "/world/lounge.webp", indoors: true, spot: [640, 420], zoom: 3.2,
+    panel: { side: "left", at: 5, top: 8, w: 36 }, back: 45, focus: 70, glows: [[6, 25, 5], [76, 50, 6]] },
+  study: { path: "/cabinet", nav: "cabinet", img: "/world/study.webp", indoors: true, spot: [960, 230], zoom: 3,
+    panel: { side: "left", at: 13, top: 12, w: 36 }, back: 53, focus: 80, glows: [[69, 10, 6], [85, 48, 6], [18, 82, 4]] },
+  booking: { path: "/trial", nav: "trial", img: "/world/booking.webp", indoors: true, spot: [1150, 460], zoom: 3.2,
+    panel: { side: "left", at: 9, top: 7, w: 35 }, back: 48, focus: 72, glows: [[41, 8, 7], [92, 50, 6], [51, 26, 3.5], [67.5, 25, 3.5]] },
+  cafe: { path: "/try", nav: "try", img: "/world/cafe.webp", indoors: false, spot: [985, 495], zoom: 3.4,
+    panel: { side: "right", at: 4, top: 6, w: 37 }, back: 4, focus: 30, glows: [[22, 16, 6], [13, 71, 7], [87, 44, 3]] },
+}
+/** A room's picture is fetched and decoded ahead (once), so it is ready when the camera gets there */
+const fetched = new Set<Room>()
+const prefetch = (r: Room) => {
+  if (fetched.has(r)) return
+  fetched.add(r)
+  const im = new Image()
+  im.src = ROOMS[r].img
+  void im.decode?.().catch(() => undefined)
+}
+
 const placeOf = (path: string | null): Place =>
   (Object.keys(ROOMS) as Room[]).find((r) => ROOMS[r].path === path) ?? "island"
-const roomOfNav = (key: string) => (Object.keys(ROOMS) as Room[]).find((r) => ROOMS[r].nav === key)
+const roomOfNav = (key: string) => (Object.keys(ROOMS) as Room[]).find((r) => ROOMS[r].nav === key) ?? "bookshop"
 
-/**
- * The navigation of the site, in its usual order. Each item has its spot on the island (picture pixels):
- * the camera flies there first. «Курсы» goes on through the green door into the bookshop, «Как проходят занятия»
- * to the café table (a sample lesson); the other places have no room of their own yet, so the camera lands on
- * their part of the page; «Личный кабинет» opens the cabinet.
- */
-type NavItem = { key: string; label: string; href: string; Icon: LucideIcon; spot: readonly [number, number] }
+/** The navigation of the site, in its usual order: each item is a room of the world */
+type NavItem = { key: string; label: string; Icon: LucideIcon }
 const NAV: readonly NavItem[] = [
-  { key: "courses", label: "Курсы", href: "/courses", Icon: GraduationCap, spot: [1090, 400] },
-  { key: "platform", label: "Платформа", href: "#platform", Icon: Laptop, spot: [770, 420] },
-  { key: "how", label: "Как проходят занятия", href: "/try", Icon: CalendarDays, spot: [862, 492] },
-  { key: "teacher", label: "Преподаватель", href: "#teacher", Icon: UserRound, spot: [1290, 470] },
-  { key: "prices", label: "Стоимость", href: "/prices", Icon: Wallet, spot: [1010, 610] },
-  { key: "faq", label: "Вопросы", href: "#faq", Icon: CircleHelp, spot: [640, 430] },
+  { key: "courses", label: "Курсы", Icon: GraduationCap },
+  { key: "platform", label: "Платформа", Icon: Laptop },
+  { key: "how", label: "Как проходят занятия", Icon: CalendarDays },
+  { key: "teacher", label: "Преподаватель", Icon: UserRound },
+  { key: "prices", label: "Стоимость", Icon: Wallet },
+  { key: "faq", label: "Вопросы", Icon: CircleHelp },
 ]
-const CABINET: NavItem = { key: "cabinet", label: "Личный кабинет", href: "/login", Icon: UserRound, spot: [960, 230] }
+const CABINET: NavItem = { key: "cabinet", label: "Личный кабинет", Icon: UserRound }
 
 /** Lanterns and lit windows of the picture (x, y, radius in picture pixels; flicker period) */
 const GLOWS = [
@@ -72,17 +107,19 @@ function inertOthers(keep: HTMLElement): () => void {
 }
 
 /**
- * The LexIvrit world: the island at blue hour with its glass pane, the bookshop and the café.
- * «Курсы» takes the camera through the green door into the bookshop (address /courses), «Как проходят занятия»
- * to the café table by the sea (/try), «Стоимость» and the trial-lesson button into the reception (/prices);
+ * The LexIvrit world: the island at blue hour with its glass pane, and a room for every part of the site:
+ * the bookshop (courses), the library (the platform), the lesson room, the teacher's study, the reception (prices),
+ * the lounge (questions), the personal study (the cabinet), the room for signing up and the café by the sea
+ * (a sample lesson). Each item of the pane takes the camera into its room, each room has its own address;
  * «На остров», Esc or the browser's Back bring it out again.
  * Direct links work both ways.
  * The picture layers are decoration only; every word, link and button is a real element.
  */
-export function JaffaWorld({ courses, prices, inquiry }: {
+export function JaffaWorld({ courses, prices, inquiry, content }: {
   courses: ReadonlyArray<WorldCourse>
   prices: ReadonlyArray<WorldPrice>
   inquiry: InquiryOutcome
+  content: WorldContent
 }) {
   const pathname = usePathname()
   const target = placeOf(pathname)
@@ -99,9 +136,6 @@ export function JaffaWorld({ courses, prices, inquiry }: {
   const stage = useRef<HTMLElement>(null)
   const camera = useRef<HTMLDivElement>(null)
   const isle = useRef<HTMLDivElement>(null)
-  const veil = useRef<HTMLDivElement>(null)
-  const busy = useRef(false)
-  const router = useRouter()
   const shop = useRef<HTMLDivElement>(null)
   const shopImg = useRef<HTMLImageElement>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -125,49 +159,6 @@ export function JaffaWorld({ courses, prices, inquiry }: {
     const dx = window.innerWidth / 2 - cx, dy = window.innerHeight / 2 - cy
     return { origin: `${cx - c.left}px ${cy - c.top}px`, to: `translate(${dx}px, ${dy}px) scale(${scale})` }
   }, [])
-
-  // The other places: the camera flies to their spot, the screen dims like a passage, and the place opens
-  const visit = useCallback(async (item: NavItem) => {
-    if (busy.current) return
-    busy.current = true
-    const cam = camera.current, v = veil.current
-    const motion = !reducedMotion()
-    if (window.scrollY > 0 && motion) window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior })
-    const steps: Animation[] = []
-    const z = motion ? measure(item.spot, 2.7) : null
-    if (cam && z) {
-      cam.style.transformOrigin = z.origin
-      steps.push(cam.animate([{ transform: "none" }, { transform: z.to }], { duration: 1150, easing: "cubic-bezier(.55,0,.3,1)", fill: "forwards" }))
-      steps.push(...fades().map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: "forwards" })))
-    }
-    if (v) steps.push(v.animate([{ opacity: 0 }, { opacity: 1 }], { delay: motion ? 700 : 0, duration: motion ? 450 : 200, easing: "ease-in", fill: "forwards" }))
-    await Promise.all(steps.map((a) => a.finished.catch(() => undefined)))
-    if (item.href.startsWith("/")) {
-      router.push(item.href)
-      busy.current = false
-      return
-    }
-    window.history.pushState(null, "", `/${item.href}`)
-    const goal = document.getElementById(item.href.slice(1))
-    goal?.scrollIntoView({ behavior: "instant" as ScrollBehavior })
-    cam?.getAnimations().forEach((a) => a.cancel())
-    fades().forEach((el) => el.getAnimations().forEach((a) => a.cancel()))
-    if (goal) {
-      if (!goal.hasAttribute("tabindex")) goal.setAttribute("tabindex", "-1")
-      goal.focus({ preventScroll: true })
-    }
-    if (v) {
-      v.getAnimations().forEach((a) => a.cancel())
-      await v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: motion ? 650 : 200, easing: "ease-out" }).finished.catch(() => undefined)
-    }
-    busy.current = false
-  }, [measure, router])
-
-  const go = (item: NavItem) => (e: MouseEvent<HTMLAnchorElement>) => {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-    e.preventDefault()
-    void visit(item)
-  }
 
   // The camera starts at once; the room is mounted meanwhile and fades in when its spot fills the screen
   const enter = useCallback(async (to: Room) => {
@@ -256,18 +247,26 @@ export function JaffaWorld({ courses, prices, inquiry }: {
       const goal = hash ? document.getElementById(hash) : null
       if (goal) goal.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" })
       else {
-        const link = () => navLinks.current[ROOMS[lastRoom.current].nav]
+        // back to the item that opened the room (the trial button for the sign-up room and the café)
+        const link = () => navLinks.current[ROOMS[lastRoom.current].nav] ?? stage.current?.querySelector<HTMLElement>(".jw-cta")
         link()?.focus({ preventScroll: true })
         if (document.activeElement !== link()) setTimeout(() => link()?.focus({ preventScroll: true }), 120)
       }
     })
   }, [enter, leave])
 
-  useEffect(() => { travel(placeOf(window.location.pathname)) }, [target, travel])
-
-  // The bookshop room is fetched and decoded while the visitor looks at the island
   useEffect(() => {
-    const load = () => Object.values(ROOMS).forEach((r) => { const im = new Image(); im.src = r.img; void im.decode?.().catch(() => undefined) })
+    // the old address of the trial-lesson form (/prices#trial) opens the room for signing up
+    if (window.location.pathname === "/prices" && window.location.hash === "#trial") {
+      window.history.replaceState(null, "", "/trial")
+      return
+    }
+    travel(placeOf(window.location.pathname))
+  }, [target, travel])
+
+  // The two most visited rooms are fetched while the visitor looks at the island; the others when pointed at
+  useEffect(() => {
+    const load = () => { prefetch("bookshop"); prefetch("booking") }
     const w = window as Window & { requestIdleCallback?: (cb: () => void) => number }
     if (w.requestIdleCallback) w.requestIdleCallback(load); else setTimeout(load, 1500)
   }, [])
@@ -288,21 +287,24 @@ export function JaffaWorld({ courses, prices, inquiry }: {
     return () => { root.style.overflow = was; wake() }
   }, [open])
 
-  const toRoom = (e: MouseEvent<HTMLAnchorElement>, to: Room, hash = "") => {
+  const toRoom = (e: MouseEvent<HTMLAnchorElement>, to: Room) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     e.preventDefault()
     if (placeOf(window.location.pathname) === to) return
     pushed.current = true
     travel(to)
-    window.history.pushState(null, "", ROOMS[to].path + hash)
+    window.history.pushState(null, "", ROOMS[to].path)
   }
 
-  // «Записаться» in a room: on to the reception, at the trial-lesson form («На остров» there goes home, not back)
-  const toTrial = useCallback(() => {
+  // From one room on to another («На остров» there goes home, not back)
+  const moveTo = useCallback((to: Room) => {
     pushed.current = false
-    travel("reception")
-    window.history.pushState(null, "", "/prices#trial")
+    travel(to)
+    window.history.pushState(null, "", ROOMS[to].path)
   }, [travel])
+  const toTrial = useCallback(() => moveTo("booking"), [moveTo])
+  const toCafe = useCallback(() => moveTo("cafe"), [moveTo])
+
 
   const toIsland = useCallback((hash = "") => {
     travel("island")
@@ -386,8 +388,10 @@ export function JaffaWorld({ courses, prices, inquiry }: {
                       <a
                         ref={(el) => { navLinks.current[item.key] = el }}
                         className="jw-row"
-                        href={r ? ROOMS[r].path : `/${item.href}`}
-                        onClick={(e) => (r ? toRoom(e, r) : go(item)(e))}
+                        href={ROOMS[r].path}
+                        onClick={(e) => toRoom(e, r)}
+                        onPointerEnter={() => prefetch(r)}
+                        onFocus={() => prefetch(r)}
                       >
                         <item.Icon aria-hidden="true" className="jw-row-icon" strokeWidth={1.4} />
                         <span>{item.label}</span>
@@ -397,7 +401,14 @@ export function JaffaWorld({ courses, prices, inquiry }: {
                     )
                   })}
                 </ul>
-                <Link className="jw-row jw-row-cabinet" href={CABINET.href} onClick={go(CABINET)}>
+                <Link
+                  ref={(el) => { navLinks.current[CABINET.key] = el }}
+                  className="jw-row jw-row-cabinet"
+                  href={ROOMS.study.path}
+                  onClick={(e) => toRoom(e, "study")}
+                  onPointerEnter={() => prefetch("study")}
+                  onFocus={() => prefetch("study")}
+                >
                   <CABINET.Icon aria-hidden="true" className="jw-row-icon" strokeWidth={1.4} />
                   <span>{CABINET.label}</span>
                   <ChevronRight aria-hidden="true" className="jw-row-go" />
@@ -415,7 +426,7 @@ export function JaffaWorld({ courses, prices, inquiry }: {
                 <span key={`${g.x}-${g.y}`} className="jw-glow" aria-hidden="true" style={{ "--x": g.x, "--y": g.y, "--r": g.r, "--t": g.t } as CSSProperties} />
               ))}
               <WorldFox />
-              <a className="jw-cta" href="/prices#trial" onClick={(e) => toRoom(e, "reception", "#trial")} data-paw>
+              <a className="jw-cta" href={ROOMS.booking.path} onClick={(e) => toRoom(e, "booking")} data-paw>
                 Бесплатное пробное занятие
               </a>
             </div>
@@ -423,28 +434,32 @@ export function JaffaWorld({ courses, prices, inquiry }: {
         </div>
       </section>
 
-      <div ref={veil} className="jw-veil" aria-hidden="true" />
-
       {room && (
         <div
           ref={shop}
           className={`jw-shop jw-room-${room}`}
           data-room={room}
+          data-side={ROOMS[room].panel.side}
           role="region"
-          aria-labelledby={`jw-${room === "bookshop" ? "shop" : room}-title`}
+          aria-labelledby={`jw-${room}-title`}
+          style={{
+            "--p-at": `${ROOMS[room].panel.at}%`, "--p-top": `${ROOMS[room].panel.top}%`, "--p-w": `${ROOMS[room].panel.w}%`,
+            "--back": `${ROOMS[room].back}%`, "--focus": `${ROOMS[room].focus}% 50%`,
+          } as CSSProperties}
           data-arriving={shown === room ? undefined : ""}
         >
           <div className="jw-shop-scene">
             {/* eslint-disable-next-line @next/next/no-img-element -- the room, a picture under the real glass panel */}
-            <img ref={shopImg} className="jw-shop-img" src={ROOMS[room].img} alt="" width={1672} height={940} decoding="async" draggable={false} />
-            <span className="jw-shop-glow" aria-hidden="true" />
-            {room === "cafe" && <span className="jw-cafe-sea" aria-hidden="true" />}
+            <img ref={shopImg} className="jw-shop-img" src={ROOMS[room].img} alt="" width={1672} height={941} decoding="async" draggable={false} />
+            {ROOMS[room].glows.map(([x, y, r], i) => (
+              <span key={`${x}-${y}`} className="jw-lamp" aria-hidden="true" style={{ "--x": `${x}%`, "--y": `${y}%`, "--r": `${r}%`, "--t": `${3.4 + i * 1.3}s` } as CSSProperties} />
+            ))}
 
             <div ref={panel} className="jw-shop-panel-wrap">
               <div className="jw-shop-panel">
                 {room === "bookshop" ? (
                   <>
-                    <h2 id="jw-shop-title" className="jw-shop-title" tabIndex={-1}>Курсы иврита</h2>
+                    <h2 id="jw-bookshop-title" className="jw-shop-title" tabIndex={-1}>Курсы иврита</h2>
                     <p className="jw-shop-lead">Выберите направление. Уровень и цели уточним на бесплатном пробном занятии.</p>
                     <ul className="jw-courses">
                       {courses.map((c) => (
@@ -462,7 +477,7 @@ export function JaffaWorld({ courses, prices, inquiry }: {
                               </ul>
                               <Link
                                 className="jw-btn"
-                                href="/prices#trial"
+                                href="/trial"
                                 aria-label={`Записаться на пробное занятие: ${c.title}`}
                                 onClick={(e) => { e.preventDefault(); toTrial() }}
                               >
@@ -475,15 +490,27 @@ export function JaffaWorld({ courses, prices, inquiry }: {
                     </ul>
                     <div className="jw-shop-foot">
                       <span>Не знаете, что выбрать?</span>
-                      <Link className="jw-btn" href="/prices#trial" onClick={(e) => { e.preventDefault(); toTrial() }}>
+                      <Link className="jw-btn" href="/trial" onClick={(e) => { e.preventDefault(); toTrial() }}>
                         Бесплатное пробное занятие
                       </Link>
                     </div>
                   </>
                 ) : room === "cafe" ? (
-                  <CafeLesson onTrial={toTrial} onHow={() => toIsland("#how")} />
+                  <CafeLesson onTrial={toTrial} onHow={() => moveTo("lessons")} />
+                ) : room === "library" ? (
+                  <PlatformRoom features={content.platform} onCafe={toCafe} onTrial={toTrial} />
+                ) : room === "lessons" ? (
+                  <HowRoom steps={content.steps} onCafe={toCafe} onTrial={toTrial} />
+                ) : room === "teacher" ? (
+                  <TeacherRoom teacher={content.teacher} onTrial={toTrial} />
+                ) : room === "reception" ? (
+                  <Reception prices={prices} onTrial={toTrial} />
+                ) : room === "lounge" ? (
+                  <FaqRoom faq={content.faq} onTrial={toTrial} />
+                ) : room === "study" ? (
+                  <CabinetRoom onTrial={toTrial} />
                 ) : (
-                  <Reception prices={prices} inquiry={inquiry} />
+                  <TrialRoom inquiry={inquiry} />
                 )}
               </div>
             </div>
