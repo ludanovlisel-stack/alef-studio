@@ -5,24 +5,24 @@ import { usePathname } from "next/navigation"
 import { signOut } from "next-auth/react"
 import { LogOut } from "lucide-react"
 import { SceneBackdrop } from "@/components/brand/SceneBackdrop"
-import { cn } from "@/lib/utils"
 import "@/app/cabinet-sea.css"
 import "./missions-sea.css"
+import { MissionsNameContext } from "./MissionsHome"
 
 /** A calm, app-like frame for children of 9–12: no adult menu and no toddler tone */
 export function MissionsShell({ firstName, children }: { firstName: string; children: React.ReactNode }) {
   const inMission = /\/missions\/[^/]+/.test(usePathname() ?? "")
+  // The cabinet itself (MissionsHome) draws its scene and its bar; a mission keeps the calm frame with a small header
+  if (!inMission) return (
+    <MissionsNameContext.Provider value={firstName}>
+      <div className="lx-cab-sea lx-mis-root relative min-h-dvh">
+        <main>{children}</main>
+      </div>
+    </MissionsNameContext.Provider>
+  )
   return (
-    // The route lies on the evening sea of the home page under its archipelago; a mission keeps its own calm frame
-    <div className={cn("relative min-h-dvh", !inMission && "lx-cab-sea")}>
-      {inMission ? (
-        <SceneBackdrop variant="lesson" />
-      ) : (
-        <>
-          <div className="lx-cab-sea-bg" aria-hidden="true" />
-          <div className="lx-mis-sky" aria-hidden="true" />
-        </>
-      )}
+    <div className="relative min-h-dvh">
+      <SceneBackdrop variant="lesson" />
       <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 pt-4 sm:px-6">
         <Link href="/student/missions" className="lx-glass flex items-center gap-2.5 rounded-2xl py-1.5 pe-4 ps-1.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[linear-gradient(160deg,#fbe2b8,#e2ad6c)] font-hebrew text-[20px] text-[#3a230e]">א</span>

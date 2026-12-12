@@ -37,10 +37,10 @@ export default async function MissionsMapPage() {
         nextId: nextId ?? null,
         missions: missions.map((m) => {
           const p = progress.get(m.id)
-          return { id: m.id, title: m.title, place: m.place, emoji: m.emoji, done: p ? { xp: p.bestXp, record: p.bestRecord } : null }
+          return { id: m.id, title: m.title, place: m.place, emoji: m.emoji, scene: m.content.scene, done: p ? { xp: p.bestXp, record: p.bestRecord } : null }
         }),
       }}
-      banner={<SchoolLessonsBanner student={student} className="mt-6" />}
+      banner={<SchoolLessonsBanner student={student} className="mt-4" />}
     />
   )
 }

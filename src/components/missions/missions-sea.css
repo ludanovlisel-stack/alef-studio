@@ -1,34 +1,150 @@
 /*
- * The 9–12 cabinet in the look of the home page (approved concept design-system/kids-concept/teen.html):
- * the evening archipelago above, the sea and its glass below (.lx-cab-sea from cabinet-sea.css). Missions keep their own frame.
+ * The 9–12 cabinet after the teacher's reference (design-system/kids-concept/reference-missions.webp):
+ * the chosen mission's painted scene full screen, a glass bar on top, the list of missions on the left, the mission
+ * card at the bottom right, the route as a small map top right. Glass is the home page's (.lx-cab-sea).
  */
-.lx-mis-sky {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: -9;
-  height: 480px;
+.lx-mis-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
   pointer-events: none;
-  background:
-    linear-gradient(90deg, rgba(12, 40, 62, 0.9), rgba(12, 40, 62, 0.45) 50%, rgba(12, 40, 62, 0.2)),
-    image-set(url("/world/archipelago.webp") 1x, url("/world/archipelago@2x.webp") 2x) center 12% / cover;
-  -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent);
-  mask-image: linear-gradient(180deg, #000 40%, transparent);
+  background-color: #1f5f8f;
+  background-position: 42% 40%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  animation: lx-mis-fade 0.45s ease-out both;
 }
 
-.lx-mis-badge {
+/* a soft shade along the edges so the glass reads on any painting */
+.lx-mis-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(6, 26, 46, 0.45));
+}
+
+@keyframes lx-mis-fade {
+  from { opacity: 0.4; }
+}
+
+.lx-cab-sea .lx-mis-bar,
+.lx-cab-sea .lx-mis-card,
+.lx-cab-sea .lx-mis-map {
+  border-radius: 28px;
+}
+
+.lx-mis-bar {
   position: relative;
+  z-index: 20;
+}
+
+/* on a phone the painting shows first, then the card and the list over the sea of glass */
+.lx-mis-stage {
+  margin-top: 38vh;
+}
+
+@media (min-width: 1024px) {
+  .lx-mis-stage {
+    margin-top: 20px;
+    min-height: calc(100dvh - 120px);
+    grid-template-rows: auto 1fr;
+  }
+
+}
+
+.lx-mis-sep {
+  width: 1px;
+  height: 30px;
+  background: rgba(220, 240, 255, 0.3);
+}
+
+.lx-mis-map {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  width: 280px;
+  height: 124px;
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(120, 190, 225, 0.55), rgba(40, 110, 160, 0.55)) !important;
+}
+
+.lx-mis-chip {
+  display: inline-block;
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 16px;
+  color: #ffe9c4;
+  background: rgba(14, 50, 86, 0.9);
+  border: 1px solid rgba(241, 207, 156, 0.6);
+}
+
+.lx-mis-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: 50%;
-  background: center / cover;
-  border: 2px solid rgba(241, 207, 156, 0.85);
-  box-shadow: 0 0 16px rgba(244, 186, 112, 0.35);
+  border-radius: 16px;
+  font-size: 30px;
+  background: linear-gradient(160deg, rgba(251, 226, 184, 0.3), rgba(226, 173, 108, 0.2));
+  border: 1px solid rgba(241, 207, 156, 0.6);
 }
 
-.lx-mis-badge[data-off] {
-  filter: grayscale(0.8) brightness(0.55);
-  border-color: rgba(196, 228, 250, 0.3);
-  box-shadow: none;
+.lx-mis-box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 2px solid rgba(230, 244, 255, 0.75);
+  color: #fff;
+}
+
+.lx-mis-box-on {
+  background: #3f9c7e;
+  border-color: #d9f3e8;
+}
+
+.lx-mis-ok {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #fff;
+  background: #3f9c7e;
+  border: 2px solid #d9f3e8;
+}
+
+.lx-mis-row {
+  min-height: 72px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(150, 205, 240, 0.22), rgba(20, 70, 110, 0.35));
+  border: 1px solid rgba(220, 240, 255, 0.3);
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.lx-mis-row:hover {
+  transform: translateY(-1px);
+  border-color: rgba(241, 207, 156, 0.6);
+}
+
+.lx-mis-row-on {
+  border: 2px solid rgba(255, 226, 170, 0.95);
+  box-shadow: 0 0 0 1px rgba(255, 226, 170, 0.4), 0 0 22px rgba(255, 206, 130, 0.5);
+}
+
+.lx-mis-thumb {
+  position: relative;
+  flex: none;
+  width: 96px;
+  height: 64px;
+  border-radius: 14px;
+  background: center / cover no-repeat;
 }
 
 .lx-mis-emoji {
@@ -37,89 +153,38 @@
   bottom: -6px;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1;
   background: rgba(10, 36, 58, 0.92);
   border: 1px solid rgba(196, 228, 250, 0.35);
 }
 
-.lx-mis-route {
+.lx-mis-badge {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-inline-start: 34px;
-}
-
-.lx-mis-route::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: 11px;
-  top: 24px;
-  bottom: 24px;
-  border-inline-start: 2px dashed rgba(241, 207, 156, 0.45);
-}
-
-.lx-mis-dot {
-  position: absolute;
-  inset-inline-start: -31px;
-  top: 50%;
-  width: 18px;
-  height: 18px;
-  margin-top: -9px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  border: 2px solid rgba(196, 228, 250, 0.5);
-  background: #143a55;
-}
-
-.lx-mis-dot[data-state="done"] {
-  background: #3f9c7e;
-  border-color: #d9f3e8;
-}
-
-.lx-mis-dot[data-state="next"] {
-  background: #f1cf9c;
-  border-color: #fff1d4;
-  box-shadow: 0 0 14px rgba(244, 186, 112, 0.8);
-}
-
-.lx-mis-thumb {
-  position: relative;
-  flex: none;
-  width: 104px;
-  height: 78px;
-  border-radius: 16px;
   background: center / cover;
-  border: 1px solid rgba(196, 228, 250, 0.3);
+  border: 2px solid rgba(241, 207, 156, 0.85);
 }
 
-.lx-mis-thumb[data-ahead] {
-  filter: grayscale(0.6) brightness(0.7);
+.lx-mis-badge[data-off] {
+  filter: grayscale(0.8) brightness(0.55);
+  border-color: rgba(196, 228, 250, 0.3);
 }
 
-@media (max-width: 639px) {
-  .lx-mis-badge {
-    width: 48px;
-    height: 48px;
-  }
+/* the glass over a bright day painting needs a little more body */
+.lx-mis-root .lx-glass {
+  background: linear-gradient(158deg, rgba(120, 185, 230, 0.5), rgba(40, 100, 150, 0.62) 45%, rgba(12, 46, 80, 0.8));
+  border-color: rgba(220, 240, 255, 0.45);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
 
-  .lx-mis-route {
-    padding-inline-start: 26px;
-  }
-
-  .lx-mis-route::before {
-    inset-inline-start: 7px;
-  }
-
-  .lx-mis-dot {
-    inset-inline-start: -27px;
-  }
-
-  .lx-mis-thumb {
-    width: 78px;
-    height: 62px;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .lx-mis-scene { animation: none; }
+  .lx-mis-row { transition: none; }
 }

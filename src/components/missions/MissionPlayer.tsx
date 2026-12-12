@@ -10,6 +10,7 @@ import {
   type MissionContent, type MissionGap, type MissionLine, type MissionPhrase, type MissionTask, type MissionTurn,
 } from "@/lib/missions"
 import { saveMissionProgress } from "@/server/actions/missions"
+import { STAGES, readResume, writeResume } from "./resume"
 import { chime } from "@/components/kids/sound"
 
 interface Props {
@@ -24,21 +25,9 @@ interface Props {
   backHref?: string
 }
 
-const STAGES = ["Комикс", "Тренировка", "Диалог", "Правило дня", "По ролям", "Испытание"] as const
+/* ---------- Resume from the stage where the child stopped (helpers in ./resume) ---------- */
 
-/* ---------- Resume from the stage where the child stopped ---------- */
-
-const resumeKey = (id: string) => `mission-resume:${id}`
 const noSubscribe = () => () => {}
-function readResume(id: string) {
-  try { return localStorage.getItem(resumeKey(id)) } catch { return null }
-}
-function writeResume(id: string, v: { stage: number; xp: number } | null) {
-  try {
-    if (v) localStorage.setItem(resumeKey(id), JSON.stringify(v))
-    else localStorage.removeItem(resumeKey(id))
-  } catch { /* private mode: the mission starts from the beginning */ }
-}
 
 export function MissionPlayer({ mission, content, training, challenge, totalXp, bestRecord, preview = false, backHref = "/student/missions" }: Props) {
   const [stage, setStage] = useState(-1) // -1 = cover, 6 = finished
