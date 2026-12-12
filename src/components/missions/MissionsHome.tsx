@@ -57,7 +57,7 @@ export function MissionsHome({ data, banner }: { data: MissionsHomeData; banner?
                 <span className="lx-mis-chip">Миссия {index + 1}</span>
               </p>
               <div className="mt-3 flex items-start gap-4">
-                <span className="lx-mis-icon" aria-hidden="true">{m.emoji}</span>
+                {artOf(m) ? <MissionArt m={m} i={index} className="h-16 w-20 shrink-0" /> : <span className="lx-mis-icon" aria-hidden="true">{m.emoji}</span>}
                 <div className="min-w-0">
                   <h2 id="mis-card-title" style={{ fontFamily: "var(--font-sans)", fontSizeAdjust: "none" }} className="text-[22px] font-bold leading-tight text-lx-text text-balance sm:text-[26px]">{m.title}</h2>
                   {m.scene && <p className="mt-1 text-[15px] leading-snug text-lx-text/90">{m.scene}</p>}
@@ -100,9 +100,7 @@ export function MissionsHome({ data, banner }: { data: MissionsHomeData; banner?
                     aria-pressed={on}
                     className={cn("lx-mis-row ds-press flex w-full items-center gap-3 p-2.5 pe-4 text-start", on && "lx-mis-row-on")}
                   >
-                    <span className="lx-mis-thumb" style={{ backgroundImage: `url(/missions/${ISLES[i % ISLES.length]}.webp)` }}>
-                      <span className="lx-mis-emoji" aria-hidden="true">{x.emoji}</span>
-                    </span>
+                    <MissionArt m={x} i={i} className="h-[72px] w-[108px] shrink-0" />
                     <span className="min-w-0 flex-1 text-[17px] font-semibold leading-snug text-lx-text text-balance">{x.title}</span>
                     {x.done ? (
                       <span className="lx-mis-ok" aria-label="пройдена"><Check className="h-5 w-5" strokeWidth={3} /></span>
@@ -125,6 +123,37 @@ export function MissionsHome({ data, banner }: { data: MissionsHomeData; banner?
 }
 
 const ISLES = ["isle-studio", "isle-house", "isle-shop", "isle-cafe", "isle-gazebo", "isle-arches", "isle-library"] as const
+
+/**
+ * The teacher's pictures of the missions (public/missions/art-*, transparent), matched by the mission's place or
+ * title; a mission without its own picture shows an island of the home page with its emoji.
+ */
+const ART: Array<{ match: RegExp; name: string }> = [
+  { match: /аэропорт|прил[её]т|самол[её]т/i, name: "airport" },
+  { match: /автобус|вокзал|остановк/i, name: "bus" },
+  { match: /рын|шук|кармел|фрукт/i, name: "market" },
+  { match: /мор|пляж|лодк|парус|яфф/i, name: "boat" },
+]
+function artOf(m: { title: string; place: string | null }) {
+  return ART.find((a) => a.match.test(`${m.title} ${m.place ?? ""}`))?.name ?? null
+}
+
+/** The mission's picture, or the island with the emoji in the corner */
+function MissionArt({ m, i, className }: { m: { title: string; place: string | null; emoji: string }; i: number; className: string }) {
+  const art = artOf(m)
+  if (art) return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/missions/art-${art}.webp`} srcSet={`/missions/art-${art}.webp 240w, /missions/art-${art}@2x.webp 480w`} sizes="120px"
+      alt="" aria-hidden="true" className={cn("object-contain drop-shadow-[0_6px_8px_rgba(6,26,46,0.35)]", className)}
+    />
+  )
+  return (
+    <span className={cn("lx-mis-thumb", className)} style={{ backgroundImage: `url(/missions/${ISLES[i % ISLES.length]}.webp)` }} aria-hidden="true">
+      <span className="lx-mis-emoji">{m.emoji}</span>
+    </span>
+  )
+}
 
 function TopBar({ firstName, data }: { firstName: string; data: MissionsHomeData }) {
   return (
@@ -187,8 +216,8 @@ function Achievements({ data }: { data: MissionsHomeData }) {
         <p className="text-[15px] font-semibold text-lx-text">Значки: {got} из {data.missions.length}</p>
         <ul className="mt-3 flex flex-wrap gap-3">
           {data.missions.map((m, i) => (
-            <li key={m.id} title={m.title} className="lx-mis-badge" data-off={m.done ? undefined : ""} style={{ backgroundImage: `url(/missions/${ISLES[i % ISLES.length]}.webp)` }}>
-              <span className="lx-mis-emoji" aria-hidden="true">{m.emoji}</span>
+            <li key={m.id} title={m.title} className="lx-mis-badge" data-off={m.done ? undefined : ""} style={artOf(m) ? undefined : { backgroundImage: `url(/missions/${ISLES[i % ISLES.length]}.webp)` }}>
+              {artOf(m) ? <MissionArt m={m} i={i} className="absolute inset-1.5 h-[calc(100%-12px)] w-[calc(100%-12px)]" /> : <span className="lx-mis-emoji" aria-hidden="true">{m.emoji}</span>}
               <span className="sr-only">{m.title}: {m.done ? "получен" : "ещё впереди"}</span>
             </li>
           ))}
