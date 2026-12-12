@@ -5,7 +5,6 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { LocalDateTime } from "@/components/calendar/LocalTime"
-import { RouteVignette } from "@/components/brand/Illustrations"
 import { Bar, Chip, Tile } from "./StudentHome"
 
 export type TeacherGroup = "all" | "children" | "adults"
@@ -56,7 +55,8 @@ export function TeacherHome({ data }: { data: TeacherHomeData }) {
     <div className="@container space-y-4 pb-2">
       <header className="flex flex-wrap items-end justify-between gap-4 px-1">
         <div>
-          <h1 className="text-[40px] text-lx-text sm:text-[46px]">Пространство преподавателя</h1>
+          <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-lx-sand">Кабинет преподавателя</p>
+          <h1 className="mt-1 text-[40px] text-lx-text sm:text-[46px]">Пространство преподавателя</h1>
           <p className="mt-1 text-[15px] text-lx-muted">Уроки, ученики и материалы студии в одном месте</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -81,11 +81,7 @@ export function TeacherHome({ data }: { data: TeacherHomeData }) {
       </header>
 
       {/* Current lesson */}
-      <section className="lx-glass lx-rim relative overflow-hidden p-0" aria-label="Текущий урок">
-        <div className="absolute inset-y-0 end-0 hidden w-[44%] opacity-60 @2xl:block">
-          <RouteVignette kind="arches" />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,52,55,1),rgba(8,52,55,0.35)_45%,rgba(8,52,55,0.6))] rtl:bg-[linear-gradient(270deg,rgba(8,52,55,1),rgba(8,52,55,0.35)_45%,rgba(8,52,55,0.6))]" />
-        </div>
+      <section className="lx-glass lx-glass-warm relative overflow-hidden p-0" aria-label="Текущий урок">
         <div className="relative grid gap-5 p-6 @xl:p-7 @3xl:grid-cols-[minmax(0,1fr)_auto] @3xl:items-end">
           <div className="min-w-0">
             <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-lx-sand">
@@ -272,7 +268,7 @@ function PanelTitle({ id, icon: Icon, title, sub, href, linkLabel }: { id: strin
 
 function Initial({ name }: { name: string }) {
   return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#2d6f6c,#10494b)] text-xs font-semibold text-lx-cream ring-1 ring-lx-cream/25">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#3d7fa8,#164866)] text-xs font-semibold text-lx-cream ring-1 ring-lx-cream/25">
       {name.trim()[0]?.toUpperCase()}
     </span>
   )

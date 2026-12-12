@@ -55,8 +55,8 @@ export function AppShell({ role, displayName, sidebar, layout, yaelPrep, school,
     else setDrawerOpen(!drawerOpen)
   }
 
-  // The adult student's cabinet wears the sea of the home page (children have their own shells, the teacher keeps hers)
-  const sea = role === "student"
+  // The adult student's and the teacher's cabinets wear the sea of the home page (children have their own shells)
+  const sea = role === "student" || role === "teacher"
   useEffect(() => {
     if (!sea) return
     // on <html> too, so menus and dialogs opened in a portal take the same glass
@@ -72,7 +72,7 @@ export function AppShell({ role, displayName, sidebar, layout, yaelPrep, school,
       {sea ? (
         <>
           <div className="lx-cab-sea-bg" aria-hidden="true" />
-          <div className="lx-cab-room" data-focus={focus || undefined} aria-hidden="true" />
+          <div className="lx-cab-room" data-focus={focus || undefined} data-room={role === "teacher" ? "lessons" : undefined} aria-hidden="true" />
         </>
       ) : (
         <SceneBackdrop variant={focus ? "lesson" : "app"} />

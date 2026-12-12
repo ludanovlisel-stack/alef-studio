@@ -147,6 +147,13 @@
 }
 
 /* in a lesson the room steps back: blurred and darker, the material stays sharp */
+/* the teacher's room: the classroom with the blackboard by the sea */
+.lx-cab-room[data-room="lessons"] {
+  background:
+    linear-gradient(90deg, rgba(12, 40, 62, 0.94) 0, rgba(12, 40, 62, 0.74) 30%, rgba(12, 40, 62, 0.3) 62%, rgba(12, 40, 62, 0.2)),
+    image-set(url("/world/lessons.webp") 1x, url("/world/lessons@2x.webp") 2x) center 45% / cover;
+}
+
 .lx-cab-room[data-focus] {
   position: fixed;
   height: 100%;
