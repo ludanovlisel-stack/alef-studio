@@ -2818,3 +2818,42 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Little Ember in 3D on the terrace of the panorama (PanoramaFox) ---------- */
+
+.jw-fox3d,
+.jw-fox3d-patch,
+.jw-fox3d-shadow {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+
+.jw-fox3d[data-on],
+.jw-fox3d-patch[data-on],
+.jw-fox3d-shadow[data-on] {
+  opacity: 1;
+}
+
+/* the warm haze of the painting over her */
+.jw-fox3d {
+  filter: saturate(0.92) sepia(0.08) contrast(0.96);
+}
+
+/* her soft shadow on the terrace, away from the low sun on the left */
+.jw-fox3d-shadow {
+  background: radial-gradient(26% 6% at 55% 88.5%, rgba(64, 40, 20, 0.62), transparent 75%);
+}
+
+@media not all and (min-width: 1100px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
+  .jw-fox3d,
+  .jw-fox3d-patch,
+  .jw-fox3d-shadow {
+    display: none;
+  }
+}
