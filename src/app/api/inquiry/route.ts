@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { db } from "@/server/db";
-import { inquiryMessage, notifyTeachers } from "@/server/services/notify";
+import { inquiryMessage, notifyTeachers, TRANSLATION_MESSAGE } from "@/server/services/notify";
 import { cleanContact, isContactMethod, type ContactMethod } from "@/lib/inquiry-contact";
 import { inquiryLevel, inquiryRateLimited, recordInquiry } from "@/server/services/inquiry-guard";
 import { requestIp } from "@/server/services/login-guard";
 import { cleanUtm } from "@/lib/marketing";
 
-/** Back to the form, with the outcome shown next to it: on the home page, or in the island's reception (/prices) */
+/** Back to the form, with the outcome shown next to it: on the home page, in the island's reception (/prices) or on /translations */
 function back(req: NextRequest, query: string, from?: FormData) {
   const ret = from?.get("return_to");
-  const to = ret === "/trial" || ret === "/prices" ? `/trial?${query}` : `/?${query}#contact`;
+  const to = ret === "/translations" ? `/translations?${query}#order` : ret === "/trial" || ret === "/prices" ? `/trial?${query}` : `/?${query}#contact`;
   return NextResponse.redirect(new URL(to, req.url), 303);
 }
 
@@ -59,7 +59,8 @@ export async function POST(req: NextRequest) {
         email: method === "email" ? contact : null,
         phone: method === "email" ? legacyPhone || null : contact,
         contactMethod: isContactMethod(rawMethod) ? method : null,
-        message: level ? `Уровень: ${level}` : null,
+        // A translation order (/translations) is marked so the teacher tells it from a trial-lesson request
+        message: formData.get("kind") === "translation" ? TRANSLATION_MESSAGE : level ? `Уровень: ${level}` : null,
         goals: goals || null,
         status: "NEW",
         stage: "NEW",

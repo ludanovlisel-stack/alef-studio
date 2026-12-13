@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CARD_PAYMENT_ON, payPlan, type PayPlanKey } from "@/lib/payments";
+import { payPlan, type PayPlanKey } from "@/lib/payments";
 import {
   CheckCircle2, ClipboardCheck, Layers, MessageCircle, MessagesSquare, NotebookPen, PlayCircle, Route, Sparkles, TrendingUp,
   type LucideIcon,
@@ -299,6 +299,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <Link href="/platform" className="hover:text-lx-text">Платформа</Link>
               <Link href="/prices" className="hover:text-lx-text">Стоимость</Link>
               <Link href="/faq" className="hover:text-lx-text">Вопросы</Link>
+              <Link href="/translations" className="hover:text-lx-text">Переводы</Link>
               <Link href="/trial" className="hover:text-lx-text">Записаться</Link>
               <Link href="/login" className="hover:text-lx-text">Личный кабинет</Link>
               <Link href="/terms" className="hover:text-lx-text">Условия покупки</Link>

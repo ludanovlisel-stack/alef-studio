@@ -12,6 +12,7 @@ const PAGES: Array<[path: string, changeFrequency: "monthly" | "yearly", priorit
   ["/try", "monthly", 0.7],
   ["/platform", "monthly", 0.7],
   ["/faq", "monthly", 0.7],
+  ["/translations", "monthly", 0.8],
   ["/privacy", "yearly", 0.3],
   ["/terms", "yearly", 0.3],
 ]

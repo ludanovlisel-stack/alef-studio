@@ -5,7 +5,7 @@ import type { FakeDb } from "../helpers"
 // required fields, formats, lengths, the bot trap, the hourly limit, repeats and the answers it gives.
 
 vi.mock("@/server/db", async () => ({ db: (await import("../helpers")).makeFakeDb() }))
-vi.mock("@/server/services/notify", () => ({ notifyTeachers: vi.fn(), inquiryMessage: vi.fn(() => "") }))
+vi.mock("@/server/services/notify", () => ({ notifyTeachers: vi.fn(), inquiryMessage: vi.fn(() => ""), TRANSLATION_MESSAGE: "Заказ перевода" }))
 vi.mock("next/server", () => ({
   NextResponse: { redirect: (url: URL, status: number) => ({ status, location: url.toString() }) },
   after: vi.fn(),
@@ -145,5 +145,20 @@ describe("форма заявки: ответы сервера", () => {
     const r = await send({})
     expect(r.status).toBe(303)
     expect(outcome(r)).toBe("?error=validation")
+  })
+})
+
+describe("форма заказа перевода (/translations)", () => {
+  it("заявка помечается как перевод, уровень не пишется, ответ возвращается на /translations", async () => {
+    const r = await send({ ...ok, kind: "translation", goals: "Диплом, с русского на иврит", return_to: "/translations" })
+    const data = db.inquiry.create.mock.calls[0][0].data
+    expect(data.message).toBe("Заказ перевода")
+    expect(data.goals).toBe("Диплом, с русского на иврит")
+    expect(r.location).toBe("https://www.studiolexivrit.com/translations?submitted=true#order")
+  })
+
+  it("ошибка в форме перевода возвращает на /translations", async () => {
+    const r = await send({ kind: "translation", return_to: "/translations" })
+    expect(r.location).toBe("https://www.studiolexivrit.com/translations?error=validation#order")
   })
 })

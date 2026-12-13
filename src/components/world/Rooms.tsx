@@ -101,7 +101,7 @@ export function TeacherRoom({ teacher, onTrial }: { teacher: WorldContent["teach
         </span>
         <div>
           <h1 id="jw-teacher-title" className="jw-shop-title" tabIndex={-1}>Знакомьтесь, Лисэль</h1>
-          <p className="jw-teacher-role">Преподаватель иврита, переводчик и создатель студии LexIvrit.</p>
+          <p className="jw-teacher-role">Преподаватель иврита, <Link href="/translations" className="underline underline-offset-2">переводчик</Link> и создатель студии LexIvrit.</p>
         </div>
       </div>
       <div className="jw-prose">

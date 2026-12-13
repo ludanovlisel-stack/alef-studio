@@ -19,7 +19,8 @@ const field = cn(fieldClass, "h-12 text-body")
  * The trial-lesson request: a name and one way to reach the visitor; level and goal are optional.
  * A plain form POST to /api/inquiry: it works without scripts, and the thank-you appears only after the server saved it.
  */
-export function InquiryForm({ idPrefix = "inq", returnTo }: { idPrefix?: string; returnTo?: "/trial" } = {}) {
+export function InquiryForm({ idPrefix = "inq", returnTo, kind = "lesson" }: { idPrefix?: string; returnTo?: "/trial" | "/translations"; kind?: "lesson" | "translation" } = {}) {
+  const translation = kind === "translation"
   const id = (name: string) => `${idPrefix}-${name}`
   const [method, setMethod] = useState<ContactMethod>("whatsapp")
   const [contact, setContact] = useState("")
@@ -63,6 +64,7 @@ export function InquiryForm({ idPrefix = "inq", returnTo }: { idPrefix?: string;
       </div>
       {ORIGIN_FIELDS.map((k) => <input key={k} type="hidden" name={k} defaultValue="" />)}
       {returnTo && <input type="hidden" name="return_to" value={returnTo} />}
+      {translation && <input type="hidden" name="kind" value="translation" />}
 
       <div>
         <label htmlFor={id("name")} className="mb-1.5 block text-small font-medium text-lx-cream">Как к вам обращаться <span className="text-lx-sand">*</span></label>
@@ -121,6 +123,12 @@ export function InquiryForm({ idPrefix = "inq", returnTo }: { idPrefix?: string;
         </p>
       </fieldset>
 
+      {translation ? (
+        <div>
+          <label htmlFor={id("goals")} className="mb-1.5 block text-small font-medium text-lx-cream">Что нужно перевести <span className="font-normal text-lx-muted">— по желанию</span></label>
+          <textarea id={id("goals")} name="goals" maxLength={2000} rows={3} className={cn(fieldClass, "min-h-24 py-3 text-body")} placeholder="Например: диплом и приложение, с русского на иврит, нужно к 20-му числу" />
+        </div>
+      ) : (
       <div className="grid gap-5">
         <div>
           <label htmlFor={id("level")} className="mb-1.5 block text-small font-medium text-lx-cream">Уровень иврита <span className="font-normal text-lx-muted">— по желанию</span></label>
@@ -139,9 +147,10 @@ export function InquiryForm({ idPrefix = "inq", returnTo }: { idPrefix?: string;
           <input id={id("goals")} name="goals" maxLength={2000} className={field} placeholder="Например: работа, учёба, жизнь в Израиле" />
         </div>
       </div>
+      )}
 
       <Button type="submit" paw size="xl" loading={sending} className="h-auto min-h-14 w-full whitespace-normal px-4 py-3 text-center">
-        {sending ? "Отправляем…" : <>Записаться на бесплатное занятие <ArrowRight className="rtl:-scale-x-100" /></>}
+        {sending ? "Отправляем…" : <>{translation ? "Отправить заявку на перевод" : "Записаться на бесплатное занятие"} <ArrowRight className="rtl:-scale-x-100" /></>}
       </Button>
       <p className="text-center text-small leading-relaxed text-lx-muted">
         Отправляя заявку, вы соглашаетесь с{" "}

@@ -92,14 +92,17 @@ export async function notifyTeachers(kind: NotifyKind, html: string, link?: { la
 }
 
 /** A request for a free trial lesson from the site's form, as a Telegram message */
+/** The mark of a translation order in Inquiry.message (the trial-lesson form puts the level there) */
+export const TRANSLATION_MESSAGE = "Заказ перевода"
+
 export function inquiryMessage(i: { name: string; email: string | null; phone: string | null; contactMethod?: string | null; message: string | null; goals: string | null }) {
   const via = contactMethodLabel(i.contactMethod)
   return [
-    `🆕 <b>Заявка на пробный урок</b>`,
+    i.message === TRANSLATION_MESSAGE ? `🆕 <b>Заявка на перевод</b>` : `🆕 <b>Заявка на пробный урок</b>`,
     `Имя: ${quote(i.name, 100)}`,
     i.email ? `Почта: ${quote(i.email, 100)}` : null,
     i.phone ? `${via && via !== "Email" ? `Связаться: ${via}` : "Телефон"}: ${quote(i.phone, 60)}` : null,
-    i.message ? quote(i.message, 200) : null,
-    i.goals ? `Цели: ${quote(i.goals, 400)}` : null,
+    i.message && i.message !== TRANSLATION_MESSAGE ? quote(i.message, 200) : null,
+    i.goals ? `${i.message === TRANSLATION_MESSAGE ? "Что перевести" : "Цели"}: ${quote(i.goals, 400)}` : null,
   ].filter(Boolean).join("\n")
 }
