@@ -206,3 +206,58 @@ export function TrialRoom({ inquiry }: { inquiry: InquiryOutcome }) {
     </>
   )
 }
+
+// Everything here must be true of the service today: Russian ↔ Hebrew, no notarisation, the price after a look at the document
+const TRANSLATION_DOCS: ReadonlyArray<readonly [string, string]> = [
+  ["Личные документы", "Свидетельства о рождении и браке, паспорта, справки"],
+  ["Образование", "Дипломы, аттестаты, приложения с оценками"],
+  ["Медицина", "Выписки, заключения врачей, результаты анализов"],
+  ["Деловые и юридические", "Договоры, доверенности, судебные документы"],
+]
+const TRANSLATION_STEPS = [
+  "Пришлите фото или скан документа",
+  "Я назову цену и срок",
+  "Делаю перевод и присылаю вам",
+]
+
+/** Translations: the teacher's study again, with what she translates and the order form */
+export function TranslationsRoom({ inquiry }: { inquiry: InquiryOutcome }) {
+  const sent = inquiry === "sent"
+  const message = inquiry ? OUTCOME[inquiry] ?? OUTCOME.server : null
+  return (
+    <>
+      <h1 id="jw-translations-title" className="jw-shop-title" tabIndex={-1}>Перевод документов</h1>
+      <p className="jw-shop-lead">С иврита на русский и с русского на иврит. Перевожу сама — я преподаватель иврита и переводчик, живу в Израиле.</p>
+      <ul className="jw-facts">
+        {TRANSLATION_DOCS.map(([t, d]) => (
+          <li key={t}><b>{t}</b><span>{d}</span></li>
+        ))}
+      </ul>
+      <ul className="jw-trial">
+        {TRANSLATION_STEPS.map((t) => <li key={t}><Check aria-hidden="true" /> {t}</li>)}
+      </ul>
+      <div className="jw-prose" style={{ marginTop: "0.9em" }}>
+        <p>Цена зависит от объёма и сложности документа — назову её по фото, до начала работы. Перевод без нотариального заверения: если документ нужен для учреждения, заранее уточните там, требуется ли нотариальный перевод.</p>
+      </div>
+      {message && (
+        <p role="status" className="jw-outcome" data-ok={sent ? "" : undefined}>
+          {sent ? <CheckCircle2 aria-hidden="true" /> : <CircleAlert aria-hidden="true" />}
+          {message}
+        </p>
+      )}
+      {!sent && (
+        <>
+          <div className="jw-shop-foot">
+            <span>Быстрее всего — прислать фото:</span>
+            <a className="jw-btn" href="/api/contact/whatsapp" target="_blank" rel="noopener noreferrer">
+              Написать в WhatsApp <ArrowRight aria-hidden="true" />
+            </a>
+          </div>
+          <div className="jw-form">
+            <InquiryForm idPrefix="trn" returnTo="/translations" kind="translation" />
+          </div>
+        </>
+      )}
+    </>
+  )
+}

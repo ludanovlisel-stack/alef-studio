@@ -154,11 +154,11 @@ describe("форма заказа перевода (/translations)", () => {
     const data = db.inquiry.create.mock.calls[0][0].data
     expect(data.message).toBe("Заказ перевода")
     expect(data.goals).toBe("Диплом, с русского на иврит")
-    expect(r.location).toBe("https://www.studiolexivrit.com/translations?submitted=true#order")
+    expect(r.location).toBe("https://www.studiolexivrit.com/translations?submitted=true")
   })
 
   it("ошибка в форме перевода возвращает на /translations", async () => {
     const r = await send({ kind: "translation", return_to: "/translations" })
-    expect(r.location).toBe("https://www.studiolexivrit.com/translations?error=validation#order")
+    expect(r.location).toBe("https://www.studiolexivrit.com/translations?error=validation")
   })
 })

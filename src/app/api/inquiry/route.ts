@@ -9,7 +9,7 @@ import { cleanUtm } from "@/lib/marketing";
 /** Back to the form, with the outcome shown next to it: on the home page, in the island's reception (/prices) or on /translations */
 function back(req: NextRequest, query: string, from?: FormData) {
   const ret = from?.get("return_to");
-  const to = ret === "/translations" ? `/translations?${query}#order` : ret === "/trial" || ret === "/prices" ? `/trial?${query}` : `/?${query}#contact`;
+  const to = ret === "/translations" ? `/translations?${query}` : ret === "/trial" || ret === "/prices" ? `/trial?${query}` : `/?${query}#contact`;
   return NextResponse.redirect(new URL(to, req.url), 303);
 }
 

@@ -7,13 +7,13 @@ import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChevronRight, CircleHelp
 import { useSeaSound } from "./useSeaSound"
 import { CafeLesson } from "./CafeLesson"
 import { Reception, type InquiryOutcome, type WorldPrice } from "./Reception"
-import { CabinetRoom, FaqRoom, HowRoom, PlatformRoom, TeacherRoom, TrialRoom, type WorldContent } from "./Rooms"
+import { CabinetRoom, FaqRoom, HowRoom, PlatformRoom, TeacherRoom, TrialRoom, TranslationsRoom, type WorldContent } from "./Rooms"
 import "./world.css"
 
 export type { WorldPrice, WorldContent }
 export type WorldCourse = { title: string; level: string; description: string; features: string[] }
 
-type Room = "bookshop" | "library" | "lessons" | "teacher" | "reception" | "lounge" | "study" | "booking" | "cafe"
+type Room = "bookshop" | "library" | "lessons" | "teacher" | "reception" | "lounge" | "study" | "booking" | "cafe" | "translations"
 type Place = "island" | Room
 
 /**
@@ -48,6 +48,9 @@ const ROOMS: Record<Room, RoomDef> = {
     panel: { side: "left", at: 13, top: 12, w: 36 }, back: 53, focus: 80, glows: [[69, 10, 6], [85, 48, 6], [18, 82, 4]] },
   booking: { path: "/trial", nav: "trial", img: "/world/booking.webp", indoors: true, spot: [467, 255], zoom: 3.4,
     panel: { side: "left", at: 9, top: 7, w: 35 }, back: 48, focus: 72, glows: [[41, 8, 7], [92, 50, 6], [51, 26, 3.5], [67.5, 25, 3.5]] },
+  // Translations: the same study of the teacher (her own work), reached from her room and the site's links, not the menu
+  translations: { path: "/translations", nav: "teacher", img: "/world/teacher.webp", indoors: true, spot: [928, 268], zoom: 4,
+    panel: { side: "left", at: 30, top: 7, w: 38 }, back: 6, focus: 50, glows: [[18, 45, 7], [55, 21, 4]] },
   cafe: { path: "/try", nav: "try", img: "/world/cafe.webp", indoors: false, spot: [930, 455], zoom: 3.4,
     panel: { side: "right", at: 4, top: 6, w: 37 }, back: 4, focus: 30, glows: [[22, 16, 6], [13, 71, 7], [87, 44, 3]] },
 }
@@ -61,6 +64,7 @@ const onPhone = () => typeof window !== "undefined" && !window.matchMedia(DESKTO
 const PHONE_SPOT: Record<Room, readonly [number, number, number]> = {
   booking: [228, 600, 4.4], lessons: [452, 560, 5], teacher: [505, 625, 5.2], bookshop: [505, 650, 4.6],
   library: [250, 760, 4], reception: [402, 690, 5.6], study: [293, 795, 5.8], cafe: [668, 790, 4.4], lounge: [527, 812, 6],
+  translations: [505, 625, 5.2],
 }
 /** (phone) the place of an element on the vertical vitrine, in its pixels */
 const pat = (x: number, y: number, w: number, h: number) => ({ "--x": x, "--y": y, "--w": w, "--h": h }) as CSSProperties
@@ -1116,6 +1120,8 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
                   <Reception prices={prices} onTrial={toTrial} />
                 ) : room === "lounge" ? (
                   <FaqRoom faq={content.faq} onTrial={toTrial} />
+                ) : room === "translations" ? (
+                  <TranslationsRoom inquiry={inquiry} />
                 ) : room === "study" ? (
                   <CabinetRoom onTrial={toTrial} />
                 ) : (
