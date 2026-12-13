@@ -25,7 +25,7 @@ export type InquiryOutcome = "sent" | "validation" | "rate" | "server" | (string
 export function Reception({ prices, onTrial }: { prices: ReadonlyArray<WorldPrice>; onTrial: () => void }) {
   return (
     <>
-      <h2 id="jw-reception-title" className="jw-shop-title" tabIndex={-1}>Стоимость занятий</h2>
+      <h1 id="jw-reception-title" className="jw-shop-title" tabIndex={-1}>Стоимость занятий</h1>
       <p className="jw-shop-lead">Все занятия — онлайн, 60 минут. Сколько раз в неделю заниматься — решаете вы.</p>
       <div className="jw-tabpanel">
           <p className="jw-free">

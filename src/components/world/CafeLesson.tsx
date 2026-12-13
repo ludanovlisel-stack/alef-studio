@@ -67,7 +67,7 @@ export function CafeLesson({ onTrial, onHow }: { onTrial: () => void; onHow: () 
 
   return (
     <>
-      <h2 id="jw-cafe-title" className="jw-shop-title" tabIndex={-1}>Закажите кофе</h2>
+      <h1 id="jw-cafe-title" className="jw-shop-title" tabIndex={-1}>Закажите кофе</h1>
       <p className="jw-shop-lead">Пробный урок за столиком у моря: одна минута, без регистрации, ничего не сохраняется.</p>
 
       <ol className="jw-steps" aria-label="Шаги урока">

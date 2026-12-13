@@ -209,6 +209,8 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
 }) {
   const pathname = usePathname()
   const target = placeOf(pathname)
+  // The brand line is the page heading only on the island; in a room the room's title is the heading (one per address for search)
+  const Brand = target === "island" ? "h1" : "div"
   // what is on screen once the camera has arrived
   const [shown, setShown] = useState<Place>(target)
   const shownRef = useRef<Place>(target)
@@ -360,7 +362,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
           if (d) d.open = true
         }
         wantCourse.current = null
-        panel.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true })
+        panel.current?.querySelector<HTMLElement>(".jw-shop-title")?.focus({ preventScroll: true })
         return
       }
       // after the page under the room wakes up
@@ -588,10 +590,10 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
         </header>
 
         <div className="jw-hero jw-fade">
-          <h1 className="jw-h1">
+          <Brand className="jw-h1 font-display">
             <span className="jw-brand">LexIvrit</span>
             <span className="jw-sub">Иврит для жизни в&nbsp;Израиле</span>
-          </h1>
+          </Brand>
           <p className="jw-lead">Индивидуальные занятия, живая речь и&nbsp;интерактивная платформа для взрослых и&nbsp;детей</p>
           <a
             ref={(el) => { navLinks.current.trial = el }}
@@ -663,7 +665,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
             <div className="jw-window" aria-hidden="true">
               <span className="jw-window-bar"><i /><i /><i /></span>
               {/* eslint-disable-next-line @next/next/no-img-element -- a glimpse of the platform */}
-              <img src="/home/platform-flashcards.webp" alt="" width={320} height={200} loading="lazy" decoding="async" draggable={false} />
+              <img src="/home/platform-flashcards.webp" alt="Карточки для повторения слов на платформе LexIvrit" width={320} height={200} loading="lazy" decoding="async" draggable={false} />
             </div>
             <p className="jw-wg-text">Уроки, карточки и упражнения с&nbsp;автопроверкой — в&nbsp;личном кабинете</p>
             <a
@@ -735,10 +737,10 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
             Личный кабинет
           </a>
 
-          <h1 id="jw-title" className="jw-at jw-o-h1" style={at(76, 140, 340, 112)}>
+          <Brand id="jw-title" className="jw-at jw-o-h1 font-display" style={at(76, 140, 340, 112)}>
             <span className="jw-o-brand">LexIvrit</span>
             <span className="jw-o-sub">Иврит для жизни в&nbsp;Израиле</span>
-          </h1>
+          </Brand>
           <p className="jw-at jw-o-lead" style={at(77, 264, 300, 74)}>
             Индивидуальные занятия, живая речь и&nbsp;интерактивная платформа для взрослых и&nbsp;детей
           </p>
@@ -883,10 +885,10 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
             </ul>
           </nav>
 
-          <h1 data-fit className="jw-pat jw-p-h1" style={pat(92, 172, 432, 126)}>
+          <Brand data-fit className="jw-pat jw-p-h1 font-display" style={pat(92, 172, 432, 126)}>
             <span className="jw-p-brand">LexIvrit</span>
             <span className="jw-p-sub">Иврит для жизни в&nbsp;Израиле</span>
-          </h1>
+          </Brand>
           <p data-fit="lines" className="jw-pat jw-p-lead" style={pat(93, 304, 420, 100)}>
             Индивидуальные занятия, живая речь и&nbsp;интерактивная платформа для взрослых и&nbsp;детей
           </p>
@@ -1066,7 +1068,7 @@ export function JaffaWorld({ courses, prices, inquiry, content }: {
               <div className="jw-shop-panel">
                 {room === "bookshop" ? (
                   <>
-                    <h2 id="jw-bookshop-title" className="jw-shop-title" tabIndex={-1}>Курсы иврита</h2>
+                    <h1 id="jw-bookshop-title" className="jw-shop-title" tabIndex={-1}>Курсы иврита</h1>
                     <p className="jw-shop-lead">Выберите направление. Уровень и цели уточним на бесплатном пробном занятии.</p>
                     <ul className="jw-courses">
                       {courses.map((c) => (

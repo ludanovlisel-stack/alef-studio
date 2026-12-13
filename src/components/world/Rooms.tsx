@@ -44,7 +44,7 @@ const FEATURE_ICONS: readonly LucideIcon[] = [Route, PlayCircle, Layers, Sparkle
 export function PlatformRoom({ features, onCafe, onTrial }: { features: WorldContent["platform"]; onCafe: Go; onTrial: Go }) {
   return (
     <>
-      <h2 id="jw-library-title" className="jw-shop-title" tabIndex={-1}>Образовательная платформа</h2>
+      <h1 id="jw-library-title" className="jw-shop-title" tabIndex={-1}>Образовательная платформа</h1>
       <p className="jw-shop-lead">Все уроки, материалы, задания и прогресс — в одном месте. Продолжайте обучение между занятиями в удобном темпе.</p>
       <ul className="jw-feats">
         {features.map((f, i) => {
@@ -70,7 +70,7 @@ export function PlatformRoom({ features, onCafe, onTrial }: { features: WorldCon
 export function HowRoom({ steps, onCafe, onTrial }: { steps: WorldContent["steps"]; onCafe: Go; onTrial: Go }) {
   return (
     <>
-      <h2 id="jw-lessons-title" className="jw-shop-title" tabIndex={-1}>Как проходят занятия</h2>
+      <h1 id="jw-lessons-title" className="jw-shop-title" tabIndex={-1}>Как проходят занятия</h1>
       <p className="jw-shop-lead">Индивидуально, онлайн по видеосвязи, 60 минут. Сколько раз в неделю — решаете вы.</p>
       <ol className="jw-how">
         {steps.map((s, i) => (
@@ -100,7 +100,7 @@ export function TeacherRoom({ teacher, onTrial }: { teacher: WorldContent["teach
           <Image src="/teacher-lisel-round.jpg" alt="Лисэль — преподаватель иврита и основательница студии LexIvrit" fill sizes="132px" />
         </span>
         <div>
-          <h2 id="jw-teacher-title" className="jw-shop-title" tabIndex={-1}>Знакомьтесь, Лисэль</h2>
+          <h1 id="jw-teacher-title" className="jw-shop-title" tabIndex={-1}>Знакомьтесь, Лисэль</h1>
           <p className="jw-teacher-role">Преподаватель иврита, переводчик и создатель студии LexIvrit.</p>
         </div>
       </div>
@@ -123,7 +123,7 @@ export function TeacherRoom({ teacher, onTrial }: { teacher: WorldContent["teach
 export function FaqRoom({ faq, onTrial }: { faq: WorldContent["faq"]; onTrial: Go }) {
   return (
     <>
-      <h2 id="jw-lounge-title" className="jw-shop-title" tabIndex={-1}>Частые вопросы</h2>
+      <h1 id="jw-lounge-title" className="jw-shop-title" tabIndex={-1}>Частые вопросы</h1>
       <p className="jw-shop-lead">Не нашли ответ? Напишите — отвечу лично.</p>
       <ul className="jw-courses">
         {faq.map((f) => (
@@ -150,7 +150,7 @@ export function FaqRoom({ faq, onTrial }: { faq: WorldContent["faq"]; onTrial: G
 export function CabinetRoom({ onTrial }: { onTrial: Go }) {
   return (
     <>
-      <h2 id="jw-study-title" className="jw-shop-title" tabIndex={-1}>Личный кабинет</h2>
+      <h1 id="jw-study-title" className="jw-shop-title" tabIndex={-1}>Личный кабинет</h1>
       <p className="jw-shop-lead">Ваше учебное пространство: уроки, домашние задания, словарь, практика и прогресс.</p>
       <ul className="jw-trial jw-trial-wide">
         {["Уроки и материалы", "Домашние задания", "Личный словарь", "Практика и прогресс"].map((t) => (
@@ -187,7 +187,7 @@ export function TrialRoom({ inquiry }: { inquiry: InquiryOutcome }) {
   const message = inquiry ? OUTCOME[inquiry] ?? OUTCOME.server : null
   return (
     <>
-      <h2 id="jw-booking-title" className="jw-shop-title" tabIndex={-1}>Бесплатное пробное занятие</h2>
+      <h1 id="jw-booking-title" className="jw-shop-title" tabIndex={-1}>Бесплатное пробное занятие</h1>
       <p className="jw-shop-lead">Познакомимся, определим уровень и составим план. Оставьте контакт — я напишу вам сама.</p>
       <ul className="jw-trial">
         {TRIAL.map((t) => <li key={t}><Check aria-hidden="true" /> {t}</li>)}
