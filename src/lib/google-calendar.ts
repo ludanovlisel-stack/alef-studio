@@ -76,11 +76,19 @@ async function accessToken(conn: Conn) {
     }),
   })
   if (!res.ok) {
-    // A revoked or expired permission: the teacher has to connect again
+    // A revoked or expired permission: the teacher has to connect again. She is told at once in Telegram:
+    // until she reconnects, lessons booked on the site do not reach her calendar (they are added after she does)
     await db.googleCalendarConnection.update({
       where: { id: conn.id },
       data: { isActive: false, lastError: "Доступ к Google Календарю истёк — подключите его заново" },
     })
+    if (conn.isActive) {
+      const { notifyUser } = await import("@/server/services/notify")
+      await notifyUser(conn.userId, "bookings",
+        "⚠️ Сайт потерял доступ к вашему Google Календарю, и новые записи учеников туда пока не попадают.\n" +
+        "Откройте «Календарь» на сайте и нажмите «Подключить заново» — уже записанные уроки добавятся сами.",
+        { label: "Календарь", path: "/teacher/calendar" })
+    }
     throw new Error("calendar_reauth")
   }
   const tokens = await res.json() as { access_token: string; expires_in?: number }
@@ -140,7 +148,10 @@ export async function createGoogleEvent(userId: string, ev: { title: string; des
       reminders: { useDefault: true },
     }),
   })
-  return ((await res.json()) as { id?: string }).id ?? null
+  const id = ((await res.json().catch(() => ({}))) as { id?: string }).id
+  // Google answered without an event (a calendar not found): an error, so the lesson is tried again later
+  if (!id) throw new Error(`Google Календарь не создал событие (${res.status})`)
+  return id
 }
 
 export async function deleteGoogleEvent(userId: string, googleEventId: string) {
@@ -234,4 +245,55 @@ export function eventStudent<T extends { firstName: string; email: string }>(
   if (!isClassEvent(item)) return null
   const words = new Set(item.title.toLowerCase().split(/[^\p{L}]+/u))
   return students.find((s) => s.firstName.length > 2 && words.has(s.firstName.toLowerCase())) ?? null
+}
+
+/**
+ * Lessons booked on the site that did not reach the teacher's Google Calendar (it was disconnected, or Google did
+ * not answer at that moment) are added later, from the cron every 5 minutes. A lesson she already put into Google
+ * herself (the same start, the student among the guests or named in the title) is only linked, not doubled.
+ * Only the students' own bookings: lessons she adds on the site go to Google when she adds them.
+ */
+export async function syncBookingsToGoogle(now = new Date()) {
+  const pending = await db.calendarEvent.findMany({
+    where: {
+      status: "SCHEDULED", googleEventId: null, startAt: { gt: now },
+      studentNote: { startsWith: "Записал" },
+      // a fresh booking is still being written by bookLesson itself
+      createdAt: { lt: new Date(now.getTime() - 2 * 60_000) },
+    },
+    orderBy: { startAt: "asc" },
+    take: 20,
+    select: {
+      id: true, startAt: true, endAt: true,
+      student: { select: { firstName: true, lastName: true, user: { select: { email: true } }, teacher: { select: { userId: true } } } },
+    },
+  })
+  let added = 0
+  let linked = 0
+  const byTeacher = new Map<string, typeof pending>()
+  for (const e of pending) byTeacher.set(e.student.teacher.userId, [...(byTeacher.get(e.student.teacher.userId) ?? []), e])
+  for (const [teacherUserId, events] of byTeacher) {
+    const conn = await getCalendarConnection(teacherUserId)
+    if (!conn?.isActive) continue
+    try {
+      const from = events[0].startAt
+      const to = new Date(Math.max(...events.map((e) => e.endAt.getTime())))
+      const existing = (await listGoogleEvents(teacherUserId, from, to)) ?? []
+      for (const e of events) {
+        const name = `${e.student.firstName} ${e.student.lastName}`.trim()
+        const same = existing.find((g) => new Date(g.start).getTime() === e.startAt.getTime()
+          && eventStudent(g, [{ firstName: e.student.firstName, email: e.student.user.email }]))
+        const googleEventId = same?.id ?? await createGoogleEvent(teacherUserId, {
+          title: `Урок: ${name}`, description: "Ученик записался через сайт «Алеф»", start: e.startAt, end: e.endAt,
+        })
+        if (!googleEventId) continue
+        await db.calendarEvent.update({ where: { id: e.id }, data: { googleEventId } })
+        if (same) linked++
+        else added++
+      }
+    } catch (err) {
+      console.error("[calendar sync]", String(err).slice(0, 200))
+    }
+  }
+  return { added, linked }
 }

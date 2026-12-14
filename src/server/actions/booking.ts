@@ -128,20 +128,26 @@ export async function bookLesson(startIso: string) {
   }
   if (!event) return { success: false as const, error: "Это время только что заняли — выберите другое" }
 
-  // Into the teacher's Google Calendar; the booking stands even if Google is unavailable
+  // Into the teacher's Google Calendar; the booking stands even if Google is unavailable,
+  // and the cron adds it there later (syncBookingsToGoogle)
+  let inGoogle = false
   try {
     const googleEventId = await createGoogleEvent(student.teacher.userId, {
       title: `Урок: ${student.firstName} ${student.lastName}`.trim(),
       description: "Ученик записался через сайт «Алеф»",
       start, end,
     })
-    if (googleEventId) await db.calendarEvent.update({ where: { id: event.id }, data: { googleEventId } })
+    if (googleEventId) {
+      await db.calendarEvent.update({ where: { id: event.id }, data: { googleEventId } })
+      inGoogle = true
+    }
   } catch (e) {
     console.error("[booking] google event", e)
   }
 
   after(() => notifyUser(student.teacher.userId, "bookings",
-    `📅 <b>${quote(`${student.firstName} ${student.lastName}`.trim(), 80)}</b> записался(-ась) на урок\n${ilTime.format(start)}`,
+    `📅 <b>${quote(`${student.firstName} ${student.lastName}`.trim(), 80)}</b> записался(-ась) на урок\n${ilTime.format(start)}` +
+      (inGoogle ? "" : "\n⚠️ В Google Календарь урок пока не попал: сайт добавит его сам, как только календарь будет доступен"),
     { label: "Календарь", path: "/teacher/calendar" }))
 
   revalidatePath("/student/calendar")

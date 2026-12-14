@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { timingSafeEqual } from "node:crypto"
 import { db } from "@/server/db"
 import { notifyUser, quote, siteUrl } from "@/server/services/notify"
-import { eventStudent, isClassEvent, listGoogleEvents } from "@/lib/google-calendar"
+import { eventStudent, isClassEvent, listGoogleEvents, syncBookingsToGoogle } from "@/lib/google-calendar"
 import { waLink, waNumber } from "@/lib/whatsapp"
 import { del } from "@vercel/blob"
 import { sendProjectChatOutbox } from "@/server/services/project-chat"
@@ -256,8 +256,11 @@ export async function GET(req: NextRequest) {
     await dropUnsentAttachments(now).catch((e) => console.error("[cron] attachments", String(e).slice(0, 200)))
   }
 
+  // Students' bookings that did not reach the teacher's Google Calendar at the time
+  const synced = await syncBookingsToGoogle(now).catch((e) => { console.error("[cron] calendar sync", String(e).slice(0, 200)); return null })
+
   // Notes about fixes for the project's feedback chat, queued from the developer's computer
   const notes = await sendProjectChatOutbox().catch((e) => { console.error("[cron] project chat", String(e).slice(0, 200)); return 0 })
 
-  return NextResponse.json({ ok: true, lessons: lessons.length, soon, evening, digests, notes })
+  return NextResponse.json({ ok: true, lessons: lessons.length, soon, evening, digests, notes, synced })
 }
