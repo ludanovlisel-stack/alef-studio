@@ -8,6 +8,8 @@ import { getLevelLabel } from "@/lib/utils"
 import { ChangePasswordForm } from "@/components/student/ChangePasswordForm"
 import { TelegramNotifications } from "@/components/settings/TelegramNotifications"
 import { StudentProfileEditor } from "@/components/student/StudentProfileEditor"
+import { RefundRequest } from "@/components/student/RefundRequest"
+import { lastPurchase } from "@/server/actions/refund"
 
 export const metadata = { title: "Настройки" }
 
@@ -23,6 +25,7 @@ export default async function StudentSettingsPage() {
   })
   if (!student) redirect("/student/setup")
 
+  const purchase = await lastPurchase()
   const teacher = await db.teacherProfile.findUnique({
     where: { id: student.teacherId },
     include: { user: { select: { name: true, email: true } } },
@@ -164,6 +167,9 @@ export default async function StudentSettingsPage() {
       <div id="telegram" className="mb-4 scroll-mt-24">
         <TelegramNotifications role="student" />
       </div>
+
+      {/* Asking for the money back: a dated request to the teacher */}
+      <RefundRequest initial={purchase} />
 
       {/* Account security card */}
       <div className="lx-glass lx-rim p-5 sm:p-6">
