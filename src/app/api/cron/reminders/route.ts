@@ -6,12 +6,14 @@ import { eventStudent, isClassEvent, listGoogleEvents, syncBookingsToGoogle } fr
 import { waLink, waNumber } from "@/lib/whatsapp"
 import { del } from "@vercel/blob"
 import { sendProjectChatOutbox } from "@/server/services/project-chat"
+import { packageAlerts } from "@/server/services/package-alerts"
 
 // Called every 10 minutes (the pg_cron job «alef-lesson-reminders» in the database; every 5 until 20.12.2026,
 // made less often to stay within Vercel's free CPU limit). Telegram reminders about lessons:
 // • the evening before (from 19:00 Israel time) — to the student: «Завтра в 18:00 урок иврита»;
 // • 10–20 minutes before (AHEAD_MIN) — to the student and the teacher;
 // • the evening before — to the teacher: tomorrow's lessons, with WhatsApp buttons for students without Telegram.
+// • paid lessons running low (1 left or none) — to the teacher and the student, once per package (package-alerts).
 // Lessons are the site's calendar events and the classes in the teacher's Google Calendar.
 // Each reminder is sent once (ReminderLog), so an extra call does no harm.
 
@@ -263,5 +265,12 @@ export async function GET(req: NextRequest) {
   // Notes about fixes for the project's feedback chat, queued from the developer's computer
   const notes = await sendProjectChatOutbox().catch((e) => { console.error("[cron] project chat", String(e).slice(0, 200)); return 0 })
 
-  return NextResponse.json({ ok: true, lessons: lessons.length, soon, evening, digests, notes, synced })
+  // Paid lessons running low (1 left or none): once an hour, from 9:00 to 21:00 Israel time
+  let packages: number | null = null
+  const israelHour = hourIn(now, "Asia/Jerusalem")
+  if (israelHour >= 9 && israelHour < 21 && (await claim(`pkgcheck:${now.toISOString().slice(0, 13)}`))) {
+    packages = await packageAlerts(now).catch((e) => { console.error("[cron] packages", String(e).slice(0, 200)); return null })
+  }
+
+  return NextResponse.json({ ok: true, lessons: lessons.length, soon, evening, digests, notes, synced, packages })
 }

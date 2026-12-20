@@ -27,6 +27,12 @@ export function StudentPackageView({ summary, className = "" }: { summary: Packa
           <p className="mt-2 text-small text-muted-foreground">
             {current.lessons === 1 ? "Разовое занятие" : `Пакет из ${current.lessons} занятий`} · действует {packageEnds(current.expiresAt)}
           </p>
+          {current.left === 1 && (
+            <p className="mt-2 text-small text-lx-text">
+              Остался последний оплаченный урок. Чтобы занятия шли без перерыва, оплатите новый пакет на странице{" "}
+              <a href="/prices" className="font-semibold text-lx-sand underline underline-offset-4">«Цены»</a>.
+            </p>
+          )}
         </>
       ) : (
         <p className="mt-2 text-small text-muted-foreground">
