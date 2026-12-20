@@ -7,6 +7,7 @@ import { Calendar, Clock, ChevronLeft, ChevronRight } from "lucide-react"
 import { BookingPicker } from "@/components/calendar/BookingPicker"
 import { LocalTime } from "@/components/calendar/LocalTime"
 import { BOOKING } from "@/server/services/booking"
+import { StudentPackageCard } from "@/components/student/StudentPackageCard"
 
 export const metadata = { title: "Мой календарь" }
 
@@ -88,6 +89,8 @@ export default async function StudentCalendarPage({ searchParams }: Props) {
         <h1 className="text-h2 leading-tight text-lx-text sm:text-h1">Мой календарь</h1>
         <p className="text-small text-muted-foreground mt-1">Запись на уроки, расписание и дедлайны</p>
       </div>
+
+      <StudentPackageCard studentId={student.id} className="mb-6" />
 
       <div className="mb-8">
         <BookingPicker initialDay={pickedDay} />

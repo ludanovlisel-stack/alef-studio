@@ -114,7 +114,7 @@ const cachedGoogleEvents = unstable_cache(
 )
 
 /** This student's classes in the teacher's Google Calendar since they joined; none if Google is not connected or fails */
-async function studentGoogleClasses(teacherId: string, teacherUserId: string, studentId: string, since: Date) {
+export async function studentGoogleClasses(teacherId: string, teacherUserId: string, studentId: string, since: Date) {
   try {
     // From the start of the month the student joined: one cached list serves the students of that month
     const fromDay = `${since.toISOString().slice(0, 7)}-01`

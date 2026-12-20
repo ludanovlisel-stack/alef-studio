@@ -19,6 +19,8 @@ import { DeleteStudentButton } from "@/components/teacher/DeleteStudentButton"
 import EnrollmentPanel from "@/components/teacher/EnrollmentPanel"
 import { StudentAccessButton } from "@/components/teacher/StudentAccessButton"
 import { LessonAssignPanel } from "@/components/teacher/LessonAssignPanel"
+import { LessonPackagesPanel } from "@/components/teacher/LessonPackagesPanel"
+import { studentPackages } from "@/server/services/lesson-packages"
 import {
   ChevronLeft, Mail, Phone, MessageCircle, BookOpen,
   ClipboardList, Calendar, User, Target, Globe, CheckCircle2,
@@ -199,6 +201,9 @@ export default async function StudentProfilePage({ params }: Props) {
           <p className="text-label text-muted-foreground mt-0.5">диагностик</p>
         </div>
       </div>
+
+      {/* Paid lessons: how many are left */}
+      <LessonPackagesPanel studentId={student.id} summary={await studentPackages(student.id)} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Contacts */}

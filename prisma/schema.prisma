@@ -198,6 +198,7 @@ model StudentProfile {
   flashcardProgress FlashcardProgress[]
   calendarEvents    CalendarEvent[]
   lessonFeedback    LessonFeedback[]
+  lessonPackages    LessonPackage[]
   notes             Note[]                 @relation("StudentNotes")
   progressRecords   ProgressRecord[]
   aiRecommendations AiRecommendation[]
@@ -848,6 +849,44 @@ model LessonFeedback {
   student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@index([studentId])
+}
+
+/// A package of lessons the student paid for (or a single lesson). Lessons held from the day of payment
+/// are counted against it automatically (see server/services/lesson-packages); the teacher can correct the count.
+model LessonPackage {
+  id        String    @id @default(cuid())
+  studentId String
+  /// How many lessons were paid for: 1, 10, 20 or any other number
+  lessons   Int
+  /// What was paid, in shekels (for the teacher's own records)
+  priceIls  Int?
+  /// The day of payment: lessons from this day on are counted against the package
+  paidAt    DateTime
+  /// The last day of the package; empty means no end date. Lessons not used by then burn
+  expiresAt DateTime?
+  note      String?   @db.Text
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  student     StudentProfile            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  adjustments LessonPackageAdjustment[]
+
+  @@index([studentId])
+}
+
+/// A correction the teacher made to a package's count: +1 writes off a lesson (a late cancellation,
+/// a lesson that is not in the calendar), -1 gives one back (a lesson counted by mistake)
+model LessonPackageAdjustment {
+  id        String   @id @default(cuid())
+  packageId String
+  delta     Int
+  reason    String?
+  createdAt DateTime @default(now())
+
+  package LessonPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  @@index([packageId])
 }
 
 // ─── Заметки ─────────────────────────────────────────────────────────────────

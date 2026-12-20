@@ -9,6 +9,7 @@ import { ChangePasswordForm } from "@/components/student/ChangePasswordForm"
 import { TelegramNotifications } from "@/components/settings/TelegramNotifications"
 import { StudentProfileEditor } from "@/components/student/StudentProfileEditor"
 import { RefundRequest } from "@/components/student/RefundRequest"
+import { StudentPackageCard } from "@/components/student/StudentPackageCard"
 import { lastPurchase } from "@/server/actions/refund"
 
 export const metadata = { title: "Настройки" }
@@ -169,6 +170,7 @@ export default async function StudentSettingsPage() {
       </div>
 
       {/* Asking for the money back: a dated request to the teacher */}
+      <StudentPackageCard studentId={student.id} className="mb-4" />
       <RefundRequest initial={purchase} />
 
       {/* Account security card */}
