@@ -6,7 +6,8 @@ import Link from "next/link"
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChevronRight, CircleHelp, Coffee, ConciergeBell, Laptop, Mail, Menu, UserRound, Volume2, VolumeX, Wallet, X, type LucideIcon } from "lucide-react"
 import { useSeaSound } from "./useSeaSound"
 import { CafeLesson } from "./CafeLesson"
-import { Reception, type InquiryOutcome, type WorldPrice } from "./Reception"
+import { Reception, type WorldPrice } from "./Reception"
+import { useInquiryOutcome } from "@/components/home/useInquiryOutcome"
 import { CabinetRoom, FaqRoom, HowRoom, PlatformRoom, TeacherRoom, TrialRoom, TranslationsRoom, type WorldContent } from "./Rooms"
 import "./world.css"
 
@@ -205,12 +206,13 @@ function inertOthers(keep: HTMLElement): () => void {
  * Direct links work both ways.
  * The picture layers are decoration only; every word, link and button is a real element.
  */
-export function JaffaWorld({ courses, prices, inquiry, content }: {
+export function JaffaWorld({ courses, prices, content }: {
   courses: ReadonlyArray<WorldCourse>
   prices: ReadonlyArray<WorldPrice>
-  inquiry: InquiryOutcome
   content: WorldContent
 }) {
+  // The trial form's outcome, from the address the form came back to
+  const inquiry = useInquiryOutcome()
   const pathname = usePathname()
   const target = placeOf(pathname)
   // The brand line is the page heading only on the island; in a room the room's title is the heading (one per address for search)

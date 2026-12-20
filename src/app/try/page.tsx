@@ -9,6 +9,6 @@ export const metadata: Metadata = pageMeta({
   path: "/try",
 })
 
-export default function TryPage(props: Parameters<typeof Home>[0]) {
-  return <Home {...props} />
+export default function TryPage() {
+  return <Home />
 }

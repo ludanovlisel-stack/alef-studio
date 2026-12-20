@@ -9,6 +9,6 @@ export const metadata: Metadata = {
   robots: { index: false },
 }
 
-export default function CabinetPage(props: Parameters<typeof Home>[0]) {
-  return <Home {...props} />
+export default function CabinetPage() {
+  return <Home />
 }

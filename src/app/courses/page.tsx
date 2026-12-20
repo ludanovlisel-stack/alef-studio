@@ -9,6 +9,6 @@ export const metadata: Metadata = pageMeta({
 })
 
 /** The bookshop of the LexIvrit world: the home page with the camera already inside (see JaffaWorld) */
-export default function CoursesPage(props: Parameters<typeof Home>[0]) {
-  return <Home {...props} />;
+export default function CoursesPage() {
+  return <Home />;
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { payPlan, type PayPlanKey } from "@/lib/payments";
 import {
-  CheckCircle2, ClipboardCheck, Layers, MessageCircle, MessagesSquare, NotebookPen, PlayCircle, Route, Sparkles, TrendingUp,
+  CheckCircle2, ClipboardCheck, Layers, MessagesSquare, NotebookPen, PlayCircle, Route, Sparkles, TrendingUp,
   type LucideIcon,
 } from "lucide-react";
 import { SceneBackdrop } from "@/components/brand/SceneBackdrop";
@@ -11,6 +11,7 @@ import { type VignetteKind } from "@/components/brand/Illustrations";
 import { JaffaWorld, type WorldContent, type WorldCourse, type WorldPrice } from "@/components/world/JaffaWorld";
 import { GoalPrograms } from "@/components/home/GoalPrograms";
 import { InquiryForm } from "@/components/home/InquiryForm";
+import { InquiryStatus } from "@/components/home/InquiryStatus";
 import { SeaDepth } from "@/components/home/SeaDepth";
 import { FAQ as faq } from "@/lib/public-faq";
 import { JsonLd, pageMeta, studioJsonLd } from "@/lib/seo";
@@ -158,8 +159,9 @@ const worldContent: WorldContent = {
   teacher: { about: teacherAbout, facts: teacherFacts },
 };
 
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ submitted?: string; error?: string }> }) {
-  const { submitted, error } = await searchParams;
+// No searchParams here: the page is built once and served from the cache to every visitor.
+// The contact form's outcome (?submitted / ?error) is read in the browser (InquiryStatus, JaffaWorld).
+export default function HomePage() {
 
   return (
     <div className="lx-home relative min-h-dvh overflow-x-clip text-lx-text" id="top">
@@ -168,7 +170,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       <main>
       {/* The first screen: «Glass Jerusalem» — the island, the glass pane with the navigation, the front ledge and the fox */}
-      <JaffaWorld courses={worldCourses} prices={worldPrices} content={worldContent} inquiry={submitted ? "sent" : error ?? null} />
+      <JaffaWorld courses={worldCourses} prices={worldPrices} content={worldContent} />
 
       {/* From here on: the sea of the first screen goes on, with pieces of its shore at the edges */}
       <div className="lx-sea lx-sea-ink relative z-10 overflow-hidden">
@@ -265,15 +267,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </ul>
             </Reveal>
             <Reveal delay={80} className="lx-glass lx-glass-deep rounded-panel p-5 sm:p-9">
-              {(submitted || error) && (
-                <p role="status" className={`mb-6 flex items-start gap-3 rounded-card border px-4 py-3 text-body ${submitted ? "border-success/45 bg-success/8" : "border-danger/50 bg-danger/8"}`}>
-                  {submitted ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-lx-success" /> : <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-lx-coral" />}
-                  {submitted
-                    ? "Спасибо! Заявка отправлена — я свяжусь с вами в течение дня."
-                    : error === "validation" ? "Укажите имя и способ связи, чтобы отправить заявку."
-                    : error === "rate" ? "С этого устройства уже отправлено несколько заявок. Если нужно что-то добавить — напишите, пожалуйста, в мессенджер." : "Не получилось отправить заявку. Попробуйте ещё раз или напишите в мессенджер."}
-                </p>
-              )}
+              <InquiryStatus />
               <InquiryForm />
             </Reveal>
           </div>

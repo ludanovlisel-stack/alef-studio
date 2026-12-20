@@ -7,9 +7,10 @@ import { waLink, waNumber } from "@/lib/whatsapp"
 import { del } from "@vercel/blob"
 import { sendProjectChatOutbox } from "@/server/services/project-chat"
 
-// Called every 5 minutes (a pg_cron job in the database). Telegram reminders about lessons:
+// Called every 10 minutes (the pg_cron job «alef-lesson-reminders» in the database; every 5 until 20.12.2026,
+// made less often to stay within Vercel's free CPU limit). Telegram reminders about lessons:
 // • the evening before (from 19:00 Israel time) — to the student: «Завтра в 18:00 урок иврита»;
-// • about 15 minutes before — to the student and the teacher;
+// • 10–20 minutes before (AHEAD_MIN) — to the student and the teacher;
 // • the evening before — to the teacher: tomorrow's lessons, with WhatsApp buttons for students without Telegram.
 // Lessons are the site's calendar events and the classes in the teacher's Google Calendar.
 // Each reminder is sent once (ReminderLog), so an extra call does no harm.
@@ -225,7 +226,7 @@ export async function GET(req: NextRequest) {
     const key = `${l.source}:${l.id}:${l.start.toISOString()}`
     const minutes = Math.round((l.start.getTime() - now.getTime()) / 60_000)
 
-    // About 15 minutes before: the student and the teacher
+    // 10–20 minutes before: the student and the teacher
     if (minutes <= AHEAD_MIN && (await claim(`soon:${key}`))) {
       if (l.source === "site") await db.calendarEvent.update({ where: { id: l.id }, data: { reminderSentAt: now } }).catch(() => {})
       const m = Math.max(1, minutes)

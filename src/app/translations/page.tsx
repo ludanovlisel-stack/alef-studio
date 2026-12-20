@@ -21,11 +21,11 @@ const service = {
   availableLanguage: ["ru", "he"],
 }
 
-export default function TranslationsPage(props: Parameters<typeof Home>[0]) {
+export default function TranslationsPage() {
   return (
     <>
       <JsonLd data={service} />
-      <Home {...props} />
+      <Home />
     </>
   )
 }

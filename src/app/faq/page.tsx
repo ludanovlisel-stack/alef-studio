@@ -10,11 +10,11 @@ export const metadata: Metadata = pageMeta({
   path: "/faq",
 })
 
-export default function FaqPage(props: Parameters<typeof Home>[0]) {
+export default function FaqPage() {
   return (
     <>
       <JsonLd data={faqJsonLd(FAQ)} />
-      <Home {...props} />
+      <Home />
     </>
   )
 }
