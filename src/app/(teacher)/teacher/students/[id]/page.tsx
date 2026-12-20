@@ -20,6 +20,7 @@ import EnrollmentPanel from "@/components/teacher/EnrollmentPanel"
 import { StudentAccessButton } from "@/components/teacher/StudentAccessButton"
 import { LessonAssignPanel } from "@/components/teacher/LessonAssignPanel"
 import { LessonPackagesPanel } from "@/components/teacher/LessonPackagesPanel"
+import { StudentProgramBuilder } from "@/components/teacher/StudentProgramBuilder"
 import { studentPackages } from "@/server/services/lesson-packages"
 import {
   ChevronLeft, Mail, Phone, MessageCircle, BookOpen,
@@ -336,6 +337,13 @@ export default async function StudentProfilePage({ params }: Props) {
         <h2 className="text-small font-semibold text-foreground mb-3">Уровень иврита</h2>
         <StudentLevelForm studentId={student.id} currentLevel={student.currentLevel} />
       </div>
+
+      {/* A programme picked for this student from all the courses */}
+      <StudentProgramBuilder
+        studentId={student.id}
+        level={student.currentLevel}
+        courseTitle={student.enrollments.find((e) => e.isActive)?.course.titleRu ?? null}
+      />
 
       {/* Lesson assignments */}
       <LessonAssignPanel
