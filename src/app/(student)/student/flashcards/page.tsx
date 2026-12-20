@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic"
 import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
+import { studentLessonAccess } from "@/server/services/lesson-access"
 import { FlashcardStudyClient } from "@/components/student/FlashcardStudyClient"
 import Link from "next/link"
 import { BookOpen, CreditCard } from "lucide-react"
@@ -18,12 +19,8 @@ export default async function StudentFlashcardsPage() {
 
   const now = new Date()
 
-  // All flashcards from published courses
-  const courseLessons = await db.lessonCoursePosition.findMany({
-    where: { course: { isPublished: true } },
-    select: { lessonId: true },
-  })
-  const lessonIds = [...new Set(courseLessons.map((lp) => lp.lessonId))]
+  // Cards of the lessons already open to the student: a lesson that opens later keeps its words until then
+  const lessonIds = [...(await studentLessonAccess(student.id)).open]
 
   const flashcards = await db.flashcard.findMany({
     where: { lessonId: { in: lessonIds }, isActive: true },

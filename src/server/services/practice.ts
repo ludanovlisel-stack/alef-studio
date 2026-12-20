@@ -1,4 +1,5 @@
 import { db } from "@/server/db"
+import { studentLessonAccess } from "@/server/services/lesson-access"
 import type { Prisma } from "@prisma/client"
 import { HEBREW_LEVELS } from "@/lib/utils"
 import {
@@ -67,10 +68,16 @@ export async function getPracticeData(userId: string, { withExercises = true } =
   })
   if (!profile) return null
 
-  const lessonIds = [...new Set([
+  // Words and exercises come only from lessons already open to the student (see lesson-access):
+  // a lesson that opens on a later class keeps its content until then
+  const access = await studentLessonAccess(profile.id)
+  const programme = new Set([
     ...profile.lessonAssignments.map((a) => a.lessonId),
     ...profile.enrollments.flatMap((e) => e.course.lessons.map((l) => l.lessonId)),
-  ])]
+    ...access.order,
+  ])
+  const lessonIds = [...programme].filter((id) => access.open.has(id))
+  const closed = [...programme].filter((id) => !access.open.has(id))
   const ownLesson = { id: { in: lessonIds }, deletedAt: null }
   // Before the first lessons there is still something to practise: published material up to the student's level
   // Levels end at HE; an old YAEL value counts as HE
@@ -79,7 +86,11 @@ export async function getPracticeData(userId: string, { withExercises = true } =
   // Lessons of the test (demo) teacher are for the tester only: real students never practise them
   const demoAuthors = (await db.teacherProfile.findMany({ where: { isDemo: true }, select: { userId: true } })).map((t) => t.userId)
   const notDemo: Prisma.LessonWhereInput = demoAuthors.length ? { OR: [{ authorId: null }, { authorId: { notIn: demoAuthors } }] } : {}
-  const levelLesson: Prisma.LessonWhereInput = { deletedAt: null, status: "PUBLISHED", level: { in: [...levels] }, ...notDemo }
+  // …but never a lesson of the student's own programme that has not opened yet
+  const levelLesson: Prisma.LessonWhereInput = {
+    deletedAt: null, status: "PUBLISHED", level: { in: [...levels] }, ...notDemo,
+    ...(closed.length ? { id: { notIn: closed } } : {}),
+  }
 
   const cardSelect = { wordHe: true, wordHeVowels: true, translationRu: true, exampleHe: true, exampleRu: true } as const
   const exSelect = {
@@ -103,7 +114,11 @@ export async function getPracticeData(userId: string, { withExercises = true } =
       ? db.exercise.findMany({
           where: {
             isActive: true, practiceSection: { not: null }, level: { in: [...levels] },
-            ...(demoAuthors.length ? { OR: [{ lessonId: null }, { lesson: notDemo }] } : {}),
+            AND: [
+              ...(demoAuthors.length ? [{ OR: [{ lessonId: null }, { lesson: notDemo }] }] : []),
+              // A task tied to a lesson of the programme waits until that lesson opens
+              ...(closed.length ? [{ OR: [{ lessonId: null }, { lessonId: { notIn: closed } }] }] : []),
+            ],
           },
           select: { ...exSelect, practiceSection: true },
           orderBy: { createdAt: "asc" },

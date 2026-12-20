@@ -2,6 +2,7 @@
 
 import { auth } from "@/auth"
 import { db } from "@/server/db"
+import { studentLessonAccess } from "@/server/services/lesson-access"
 import { revalidatePath } from "next/cache"
 
 export async function updateFlashcard(
@@ -120,22 +121,18 @@ export async function getDueFlashcards() {
   const student = await db.studentProfile.findUnique({ where: { userId: session.user.id } })
   if (!student) return { success: false as const, error: "No profile" }
 
-  // Get all flashcards from published courses for this student's level, plus any with progress
   const now = new Date()
+
+  // Only lessons already open to the student (see lesson-access): closed lessons keep their words until then
+  const lessonIds = [...(await studentLessonAccess(student.id)).open]
 
   // Cards due for review (have progress, dueDate <= now)
   const dueProgress = await db.flashcardProgress.findMany({
-    where: { studentId: student.id, dueDate: { lte: now } },
+    where: { studentId: student.id, dueDate: { lte: now }, flashcard: { lessonId: { in: lessonIds } } },
     include: { flashcard: true },
   })
 
-  // New cards (no progress yet) from published courses
-  const courseLessons = await db.lessonCoursePosition.findMany({
-    where: { course: { isPublished: true } },
-    select: { lessonId: true },
-  })
-  const lessonIds = [...new Set(courseLessons.map((lp) => lp.lessonId))]
-
+  // New cards (no progress yet)
   const reviewedIds = new Set(await db.flashcardProgress.findMany({
     where: { studentId: student.id },
     select: { flashcardId: true },
@@ -170,11 +167,8 @@ export async function getAllFlashcards() {
   const student = await db.studentProfile.findUnique({ where: { userId: session.user.id } })
   if (!student) return { success: false as const, error: "No profile" }
 
-  const courseLessons = await db.lessonCoursePosition.findMany({
-    where: { course: { isPublished: true } },
-    select: { lessonId: true },
-  })
-  const lessonIds = [...new Set(courseLessons.map((lp) => lp.lessonId))]
+  // Only lessons already open to the student (see lesson-access): closed lessons keep their words until then
+  const lessonIds = [...(await studentLessonAccess(student.id)).open]
 
   const flashcards = await db.flashcard.findMany({
     where: { lessonId: { in: lessonIds }, isActive: true },
