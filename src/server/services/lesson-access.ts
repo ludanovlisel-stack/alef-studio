@@ -6,6 +6,9 @@ import { eventStudent, listGoogleEvents } from "@/lib/google-calendar"
 // (booked by the student or added by the teacher) opens the next lesson of their programme on its day.
 // Classes in the teacher's Google Calendar count too, when the student is recognised in them
 // (their email among the guests, or their first name in the title).
+// A class opens only a lesson that was already in the programme on its day (assigned, or in the course the student
+// was enrolled in): classes from before the teacher assigned a lesson do not open it (fixed 20.12.2026 — a student
+// with many earlier classes saw every newly assigned lesson open at once).
 // The first lesson is open from the start; a lesson once started or passed stays open, so it can be redone.
 // The tester's made-up students (demo cabinet) have every lesson open, so the whole site can be checked.
 
@@ -34,6 +37,7 @@ export async function studentLessonAccess(studentId: string): Promise<LessonAcce
           orderBy: { enrolledAt: "desc" },
           take: 1,
           select: {
+            enrolledAt: true,
             course: {
               select: {
                 lessons: {
@@ -48,7 +52,7 @@ export async function studentLessonAccess(studentId: string): Promise<LessonAcce
         // Removed lessons (SKIPPED) are read too: a course lesson the teacher took away leaves the programme
         lessonAssignments: {
           orderBy: [{ position: "asc" }, { assignedAt: "asc" }],
-          select: { lessonId: true, status: true, lesson: { select: { status: true, deletedAt: true } } },
+          select: { lessonId: true, status: true, assignedAt: true, lesson: { select: { status: true, deletedAt: true } } },
         },
       },
     }),
@@ -81,7 +85,24 @@ export async function studentLessonAccess(studentId: string): Promise<LessonAcce
   ].sort((a, b) => a.at.getTime() - b.at.getTime())
 
   const arrived = classes.filter((e) => day.format(e.at) <= today)
-  const open = new Set(order.slice(0, Math.max(1, arrived.length)))
+
+  // The day each lesson entered the programme: the enrolment day for course lessons, the assignment day otherwise
+  const since = new Map<string, string>()
+  const enrolledDay = profile.enrollments[0] ? day.format(profile.enrollments[0].enrolledAt) : null
+  if (enrolledDay) for (const id of course) since.set(id, enrolledDay)
+  for (const a of assigned) {
+    const d = day.format(a.assignedAt)
+    const was = since.get(a.lessonId)
+    if (!was || d < was) since.set(a.lessonId, d)
+  }
+  // Class by class: the k-th class is the lesson of the k-th lesson, if that lesson was given by then
+  let reached = 0
+  for (const c of arrived) {
+    const next = order[reached]
+    if (!next) break
+    if ((since.get(next) ?? "") <= day.format(c.at)) reached++
+  }
+  const open = new Set(order.slice(0, Math.max(1, reached)))
   for (const a of assigned) if (a.status === "IN_PROGRESS" || a.status === "COMPLETED") open.add(a.lessonId)
   for (const e of arrived) if (e.lessonId) open.add(e.lessonId)
 
