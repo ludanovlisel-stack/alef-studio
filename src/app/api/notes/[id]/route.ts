@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server"
+import { NextRequest, NextResponse, after } from "next/server"
 import { auth } from "@/auth"
 import { db } from "@/server/db"
+import { notifySharedNote, SHARED_NOTE_TYPES } from "@/server/services/note-notify"
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth()
@@ -9,10 +10,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { id } = await params
   const { title, content, tags } = await req.json()
 
+  const before = await db.note.findFirst({ where: { id, authorId: session.user.id, deletedAt: null }, select: { type: true, studentId: true } })
+  const isShared = !!before?.studentId && SHARED_NOTE_TYPES.includes(before.type)
   const note = await db.note.updateMany({
     where: { id, authorId: session.user.id, deletedAt: null },
-    data: { title: title ?? undefined, content: content ?? undefined, tags: tags ?? undefined },
+    data: { title: title ?? undefined, content: content ?? undefined, tags: tags ?? undefined, ...(before ? { isShared } : {}) },
   })
+  if (note.count && isShared) after(() => notifySharedNote(id, "edited"))
 
   return NextResponse.json({ ok: true, count: note.count })
 }

@@ -164,6 +164,45 @@ export async function reviewHomework(input: z.infer<typeof feedbackSchema>) {
   return { success: true as const }
 }
 
+// ── Teacher: edit ───────────────────────────────────────────────────────────
+
+const editSchema = z.object({
+  homeworkId: z.string().min(1),
+  title: z.string().trim().min(1, "Введите название").max(200),
+  instructions: z.string().max(10000).optional(),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
+})
+
+/** The teacher corrects a homework she gave (title, task text, due date); the student is told it changed */
+export async function updateHomework(input: z.infer<typeof editSchema>) {
+  const session = await auth()
+  if (!session?.user || session.user.role !== "TEACHER") return { success: false as const, error: "Нет доступа" }
+  const parsed = editSchema.safeParse(input)
+  if (!parsed.success) return { success: false as const, error: parsed.error.issues[0]?.message ?? "Ошибка" }
+  const { homeworkId, title, instructions, dueDate } = parsed.data
+
+  const hw = await db.homeworkAssignment.findFirst({
+    where: { id: homeworkId, student: { teacher: { userId: session.user.id } } },
+    select: { id: true, studentId: true },
+  })
+  if (!hw) return { success: false as const, error: "Не найдено" }
+
+  await db.homeworkAssignment.update({
+    where: { id: hw.id },
+    data: { title, instructions: instructions?.trim() || null, dueDate: dueDate ? new Date(dueDate) : null },
+  })
+
+  after(async () => {
+    const who = await teacherUserIdOf(hw.studentId)
+    if (who) await notifyUser(who.studentUserId, "homework", `✏️ <b>Домашнее задание изменено</b>\n${quote(title, 200)}${dueDate ? `\nСрок: ${new Date(dueDate).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}` : ""}`, { label: "Открыть задание", path: `/student/homework/${hw.id}` })
+  })
+
+  revalidatePath("/teacher/homework")
+  revalidatePath(`/teacher/homework/${hw.id}`)
+  revalidatePath("/student", "layout")
+  return { success: true as const }
+}
+
 // ── Teacher: delete ─────────────────────────────────────────────────────────
 
 export async function deleteHomework(homeworkId: string) {
@@ -189,6 +228,7 @@ export async function deleteHomework(homeworkId: string) {
   ])
   await deleteBlobFiles(files.map((f) => f.url))
   revalidatePath("/teacher/homework")
+  revalidatePath("/student", "layout")
   return { success: true as const }
 }
 

@@ -22,8 +22,8 @@ type Note = {
 const TYPE_LABELS: Record<string, string> = {
   TEACHER_PRIVATE: "Личная",
   STUDENT_PRIVATE: "Личная ученика",
-  SHARED: "Общая",
-  POST_LESSON: "После урока",
+  SHARED: "Общая (видит ученик)",
+  POST_LESSON: "После урока (видит ученик)",
 }
 
 const TYPE_COLORS: Record<string, string> = {

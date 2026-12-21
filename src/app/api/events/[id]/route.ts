@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server"
+import { NextRequest, NextResponse, after } from "next/server"
 import { auth } from "@/auth"
 import { db } from "@/server/db"
+import { notifyEventNote } from "@/server/services/note-notify"
 import { deleteGoogleEvent, updateGoogleEvent } from "@/lib/google-calendar"
 
 /** Mirror a change into the teacher's Google Calendar; the site stays right even if Google fails */
@@ -41,6 +42,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       ...(teacherNote !== undefined ? { teacherNote } : {}),
     },
   })
+
+  if (typeof teacherNote === "string" && teacherNote.trim() && teacherNote.trim() !== (before.teacherNote ?? "").trim()) {
+    after(() => notifyEventNote(id))
+  }
 
   if (status === "CANCELLED" && before.status !== "CANCELLED") {
     await syncGoogle(session.user.id, before.googleEventId, "delete")

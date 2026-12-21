@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server"
+import { NextRequest, NextResponse, after } from "next/server"
+import { notifyEventNote } from "@/server/services/note-notify"
 import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { createGoogleEvent, eventStudent, isClassEvent, listGoogleEvents } from "@/lib/google-calendar"
@@ -97,5 +98,6 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  if (event.teacherNote?.trim()) after(() => notifyEventNote(event.id))
   return NextResponse.json({ event }, { status: 201 })
 }

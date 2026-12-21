@@ -7,6 +7,7 @@ import Link from "next/link"
 import { ChevronLeft, BookOpen, Clock, User, CheckCircle2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { ReviewHomeworkForm } from "@/components/teacher/ReviewHomeworkForm"
+import { HomeworkTeacherActions } from "@/components/teacher/HomeworkTeacherActions"
 import { HomeworkResults } from "@/components/homework/HomeworkResults"
 import { homeworkExercises, type HomeworkAnswers } from "@/lib/homework-exercises"
 import { AttachmentList } from "@/components/attachments/Attachments"
@@ -96,6 +97,10 @@ export default async function HomeworkDetailPage({ params }: Props) {
         {exercises.length > 0 && (
           <p className="text-label text-muted-foreground mt-3">+ {exercises.length} упражнений с автопроверкой{hw.isAiGenerated ? " (составлены ИИ)" : ""}</p>
         )}
+        <HomeworkTeacherActions hw={{
+          id: hw.id, title: hw.title, instructions: hw.instructions, submitted: !!hw.submission,
+          dueDate: hw.dueDate ? hw.dueDate.toISOString().slice(0, 10) : null,
+        }} />
       </div>
 
       {exercises.length > 0 && hw.submission && (

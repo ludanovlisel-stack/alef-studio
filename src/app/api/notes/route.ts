@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server"
+import { NextRequest, NextResponse, after } from "next/server"
 import { auth } from "@/auth"
 import { db } from "@/server/db"
+import { notifySharedNote, SHARED_NOTE_TYPES } from "@/server/services/note-notify"
 
 export async function GET(req: NextRequest) {
   const session = await auth()
@@ -46,9 +47,12 @@ export async function POST(req: NextRequest) {
       studentId: studentId || null,
       type,
       tags: tags || [],
+      // «Общая» and «После урока» about a student are shown in that student's cabinet (before 21.12.2026 they never were)
+      isShared: !!studentId && SHARED_NOTE_TYPES.includes(type),
     },
     include: { student: { select: { firstName: true, lastName: true } } },
   })
 
+  if (note.isShared) after(() => notifySharedNote(note.id, "new"))
   return NextResponse.json({ note }, { status: 201 })
 }
