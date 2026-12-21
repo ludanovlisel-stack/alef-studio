@@ -9,6 +9,8 @@ import { eventStudent, listGoogleEvents } from "@/lib/google-calendar"
 // A class opens only a lesson that was already in the programme on its day (assigned, or in the course the student
 // was enrolled in): classes from before the teacher assigned a lesson do not open it (fixed 20.12.2026 — a student
 // with many earlier classes saw every newly assigned lesson open at once).
+// Lessons the teacher went through with the student in class, out of order («Прошли на уроке», 21.12.2026), open at once
+// for repeating; the class on that day does not open another lesson, and the queue goes on past them.
 // The first lesson is open from the start; a lesson once started or passed stays open, so it can be redone.
 // The tester's made-up students (demo cabinet) have every lesson open, so the whole site can be checked.
 
@@ -21,6 +23,8 @@ export interface LessonAccess {
   open: Set<string>
   /** The next class that will open a lesson, if one is booked */
   nextOpening: Date | null
+  /** Lessons gone through in class, with the day */
+  covered: Map<string, Date>
 }
 
 export async function studentLessonAccess(studentId: string): Promise<LessonAccess> {
@@ -52,7 +56,7 @@ export async function studentLessonAccess(studentId: string): Promise<LessonAcce
         // Removed lessons (SKIPPED) are read too: a course lesson the teacher took away leaves the programme
         lessonAssignments: {
           orderBy: [{ position: "asc" }, { assignedAt: "asc" }],
-          select: { lessonId: true, status: true, assignedAt: true, lesson: { select: { status: true, deletedAt: true } } },
+          select: { lessonId: true, status: true, assignedAt: true, coveredAt: true, lesson: { select: { status: true, deletedAt: true } } },
         },
       },
     }),
@@ -62,7 +66,7 @@ export async function studentLessonAccess(studentId: string): Promise<LessonAcce
       select: { startAt: true, lessonId: true, googleEventId: true },
     }),
   ])
-  if (!profile) return { order: [], open: new Set(), nextOpening: null }
+  if (!profile) return { order: [], open: new Set(), nextOpening: null, covered: new Map() }
 
   const removed = new Set(profile.lessonAssignments.filter((a) => a.status === "SKIPPED").map((a) => a.lessonId))
   // Only lessons the student can see take a place in the queue: a draft, archived or deleted lesson
@@ -72,8 +76,9 @@ export async function studentLessonAccess(studentId: string): Promise<LessonAcce
   )
   const course = (profile.enrollments[0]?.course.lessons.map((l) => l.lessonId) ?? []).filter((id) => !removed.has(id))
   const order = [...new Set([...course, ...assigned.map((a) => a.lessonId)])]
+  const covered = new Map(assigned.flatMap((a) => (a.coveredAt ? [[a.lessonId, a.coveredAt] as const] : [])))
 
-  if (profile.teacher?.isDemo) return { order, open: new Set(order), nextOpening: null }
+  if (profile.teacher?.isDemo) return { order, open: new Set(order), nextOpening: null, covered }
 
   // The site's classes and this student's classes from Google Calendar, without counting one twice
   const fromSite = new Set(events.map((e) => e.googleEventId).filter(Boolean))
@@ -85,6 +90,9 @@ export async function studentLessonAccess(studentId: string): Promise<LessonAcce
   ].sort((a, b) => a.at.getTime() - b.at.getTime())
 
   const arrived = classes.filter((e) => day.format(e.at) <= today)
+  // A class spent on lessons gone through out of order does not move the queue on
+  const coveredDays = new Set([...covered.values()].map((d) => day.format(d)))
+  const queue = order.filter((id) => !covered.has(id))
 
   // The day each lesson entered the programme: the enrolment day for course lessons, the assignment day otherwise
   const since = new Map<string, string>()
@@ -98,16 +106,23 @@ export async function studentLessonAccess(studentId: string): Promise<LessonAcce
   // Class by class: the k-th class is the lesson of the k-th lesson, if that lesson was given by then
   let reached = 0
   for (const c of arrived) {
-    const next = order[reached]
+    const next = queue[reached]
     if (!next) break
+    if (coveredDays.has(day.format(c.at))) continue
     if ((since.get(next) ?? "") <= day.format(c.at)) reached++
   }
-  const open = new Set(order.slice(0, Math.max(1, reached)))
+  const open = new Set([...queue.slice(0, Math.max(1, reached)), ...covered.keys()])
   for (const a of assigned) if (a.status === "IN_PROGRESS" || a.status === "COMPLETED") open.add(a.lessonId)
   for (const e of arrived) if (e.lessonId) open.add(e.lessonId)
 
   const nextOpening = classes.find((e) => day.format(e.at) > today)?.at ?? null
-  return { order, open, nextOpening }
+  return { order, open, nextOpening, covered }
+}
+
+/** «Прошли на уроке 21 декабря — повторите» for a lesson gone through in class */
+export function coveredLabel(access: LessonAccess, lessonId: string) {
+  const d = access.covered.get(lessonId)
+  return d ? `Прошли на уроке ${d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: TZ })} — повторите` : null
 }
 
 /** «Откроется 12 декабря» for a closed lesson */

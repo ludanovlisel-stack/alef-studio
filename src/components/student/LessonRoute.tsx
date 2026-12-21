@@ -18,6 +18,8 @@ export interface RouteLesson {
   /** Only an open lesson is a link */
   open: boolean
   note: string | null
+  /** «Прошли на уроке 21 декабря — повторите» */
+  covered?: string | null
 }
 
 /**
@@ -111,6 +113,7 @@ function Route({ lessons, storeKey }: { lessons: RouteLesson[]; storeKey: string
           >
             <p className="text-label font-semibold uppercase tracking-[0.16em] text-lx-sand/80">Урок {l.index}</p>
             <h3 className="mt-1 text-title leading-tight text-lx-text">{l.title}</h3>
+            {l.covered && <p className="mt-1 text-small font-semibold text-lx-glow">{l.covered}</p>}
             {l.open ? (l.description && <p className="mt-1 line-clamp-2 text-small text-lx-muted">{l.description}</p>) : (
               <p className="mt-1 text-small text-lx-muted">{l.note}</p>
             )}
@@ -179,6 +182,7 @@ function Rows({ lessons }: { lessons: RouteLesson[] }) {
             <div className="min-w-0 flex-1">
               <Meta l={l} />
               <p className="mt-1 truncate text-body font-medium text-lx-text">{l.index}. {l.title}</p>
+              {l.covered && <p className="mt-0.5 text-label font-semibold text-lx-glow">{l.covered}</p>}
               {l.open ? (l.description && <p className="mt-0.5 line-clamp-1 text-label text-lx-muted">{l.description}</p>) : (
                 <p className="mt-0.5 text-label text-lx-muted">{l.note}</p>
               )}

@@ -1,6 +1,6 @@
 import { db } from "@/server/db"
 import { getLevelLabel } from "@/lib/utils"
-import { closedLabel, studentLessonAccess } from "@/server/services/lesson-access"
+import { closedLabel, coveredLabel, studentLessonAccess } from "@/server/services/lesson-access"
 import type { RouteLesson } from "@/components/student/LessonRoute"
 import { loadStudentProgram } from "@/server/services/student-program"
 
@@ -41,6 +41,7 @@ export async function loadProgramRoute(studentId: string) {
       state: !open ? "closed" : done ? "done" : idx === firstNotDone || a.status === "IN_PROGRESS" ? "current" : "open",
       open,
       note: open ? null : closedLabel(access, a.lesson.id),
+      covered: coveredLabel(access, a.lesson.id),
     }
   })
 
@@ -89,6 +90,7 @@ export async function loadLessonsList(studentId: string) {
       state: !open ? "closed" : completed.has(l.id) ? "done" : idx === firstOpenNotDone ? "current" : "open",
       open,
       note: open ? null : closedLabel(access, l.id),
+      covered: coveredLabel(access, l.id),
     }
   })
   return { lessons, openCount: lessons.filter((l) => l.state !== "closed").length }

@@ -494,6 +494,8 @@ model LessonAssignment {
   dueDate     DateTime?
   startedAt   DateTime?
   completedAt DateTime?
+  /// The day the teacher went through this lesson with the student in class: it opens at once, to be repeated
+  coveredAt   DateTime?
   status      AssignmentStatus @default(PENDING)
   teacherNote String?          @db.Text
 

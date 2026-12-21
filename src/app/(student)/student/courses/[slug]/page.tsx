@@ -6,7 +6,7 @@ import { db } from "@/server/db"
 import Link from "next/link"
 import { cn, getLevelLabel } from "@/lib/utils"
 import { CheckCircle2, Clock, ChevronLeft, ChevronRight, Lock } from "lucide-react"
-import { studentLessonAccess } from "@/server/services/lesson-access"
+import { coveredLabel, studentLessonAccess } from "@/server/services/lesson-access"
 
 interface Props { params: Promise<{ slug: string }> }
 
@@ -103,7 +103,7 @@ export default async function CourseDetailPage({ params }: Props) {
             <li key={lp.id}>
               {unlocked ? (
                 <Link href={`/student/lessons/${lesson.id}`} className="block">
-                  <LessonRow lesson={lesson} idx={idx} done={done} inProgress={inProgress} unlocked />
+                  <LessonRow lesson={lesson} idx={idx} done={done} inProgress={inProgress} unlocked covered={coveredLabel(access, lesson.id)} />
                 </Link>
               ) : (
                 <div aria-disabled="true">
@@ -119,13 +119,14 @@ export default async function CourseDetailPage({ params }: Props) {
 }
 
 function LessonRow({
-  lesson, idx, done, inProgress, unlocked,
+  lesson, idx, done, inProgress, unlocked, covered,
 }: {
   lesson: { titleRu: string; titleHe?: string | null; descriptionRu?: string | null; durationMinutes?: number | null }
   idx: number
   done: boolean
   inProgress: boolean
   unlocked: boolean
+  covered?: string | null
 }) {
   const current = inProgress && !done
   return (
@@ -155,6 +156,7 @@ function LessonRow({
           <p className="text-body font-medium text-lx-text">{lesson.titleRu}</p>
           {lesson.titleHe && <p className="font-hebrew text-small text-lx-cream/75" dir="rtl">{lesson.titleHe}</p>}
         </div>
+        {covered && <p className="mt-0.5 text-label font-semibold text-lx-glow">{covered}</p>}
         {lesson.descriptionRu && <p className="mt-0.5 line-clamp-1 text-label text-lx-muted">{lesson.descriptionRu}</p>}
       </div>
       {unlocked && <ChevronRight className="h-4 w-4 shrink-0 text-lx-cream/70 rtl:rotate-180" />}

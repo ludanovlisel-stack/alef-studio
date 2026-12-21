@@ -21,6 +21,8 @@ import { StudentAccessButton } from "@/components/teacher/StudentAccessButton"
 import { LessonAssignPanel } from "@/components/teacher/LessonAssignPanel"
 import { LessonPackagesPanel } from "@/components/teacher/LessonPackagesPanel"
 import { StudentProgramBuilder } from "@/components/teacher/StudentProgramBuilder"
+import { CoveredInClassPanel } from "@/components/teacher/CoveredInClassPanel"
+import { studentLessonAccess } from "@/server/services/lesson-access"
 import { studentPackages } from "@/server/services/lesson-packages"
 import {
   ChevronLeft, Mail, Phone, MessageCircle, BookOpen,
@@ -108,6 +110,14 @@ export default async function StudentProfilePage({ params }: Props) {
   ])
 
   if (!student) redirect("/teacher/students")
+
+  // «Прошли на уроке»: the student's programme in order, the teacher's other lessons, and what is marked
+  const access = await studentLessonAccess(student.id)
+  const programmeTitles = new Map((await db.lesson.findMany({
+    where: { id: { in: access.order } }, select: { id: true, titleRu: true },
+  })).map((l) => [l.id, l.titleRu]))
+  const inProgramme = new Set(access.order)
+  const coveredDay = (d: Date) => d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: "Asia/Jerusalem" })
 
   const doneHomeworks = student._count.homeworks
   const pendingHomeworks = student.homeworks.filter((h) => h.status === "SUBMITTED").length
@@ -343,6 +353,14 @@ export default async function StudentProfilePage({ params }: Props) {
         studentId={student.id}
         level={student.currentLevel}
         courseTitle={student.enrollments.find((e) => e.isActive)?.course.titleRu ?? null}
+      />
+
+      {/* Lessons gone through in class, out of order: open at once for repeating */}
+      <CoveredInClassPanel
+        studentId={student.id}
+        programme={access.order.map((id, i) => ({ id, title: programmeTitles.get(id) ?? "", n: i + 1 }))}
+        others={allLessons.filter((l) => l.status === "PUBLISHED" && !inProgramme.has(l.id)).map((l) => ({ id: l.id, title: l.titleRu }))}
+        covered={[...access.covered].map(([id, d]) => ({ id, title: programmeTitles.get(id) ?? "", day: coveredDay(d) }))}
       />
 
       {/* Lesson assignments */}
