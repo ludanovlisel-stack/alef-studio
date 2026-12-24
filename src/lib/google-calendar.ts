@@ -235,16 +235,26 @@ export function isClassEvent(item: { title: string; meetLink?: string | null }) 
 /**
  * Whose class a Google event is: the student whose email is among the guests,
  * or else the one whose first name is a word of the title of a class
- * (so «Лена парикмахер» is not taken for the student Лена). The same rule for the calendar and for opening lessons.
+ * (so «Лена парикмахер» is not taken for the student Лена). The same rule for the calendar, opening lessons,
+ * reminders and lesson packages.
+ * Two students with the same first name (24.12.2026: two Ксении, one was charged for the other's classes) are told
+ * apart by the last name or its first letter in the title («Ксения Иванова», «Ксения И.»); a title with the first
+ * name alone is nobody's, rather than the wrong student's.
  */
-export function eventStudent<T extends { firstName: string; email: string }>(
+export function eventStudent<T extends { firstName: string; email: string; lastName?: string | null }>(
   item: { title: string; attendees: string[]; meetLink?: string | null }, students: T[],
 ): T | null {
   const byEmail = students.find((s) => item.attendees.includes(s.email.toLowerCase()))
   if (byEmail) return byEmail
   if (!isClassEvent(item)) return null
-  const words = new Set(item.title.toLowerCase().split(/[^\p{L}]+/u))
-  return students.find((s) => s.firstName.length > 2 && words.has(s.firstName.toLowerCase())) ?? null
+  const words = new Set(item.title.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean))
+  const named = students.filter((s) => s.firstName.length > 2 && words.has(s.firstName.toLowerCase()))
+  if (named.length <= 1) return named[0] ?? null
+  const last = (s: T) => (s.lastName ?? "").trim().toLowerCase()
+  const byLast = named.filter((s) => last(s).length > 1 && words.has(last(s)))
+  if (byLast.length === 1) return byLast[0]
+  const byInitial = named.filter((s) => last(s) && words.has(last(s)[0]))
+  return byInitial.length === 1 ? byInitial[0] : null
 }
 
 /**

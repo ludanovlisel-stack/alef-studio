@@ -159,8 +159,8 @@ export async function studentGoogleClasses(teacherId: string, teacherUserId: str
     const students = (await db.studentProfile.findMany({
       where: { teacherId, user: { deletedAt: null } },
       orderBy: { createdAt: "asc" },
-      select: { id: true, firstName: true, user: { select: { email: true } } },
-    })).map((s) => ({ id: s.id, firstName: s.firstName, email: s.user.email }))
+      select: { id: true, firstName: true, lastName: true, user: { select: { email: true } } },
+    })).map((s) => ({ id: s.id, firstName: s.firstName, lastName: s.lastName, email: s.user.email }))
     return items.filter((i) => eventStudent(i, students)?.id === studentId)
   } catch (e) {
     console.error("[lesson-access] google", e)
