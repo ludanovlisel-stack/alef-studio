@@ -247,10 +247,23 @@ export function eventStudent<T extends { firstName: string; email: string; lastN
   const byEmail = students.find((s) => item.attendees.includes(s.email.toLowerCase()))
   if (byEmail) return byEmail
   if (!isClassEvent(item)) return null
-  const words = new Set(item.title.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean))
-  const named = students.filter((s) => s.firstName.length > 2 && words.has(s.firstName.toLowerCase()))
-  if (named.length <= 1) return named[0] ?? null
+  // Classes the school she works at puts into her calendar («!!Урок иврита - Имя Фамилия, возраст, класс»)
+  // are the school's pupils, not her students on the site: never matched by name (24.12.2026)
+  if (item.title.trimStart().startsWith("!!")) return null
+  const raw = item.title.split(/[^\p{L}]+/u).filter(Boolean)
+  const words = new Set(raw.map((w) => w.toLowerCase()))
   const last = (s: T) => (s.lastName ?? "").trim().toLowerCase()
+  // «Ксения Другова» is another Ксения: a capitalised word right after the first name that is not her last name
+  // (or its first letter) means someone else of the same name
+  const otherSurname = (s: T) => {
+    const i = raw.findIndex((w) => w.toLowerCase() === s.firstName.toLowerCase())
+    const next = raw[i + 1]
+    if (i < 0 || !next || next.length < 2 || next[0] !== next[0].toUpperCase() || next[0] === next[0].toLowerCase()) return false
+    const n = next.toLowerCase()
+    return n !== last(s) && !CLASS_WORDS.test(next)
+  }
+  const named = students.filter((s) => s.firstName.length > 2 && words.has(s.firstName.toLowerCase()) && !otherSurname(s))
+  if (named.length <= 1) return named[0] ?? null
   const byLast = named.filter((s) => last(s).length > 1 && words.has(last(s)))
   if (byLast.length === 1) return byLast[0]
   const byInitial = named.filter((s) => last(s) && words.has(last(s)[0]))
