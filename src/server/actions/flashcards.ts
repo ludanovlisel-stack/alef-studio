@@ -3,6 +3,8 @@
 import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { studentLessonAccess } from "@/server/services/lesson-access"
+import { studentCards } from "@/server/services/own-words"
+import { OWN_TAG } from "@/lib/own-words"
 import { revalidatePath } from "next/cache"
 
 export async function updateFlashcard(
@@ -90,7 +92,10 @@ export async function reviewFlashcard(flashcardId: string, rawQuality: number) {
 
   const student = await db.studentProfile.findUnique({ where: { userId: session.user.id } })
   if (!student) return { success: false, error: "No profile" }
-  const card = await db.flashcard.count({ where: { id: flashcardId, isActive: true } })
+  // A word another student saved for themselves is not a card for anyone else
+  const card = await db.flashcard.count({
+    where: { id: flashcardId, isActive: true, OR: [{ NOT: { tags: { has: OWN_TAG } } }, { progress: { some: { studentId: student.id } } }] },
+  })
   if (!card) return { success: false, error: "Карточка не найдена" }
 
   const existing = await db.flashcardProgress.findUnique({
@@ -128,7 +133,7 @@ export async function getDueFlashcards() {
 
   // Cards due for review (have progress, dueDate <= now)
   const dueProgress = await db.flashcardProgress.findMany({
-    where: { studentId: student.id, dueDate: { lte: now }, flashcard: { lessonId: { in: lessonIds } } },
+    where: { studentId: student.id, dueDate: { lte: now }, flashcard: studentCards(student.id, lessonIds) },
     include: { flashcard: true },
   })
 
@@ -171,7 +176,7 @@ export async function getAllFlashcards() {
   const lessonIds = [...(await studentLessonAccess(student.id)).open]
 
   const flashcards = await db.flashcard.findMany({
-    where: { lessonId: { in: lessonIds }, isActive: true },
+    where: studentCards(student.id, lessonIds),
     include: {
       progress: { where: { studentId: student.id }, take: 1 },
     },

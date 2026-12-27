@@ -5,6 +5,9 @@ import { redirect } from "next/navigation"
 import { db } from "@/server/db"
 import { studentLessonAccess } from "@/server/services/lesson-access"
 import { FlashcardStudyClient } from "@/components/student/FlashcardStudyClient"
+import { OwnWordsPanel } from "@/components/student/OwnWordsPanel"
+import { studentCards } from "@/server/services/own-words"
+import { OWN_TAG } from "@/lib/own-words"
 import Link from "next/link"
 import { BookOpen, CreditCard } from "lucide-react"
 
@@ -19,11 +22,12 @@ export default async function StudentFlashcardsPage() {
 
   const now = new Date()
 
-  // Cards of the lessons already open to the student: a lesson that opens later keeps its words until then
+  // Cards of the lessons already open to the student (a lesson that opens later keeps its words until then)
+  // and the words the student saved
   const lessonIds = [...(await studentLessonAccess(student.id)).open]
 
   const flashcards = await db.flashcard.findMany({
-    where: { lessonId: { in: lessonIds }, isActive: true },
+    where: studentCards(student.id, lessonIds),
     include: {
       progress: { where: { studentId: student.id }, take: 1 },
     },
@@ -44,12 +48,23 @@ export default async function StudentFlashcardsPage() {
             <BookOpen className="w-4 h-4" /> Перейти к курсам
           </Link>
         </div>
+        <OwnWordsPanel words={[]} />
       </div>
     )
   }
 
+  const ownWords = flashcards
+    .filter((f) => !f.lessonId && f.tags.includes(OWN_TAG))
+    .reverse()
+    .map((f) => {
+      const due = f.progress[0]?.dueDate
+      return {
+        id: f.id, he: f.wordHe, ru: f.translationRu,
+        when: !due || due <= now ? "повторить" : `повтор ${due.toLocaleDateString("ru-RU", { day: "numeric", month: "short", timeZone: "Asia/Jerusalem" })}`,
+      }
+    })
+
   // Categorize cards
-  const reviewedIds = new Set(flashcards.filter((f) => f.progress.length > 0).map((f) => f.id))
   const dueCards = flashcards.filter((f) => f.progress.length > 0 && f.progress[0].dueDate <= now)
   const newCards = flashcards.filter((f) => f.progress.length === 0)
   const learnedCards = flashcards.filter((f) => f.progress.length > 0 && f.progress[0].dueDate > now)
@@ -83,7 +98,8 @@ export default async function StudentFlashcardsPage() {
       </div>
 
       {studyQueue.length > 0 ? (
-        <FlashcardStudyClient cards={studyQueue} />
+        // A word added or deleted below changes the set of cards at once
+        <FlashcardStudyClient key={ownWords.map((w) => w.id).join()} cards={studyQueue} />
       ) : (
         <div className="lx-glass lx-rim py-16 text-center">
           <div className="text-h2 mb-3">🎉</div>
@@ -91,6 +107,8 @@ export default async function StudentFlashcardsPage() {
           <p className="text-small text-muted-foreground">Следующее повторение запланировано автоматически</p>
         </div>
       )}
+
+      <OwnWordsPanel words={ownWords} />
 
       {/* All cards list */}
       {learnedCards.length > 0 && (

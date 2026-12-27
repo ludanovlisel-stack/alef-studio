@@ -1,3 +1,4 @@
+import { ownCards } from "@/server/services/own-words"
 import { del, list } from "@vercel/blob"
 import { db } from "@/server/db"
 import { attachmentPrefix } from "@/server/services/attachments"
@@ -67,7 +68,10 @@ export async function eraseStudent(studentId: string, userId: string) {
     await tx.materialAssignment.deleteMany({ where: { studentId } })
     await tx.aiRecommendation.deleteMany({ where: { studentId } })
     await tx.progressRecord.deleteMany({ where: { studentId } })
+    // The words the student saved themselves go with them; the lessons' cards stay
+    const own = await tx.flashcard.findMany({ where: ownCards(studentId), select: { id: true } })
     await tx.flashcardProgress.deleteMany({ where: { studentId } })
+    await tx.flashcard.deleteMany({ where: { id: { in: own.map((c) => c.id) } } })
     await tx.kidsProgress.deleteMany({ where: { studentId } })
     await tx.missionProgress.deleteMany({ where: { studentId } })
     await tx.yaelAttempt.deleteMany({ where: { studentId } })

@@ -8,6 +8,8 @@ import { withShuffledOptions } from "@/lib/shuffle"
 import { withoutTeacherNotes } from "@/lib/teacher-notes"
 import { studentLessonAccess } from "@/server/services/lesson-access"
 import { hiddenAnswerKey } from "@/lib/answer-key"
+import { ownCards } from "@/server/services/own-words"
+import { lessonTag } from "@/lib/own-words"
 
 interface Props {
   params: Promise<{ id: string }>
@@ -132,6 +134,15 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
         select: { id: true, content: true, authorId: true, updatedAt: true },
       })
 
+  // Words the student saved from this lesson
+  const ownWords = isPreview
+    ? []
+    : await db.flashcard.findMany({
+        where: { AND: [ownCards(studentProfile.id), { tags: { has: lessonTag(id) } }] },
+        orderBy: { createdAt: "desc" },
+        select: { id: true, wordHe: true, translationRu: true },
+      })
+
   return (
     <StudentLessonView
       // Little Ember behaves as the teacher set it for children or for adults
@@ -187,6 +198,7 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
       }}
       isPreview={isPreview}
       lessonAttemptId={attemptId}
+      ownWords={ownWords.map((w) => ({ id: w.id, he: w.wordHe, ru: w.translationRu }))}
       notes={lessonNotes.map((n) => ({
         id: n.id,
         text: n.content,

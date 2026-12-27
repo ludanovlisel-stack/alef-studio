@@ -7,7 +7,7 @@ import ExerciseEngine from "@/components/exercise/ExerciseEngine"
 import { getLevelLabel, cn } from "@/lib/utils"
 import {
   ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronRight, Circle, Eye, Layers, ListChecks, ListTree,
-  Lightbulb, NotebookPen, Pin, Play, Puzzle, Send, X,
+  Bookmark, BookmarkCheck, BookmarkPlus, Lightbulb, NotebookPen, Pin, Play, Plus, Puzzle, Send, X,
 } from "lucide-react"
 import { isTeacherNote } from "@/lib/teacher-notes"
 import { completeLessonAttempt } from "@/server/actions/lessons"
@@ -18,6 +18,10 @@ import { EmberSlot } from "@/components/ember/EmberSlot"
 import { CheerFox, CheerPhrase } from "@/components/ember/LessonCheer"
 import type { EmberAudience } from "@/lib/ember-settings"
 import { FlashcardStudyClient } from "./FlashcardStudyClient"
+import { AddWordDialog } from "./AddWordDialog"
+import { keepLessonWord } from "@/server/actions/own-words"
+import { wordFromTap } from "@/lib/word-at-point"
+import type { OwnWord, WordDraft } from "@/lib/own-words"
 
 interface FlashcardData {
   id: string
@@ -54,6 +58,8 @@ interface Props {
   isPreview?: boolean
   lessonAttemptId?: string
   notes?: LessonNote[]
+  /** Words the student saved from this lesson */
+  ownWords?: OwnWord[]
   /** Open straight on the exercises or the flashcards (links from the dashboard) */
   initialBlock?: "exercises" | "flashcards"
   /** «Показать ученику»: the teacher's shared screen. Nothing is saved, the text size is hers */
@@ -66,7 +72,7 @@ type Block = "lesson" | "exercises" | "flashcards"
 
 const BLOCK_LABEL: Record<Block, string> = { lesson: "Материал", exercises: "Упражнения", flashcards: "Карточки" }
 
-export default function StudentLessonView({ lesson, isPreview = false, lessonAttemptId, notes = [], initialBlock, show, audience = "adult" }: Props) {
+export default function StudentLessonView({ lesson, isPreview = false, lessonAttemptId, notes = [], ownWords = [], initialBlock, show, audience = "adult" }: Props) {
   const [tab, setTab] = useState<Block>(() =>
     (initialBlock === "exercises" && lesson.exercises.length > 0) || (initialBlock === "flashcards" && lesson.flashcards.length > 0)
       ? initialBlock : "lesson")
@@ -84,6 +90,21 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
   const [finished, setFinished] = useState(false)
   // Contents and notes slide over the lesson, so the lesson itself keeps the whole screen
   const [sheetOpen, setSheetOpen] = useState(false)
+  // Words go to the cards from the student's own lesson only: the preview and the shared screen save nothing
+  const canSaveWords = !isPreview && !show
+  const [draft, setDraft] = useState<WordDraft | null>(null)
+  const [savedWords, setSavedWords] = useState(ownWords)
+  const [keptCards, setKeptCards] = useState<Set<string>>(() => new Set(lesson.flashcards.flatMap((c) => (c.progress ? [c.id] : []))))
+  const [keeping, setKeeping] = useState<string | null>(null)
+
+  async function keepCard(id: string) {
+    setKeeping(id)
+    const res = await keepLessonWord(id).catch(() => ({ success: false, error: undefined }))
+    setKeeping(null)
+    if (!res.success) return void toast.error(res.error ?? "Не получилось сохранить")
+    setKeptCards((prev) => new Set([...prev, id]))
+    toast.success("Слово ждёт вас в карточках")
+  }
 
   const exercises = lesson.exercises
 
@@ -222,7 +243,24 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
         lesson.content ? (
           <>
             {lesson.descriptionRu && <p className="mb-4 text-body leading-relaxed text-lx-muted">{lesson.descriptionRu}</p>}
-            <LessonContent content={lesson.content} />
+            {canSaveWords && (
+              <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-lx-cream/14 bg-lx-deep/40 py-2 pe-2 ps-4">
+                <p className="flex min-w-[200px] flex-1 items-center gap-2.5 text-small text-lx-cream">
+                  <BookmarkPlus className="h-5 w-5 shrink-0 text-lx-sand" strokeWidth={1.5} aria-hidden="true" />
+                  Нажмите на слово на иврите, чтобы сохранить его в карточки
+                </p>
+                <button type="button" onClick={() => setDraft({ he: "", ru: "" })} className="ds-press lx-btn-ghost inline-flex h-11 items-center gap-2 rounded-full px-4 text-small font-medium">
+                  <Plus className="h-4 w-4" aria-hidden="true" /> Своё слово
+                </button>
+              </div>
+            )}
+            {/* A tap on a word is a shortcut; with the keyboard the same is done by «Своё слово» above */}
+            <div onClick={canSaveWords ? (e) => {
+              const found = wordFromTap(e.target as Element, e.clientX, e.clientY)
+              if (found) setDraft(found)
+            } : undefined}>
+              <LessonContent content={lesson.content} />
+            </div>
           </>
         ) : (
           <p className="py-10 text-center text-small italic text-lx-muted">Содержание урока не добавлено</p>
@@ -380,19 +418,57 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
     </ol>
   )
 
-  const wordsList = lesson.flashcards.length > 0 ? (
+  const lessonWords = lesson.flashcards.length > 0 ? (
     <ul className="divide-y divide-lx-cream/10">
       {lesson.flashcards.map((c) => (
-        <li key={c.id}>
-          <button type="button" onClick={() => { openBlock("flashcards"); setSheetOpen(false) }} className="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-3 px-1 py-2 text-start hover:bg-lx-cream/5">
+        <li key={c.id} className="flex items-center gap-1">
+          <button type="button" onClick={() => { openBlock("flashcards"); setSheetOpen(false) }} className="grid min-h-11 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-3 px-1 py-2 text-start hover:bg-lx-cream/5">
             <span className="hebrew-text max-w-full justify-self-start truncate text-[20px] text-lx-text" dir="rtl">{c.wordHeVowels || c.wordHe}</span>
             <span className="truncate text-small text-lx-cream/85">{c.translationRu}</span>
           </button>
+          {canSaveWords && (keptCards.has(c.id) ? (
+            <span title="Уже в ваших карточках" className="flex h-11 w-9 shrink-0 items-center justify-center text-lx-sand">
+              <BookmarkCheck className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+              <span className="sr-only">Уже в ваших карточках</span>
+            </span>
+          ) : (
+            <button
+              type="button"
+              disabled={keeping === c.id}
+              onClick={() => keepCard(c.id)}
+              aria-label={`Сохранить в карточки: ${c.translationRu}`}
+              title="Сохранить в карточки"
+              className="ds-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lx-cream/80 hover:bg-lx-cream/8 hover:text-lx-sand disabled:opacity-50"
+            >
+              <Bookmark className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            </button>
+          ))}
         </li>
       ))}
     </ul>
   ) : (
     <p className="py-6 text-center text-small text-lx-muted">В этом уроке нет карточек слов</p>
+  )
+
+  const wordsList = (
+    <>
+      {savedWords.length > 0 && (
+        <div className="mb-3">
+          <p className="flex items-center gap-1.5 px-1 pb-1 text-small font-semibold text-lx-sand">
+            <BookmarkCheck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> Вы сохранили
+          </p>
+          <ul className="divide-y divide-lx-cream/10 rounded-card border border-lx-sand/30 bg-lx-deep/35 px-2">
+            {savedWords.map((w) => (
+              <li key={w.id} className="grid min-h-11 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-3 px-1 py-2">
+                <span className="hebrew-text max-w-full justify-self-start break-words text-[20px] text-lx-text" dir="rtl">{w.he}</span>
+                <span className="break-words text-small text-lx-cream/85">{w.ru}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {(lesson.flashcards.length > 0 || savedWords.length === 0) && lessonWords}
+    </>
   )
 
   const notesPanel = (
@@ -460,7 +536,7 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
           </button>
         </div>
         {planList}
-        {lesson.flashcards.length > 0 && (
+        {(lesson.flashcards.length > 0 || savedWords.length > 0) && (
           <div>
             <h2 className="mb-1 flex items-center gap-2 text-title text-lx-text"><Layers className="h-5 w-5 text-lx-sand" strokeWidth={1.5} /> Слова урока</h2>
             {wordsList}
@@ -607,6 +683,18 @@ export default function StudentLessonView({ lesson, isPreview = false, lessonAtt
         )}
       </div>
       {sheet}
+      {draft && (
+        <AddWordDialog
+          draft={draft}
+          lessonId={lesson.id}
+          lessonCards={lesson.flashcards}
+          onClose={() => setDraft(null)}
+          onSaved={(r) => {
+            if ("lessonCardId" in r) setKeptCards((prev) => new Set([...prev, r.lessonCardId]))
+            else setSavedWords((prev) => [r.word, ...prev.filter((w) => w.id !== r.word.id)])
+          }}
+        />
+      )}
     </>
   )
 }
@@ -749,7 +837,7 @@ function SeedBlockNode({ block }: { block: SeedBlock }) {
 
     case "example":
       return (
-        <div className="space-y-1 rounded-card border border-lx-glow/30 bg-[linear-gradient(135deg,rgba(131,198,190,0.17),rgb(var(--lx-tint,8_52_55)/0.55))] px-5 py-3.5">
+        <div data-example-he={block.he} data-example-ru={block.ru} className="space-y-1 rounded-card border border-lx-glow/30 bg-[linear-gradient(135deg,rgba(131,198,190,0.17),rgb(var(--lx-tint,8_52_55)/0.55))] px-5 py-3.5">
           <p className="hebrew-text text-[26px] font-medium leading-loose text-lx-text" dir="rtl">{nikud(block.he)}</p>
           {block.transliteration && (
             <p className="text-label italic text-lx-muted">{block.transliteration}</p>
