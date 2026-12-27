@@ -1,6 +1,8 @@
 // Play lessons for children, each with its own way to play: a tale, a detective case, a role game in a shop, a board race
-// for two, and the word games: a zoo at night, a fruit salad, a picture to paint, a rocket and a lost-and-found office. A lesson is data only; the players are in components/kids/play.
+// for two, and the word games: a zoo at night, a fruit salad, a picture to paint, a rocket and a lost-and-found office,
+// and the letter games: fishing, twins, a tower, the post, a treasure map, drawing on sand and the alphabet train. A lesson is data only; the players are in components/kids/play.
 import type { KidsWord } from "@/lib/kids"
+import { KIDS_LETTERS, type KidsLetter } from "@/lib/kids-letters"
 import { talkAudioKey } from "@/lib/talk"
 
 export interface Say { he: string; translit: string; ru: string }
@@ -117,7 +119,19 @@ export interface RocketPlay extends WordGame { kind: "rocket"; cargo: Array<{ em
 export interface LostPlay extends WordGame { kind: "lost"; kids: Array<{ name: string; emoji: string; lost: string; here: string | null; line: Say }> }
 
 export type WordGamePlay = HuntPlay | SaladPlay | PaintPlay | RocketPlay | LostPlay
-export type KidsPlayLesson = StoryPlay | CasePlay | ShopPlay | RacePlay | WordGamePlay
+
+/* ---------- Letter games: the names and sounds of the letters are in lib/kids-letters, a lesson adds its picture words ---------- */
+
+export const LETTER_GAMES = ["fishing", "twins", "tower", "post", "treasure", "sand", "train"] as const
+export type LetterGame = (typeof LETTER_GAMES)[number]
+/** A word belongs to the letter it starts with; every letter has at least one */
+export interface LetterPlay { kind: LetterGame; title: string; intro: string; letters: string[]; words: KidsWord[] }
+export interface PlayLetter extends Omit<KidsLetter, "word"> { words: KidsWord[] }
+
+export type KidsPlayLesson = StoryPlay | CasePlay | ShopPlay | RacePlay | WordGamePlay | LetterPlay
+export const isLetterPlay = (p: KidsPlayLesson): p is LetterPlay => (LETTER_GAMES as readonly string[]).includes(p.kind)
+export const firstLetter = (he: string) => he.trim().charAt(0)
+export const lettersOf = (p: LetterPlay): PlayLetter[] => KIDS_LETTERS.filter((l) => p.letters.includes(l.letter)).map((l) => ({ letter: l.letter, name: l.name, nameHe: l.nameHe, sound: l.sound, words: p.words.filter((w) => firstLetter(w.he) === l.letter) }))
 
 /** The lines of a word game, each with the place it is kept at */
 function gameLines(p: WordGamePlay): Array<{ label: string; path: string; line: Say }> {
@@ -133,6 +147,7 @@ function gameLines(p: WordGamePlay): Array<{ label: string; path: string; line: 
 export function playSpoken(p: KidsPlayLesson): string[] {
   const both = (x: SayBoth) => [x.he, x.heF]
   const all =
+    isLetterPlay(p) ? [...p.words.map((w) => w.he), ...lettersOf(p).map((l) => l.nameHe)] :
     p.kind === "story" ? [...p.words.map((w) => w.he), ...p.pages.flatMap((g) => g.lines.map((l) => l.he))]
     : p.kind === "case" ? [...p.words.map((w) => w.he), ...p.clues.map((c) => c.answer.he), p.ending.line.he]
     : p.kind === "shop" ? [...p.customers.flatMap((c) => [c.line.he, c.thanks.he]), ...both(p.want), ...p.phrases.flatMap(both)]
@@ -146,7 +161,8 @@ export function playSpoken(p: KidsPlayLesson): string[] {
 export const PLAY_AGES = ["young", "older", "teen"] as const
 export type PlayAge = (typeof PLAY_AGES)[number]
 export const PLAY_NAMES: Record<KidsPlayLesson["kind"], string> = { story: "Сказка", case: "Детектив", shop: "Ролевая игра", race: "Игра на двоих",
-  hunt: "Поиск с фонариком", salad: "Игра на память", paint: "Раскраска", rocket: "Игра со счётом", lost: "Слушай и находи" }
+  hunt: "Поиск с фонариком", salad: "Игра на память", paint: "Раскраска", rocket: "Игра со счётом", lost: "Слушай и находи",
+  fishing: "Рыбалка за буквами", twins: "Найди отличие", tower: "Стройка из букв", post: "Доставка писем", treasure: "Поиск клада", sand: "Рисование", train: "Алфавит по порядку" }
 
 export interface PlayData {
   /** Whose cabinet shows it: 6–8 not reading, 6–8 reading, 9–12 */
@@ -203,9 +219,10 @@ export function playSections(p: KidsPlayLesson): PlaySection[] {
     { title: "Вопросы", rows: each(p.questions, (i) => p.questions[i].emoji, "questions", BOTH) },
     { title: "Движения", rows: each(p.actions, (i) => p.actions[i].emoji, "actions") },
   ]
+  const start = [{ title: "Начало", rows: [text("Рассказчик", "intro")] }, words("Слова", "words")]
+  if (isLetterPlay(p)) return start
   return [
-    { title: "Начало", rows: [text("Рассказчик", "intro")] },
-    words("Слова", "words"),
+    ...start,
     { title: "Что звучит в игре", rows: [...gameLines(p).map((x) => row(x.label, x.path)), ...(p.end ? [row("В конце", "end")] : [])] },
   ]
 }
@@ -247,6 +264,10 @@ export function playProblem(p: KidsPlayLesson): string | null {
   for (const s of playSections(p)) for (const r of s.rows) for (const f of r.fields)
     if (f !== "heF" && f !== "translitF" && f !== "translit" && !playText(p, fieldPath(r, f)).trim()) return `Пустое поле: «${s.title}», ${r.label}`
   if (p.kind === "case") return caseProblem(p)
+  if (isLetterPlay(p)) {
+    const ls = lettersOf(p), alone = ls.find((l) => !l.words.length), stray = p.words.find((w) => !p.letters.includes(firstLetter(w.he)))
+    return !ls.length ? "В уроке нет букв" : alone ? `Нет слова на букву ${alone.letter}` : stray ? `Слово «${stray.he}» начинается не с буквы урока` : null
+  }
   if (p.kind === "shop") { const bad = p.customers.find((c) => c.replies.filter((r) => r.correct).length !== 1); if (bad) return `У покупателя «${bad.name}» должен быть один верный ответ` }
   const named = p.kind === "hunt" ? p.finds.map((x) => x.word) : p.kind === "salad" ? p.orders.flatMap((x) => x.order) : p.kind === "paint" ? p.asks.map((x) => x.color) : p.kind === "lost" ? p.kids.map((x) => x.lost) : []
   const lost = named.find((he) => !words.includes(he))

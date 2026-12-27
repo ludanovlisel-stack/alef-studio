@@ -5,14 +5,17 @@ import { talkAudioKey } from "@/lib/talk"
 import { cyrillicTranslit } from "@/lib/reading"
 import type { KidsWord } from "@/lib/kids"
 import {
-  PAINT_PARTS, PLAY_ARTS, playOf, playUnvoiced, type CasePlay, type Clue, type KidsPlayLesson, type PlayArt, type RacePlay, type Say, type SayBoth, type ShopPlay, type StoryPlay, type Suspect, type WordGamePlay,
+  PAINT_PARTS, PLAY_ARTS, playOf, playUnvoiced, type CasePlay, type Clue, type LetterGame, type KidsPlayLesson, type PlayArt, type RacePlay, type Say, type SayBoth, type ShopPlay, type StoryPlay, type Suspect, type WordGamePlay,
 } from "@/lib/kids-play"
 
 /* The texts of the play lessons are written by ChatGPT: one paid request for a lesson. Whatever a program can work out
    by itself (who has what in a case, so that exactly one suspect is left) is not left to the model. */
 
+/** The letter games need no texts: the alphabet is in the code */
+type WrittenKind = Exclude<KidsPlayLesson["kind"], LetterGame>
+
 /** family — a tale about people at home; cafe — the role game at a table instead of a stall. Both keep all the given words */
-export interface PlayRequest { kind: KidsPlayLesson["kind"]; plot: string; words: KidsWord[]; place?: "family" | "cafe" | "road" }
+export interface PlayRequest { kind: WrittenKind; plot: string; words: KidsWord[]; place?: "family" | "cafe" | "road" }
 
 const str = { type: "string" } as const, bool = { type: "boolean" } as const
 const arr = (items: unknown) => ({ type: "array", items })
@@ -27,7 +30,7 @@ const art = pick(...PLAY_ARTS)
 /** The words of a word game are the teacher's own list: the model writes only what is said */
 const game = (key: string, p: Record<string, unknown>) => obj({ title: str, intro: str, [key]: arr(obj({ ...p, line: obj(say) })), end: obj(say) })
 
-const SCHEMAS: Record<KidsPlayLesson["kind"], Record<string, unknown>> = {
+const SCHEMAS: Record<WrittenKind, Record<string, unknown>> = {
   story: obj({ title: str, words: arr(word), pages: arr(obj({ ru: str, art, here: arr(str), lines: arr(obj({ who: str, ...say })), task: pick("none", "say", "guess"), answer: str, shake: bool })) }),
   case: obj({
     title: str, story: str, words: arr(word), culprit: str, suspects: arr(obj({ name: str, emoji: str })),
@@ -58,7 +61,7 @@ const RULES = `ПРАВИЛА ДЛЯ ИВРИТА
 - emoji — ровно один знак, у разных слов разные.
 ПЕРЕД ОТВЕТОМ перечитай каждую фразу на иврите: огласовки, род, чтение, перевод. Если в огласовке сомневаешься, возьми другую, простую фразу.`
 
-const TASKS: Record<KidsPlayLesson["kind"], string> = {
+const TASKS: Record<WrittenKind, string> = {
   story: `Напиши сказку для детей 6–8 лет, которые ещё не читают на иврите. Рассказчик говорит по-русски, герои — на иврите. Главный герой — лисёнок (мальчик).
 - words: все гости сказки, 6 животных из списка. Лисёнка в words нет.
 - pages: 18–20 страниц. ru — 1–2 коротких предложения рассказчика: тепло, с юмором, со звуками («тук-тук», «бум!»). Каждый приход гостя рассказан по-новому: погода, время дня, звук, настроение.

@@ -16,7 +16,7 @@ export const sandBtn = "ds-press lx-btn-sand inline-flex min-h-14 items-center j
 export const paperBtn = "ds-press lx-play-paper inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-body font-semibold"
 
 /** A whole-screen place of its own: every kind of play has another scene behind it */
-export function PlayFrame({ scene, title, progress, children }: { scene: "tale" | "case" | "shop" | "race" | "night" | "kitchen" | "space" | "office"; title: string; progress: number | null; children: React.ReactNode }) {
+export function PlayFrame({ scene, title, progress, children }: { scene: "tale" | "case" | "shop" | "race" | "night" | "kitchen" | "space" | "office" | "sea" | "map" | "beach" | "rail"; title: string; progress: number | null; children: React.ReactNode }) {
   const { backHref } = useContext(PlayContext)
   return (
     <div className="lx-cab-sea lx-play relative isolate flex min-h-dvh flex-col">
@@ -78,12 +78,10 @@ export function Fox({ className }: { className?: string }) {
   return <img src="/ember/stills/little-ember.v1.webp" alt="" className={cn("select-none object-contain", className)} draggable={false} />
 }
 
-/** A Hebrew phrase: heard when it is recorded, read in Russian letters by those who don't read yet, translated on request */
-export function Phrase({ say, big = false, center = false, translation = "ask", auto = false }: { say: Say; big?: boolean; center?: boolean; translation?: "ask" | "shown" | "none"; /** Heard at once, as it appears */ auto?: boolean }) {
-  const { older, audio } = useContext(PlayContext)
-  const [open, setOpen] = useState({ read: false, ru: false })
+/** The listen button: only for what is recorded; auto — heard at once, as it appears */
+export function Listen({ he, auto = false }: { he: string; auto?: boolean }) {
+  const url = useContext(PlayContext).audio[talkAudioKey(he)]
   const player = useRef<HTMLAudioElement | null>(null)
-  const url = audio[talkAudioKey(say.he)]
   function play() {
     player.current?.pause()
     player.current = new Audio(url)
@@ -96,11 +94,19 @@ export function Phrase({ say, big = false, center = false, translation = "ask", 
     void a.play().catch(() => {})
     return () => a.pause()
   }, [auto, url])
+  if (!url) return null
+  return <button type="button" onClick={play} aria-label="Послушать" className="ds-press flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0c4a75] text-white"><Volume2 className="h-6 w-6" aria-hidden="true" /></button>
+}
+
+/** A Hebrew phrase: heard when it is recorded, read in Russian letters by those who don't read yet, translated on request */
+export function Phrase({ say, big = false, center = false, translation = "ask", auto = false }: { say: Say; big?: boolean; center?: boolean; translation?: "ask" | "shown" | "none"; /** Heard at once, as it appears */ auto?: boolean }) {
+  const { older } = useContext(PlayContext)
+  const [open, setOpen] = useState({ read: false, ru: false })
   const link = "inline-flex min-h-11 items-center text-[15px] font-semibold text-[#0c4a75] underline underline-offset-4"
   return (
     <div className={cn(center && "flex flex-col items-center text-center")}>
       <div className="flex items-center gap-3">
-        {url && <button type="button" onClick={play} aria-label="Послушать" className="ds-press flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0c4a75] text-white"><Volume2 className="h-6 w-6" aria-hidden="true" /></button>}
+        <Listen he={say.he} auto={auto} />
         <p dir="rtl" lang="he" className={cn("font-hebrew font-semibold leading-snug", big ? "text-[38px] sm:text-[46px]" : "text-[28px] sm:text-[32px]")}>{say.he}</p>
       </div>
       {(!older || open.read) && say.translit && <p className="text-[18px] italic text-[#5b4634]">{say.translit}</p>}
