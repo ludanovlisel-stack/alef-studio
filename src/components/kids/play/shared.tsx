@@ -16,7 +16,7 @@ export const sandBtn = "ds-press lx-btn-sand inline-flex min-h-14 items-center j
 export const paperBtn = "ds-press lx-play-paper inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-body font-semibold"
 
 /** A whole-screen place of its own: every kind of play has another scene behind it */
-export function PlayFrame({ scene, title, progress, children }: { scene: "tale" | "case" | "shop" | "race"; title: string; progress: number | null; children: React.ReactNode }) {
+export function PlayFrame({ scene, title, progress, children }: { scene: "tale" | "case" | "shop" | "race" | "night" | "kitchen" | "space" | "office"; title: string; progress: number | null; children: React.ReactNode }) {
   const { backHref } = useContext(PlayContext)
   return (
     <div className="lx-cab-sea lx-play relative isolate flex min-h-dvh flex-col">
@@ -79,7 +79,7 @@ export function Fox({ className }: { className?: string }) {
 }
 
 /** A Hebrew phrase: heard when it is recorded, read in Russian letters by those who don't read yet, translated on request */
-export function Phrase({ say, big = false, center = false, translation = "ask" }: { say: Say; big?: boolean; center?: boolean; translation?: "ask" | "shown" | "none" }) {
+export function Phrase({ say, big = false, center = false, translation = "ask", auto = false }: { say: Say; big?: boolean; center?: boolean; translation?: "ask" | "shown" | "none"; /** Heard at once, as it appears */ auto?: boolean }) {
   const { older, audio } = useContext(PlayContext)
   const [open, setOpen] = useState({ read: false, ru: false })
   const player = useRef<HTMLAudioElement | null>(null)
@@ -89,6 +89,13 @@ export function Phrase({ say, big = false, center = false, translation = "ask" }
     player.current = new Audio(url)
     void player.current.play().catch(() => {})
   }
+  useEffect(() => {
+    if (!auto || !url) return
+    const a = new Audio(url)
+    player.current = a
+    void a.play().catch(() => {})
+    return () => a.pause()
+  }, [auto, url])
   const link = "inline-flex min-h-11 items-center text-[15px] font-semibold text-[#0c4a75] underline underline-offset-4"
   return (
     <div className={cn(center && "flex flex-col items-center text-center")}>
@@ -102,6 +109,20 @@ export function Phrase({ say, big = false, center = false, translation = "ask" }
         {older && !open.read && say.translit && <button type="button" className={link} onClick={() => setOpen({ ...open, read: true })}>Как читается</button>}
         {translation === "ask" && !open.ru && <button type="button" className={link} onClick={() => setOpen({ ...open, ru: true })}>Перевод</button>}
       </div>
+    </div>
+  )
+}
+
+/** The child has said it aloud; the grown-up beside listens and decides */
+export function Spoken({ say, ask, onNext }: { say: Say; ask: string; onNext: () => void }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="text-center">
+      <p className="text-[20px] font-semibold">{ask}</p>
+      {open
+        ? <><div className="mt-3"><Phrase say={say} big center auto translation="shown" /></div>
+            <button type="button" className={cn(sandBtn, "mt-5 w-full")} onClick={onNext}>Дальше</button></>
+        : <button type="button" className={cn(sandBtn, "mt-5 w-full")} onClick={() => setOpen(true)}>Сказали! Проверить</button>}
     </div>
   )
 }

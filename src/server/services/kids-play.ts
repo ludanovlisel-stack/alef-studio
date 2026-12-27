@@ -5,13 +5,14 @@ import { talkAudioKey } from "@/lib/talk"
 import { cyrillicTranslit } from "@/lib/reading"
 import type { KidsWord } from "@/lib/kids"
 import {
-  PLAY_ARTS, playOf, playUnvoiced, type CasePlay, type Clue, type KidsPlayLesson, type PlayArt, type RacePlay, type Say, type SayBoth, type ShopPlay, type StoryPlay, type Suspect,
+  PAINT_PARTS, PLAY_ARTS, playOf, playUnvoiced, type CasePlay, type Clue, type KidsPlayLesson, type PlayArt, type RacePlay, type Say, type SayBoth, type ShopPlay, type StoryPlay, type Suspect, type WordGamePlay,
 } from "@/lib/kids-play"
 
 /* The texts of the play lessons are written by ChatGPT: one paid request for a lesson. Whatever a program can work out
    by itself (who has what in a case, so that exactly one suspect is left) is not left to the model. */
 
-export interface PlayRequest { kind: KidsPlayLesson["kind"]; plot: string; words: KidsWord[] }
+/** family — a tale about people at home; cafe — the role game at a table instead of a stall. Both keep all the given words */
+export interface PlayRequest { kind: KidsPlayLesson["kind"]; plot: string; words: KidsWord[]; place?: "family" | "cafe" }
 
 const str = { type: "string" } as const, bool = { type: "boolean" } as const
 const arr = (items: unknown) => ({ type: "array", items })
@@ -22,6 +23,9 @@ const both = { ...say, heF: str, translitF: str }
 const word = obj({ ...say, emoji: str })
 const choice = arr(obj({ ...say, correct: bool }))
 const art = pick(...PLAY_ARTS)
+
+/** The words of a word game are the teacher's own list: the model writes only what is said */
+const game = (key: string, p: Record<string, unknown>) => obj({ title: str, intro: str, [key]: arr(obj({ ...p, line: obj(say) })), end: obj(say) })
 
 const SCHEMAS: Record<KidsPlayLesson["kind"], Record<string, unknown>> = {
   story: obj({ title: str, words: arr(word), pages: arr(obj({ ru: str, art, here: arr(str), lines: arr(obj({ who: str, ...say })), task: pick("none", "say", "guess"), answer: str, shake: bool })) }),
@@ -35,7 +39,15 @@ const SCHEMAS: Record<KidsPlayLesson["kind"], Record<string, unknown>> = {
     want: obj(both), phrases: arr(obj(both)), lists: arr(arr(str)),
   }),
   race: obj({ title: str, words: arr(word), questions: arr(obj({ ...both, emoji: str })), actions: arr(obj({ ...say, emoji: str })) }),
+  hunt: game("finds", { word: str }),
+  salad: game("orders", { order: arr(str) }),
+  paint: game("asks", { part: pick(...Object.keys(PAINT_PARTS)), color: str }),
+  rocket: game("cargo", { emoji: str, n: { type: "integer" } }),
+  lost: game("kids", { name: str, emoji: str, lost: str, here: str }),
 }
+
+const GAME = `
+- title — короткое название по-русски. intro — рассказчик по-русски, 2 коротких предложения: что случилось и что делать; к ребёнку на «ты», без слов, которые выдают мальчика или девочку («нашёл», «готова»).`
 
 const RULES = `ПРАВИЛА ДЛЯ ИВРИТА
 - Живой современный иврит, как говорят дети в Израиле. Предложения из 2–5 слов.
@@ -77,10 +89,46 @@ const TASKS: Record<KidsPlayLesson["kind"], string> = {
 - questions: 8 простых вопросов на «ты», на которые легко ответить одной фразой и по-разному (есть ли у тебя, что ты любишь, что ты хочешь). he — мальчику, heF и translitF — девочке; если так же, пустая строка.
 - actions: 8 весёлых движений, которые можно сделать у экрана дома. Форма одна и та же для мальчика и девочки (инфинитив: לִקְפֹּץ), можно с добавкой («прыгать как обезьяна»).
 - title — короткое весёлое название.`,
+  hunt: `Напиши фразы для игры «ночь в зоопарке» для детей 6–8 лет, которые ещё не читают на иврите. Темно, ребёнок слышит голос и ищет зверя фонариком.
+- finds: по одной фразе на КАЖДОЕ слово списка, порядок от лёгкого к трудному. word — слово. line — зверь говорит о себе на иврите: называет себя этим словом и добавляет что-то одно простое и смешное (какой он, что любит, что умеет). Фразы разные по строению, род верный.
+- end — «спокойной ночи» всем зверям одной фразой.`,
+  salad: `Напиши фразы повара для игры «фруктовый салат» для детей 6–8 лет, которые ещё не читают на иврите. Ребёнок кладёт фрукты в миску в том порядке, в каком их назвал повар.
+- orders: 7 просьб. Фруктов по порядку: 1, 1, 2, 2, 3, 3, 4; вместе встречаются все слова списка. order — слова в том порядке, в каком они звучат в line. line — живая просьба повара, каждый раз по-новому («нам нужен…», «теперь…», «сначала… а потом…»), называет все фрукты из order и никакие другие. Формы просьбы одинаковы для мальчика и девочки.
+- end — «приятного аппетита» и что салат вкусный.`,
+  paint: `Напиши фразы для игры-раскраски «остров без красок» для детей 6–8 лет, которые ещё не читают на иврите.
+- asks: ровно 10, каждая часть картинки (part) и каждый цвет списка (color) по одному разу. Цвета смешные и неожиданные разрешены, но море, солнце и дерево обычного цвета. line — короткая фраза на иврите, где названы эта часть и её цвет («הַגַּג אָדֹם»), цвет в нужном роде и числе. Части: ${Object.entries(PAINT_PARTS).map(([k, v]) => `${k} — ${v}`).join(", ")}.
+- end — восхищение красивой картиной.`,
+  rocket: `Напиши фразы командира для игры «запуск ракеты» для детей 6–8 лет, которые учат счёт от 1 до 10 на иврите.
+- cargo: 6 грузов. n — сколько штук, от 2 до 10, все разные, от малого к большому. emoji — что грузим. line — фраза командира с числом и предметом. Предметы ТОЛЬКО женского рода, чтобы числа звучали так, как в списке слов (שָׁלוֹשׁ בָּנָנוֹת); с двумя — שְׁתֵּי. Предметы детям понятны и разные.
+- end — радостная фраза при взлёте.`,
+  lost: `Напиши фразы для игры «бюро находок» для детей 6–8 лет, которые ещё не читают на иврите. Дети приходят и рассказывают, какую игрушку потеряли.
+- kids: 7 детей, мальчики и девочки, короткие израильские имена русскими буквами, emoji — лица детей. lost — слово потерянной игрушки, у всех разные. line — что говорит ребёнок на иврите, род по ребёнку.
+- У первых четырёх в line одна игрушка, here — пустая строка. У последних трёх две игрушки: одна у ребёнка есть (here), другой нет (lost): «יֵשׁ לִי כַּדּוּר, אֵין לִי דֻּבִּי».
+- end — весёлое «всё нашлось».`,
+}
+
+const WORD_GAMES: string[] = ["hunt", "salad", "paint", "rocket", "lost"]
+
+/** The same two games in another place */
+const PLACES = {
+  family: `Напиши сказку для детей 6–8 лет, которые ещё не читают на иврите. Рассказчик говорит по-русски, герои — на иврите. Лисёнок (мальчик) гостит в человеческой семье, готов ужин, а все разбрелись по дому. Лисёнок ищет каждого и зовёт к столу.
+- words: ВСЕ слова списка, без изменений.
+- pages: 18–20 страниц. ru — 1–2 коротких предложения рассказчика: тепло, с юмором, со звуками. Каждого находят по-новому: шорох, запах, смех, свет под дверью.
+- Находят шестерых людей. К каждому три страницы подряд: 1) лисёнок спрашивает «кто здесь?» одной и той же фразой на иврите, task "say"; 2) голос называет себя словом из списка и говорит о себе одно простое, task "guess", answer — это слово; в ru не называй человека и не подсказывай; 3) лисёнок зовёт его к столу, task "say", форма по роду.
+- Последние две страницы: все за столом, в репликах звучат семья, объятие и любовь, task "say".
+- here — слова тех, кого УЖЕ нашли к началу страницы. lines — 1–2 реплики; who — кто говорит, по-русски («Лисёнок», «Голос»). Для "say" последняя реплика — та, которую повторит ребёнок за лисёнка.
+- art — home для дома, park для двора. shake всегда false. answer пустой, если task не "guess".`,
+  cafe: `Напиши ролевую игру «кафе у моря» для детей 6–8 лет, которые ещё не читают на иврите. Сначала ребёнок официант, потом гость кафе.
+- goods: ВСЕ слова списка, без изменений.
+- customers: 5 разных гостей с характером (emoji — человек). line — заказ на иврите; каждый заказывает по-своему, но понятно и коротко. order — что принести, каждое блюдо по одному: у первых двух по одному, у третьего и четвёртого по два, у пятого три. В line названы все блюда из order и никакие другие. Род глагола — по гостю.
+- thanks — что говорит довольный гость, у всех разное. replies — 2–3 ответа официанта, верный один и вежливый; неверные — настоящие фразы, которые сюда совсем не подходят.
+- want — начало заказа, после которого ребёнок назовёт блюдо, he заканчивается многоточием. phrases — 5 фраз, полезных гостю кафе.
+- lists — 4 заказа ребёнка: 1, 2, 2 и 3 блюда.
+- heF и translitF — как это говорит девочка; если так же, пустая строка.`,
 }
 
 export function playPrompt(o: PlayRequest) {
-  return `Ты методист по ивриту для русскоязычных детей. ${TASKS[o.kind]}
+  return `Ты методист по ивриту для русскоязычных детей. ${o.place ? PLACES[o.place] : TASKS[o.kind]}${WORD_GAMES.includes(o.kind) ? GAME : ""}
 
 ЗАМЫСЕЛ УЧИТЕЛЯ
 ${o.plot}
@@ -133,10 +181,10 @@ export function dealTraits(names: string[], guilty: string, clues: Pick<Clue, "t
 
 type Raw = Record<string, never> & { [k: string]: unknown }
 
-export function cleanPlay(kind: KidsPlayLesson["kind"], raw: Raw): KidsPlayLesson {
+export function cleanPlay({ kind, words: given, place }: Pick<PlayRequest, "kind" | "words" | "place">, raw: Raw): KidsPlayLesson {
   if (kind === "story") {
     const r = raw as unknown as { title: string; words: KidsWord[]; pages: Array<{ ru: string; art: PlayArt; here: string[]; lines: Array<Say & { who: string }>; task: "none" | "say" | "guess"; answer: string; shake: boolean }> }
-    const words = r.words.map(asWord), find = finder(words)
+    const words = place ? given : r.words.map(asWord), find = finder(words)
     return {
       kind, title: s(r.title), hero: "Лисёнок", words,
       pages: r.pages.map((p) => ({
@@ -156,17 +204,27 @@ export function cleanPlay(kind: KidsPlayLesson["kind"], raw: Raw): KidsPlayLesso
   }
   if (kind === "shop") {
     const r = raw as unknown as ShopPlay
-    const goods = r.goods.map(asWord), find = finder(goods)
+    const goods = place ? given : r.goods.map(asWord), find = finder(goods)
     return {
-      kind, title: s(r.title), place: "рынок", art: "market", goods, want: asBoth(r.want), phrases: r.phrases.map(asBoth), lists: r.lists.map((l) => l.map(find)),
+      kind, title: s(r.title), place: place === "cafe" ? "кафе" : "рынок", art: place === "cafe" ? "cafe" : "market", goods, want: asBoth(r.want), phrases: r.phrases.map(asBoth), lists: r.lists.map((l) => l.map(find)),
       customers: r.customers.map((c) => ({ name: s(c.name), emoji: s(c.emoji), line: asSay(c.line), order: c.order.map(find), thanks: asSay(c.thanks), replies: c.replies.map(asChoice) })),
     } satisfies ShopPlay
   }
-  const r = raw as unknown as RacePlay
-  return {
-    kind, title: s(r.title), words: r.words.map(asWord),
-    questions: r.questions.map((q) => ({ ...asBoth(q), emoji: s(q.emoji) })), actions: r.actions.map((a) => ({ ...asSay(a), emoji: s(a.emoji) })),
-  } satisfies RacePlay
+  if (kind === "race") {
+    const r = raw as unknown as RacePlay
+    return {
+      kind, title: s(r.title), words: r.words.map(asWord),
+      questions: r.questions.map((q) => ({ ...asBoth(q), emoji: s(q.emoji) })), actions: r.actions.map((a) => ({ ...asSay(a), emoji: s(a.emoji) })),
+    } satisfies RacePlay
+  }
+  const r = { ...raw, kind } as unknown as WordGamePlay, find = finder(given)
+  const base = { title: s(r.title), intro: s(r.intro), words: given, end: r.end && asSay(r.end) }
+  const line = <T extends { line: Say }>(x: T) => ({ ...x, line: asSay(x.line) })
+  if (r.kind === "hunt") return { ...base, kind: "hunt", finds: r.finds.map((x) => ({ ...line(x), word: find(x.word) })) }
+  if (r.kind === "salad") return { ...base, kind: "salad", orders: r.orders.map((x) => ({ ...line(x), order: x.order.map(find) })) }
+  if (r.kind === "paint") return { ...base, kind: "paint", asks: r.asks.map((x) => ({ ...line(x), color: find(x.color) })) }
+  if (r.kind === "rocket") return { ...base, kind: "rocket", cargo: r.cargo.map((x) => ({ ...line(x), emoji: s(x.emoji) })) }
+  return { ...base, kind: "lost", kids: r.kids.map((x) => ({ ...line(x), name: s(x.name), emoji: s(x.emoji), lost: find(x.lost), here: x.here ? find(x.here) : null })) }
 }
 
 /** One paid request. The raw answer comes back too: a small slip can be put right without paying again */

@@ -19,7 +19,7 @@ export function Story({ play }: { play: StoryPlay }) {
 
   if (at === -2) return (
     <PlayFrame scene="tale" title={play.title} progress={null}>
-      <Cover kind="Сказка" title={play.title} text="Слушай сказку, угадывай, кто пришёл, и говори за лисёнка." art={<Fox className="h-52 sm:h-64" />}>
+      <Cover kind="Сказка" title={play.title} text="Слушай сказку, угадывай, кто это, и говори за лисёнка." art={<Fox className="h-52 sm:h-64" />}>
         <button type="button" className={sandBtn} onClick={next}>Открыть сказку</button>
       </Cover>
     </PlayFrame>
@@ -126,8 +126,8 @@ function Retell({ play, onDone }: { play: StoryPlay; onDone: () => void }) {
   return (
     <div className="flex flex-1 items-center justify-center">
       <div className="lx-play-paper w-full max-w-3xl rounded-[32px] p-6 text-center sm:p-9">
-        <h2 className="font-display text-[30px] leading-tight">{ready ? "Расскажи всю сказку" : "Кто пришёл первым?"}</h2>
-        <p className="mt-2 text-[18px]">{ready ? "Веди пальцем по картинкам и говори на иврите: кто постучал и что сказал лисёнок." : "Нажимай на гостей по порядку."}</p>
+        <h2 className="font-display text-[30px] leading-tight">{ready ? "Расскажи всю сказку" : "Кто был первым?"}</h2>
+        <p className="mt-2 text-[18px]">{ready ? "Веди пальцем по картинкам и говори на иврите: кто это был и что сказал лисёнок." : "Нажимай на картинки по порядку."}</p>
         <ol className="mt-6 flex flex-wrap justify-center gap-3">
           {order.map((he, i) => (
             <li key={he} className={cn("flex h-24 w-20 flex-col items-center justify-center rounded-2xl border-2 sm:w-24", placed[i] ? "border-[#1f8a4c] bg-[#d9f5e2]" : "border-dashed border-[#b98d55]")}>

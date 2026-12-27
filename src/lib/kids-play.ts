@@ -1,5 +1,5 @@
-// Four kinds of play lessons for children, each with its own way to play: a tale, a detective case, a role game in a shop,
-// and a board race for two. A lesson is data only; the players are in components/kids/play.
+// Play lessons for children, each with its own way to play: a tale, a detective case, a role game in a shop, a board race
+// for two, and the word games: a zoo at night, a fruit salad, a picture to paint, a rocket and a lost-and-found office. A lesson is data only; the players are in components/kids/play.
 import type { KidsWord } from "@/lib/kids"
 import { talkAudioKey } from "@/lib/talk"
 
@@ -87,7 +87,42 @@ export function raceSquare(i: number): RaceSquare {
   return (["word", "question", "word", "action"] as const)[i % 4]
 }
 
-export type KidsPlayLesson = StoryPlay | CasePlay | ShopPlay | RacePlay
+/* ---------- Word games (6–8): the child hears Hebrew and does it with the hands ---------- */
+
+interface WordGame {
+  title: string
+  /** The teller on the first screen, in Russian */
+  intro: string
+  words: KidsWord[]
+  /** Said when everything is done */
+  end: Say | null
+}
+/** A dark zoo: the lantern finds the animal that spoke */
+export interface HuntPlay extends WordGame { kind: "hunt"; finds: Array<{ word: string; line: Say }> }
+/** The cook names the fruit, they go into the bowl in the same order */
+export interface SaladPlay extends WordGame { kind: "salad"; orders: Array<{ order: string[]; line: Say }> }
+/** An island without colours: words are colours, each named by its round picture */
+export const PAINT_PARTS = { sun: "солнце", balloon: "воздушный шар", roof: "крышу", walls: "стены", door: "дверь", tree: "дерево", sea: "море", boat: "лодку", sail: "парус", flowers: "цветы" } as const
+export type PaintPart = keyof typeof PAINT_PARTS
+export const PAINTS: Record<string, string> = { "🔴": "#d8432f", "🔵": "#2567c9", "🟡": "#f6cd36", "🟢": "#3f9a4a", "🟠": "#f08a2b", "🟣": "#8a4fb5", "⚫": "#2f3038", "⚪": "#ffffff", "🟤": "#8a5a36", "🌸": "#f49ac0" }
+export interface PaintPlay extends WordGame { kind: "paint"; asks: Array<{ part: PaintPart; color: string; line: Say }> }
+/** words are the numbers in order, from one; as many crates are loaded as the captain says, then the countdown */
+export interface RocketPlay extends WordGame { kind: "rocket"; cargo: Array<{ emoji: string; n: number; line: Say }> }
+/** A child tells what is lost; here — a thing the child names but still has, so it is not the one to give back */
+export interface LostPlay extends WordGame { kind: "lost"; kids: Array<{ name: string; emoji: string; lost: string; here: string | null; line: Say }> }
+
+export type WordGamePlay = HuntPlay | SaladPlay | PaintPlay | RocketPlay | LostPlay
+export type KidsPlayLesson = StoryPlay | CasePlay | ShopPlay | RacePlay | WordGamePlay
+
+/** The lines of a word game, each with the place it is kept at */
+function gameLines(p: WordGamePlay): Array<{ label: string; path: string; line: Say }> {
+  const word = (he: string) => p.words.find((w) => w.he === he)?.emoji ?? ""
+  if (p.kind === "hunt") return p.finds.map((x, i) => ({ label: `Говорит ${word(x.word)}`, path: `finds.${i}.line`, line: x.line }))
+  if (p.kind === "salad") return p.orders.map((x, i) => ({ label: `Салат ${i + 1}: ${x.order.map(word).join(" ")}`, path: `orders.${i}.line`, line: x.line }))
+  if (p.kind === "paint") return p.asks.map((x, i) => ({ label: `Покрасить ${PAINT_PARTS[x.part]} ${word(x.color)}`, path: `asks.${i}.line`, line: x.line }))
+  if (p.kind === "rocket") return p.cargo.map((x, i) => ({ label: `Груз ${i + 1}: ${x.n} × ${x.emoji}`, path: `cargo.${i}.line`, line: x.line }))
+  return p.kids.map((x, i) => ({ label: `${x.name} ищет ${word(x.lost)}`, path: `kids.${i}.line`, line: x.line }))
+}
 
 /** Every phrase with a listen button, once each */
 export function playSpoken(p: KidsPlayLesson): string[] {
@@ -96,7 +131,8 @@ export function playSpoken(p: KidsPlayLesson): string[] {
     p.kind === "story" ? [...p.words.map((w) => w.he), ...p.pages.flatMap((g) => g.lines.map((l) => l.he))]
     : p.kind === "case" ? [...p.words.map((w) => w.he), ...p.clues.map((c) => c.answer.he), p.ending.line.he]
     : p.kind === "shop" ? [...p.customers.flatMap((c) => [c.line.he, c.thanks.he]), ...both(p.want), ...p.phrases.flatMap(both)]
-    : [...p.words.map((w) => w.he), ...p.questions.flatMap(both), ...p.actions.map((a) => a.he)]
+    : p.kind === "race" ? [...p.words.map((w) => w.he), ...p.questions.flatMap(both), ...p.actions.map((a) => a.he)]
+    : [...p.words.map((w) => w.he), ...gameLines(p).map((x) => x.line.he), p.end?.he ?? ""]
   return [...new Set(all.map((x) => x.trim()).filter(Boolean))]
 }
 
@@ -104,7 +140,8 @@ export function playSpoken(p: KidsPlayLesson): string[] {
 
 export const PLAY_AGES = ["young", "older", "teen"] as const
 export type PlayAge = (typeof PLAY_AGES)[number]
-export const PLAY_NAMES: Record<KidsPlayLesson["kind"], string> = { story: "Сказка", case: "Детектив", shop: "Ролевая игра", race: "Игра на двоих" }
+export const PLAY_NAMES: Record<KidsPlayLesson["kind"], string> = { story: "Сказка", case: "Детектив", shop: "Ролевая игра", race: "Игра на двоих",
+  hunt: "Поиск с фонариком", salad: "Игра на память", paint: "Раскраска", rocket: "Игра со счётом", lost: "Слушай и находи" }
 
 export interface PlayData {
   /** Whose cabinet shows it: 6–8 not reading, 6–8 reading, 9–12 */
@@ -156,10 +193,15 @@ export function playSections(p: KidsPlayLesson): PlaySection[] {
     ] })),
     { title: "Когда ребёнок покупает", rows: [row("Начало просьбы", "want", BOTH), ...each(p.phrases, (i) => `Фраза ${i + 1}`, "phrases", BOTH)] },
   ]
-  return [
+  if (p.kind === "race") return [
     words("Слова", "words"),
     { title: "Вопросы", rows: each(p.questions, (i) => p.questions[i].emoji, "questions", BOTH) },
     { title: "Движения", rows: each(p.actions, (i) => p.actions[i].emoji, "actions") },
+  ]
+  return [
+    { title: "Начало", rows: [text("Рассказчик", "intro")] },
+    words("Слова", "words"),
+    { title: "Что звучит в игре", rows: [...gameLines(p).map((x) => row(x.label, x.path)), ...(p.end ? [row("В конце", "end")] : [])] },
   ]
 }
 
@@ -186,6 +228,10 @@ export function editPlay(p: KidsPlayLesson, edits: Record<string, string>): Kids
   if (next.kind === "story") for (const g of next.pages) { g.here = g.here.map(now); if (g.task.kind === "guess") g.task.answer = now(g.task.answer) }
   if (next.kind === "case") { for (const s of next.suspects) s.traits = s.traits.map(now); for (const c of next.clues) c.trait = now(c.trait) }
   if (next.kind === "shop") { for (const c of next.customers) c.order = c.order.map(now); next.lists = next.lists.map((l) => l.map(now)) }
+  if (next.kind === "hunt") for (const x of next.finds) x.word = now(x.word)
+  if (next.kind === "salad") for (const x of next.orders) x.order = x.order.map(now)
+  if (next.kind === "paint") for (const x of next.asks) x.color = now(x.color)
+  if (next.kind === "lost") for (const x of next.kids) { x.lost = now(x.lost); if (x.here) x.here = now(x.here) }
   return next
 }
 
@@ -197,5 +243,9 @@ export function playProblem(p: KidsPlayLesson): string | null {
     if (f !== "heF" && f !== "translitF" && f !== "translit" && !playText(p, fieldPath(r, f)).trim()) return `Пустое поле: «${s.title}», ${r.label}`
   if (p.kind === "case") return caseProblem(p)
   if (p.kind === "shop") { const bad = p.customers.find((c) => c.replies.filter((r) => r.correct).length !== 1); if (bad) return `У покупателя «${bad.name}» должен быть один верный ответ` }
+  const named = p.kind === "hunt" ? p.finds.map((x) => x.word) : p.kind === "salad" ? p.orders.flatMap((x) => x.order) : p.kind === "paint" ? p.asks.map((x) => x.color) : p.kind === "lost" ? p.kids.map((x) => x.lost) : []
+  const lost = named.find((he) => !words.includes(he))
+  if (lost) return `Слова «${lost}» нет в списке`
+  if (p.kind === "rocket" && p.cargo.some((x) => x.n < 1 || x.n > words.length)) return "Груза больше, чем чисел в уроке"
   return null
 }
