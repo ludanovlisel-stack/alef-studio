@@ -1,0 +1,59 @@
+/* The play lessons: each kind has its own painted scene, with paper cards on it */
+.lx-play-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  background: #14496f center / cover no-repeat;
+}
+.lx-play-bg[data-scene="tale"] { background-image: linear-gradient(rgba(12, 60, 104, 0.05), rgba(12, 60, 104, 0.18)), url("/kids/sky@2x.webp"); background-position: center bottom; }
+.lx-play-bg[data-scene="case"] { background-image: linear-gradient(rgba(10, 18, 28, 0.42), rgba(10, 18, 28, 0.6)), url("/world/bookshop.webp"); }
+.lx-play-bg[data-scene="shop"] { background-image: linear-gradient(rgba(12, 50, 84, 0.08), rgba(12, 50, 84, 0.2)), url("/missions/scene.webp"); }
+.lx-play-bg[data-scene="race"] { background-image: radial-gradient(120% 80% at 50% 0%, #3aa0c9, #14628f 55%, #0b3a5e); }
+
+/* cream paper with dark ink: the clearest thing on a painted scene */
+.lx-play .lx-play-paper {
+  background-color: #fff8ea;
+  color: #2b1d12;
+  box-shadow: 0 14px 30px rgba(6, 26, 46, 0.3), inset 0 0 0 1px rgba(150, 104, 52, 0.16);
+}
+.lx-play .lx-play-paper :is(h1, h2, h3, p) { color: inherit; }
+.lx-play :is(button, a):focus-visible { outline: 4px solid #ffd48a; outline-offset: 3px; }
+
+@keyframes lx-play-in { from { transform: translateX(-60px); opacity: 0; } }
+.lx-play-in { animation: lx-play-in 0.5s ease-out both; }
+@keyframes lx-play-quake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+.lx-play-quake { animation: lx-play-quake 0.22s ease-in-out 6; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .lx-play-in, .lx-play-quake { animation: none; }
+}
+
+/* the wooden counter of the shop */
+.lx-play-counter {
+  background: linear-gradient(180deg, #b9783c, #8d5526);
+  box-shadow: 0 16px 34px rgba(6, 26, 46, 0.35), inset 0 2px 0 rgba(255, 230, 190, 0.35);
+}
+
+/* the squares of the race: stepping stones on the water, a colour for each kind */
+.lx-play-square {
+  background: #fff3da;
+  box-shadow: 0 5px 0 #c99d62, 0 12px 18px rgba(4, 28, 48, 0.3);
+}
+.lx-play-square[data-kind="question"] { background: #cfe8fb; box-shadow: 0 5px 0 #6da5cc, 0 12px 18px rgba(4, 28, 48, 0.3); }
+.lx-play-square[data-kind="action"] { background: #ffd9c2; box-shadow: 0 5px 0 #d28a62, 0 12px 18px rgba(4, 28, 48, 0.3); }
+.lx-play-square[data-kind="wind"] { background: #d4f3e6; box-shadow: 0 5px 0 #6dbb9b, 0 12px 18px rgba(4, 28, 48, 0.3); }
+.lx-play-square[data-kind="finish"] { background: #ffe08a; box-shadow: 0 5px 0 #d1a02c, 0 12px 18px rgba(4, 28, 48, 0.3); }
+
+/* sand under the house and the friends of a tale, so nobody stands on the water */
+.lx-play-isle {
+  position: relative;
+  padding-bottom: 14px;
+}
+.lx-play-isle::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 44%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #f4dcab 62%, #e2be80 82%, rgba(190, 226, 236, 0.75) 88%, rgba(190, 226, 236, 0) 100%);
+}
