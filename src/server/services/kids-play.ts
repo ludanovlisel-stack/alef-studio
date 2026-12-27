@@ -12,7 +12,7 @@ import {
    by itself (who has what in a case, so that exactly one suspect is left) is not left to the model. */
 
 /** family — a tale about people at home; cafe — the role game at a table instead of a stall. Both keep all the given words */
-export interface PlayRequest { kind: KidsPlayLesson["kind"]; plot: string; words: KidsWord[]; place?: "family" | "cafe" }
+export interface PlayRequest { kind: KidsPlayLesson["kind"]; plot: string; words: KidsWord[]; place?: "family" | "cafe" | "road" }
 
 const str = { type: "string" } as const, bool = { type: "boolean" } as const
 const arr = (items: unknown) => ({ type: "array", items })
@@ -104,6 +104,7 @@ const TASKS: Record<KidsPlayLesson["kind"], string> = {
   lost: `Напиши фразы для игры «бюро находок» для детей 6–8 лет, которые ещё не читают на иврите. Дети приходят и рассказывают, какую игрушку потеряли.
 - kids: 7 детей, мальчики и девочки, короткие израильские имена русскими буквами, emoji — лица детей. lost — слово потерянной игрушки, у всех разные. line — что говорит ребёнок на иврите, род по ребёнку.
 - У первых четырёх в line одна игрушка, here — пустая строка. У последних трёх две игрушки: одна у ребёнка есть (here), другой нет (lost): «יֵשׁ לִי כַּדּוּר, אֵין לִי דֻּבִּי».
+- Игрушка из here ещё лежит на полке: её не теряет никто из детей, пришедших раньше.
 - end — весёлое «всё нашлось».`,
 }
 
@@ -125,6 +126,8 @@ const PLACES = {
 - want — начало заказа, после которого ребёнок назовёт блюдо, he заканчивается многоточием. phrases — 5 фраз, полезных гостю кафе.
 - lists — 4 заказа ребёнка: 1, 2, 2 и 3 блюда.
 - heF и translitF — как это говорит девочка; если так же, пустая строка.`,
+  road: `${TASKS.race}
+- Гонка идёт через всю страну, с гор до Эйлата. words — ВСЕ слова списка, без изменений: это транспорт. Вопросы — про дорогу и путешествия, движения — как едет, плывёт и летит разный транспорт.`,
 }
 
 export function playPrompt(o: PlayRequest) {
@@ -213,7 +216,7 @@ export function cleanPlay({ kind, words: given, place }: Pick<PlayRequest, "kind
   if (kind === "race") {
     const r = raw as unknown as RacePlay
     return {
-      kind, title: s(r.title), words: r.words.map(asWord),
+      kind, title: s(r.title), words: place ? given : r.words.map(asWord), ...(place === "road" && { road: true }),
       questions: r.questions.map((q) => ({ ...asBoth(q), emoji: s(q.emoji) })), actions: r.actions.map((a) => ({ ...asSay(a), emoji: s(a.emoji) })),
     } satisfies RacePlay
   }
@@ -224,7 +227,13 @@ export function cleanPlay({ kind, words: given, place }: Pick<PlayRequest, "kind
   if (r.kind === "salad") return { ...base, kind: "salad", orders: r.orders.map((x) => ({ ...line(x), order: x.order.map(find) })) }
   if (r.kind === "paint") return { ...base, kind: "paint", asks: r.asks.map((x) => ({ ...line(x), color: find(x.color) })) }
   if (r.kind === "rocket") return { ...base, kind: "rocket", cargo: r.cargo.map((x) => ({ ...line(x), emoji: s(x.emoji) })) }
-  return { ...base, kind: "lost", kids: r.kids.map((x) => ({ ...line(x), name: s(x.name), emoji: s(x.emoji), lost: find(x.lost), here: x.here ? find(x.here) : null })) }
+  const kids = r.kids.map((x) => ({ ...line(x), name: s(x.name), emoji: s(x.emoji), lost: find(x.lost), here: x.here ? find(x.here) : null }))
+  // a toy somebody still has is on the shelf as a trap: whoever lost the same one comes later
+  for (const k of [...kids]) {
+    const early = kids.findIndex((x) => x.lost === k.here), now = kids.indexOf(k)
+    if (early >= 0 && early < now) kids.splice(now, 0, ...kids.splice(early, 1))
+  }
+  return { ...base, kind: "lost", kids }
 }
 
 /** One paid request. The raw answer comes back too: a small slip can be put right without paying again */

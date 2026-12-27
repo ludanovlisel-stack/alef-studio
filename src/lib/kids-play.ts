@@ -75,6 +75,8 @@ export interface ShopPlay {
 
 export interface RacePlay {
   kind: "race"; title: string; words: KidsWord[]
+  /** A trip across the country: the words are transport, and a named one becomes the player's ride */
+  road?: boolean
   questions: Array<SayBoth & { emoji: string }>
   actions: Array<Say & { emoji: string }>
 }
@@ -86,6 +88,9 @@ export function raceSquare(i: number): RaceSquare {
   if (i % 7 === 5) return "wind"
   return (["word", "question", "word", "action"] as const)[i % 4]
 }
+
+/** How many word squares there are before this one: each shows a word of its own */
+export const wordSquare = (i: number) => Array.from({ length: i }, (_, j) => raceSquare(j)).filter((k) => k === "word").length
 
 /* ---------- Word games (6–8): the child hears Hebrew and does it with the hands ---------- */
 

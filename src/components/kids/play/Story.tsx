@@ -12,6 +12,9 @@ export function Story({ play }: { play: StoryPlay }) {
   const [at, setAt] = useState(-2) // -2 cover, -1 meeting the guests, pages, then the retelling, then the end
   const [met, setMet] = useState(false)
   const pages = play.pages
+  // in a tale with other words too (family, love) the wrong pictures are only of those who can answer
+  const callers = pages.flatMap((p) => p.task.kind === "guess" ? [p.task.answer] : [])
+  const guests = play.words.length > 7 ? play.words.filter((w) => callers.includes(w.he)) : play.words
   const word = (he: string) => play.words.find((w) => w.he === he)
   const page = pages[at]
   const next = () => { setMet(false); setAt(at + 1); chime(true); window.scrollTo({ top: 0 }) }
@@ -27,10 +30,10 @@ export function Story({ play }: { play: StoryPlay }) {
   if (at === -1) return (
     <PlayFrame scene="tale" title={play.title} progress={0}>
       <div className="flex flex-1 items-center justify-center">
-        <div className="lx-play-paper kids-pop w-full max-w-3xl rounded-[32px] p-5 text-center sm:p-9">
+        <div className="lx-play-paper kids-pop w-full max-w-4xl rounded-[32px] p-5 text-center sm:p-9">
           <h2 className="font-display text-[30px] leading-tight">Кто живёт в этой сказке?</h2>
           <p className="mt-2 text-[18px]">Назови каждого на иврите. Они тебе ещё встретятся!</p>
-          <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <ul className={cn("mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3", play.words.length > 6 && "lg:grid-cols-5")}>
             {play.words.map((w) => (
               <li key={w.he} className="flex flex-col items-center rounded-3xl bg-[#dcecf8] px-2 py-3">
                 <span className="text-[52px] leading-none sm:text-[64px]" aria-hidden="true">{w.emoji}</span>
@@ -66,7 +69,7 @@ export function Story({ play }: { play: StoryPlay }) {
               <Phrase say={l} big={page.lines.length === 1} translation={task.kind === "guess" && !met ? "none" : "ask"} />
             </div>
           ))}
-          {task.kind === "guess" && <Guess words={play.words} answer={task.answer} met={met} onRight={() => setMet(true)} />}
+          {task.kind === "guess" && <Guess words={guests} answer={task.answer} met={met} onRight={() => setMet(true)} />}
           {task.kind === "say" && <p className="mt-5 rounded-2xl bg-[#f6e3c3] px-4 py-3 text-[18px] font-semibold">Скажи это громко, за лисёнка!</p>}
           {(task.kind !== "guess" || met) && <button type="button" className={cn(sandBtn, "mt-6 w-full")} onClick={next}>{task.kind === "say" ? "Готово!" : "Что было дальше?"}</button>}
         </div>

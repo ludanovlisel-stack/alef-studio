@@ -70,7 +70,7 @@ export function Lost({ play }: { play: LostPlay }) {
             ? <>{kid && <p className="mt-4 rounded-2xl bg-[#f6e3c3] px-4 py-3 text-[18px] font-semibold">Отдай игрушку и назови её: <span className="font-hebrew text-[24px]" lang="he" dir="rtl">{kid.lost}</span></p>}
                 <button type="button" className={cn(sandBtn, "mt-5 w-full")} onClick={() => go(at + 1)}>{at + 1 === kids || at === total ? "Все довольны" : "Следующий"}</button></>
             : kid && <p className="mt-4 rounded-2xl bg-[#f6e3c3] px-4 py-3 text-[18px] font-semibold">Что нужно вернуть? Найди на полке.</p>}
-          {wrong && <p className="mt-4 text-[17px] font-semibold text-[#a3341f]" role="status">{kid?.here === wrong ? `${word(wrong)?.ru} — это не потерялось. Послушай ещё раз.` : `Это ${word(wrong)?.ru}. ${kid ? "Послушай" : "Скажи"} ещё раз.`}</p>}
+          {wrong && <p className="mt-4 text-[17px] font-semibold text-[#a3341f]" role="status">{kid?.here === wrong ? `Это как раз есть: ${word(wrong)?.ru}. Послушай, чего нет.` : `Это ${word(wrong)?.ru}. ${kid ? "Послушай" : "Скажи"} ещё раз.`}</p>}
         </section>
         <section aria-label="Полка находок" className={cn("lx-play-counter grid grid-cols-5 gap-x-2 gap-y-3 rounded-[28px] p-3 sm:gap-x-3 sm:p-5", given && "pointer-events-none opacity-60")}>
           {play.words.map((w) => {
