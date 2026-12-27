@@ -1,11 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useContext, useState } from "react"
 import { cn } from "@/lib/utils"
 import { stableShuffle } from "@/lib/shuffle"
 import { culprit, fits, type CasePlay, type Suspect } from "@/lib/kids-play"
 import { chime } from "../sound"
-import { Art, choiceTone, Cover, Finish, Phrase, PlayFrame, sandBtn } from "./shared"
+import { Art, choiceTone, Cover, Finish, Phrase, PlayContext, PlayFrame, sandBtn } from "./shared"
 
 /** A case: choose what to ask in Hebrew, understand the answer, cross out everybody it doesn't fit */
 export function Case({ play }: { play: CasePlay }) {
@@ -125,6 +125,7 @@ export function Case({ play }: { play: CasePlay }) {
 }
 
 function Questions({ items, wrong, onPick }: { items: CasePlay["clues"][number]["questions"]; wrong: string[]; onPick: (he: string, ok: boolean) => void }) {
+  const { older } = useContext(PlayContext)
   const [mixed] = useState(() => stableShuffle(items))
   return (
     <div className="mt-3 space-y-3">
@@ -132,6 +133,7 @@ function Questions({ items, wrong, onPick }: { items: CasePlay["clues"][number][
         <button key={q.he} type="button" onClick={() => onPick(q.he, q.correct)}
           className={cn("ds-press flex min-h-16 w-full flex-col items-center justify-center rounded-2xl border-4 bg-[#dcecf8] px-4 py-2", choiceTone(wrong.includes(q.he) ? "wrong" : null))}>
           <span dir="rtl" lang="he" className="font-hebrew text-[28px] font-semibold leading-snug">{q.he}</span>
+          {!older && <span className="text-body italic text-[#5b4634]">{q.translit}</span>}
           {wrong.includes(q.he) && <span className="text-body">Это значит: {q.ru}</span>}
         </button>
       ))}

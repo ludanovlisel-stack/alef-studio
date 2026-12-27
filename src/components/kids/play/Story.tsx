@@ -9,7 +9,7 @@ import { Art, choiceTone, Cover, Finish, Fox, Phrase, PlayFrame, sandBtn } from 
 
 /** A tale told page by page: the child guesses who came by the Hebrew line, speaks for the hero, then tells it all again */
 export function Story({ play }: { play: StoryPlay }) {
-  const [at, setAt] = useState(-1) // -1 cover, pages, then the retelling, then the end
+  const [at, setAt] = useState(-2) // -2 cover, -1 meeting the guests, pages, then the retelling, then the end
   const [met, setMet] = useState(false)
   const pages = play.pages
   const word = (he: string) => play.words.find((w) => w.he === he)
@@ -17,17 +17,36 @@ export function Story({ play }: { play: StoryPlay }) {
   const next = () => { setMet(false); setAt(at + 1); chime(true); window.scrollTo({ top: 0 }) }
   const progress = at < 0 ? null : Math.min(1, (at + 1) / (pages.length + 1))
 
-  if (at < 0) return (
+  if (at === -2) return (
     <PlayFrame scene="tale" title={play.title} progress={null}>
       <Cover kind="Сказка" title={play.title} text="Слушай сказку, угадывай, кто пришёл, и говори за лисёнка." art={<Fox className="h-52 sm:h-64" />}>
         <button type="button" className={sandBtn} onClick={next}>Открыть сказку</button>
       </Cover>
     </PlayFrame>
   )
+  if (at === -1) return (
+    <PlayFrame scene="tale" title={play.title} progress={0}>
+      <div className="flex flex-1 items-center justify-center">
+        <div className="lx-play-paper kids-pop w-full max-w-3xl rounded-[32px] p-5 text-center sm:p-9">
+          <h2 className="font-display text-[30px] leading-tight">Кто живёт в этой сказке?</h2>
+          <p className="mt-2 text-[18px]">Назови каждого на иврите. Они тебе ещё встретятся!</p>
+          <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {play.words.map((w) => (
+              <li key={w.he} className="flex flex-col items-center rounded-3xl bg-[#dcecf8] px-2 py-3">
+                <span className="text-[52px] leading-none sm:text-[64px]" aria-hidden="true">{w.emoji}</span>
+                <Phrase say={w} center translation="none" />
+              </li>
+            ))}
+          </ul>
+          <button type="button" className={cn(sandBtn, "mt-6")} onClick={next}>Начать сказку</button>
+        </div>
+      </div>
+    </PlayFrame>
+  )
   if (at === pages.length) return <PlayFrame scene="tale" title={play.title} progress={progress}><Retell play={play} onDone={next} /></PlayFrame>
   if (!page) return (
     <PlayFrame scene="tale" title={play.title} progress={1}>
-      <Finish title="Вот и сказке конец!" text="Теперь эту сказку можешь рассказать ты." onAgain={() => setAt(-1)}>
+      <Finish title="Вот и сказке конец!" text="Теперь эту сказку можешь рассказать ты." onAgain={() => setAt(-2)}>
         <p className="mt-4 text-[44px] leading-tight" aria-hidden="true">{play.words.map((w) => w.emoji).join(" ")}</p>
       </Finish>
     </PlayFrame>
@@ -63,7 +82,7 @@ function Scene({ art, here, shake }: { art: StoryPlay["pages"][number]["art"]; h
       <Art name={art} className={cn("h-36 sm:h-64 lg:h-80", shake && "lx-play-quake")} />
       <div className="-mt-5 flex flex-wrap items-end justify-center gap-1 sm:-mt-9">
         <Fox className="h-24 sm:h-36" />
-        {here.map((e) => <span key={e} className="lx-play-in text-[50px] leading-none drop-shadow-lg sm:text-[72px]" aria-hidden="true">{e}</span>)}
+        {here.map((e) => <span key={e} className={cn("lx-play-in text-[50px] leading-none drop-shadow-lg", here.length > 4 ? "sm:text-[56px]" : "sm:text-[72px]")} aria-hidden="true">{e}</span>)}
       </div>
     </div>
   )

@@ -87,3 +87,14 @@ export function raceSquare(i: number): RaceSquare {
 }
 
 export type KidsPlayLesson = StoryPlay | CasePlay | ShopPlay | RacePlay
+
+/** Every phrase with a listen button, once each */
+export function playSpoken(p: KidsPlayLesson): string[] {
+  const both = (x: SayBoth) => [x.he, x.heF]
+  const all =
+    p.kind === "story" ? [...p.words.map((w) => w.he), ...p.pages.flatMap((g) => g.lines.map((l) => l.he))]
+    : p.kind === "case" ? [...p.words.map((w) => w.he), ...p.clues.map((c) => c.answer.he), p.ending.line.he]
+    : p.kind === "shop" ? [...p.customers.flatMap((c) => [c.line.he, c.thanks.he]), ...both(p.want), ...p.phrases.flatMap(both)]
+    : [...p.words.map((w) => w.he), ...p.questions.flatMap(both), ...p.actions.map((a) => a.he)]
+  return [...new Set(all.map((x) => x.trim()).filter(Boolean))]
+}

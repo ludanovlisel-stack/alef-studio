@@ -1,11 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useContext, useState } from "react"
 import { cn } from "@/lib/utils"
 import { stableShuffle } from "@/lib/shuffle"
 import type { Say, SayBoth, ShopPlay } from "@/lib/kids-play"
 import { chime } from "../sound"
-import { Art, choiceTone, Cover, Finish, paperBtn, Phrase, PlayFrame, sandBtn, Who } from "./shared"
+import { Art, choiceTone, Cover, Finish, paperBtn, Phrase, PlayContext, PlayFrame, sandBtn, Who } from "./shared"
 
 const forChild = (p: SayBoth, girl: boolean): Say => (girl && p.heF ? { he: p.heF, translit: p.translitF || p.translit, ru: p.ru } : p)
 const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join("|") === [...b].sort().join("|")
@@ -112,6 +112,7 @@ export function Shop({ play }: { play: ShopPlay }) {
 }
 
 function Replies({ items, onDone, last }: { items: ShopPlay["customers"][number]["replies"]; onDone: () => void; last: boolean }) {
+  const { older } = useContext(PlayContext)
   const [mixed] = useState(() => stableShuffle(items))
   const [wrong, setWrong] = useState<string[]>([])
   const [right, setRight] = useState(false)
@@ -123,6 +124,7 @@ function Replies({ items, onDone, last }: { items: ShopPlay["customers"][number]
           <button key={r.he} type="button" disabled={right} onClick={() => { if (r.correct) { setRight(true); chime(true) } else { setWrong([...wrong, r.he]); chime(false) } }}
             className={cn("ds-press flex min-h-14 w-full flex-col items-center justify-center rounded-2xl border-4 bg-[#dcecf8] px-4 py-1.5", choiceTone(right && r.correct ? "right" : wrong.includes(r.he) ? "wrong" : null))}>
             <span dir="rtl" lang="he" className="font-hebrew text-[26px] font-semibold">{r.he}</span>
+            {!older && <span className="text-body italic text-[#5b4634]">{r.translit}</span>}
             {(wrong.includes(r.he) || (right && r.correct)) && <span className="text-body">{r.ru}</span>}
           </button>
         ))}

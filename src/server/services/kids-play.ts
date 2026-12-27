@@ -1,0 +1,175 @@
+import { openaiJson } from "@/lib/openai"
+import { cyrillicTranslit } from "@/lib/reading"
+import type { KidsWord } from "@/lib/kids"
+import {
+  PLAY_ARTS, type CasePlay, type Clue, type KidsPlayLesson, type PlayArt, type RacePlay, type Say, type SayBoth, type ShopPlay, type StoryPlay, type Suspect,
+} from "@/lib/kids-play"
+
+/* The texts of the play lessons are written by ChatGPT: one paid request for a lesson. Whatever a program can work out
+   by itself (who has what in a case, so that exactly one suspect is left) is not left to the model. */
+
+export interface PlayRequest { kind: KidsPlayLesson["kind"]; plot: string; words: KidsWord[] }
+
+const str = { type: "string" } as const, bool = { type: "boolean" } as const
+const arr = (items: unknown) => ({ type: "array", items })
+const obj = (p: Record<string, unknown>) => ({ type: "object", additionalProperties: false, required: Object.keys(p), properties: p })
+const pick = (...v: string[]) => ({ type: "string", enum: v })
+const say = { he: str, translit: str, ru: str }
+const both = { ...say, heF: str, translitF: str }
+const word = obj({ ...say, emoji: str })
+const choice = arr(obj({ ...say, correct: bool }))
+const art = pick(...PLAY_ARTS)
+
+const SCHEMAS: Record<KidsPlayLesson["kind"], Record<string, unknown>> = {
+  story: obj({ title: str, words: arr(word), pages: arr(obj({ ru: str, art, here: arr(str), lines: arr(obj({ who: str, ...say })), task: pick("none", "say", "guess"), answer: str, shake: bool })) }),
+  case: obj({
+    title: str, story: str, words: arr(word), culprit: str, suspects: arr(obj({ name: str, emoji: str })),
+    clues: arr(obj({ place: str, art, witness: str, ask: str, questions: choice, answer: obj(say), trait: str, has: bool })),
+    endingRu: str, endingLine: obj(say),
+  }),
+  shop: obj({
+    title: str, goods: arr(word), customers: arr(obj({ name: str, emoji: str, line: obj(say), order: arr(str), thanks: obj(say), replies: choice })),
+    want: obj(both), phrases: arr(obj(both)), lists: arr(arr(str)),
+  }),
+  race: obj({ title: str, words: arr(word), questions: arr(obj({ ...both, emoji: str })), actions: arr(obj({ ...say, emoji: str })) }),
+}
+
+const RULES = `ПРАВИЛА ДЛЯ ИВРИТА
+- Живой современный иврит, как говорят дети в Израиле. Предложения из 2–5 слов.
+- he — полные огласовки, грамотно; согласуй род и число (כֶּלֶב גָּדוֹל, פָּרָה גְּדוֹלָה; יֵשׁ לוֹ, но יֵשׁ לָהּ).
+- translit — чтение русскими буквами с ударением (знак ́ над ударной гласной): «ани́ роцэ́ тапу́ах». Только русские буквы. ה = «х», ח и כ = «х».
+- ru — естественный русский перевод, как сказал бы ребёнок, а не дословный.
+- Слова из списка пиши точно так же, как в списке. Там, где просят назвать слово из words (here, answer, trait, order, lists), повторяй его he буква в букву.
+- emoji — ровно один знак, у разных слов разные.
+ПЕРЕД ОТВЕТОМ перечитай каждую фразу на иврите: огласовки, род, чтение, перевод. Если в огласовке сомневаешься, возьми другую, простую фразу.`
+
+const TASKS: Record<KidsPlayLesson["kind"], string> = {
+  story: `Напиши сказку для детей 6–8 лет, которые ещё не читают на иврите. Рассказчик говорит по-русски, герои — на иврите. Главный герой — лисёнок (мальчик).
+- words: все гости сказки, 6 животных из списка. Лисёнка в words нет.
+- pages: 18–20 страниц. ru — 1–2 коротких предложения рассказчика: тепло, с юмором, со звуками («тук-тук», «бум!»). Каждый приход гостя рассказан по-новому: погода, время дня, звук, настроение.
+- К каждому гостю три страницы подряд:
+  1) стук: лисёнок спрашивает (один и тот же повторяющийся вопрос на иврите, чтобы дети его запомнили), task "say";
+  2) голос за дверью: гость называет себя и одной фразой говорит о себе, task "guess", answer — слово гостя. В ru не называй гостя и не подсказывай;
+  3) лисёнок приглашает его войти, task "say". Мужской и женский род разные: животному мужского рода — одна форма, женского — другая.
+- Гостей пять, шестое животное из words остаётся только как неверная картинка. Последний гость самый большой: после него страница, где дом шатается (shake true, task "none").
+- Последние две страницы: друзья вместе находят добрый выход и радуются, task "say".
+- here — слова гостей, которые УЖЕ внутри в начале страницы (на странице "guess" нового гостя в here ещё нет, на следующей он уже есть).
+- lines — 1–2 реплики; who — кто говорит, по-русски («Лисёнок», «Голос за дверью»). Для "say" последняя реплика — та, которую повторит ребёнок за лисёнка.
+- art — картинка места: home для дома, park для двора. answer пустой, если task не "guess".`,
+  case: `Напиши детектив для детей 9–12 лет, которые начинают читать на иврите. Преступление доброе и смешное, разгадка — приятный сюрприз.
+- words: 7 предметов или животных из списка, которые могут быть у мальчика.
+- suspects: 6 мальчиков, короткие израильские имена русскими буквами, emoji — лица, все разные. culprit — имя виновника, точно как в suspects.
+- clues: 4 улики в разных местах. ask — по-русски, что нужно узнать у свидетеля (без перевода самого вопроса). questions — 3 вопроса на иврите, верный один; неверные — тоже настоящие вопросы, но о другом. answer — ответ свидетеля на иврите: есть ли у виновника предмет trait (has true — есть, false — нет). Все четыре trait разные; has false ровно у одной улики. Ответы разные по форме, но смысл однозначный. Виновник назван «он» (הוּא, לוֹ), имени свидетель не знает.
+- witness — кто свидетель, по-русски, с маленькой буквы. place — место по-русски.
+- story — завязка по-русски, 2–3 предложения. endingRu — развязка по-русски, 2 предложения, с именем виновника. endingLine — что он говорит на иврите в конце.`,
+  shop: `Напиши ролевую игру «лавка на рынке» для детей 7–12 лет. Сначала ребёнок продавец, потом покупатель.
+- goods: ровно 8 товаров из списка.
+- customers: 5 разных покупателей с характером (emoji — человек). line — просьба на иврите; каждый просит по-своему, не одной и той же фразой, но понятно. order — что положить в корзину, каждый товар по одной штуке: у первых двух по одному товару, у третьего и четвёртого по два, у пятого три. В line названы все товары из order и никакие другие. Род глагола — по покупателю.
+- thanks — что говорит довольный покупатель, у всех разное. replies — 2–3 ответа продавца, верный один и вежливый; неверные — настоящие фразы, которые сюда совсем не подходят.
+- want — начало просьбы, после которого ребёнок назовёт товар («Я хочу…»), he заканчивается многоточием. phrases — 5 фраз, полезных покупателю.
+- lists — 4 списка покупок: 1, 2, 2 и 3 товара.
+- heF и translitF — как это говорит девочка; если так же, пустая строка.`,
+  race: `Напиши задания для настольной игры на двоих (ребёнок и взрослый или друг) с кубиком. Возраст 7–12 лет.
+- words: 18 слов из списка, из разных тем.
+- questions: 8 простых вопросов на «ты», на которые легко ответить одной фразой и по-разному (есть ли у тебя, что ты любишь, что ты хочешь). he — мальчику, heF и translitF — девочке; если так же, пустая строка.
+- actions: 8 весёлых движений, которые можно сделать у экрана дома. Форма одна и та же для мальчика и девочки (инфинитив: לִקְפֹּץ), можно с добавкой («прыгать как обезьяна»).
+- title — короткое весёлое название.`,
+}
+
+export function playPrompt(o: PlayRequest) {
+  return `Ты методист по ивриту для русскоязычных детей. ${TASKS[o.kind]}
+
+ЗАМЫСЕЛ УЧИТЕЛЯ
+${o.plot}
+
+СЛОВА, КОТОРЫЕ ДЕТИ УЖЕ ПРОХОДЯТ
+${o.words.map((w) => `${w.he} — ${w.translit} — ${w.ru} ${w.emoji}`).join("\n")}
+
+${RULES}`
+}
+
+/* ---------- Cleaning ---------- */
+
+const s = (v: unknown) => String(v ?? "").trim().normalize("NFC")
+const letters = (v: string) => v.normalize("NFD").replace(/[֑-ׇ]/g, "").trim()
+const asSay = (x: Say): Say => ({ he: s(x.he), translit: cyrillicTranslit(s(x.translit)), ru: s(x.ru) })
+const asBoth = (x: SayBoth): SayBoth => {
+  const p = { ...asSay(x), heF: s(x.heF), translitF: cyrillicTranslit(s(x.translitF)) }
+  return p.heF === p.he ? { ...p, heF: "", translitF: "" } : p
+}
+const asWord = (x: KidsWord): KidsWord => ({ ...asSay(x), emoji: s(x.emoji) })
+const asChoice = <T extends Say & { correct: boolean }>(x: T) => ({ ...asSay(x), correct: x.correct === true })
+
+/** A word named in a text is one of the lesson's words, whatever the order of its marks */
+function finder(words: KidsWord[]) {
+  return (he: string) => {
+    const w = words.find((x) => x.he === s(he)) ?? words.find((x) => letters(x.he) === letters(he))
+    if (!w) throw new Error(`Слова «${he}» нет среди слов урока`)
+    return w.he
+  }
+}
+
+/**
+ * Who has what: everybody gets the same number of things, every clue rules somebody out and only the culprit is left.
+ * The innocent leave one by one along the clues, two at the first ones when there are more people than clues.
+ */
+export function dealTraits(names: string[], guilty: string, clues: Pick<Clue, "trait" | "has">[], words: string[], each = 4): Record<string, string[]> {
+  const spare = words.filter((w) => !clues.some((c) => c.trait === w))
+  const fill = (set: string[], from: number) => {
+    for (let i = 0; set.length < each && i < spare.length; i++) set.push(spare[(from + i) % spare.length])
+    return words.filter((w) => set.includes(w))
+  }
+  const out: Record<string, string[]> = { [guilty]: fill(clues.filter((c) => c.has).map((c) => c.trait), 0) }
+  names.filter((n) => n !== guilty).forEach((n, i) => {
+    const leaves = i % clues.length
+    const set = clues.flatMap((c, k) => (k < leaves ? c.has : k === leaves ? !c.has : (i + k + Math.floor(i / clues.length)) % 2 === 0) ? [c.trait] : [])
+    out[n] = fill(set, i + 1)
+  })
+  return out
+}
+
+type Raw = Record<string, never> & { [k: string]: unknown }
+
+export function cleanPlay(kind: KidsPlayLesson["kind"], raw: Raw): KidsPlayLesson {
+  if (kind === "story") {
+    const r = raw as unknown as { title: string; words: KidsWord[]; pages: Array<{ ru: string; art: PlayArt; here: string[]; lines: Array<Say & { who: string }>; task: "none" | "say" | "guess"; answer: string; shake: boolean }> }
+    const words = r.words.map(asWord), find = finder(words)
+    return {
+      kind, title: s(r.title), hero: "Лисёнок", words,
+      pages: r.pages.map((p) => ({
+        ru: s(p.ru), art: p.art, here: p.here.map(find), lines: p.lines.map((l) => ({ who: s(l.who), ...asSay(l) })),
+        task: p.task === "guess" ? { kind: "guess", answer: find(p.answer) } : { kind: p.task }, shake: p.shake,
+      })),
+    } satisfies StoryPlay
+  }
+  if (kind === "case") {
+    const r = raw as unknown as { title: string; story: string; words: KidsWord[]; culprit: string; suspects: Suspect[]; clues: Clue[]; endingRu: string; endingLine: Say }
+    const words = r.words.map(asWord), find = finder(words)
+    const clues = r.clues.map((c) => ({ place: s(c.place), art: c.art, witness: s(c.witness), ask: s(c.ask), questions: c.questions.map(asChoice), answer: asSay(c.answer), trait: find(c.trait), has: c.has }))
+    const names = r.suspects.map((x) => s(x.name))
+    if (!names.includes(s(r.culprit))) throw new Error("Виновника нет среди подозреваемых")
+    const traits = dealTraits(names, s(r.culprit), clues, words.map((w) => w.he))
+    return { kind, title: s(r.title), story: s(r.story), words, suspects: r.suspects.map((x) => ({ name: s(x.name), emoji: s(x.emoji), traits: traits[s(x.name)] })), clues, ending: { ru: s(r.endingRu), line: asSay(r.endingLine) } } satisfies CasePlay
+  }
+  if (kind === "shop") {
+    const r = raw as unknown as ShopPlay
+    const goods = r.goods.map(asWord), find = finder(goods)
+    return {
+      kind, title: s(r.title), place: "рынок", art: "market", goods, want: asBoth(r.want), phrases: r.phrases.map(asBoth), lists: r.lists.map((l) => l.map(find)),
+      customers: r.customers.map((c) => ({ name: s(c.name), emoji: s(c.emoji), line: asSay(c.line), order: c.order.map(find), thanks: asSay(c.thanks), replies: c.replies.map(asChoice) })),
+    } satisfies ShopPlay
+  }
+  const r = raw as unknown as RacePlay
+  return {
+    kind, title: s(r.title), words: r.words.map(asWord),
+    questions: r.questions.map((q) => ({ ...asBoth(q), emoji: s(q.emoji) })), actions: r.actions.map((a) => ({ ...asSay(a), emoji: s(a.emoji) })),
+  } satisfies RacePlay
+}
+
+/** One paid request. The raw answer comes back too: a small slip can be put right without paying again */
+export async function askPlay(o: PlayRequest): Promise<Raw> {
+  const { text, stopReason } = await openaiJson({ prompt: playPrompt(o), schema: SCHEMAS[o.kind], maxTokens: 12000, effort: "medium" })
+  if (stopReason === "refusal") throw new Error("ChatGPT отказался это писать. Попробуйте переформулировать замысел.")
+  if (stopReason === "max_tokens") throw new Error("Ответ ChatGPT оборвался. Попробуйте ещё раз.")
+  return JSON.parse(text) as Raw
+}
