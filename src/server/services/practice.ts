@@ -89,6 +89,8 @@ export async function getPracticeData(userId: string, { withExercises = true } =
   // …but never a lesson of the student's own programme that has not opened yet
   const levelLesson: Prisma.LessonWhereInput = {
     deletedAt: null, status: "PUBLISHED", level: { in: [...levels] }, ...notDemo,
+    // …nor a lesson of a course the teacher keeps hidden
+    coursePositions: { none: { course: { isPublished: false, deletedAt: null } } },
     ...(closed.length ? { id: { notIn: closed } } : {}),
   }
 
