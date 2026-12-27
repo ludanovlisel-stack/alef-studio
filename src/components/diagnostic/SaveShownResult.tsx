@@ -2,8 +2,6 @@
 
 import { useState } from "react"
 import { Check, Loader2, UserCheck } from "lucide-react"
-import type { ShownTest } from "@/server/services/diagnostic-show"
-import { saveShowDiagnostic } from "@/server/actions/diagnostic-teacher"
 
 export interface ShowStudent { id: string; name: string }
 
@@ -11,7 +9,12 @@ export interface ShowStudent { id: string; name: string }
  * «Сохранить ученику» under the result. The screen is shared with the student, so the list of the others is never
  * shown: the teacher types a name, and only the matching ones appear.
  */
-export function SaveShownResult({ students, test, preset, levelLabel }: { students: ShowStudent[]; test: ShownTest; preset?: string; levelLabel: string }) {
+export function SaveShownResult({ students, onSave, preset, levelLabel }: {
+  students: ShowStudent[]
+  onSave: (studentId: string) => Promise<{ success: boolean; error?: string }>
+  preset?: string
+  levelLabel: string
+}) {
   const [picked, setPicked] = useState<ShowStudent | null>(() => students.find((s) => s.id === preset) ?? null)
   const [query, setQuery] = useState("")
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle")
@@ -24,7 +27,7 @@ export function SaveShownResult({ students, test, preset, levelLabel }: { studen
     if (!picked || state === "saving") return
     setState("saving")
     setError(null)
-    const res = await saveShowDiagnostic(picked.id, test).catch(() => ({ success: false, error: "Проверьте интернет и попробуйте ещё раз" }))
+    const res = await onSave(picked.id).catch(() => ({ success: false, error: "Проверьте интернет и попробуйте ещё раз" }))
     if (res.success) return setState("saved")
     setState("idle")
     setError(res.error ?? "Не получилось сохранить")
@@ -33,7 +36,7 @@ export function SaveShownResult({ students, test, preset, levelLabel }: { studen
   if (state === "saved") {
     return (
       <p role="status" className="mx-auto flex max-w-sm items-center justify-center gap-2 rounded-2xl border border-line px-4 py-3 text-sm text-ink">
-        <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> Сохранено: {picked?.name}, уровень «{levelLabel}»
+        <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> Сохранено: {picked?.name}, «{levelLabel}»
       </p>
     )
   }

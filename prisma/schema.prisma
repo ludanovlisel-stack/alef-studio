@@ -204,6 +204,7 @@ model StudentProfile {
   aiRecommendations AiRecommendation[]
   kidsProgress      KidsProgress[]
   missionProgress   MissionProgress[]
+  kidsTestResults   KidsTestResult[]
   schoolProgress    SchoolLessonProgress[]
   yaelAttempts      YaelAttempt[]
   messages          Message[]
@@ -313,6 +314,50 @@ model DiagnosticAnswer {
   question DiagnosticQuestion @relation(fields: [questionId], references: [id])
 
   @@index([attemptId])
+}
+
+/// A task of the children's test, which the teacher runs on the shared screen — see src/lib/kids-test.ts
+model KidsTestQuestion {
+  id            String    @id @default(cuid())
+  /// "age6" | "age9" | "age13" | "school"
+  ageGroup      String
+  /// 1–4 for an age group; the grade (1–12) for "school"
+  step          Int
+  /// "WORDS" | "SPEAKING" | "READING" | "GRAMMAR"
+  part          String
+  /// "choice" — the child picks an option; "oral" — answers aloud and the teacher marks
+  kind          String
+  picture       String?
+  textRu        String    @db.Text
+  textHe        String?   @db.Text
+  /// Hebrew the child only hears; never on the screen by itself
+  say           String?   @db.Text
+  passage       String?   @db.Text
+  options       Json?
+  /// choice: the right option; oral: an example of a good answer
+  correctAnswer String    @db.Text
+  audioUrl      String?
+  position      Int       @default(0)
+  /// Only tasks the teacher approved are in the test
+  approvedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([ageGroup, step])
+}
+
+model KidsTestResult {
+  id        String   @id @default(cuid())
+  studentId String
+  ageGroup  String
+  finalStep Int
+  /// [{ step, passed, score, parts, answers }] — with the wording of the tasks, so later edits don't change it
+  steps     Json
+  createdAt DateTime @default(now())
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
 }
 
 // ─── Курсы и программы ────────────────────────────────────────────────────────

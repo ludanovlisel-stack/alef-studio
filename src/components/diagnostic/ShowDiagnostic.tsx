@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { ArrowRight, Check, Loader2, Minus, Plus, RotateCcw, Sparkles, X } from "lucide-react"
-import { gradeShowWriting } from "@/server/actions/diagnostic-teacher"
+import { gradeShowWriting, saveShowDiagnostic } from "@/server/actions/diagnostic-teacher"
 import { DIAG_PASS, DIAG_SECTIONS, fillIsCorrect, sectionOf, weightedScore, type SectionResult } from "@/lib/diagnostic-format"
 import { nextStep, skippedLevels } from "@/lib/diagnostic-path"
 import type { ShownTest } from "@/server/services/diagnostic-show"
@@ -236,7 +236,7 @@ export function ShowDiagnostic({ levels: raw, students = [], studentId }: { leve
                 })}
               </ul>
               {students.length > 0 && (
-                <SaveShownResult key={round} students={students} preset={studentId} test={shown} levelLabel={levels[finalIdx].label} />
+                <SaveShownResult key={round} students={students} preset={studentId} onSave={(id) => saveShowDiagnostic(id, shown)} levelLabel={levels[finalIdx].label} />
               )}
               <button type="button" onClick={restart} className={primary}><RotateCcw className="h-4 w-4" /> Пройти заново</button>
             </div>

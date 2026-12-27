@@ -4,7 +4,7 @@ import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
 import { getLevelLabel } from "@/lib/utils"
-import { CheckCircle2, Clock, AlertCircle, ChevronRight, ListChecks, Presentation } from "lucide-react"
+import { Baby, CheckCircle2, Clock, AlertCircle, ChevronRight, ListChecks, Presentation } from "lucide-react"
 import Link from "next/link"
 import { DiagnosticAdjust } from "@/components/teacher/DiagnosticAdjust"
 
@@ -26,6 +26,8 @@ export default async function TeacherDiagnosticsPage() {
       id: true,
       firstName: true,
       lastName: true,
+      isKid: true,
+      schoolGrade: true,
       currentLevel: true,
       diagnostics: {
         orderBy: { createdAt: "desc" },
@@ -63,6 +65,9 @@ export default async function TeacherDiagnosticsPage() {
           </a>
           <Link href="/teacher/diagnostics/questions" className="inline-flex items-center gap-2 rounded-chip border px-3 py-2 text-small font-medium hover:bg-muted">
             <ListChecks className="h-4 w-4" /> Вопросы диагностики
+          </Link>
+          <Link href="/teacher/diagnostics/kids" className="inline-flex items-center gap-2 rounded-chip border px-3 py-2 text-small font-medium hover:bg-muted">
+            <Baby className="h-4 w-4" aria-hidden="true" /> Детский тест
           </Link>
         </div>
       </div>
@@ -176,7 +181,7 @@ export default async function TeacherDiagnosticsPage() {
                     {isInProgress ? "Тест в процессе" : "Тест не начат"}
                   </p>
                 </div>
-                <a href={`/show/diagnostic?student=${student.id}`} target="_blank" rel="noopener" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-chip border px-3 text-small font-medium hover:bg-muted">
+                <a href={`/show/${student.isKid || student.schoolGrade ? "kids-test" : "diagnostic"}?student=${student.id}`} target="_blank" rel="noopener" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-chip border px-3 text-small font-medium hover:bg-muted">
                   <Presentation className="h-4 w-4" aria-hidden="true" /> Провести
                 </a>
               </div>

@@ -8,6 +8,7 @@ import { HEBREW_LEVELS, getLevelLabel } from "@/lib/utils"
 import { skippedLevels } from "@/lib/diagnostic-path"
 import { Badge } from "@/components/ui/badge"
 import { ChevronLeft, CheckCircle2, XCircle, Clock, Presentation, TrendingUp } from "lucide-react"
+import { KidsTestResults } from "@/components/teacher/KidsTestResults"
 import { AdjustLevelForm } from "@/components/teacher/AdjustLevelForm"
 
 interface Props { params: Promise<{ studentId: string }> }
@@ -85,10 +86,12 @@ export default async function StudentDiagnosticPage({ params }: Props) {
             </p>
           </div>
         </div>
-        <a href={`/show/diagnostic?student=${student.id}`} target="_blank" rel="noopener" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-chip border px-3 text-small font-medium hover:bg-muted">
+        <a href={`/show/${student.isKid || student.schoolGrade ? "kids-test" : "diagnostic"}?student=${student.id}`} target="_blank" rel="noopener" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-chip border px-3 text-small font-medium hover:bg-muted">
           <Presentation className="h-4 w-4" aria-hidden="true" /> Провести тест
         </a>
       </div>
+
+      <KidsTestResults studentId={student.id} />
 
       {!latestDiag ? (
         <div className="bg-card border rounded-card p-8 text-center text-muted-foreground">

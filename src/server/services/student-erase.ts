@@ -74,6 +74,7 @@ export async function eraseStudent(studentId: string, userId: string) {
     await tx.flashcard.deleteMany({ where: { id: { in: own.map((c) => c.id) } } })
     await tx.kidsProgress.deleteMany({ where: { studentId } })
     await tx.missionProgress.deleteMany({ where: { studentId } })
+    await tx.kidsTestResult.deleteMany({ where: { studentId } })
     await tx.yaelAttempt.deleteMany({ where: { studentId } })
     await tx.schoolLessonProgress.deleteMany({ where: { studentId } })
 
