@@ -35,6 +35,9 @@ export const talkAudioKey = (text: string, voice: TalkVoice = "nova") => `${voic
 /** The form for this student */
 export const forWho = (he: string, heF: string, woman: boolean) => (woman && heF ? heF : he)
 
+/** Russian changes with who speaks too: «я устал/устала» is written with a slash, man's word first */
+export const ruFor = (text: string, woman: boolean) => text.replace(/([а-яё]+)\/([а-яё]+)/gi, (_, m: string, f: string) => (woman ? f : m))
+
 type Meta = { talk?: Talk; talkPlan?: TalkPlan } | null
 
 export function talkOf(metadata: unknown): Talk | null {

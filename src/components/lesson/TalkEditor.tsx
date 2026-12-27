@@ -86,7 +86,7 @@ export function TalkEditor({ lessonId, talk, plan, words, readOnly = false }: { 
         {he("Говорит мужчина", p.he, (v) => onChange(at(list, i, { he: v })))}
         {he("Говорит женщина (пусто, если так же)", p.heF, (v) => onChange(at(list, i, { heF: v })))}
       </div>
-      {ru("Перевод", p.ru, (v) => onChange(at(list, i, { ru: v })))}
+      {ru("Перевод (разные слова через черту: устал/устала)", p.ru, (v) => onChange(at(list, i, { ru: v })))}
     </div>
   ))
 

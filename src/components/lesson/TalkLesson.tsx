@@ -6,7 +6,7 @@ import { toast } from "sonner"
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Check, Eye, Minus, Plus, RotateCcw, Snail, Volume2, VolumeX, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { compareSpoken, SPOKEN_PASS } from "@/lib/speech-check"
-import { forWho, lineVoice, talkAudioKey, type Talk, type TalkScene, type TalkVoice } from "@/lib/talk"
+import { forWho, lineVoice, ruFor, talkAudioKey, type Talk, type TalkScene, type TalkVoice } from "@/lib/talk"
 import { useVoiceInput } from "@/components/exercise/useVoiceInput"
 import VoiceButton from "@/components/exercise/VoiceButton"
 import { completeLessonAttempt } from "@/server/actions/lessons"
@@ -163,7 +163,7 @@ export function TalkLesson({ lesson, talk, words, mode, attemptId }: Props) {
   ) : <p className="text-base text-lx-muted">Эта фраза ещё не озвучена</p>
 
   const hebrew = (text: string) => <p className="text-center text-lx-text" style={he}><bdi className="hebrew-text" lang="he">{text}</bdi></p>
-  const russian = (text: string, muted = true) => text ? <p className={cn("text-center", muted ? "text-lx-cream/85" : "text-lx-text")} style={ru}>{text}</p> : null
+  const russian = (text: string, muted = true) => text ? <p className={cn("text-center", muted ? "text-lx-cream/85" : "text-lx-text")} style={ru}>{ruFor(text, woman)}</p> : null
 
   const q = step === "ask" ? talk.questions[idx] : step === "home" ? talk.home[idx] : null
   const phrase = firstPhrase(step, idx)
