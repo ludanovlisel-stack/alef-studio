@@ -6,6 +6,8 @@ import { db } from "@/server/db"
 import { withoutTeacherNotes } from "@/lib/teacher-notes"
 import { withShuffledOptions } from "@/lib/shuffle"
 import { ShowLesson } from "@/components/lesson/ShowLesson"
+import { talkOf } from "@/lib/talk"
+import { TalkLesson } from "@/components/lesson/TalkLesson"
 
 export const metadata = { title: "Урок" }
 
@@ -24,6 +26,12 @@ export default async function ShowLessonPage({ params }: { params: Promise<{ id:
     },
   })
   if (!lesson) notFound()
+
+  const talk = talkOf(lesson.metadata)
+  if (talk) {
+    return <TalkLesson lesson={{ id: lesson.id, titleRu: lesson.titleRu }} talk={talk} mode="show"
+      words={lesson.flashcards.map((f) => ({ id: f.id, he: f.wordHeVowels || f.wordHe, ru: f.translationRu, kept: false }))} />
+  }
 
   return (
     <ShowLesson

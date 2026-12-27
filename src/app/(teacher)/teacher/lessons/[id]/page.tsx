@@ -14,6 +14,10 @@ import LessonActions from "@/components/lesson/LessonActions"
 import LessonExercisesList from "@/components/lesson/LessonExercisesList"
 import LessonFlashcardsList from "@/components/lesson/LessonFlashcardsList"
 import { ProofreadPanel } from "@/components/teacher/ProofreadPanel"
+import { TalkEditor } from "@/components/lesson/TalkEditor"
+import { TalkAnswers } from "@/components/lesson/TalkAnswers"
+import { talkOf, talkPlanOf } from "@/lib/talk"
+import { talkAnswersOfLesson } from "@/server/services/talk"
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -40,6 +44,12 @@ export default async function LessonEditorPage({ params }: PageProps) {
   ])
 
   if (!lesson) notFound()
+
+  // A conversation lesson has its own editor in place of the text and the exercises
+  const talk = talkOf(lesson.metadata)
+  const talkPlan = talkPlanOf(lesson.metadata)
+  const isTalk = !!(talk || talkPlan)
+  const answers = isTalk ? await talkAnswersOfLesson(lesson.id, session.user.id) : []
 
   const statusColors = {
     DRAFT: "bg-yellow-100 text-yellow-800",
@@ -88,9 +98,16 @@ export default async function LessonEditorPage({ params }: PageProps) {
           lessonId={lesson.id}
           status={lesson.status}
           title={lesson.titleRu}
+          talk={isTalk ? (talk ? "ready" : "empty") : undefined}
         />
       </div>
 
+      {isTalk ? (
+        <div className="mb-8 space-y-6">
+          <TalkAnswers rows={answers} />
+          <TalkEditor lessonId={lesson.id} talk={talk} plan={talkPlan} words={flashcards.map((f) => f.wordHeVowels || f.wordHe)} />
+        </div>
+      ) : (<>
       {/* Hebrew check: the AI lists mistakes, the teacher fixes them with a click */}
       <div className="mb-5"><ProofreadPanel lessonId={lesson.id} /></div>
 
@@ -111,6 +128,7 @@ export default async function LessonEditorPage({ params }: PageProps) {
         lessonId={lesson.id}
         initialExercises={exercises.map((e) => ({ ...e, type: e.type as import("@/types/exercise").ExerciseType }))}
       />
+      </>)}
 
       {/* Flashcards */}
       <LessonFlashcardsList

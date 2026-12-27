@@ -13,9 +13,11 @@ interface LessonActionsProps {
   lessonId: string
   status: string
   title: string
+  /** A conversation lesson: nothing to show or publish until it is written */
+  talk?: "ready" | "empty"
 }
 
-export default function LessonActions({ lessonId, status, title }: LessonActionsProps) {
+export default function LessonActions({ lessonId, status, title, talk }: LessonActionsProps) {
   const router = useRouter()
   const [loading, setLoading] = useState<string | null>(null)
 
@@ -45,29 +47,29 @@ export default function LessonActions({ lessonId, status, title }: LessonActions
 
   return (
     <div className="flex flex-wrap items-center gap-2 self-start">
-      <Link href={`/teacher/ai?lessonId=${lessonId}`}>
+      {!talk && <Link href={`/teacher/ai?lessonId=${lessonId}`}>
         <Button variant="outline" size="sm">
           <Sparkles className="w-4 h-4 sm:me-1.5" />
           <span className="hidden sm:inline">Переделать с ИИ</span>
         </Button>
-      </Link>
+      </Link>}
 
       {/* For Google Meet: the lesson in a new tab, large and without the teacher's notes */}
-      <a href={`/show/${lessonId}`} target="_blank" rel="noopener" title="Открыть урок для показа экрана — без ваших заметок">
+      {talk !== "empty" && <a href={`/show/${lessonId}`} target="_blank" rel="noopener" title="Открыть урок для показа экрана — без ваших заметок">
         <Button variant="outline" size="sm">
           <Presentation className="w-4 h-4 sm:me-1.5" />
           <span className="hidden sm:inline">Показать ученику</span>
         </Button>
-      </a>
+      </a>}
 
-      <Link href={`/teacher/lessons/${lessonId}/preview`}>
+      {!talk && <Link href={`/teacher/lessons/${lessonId}/preview`}>
         <Button variant="outline" size="sm">
           <Eye className="w-4 h-4 sm:me-1.5" />
           <span className="hidden sm:inline">Предпросмотр</span>
         </Button>
-      </Link>
+      </Link>}
 
-      {status === "DRAFT" && (
+      {status === "DRAFT" && talk !== "empty" && (
         <Button size="sm" onClick={handlePublish} disabled={loading === "publish"}>
           {loading === "publish" ? (
             <Loader2 className="w-4 h-4 sm:me-1.5 animate-spin" />

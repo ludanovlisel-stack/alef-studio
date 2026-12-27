@@ -10,6 +10,8 @@ import { studentLessonAccess } from "@/server/services/lesson-access"
 import { hiddenAnswerKey } from "@/lib/answer-key"
 import { ownCards } from "@/server/services/own-words"
 import { lessonTag } from "@/lib/own-words"
+import { talkOf } from "@/lib/talk"
+import { TalkLesson } from "@/components/lesson/TalkLesson"
 
 interface Props {
   params: Promise<{ id: string }>
@@ -119,6 +121,20 @@ export default async function StudentLessonPage({ params, searchParams }: Props)
     : []
 
   const progressByCard = new Map(flashcardProgress.map((p) => [p.flashcardId, p]))
+
+  // A conversation lesson has its own screen
+  const talk = talkOf(lesson.metadata)
+  if (talk) {
+    return (
+      <TalkLesson
+        lesson={{ id: lesson.id, titleRu: lesson.titleRu }}
+        talk={talk}
+        words={lesson.flashcards.map((f) => ({ id: f.id, he: f.wordHeVowels || f.wordHe, ru: f.translationRu, kept: progressByCard.has(f.id) }))}
+        mode={isPreview ? "preview" : "student"}
+        attemptId={attemptId}
+      />
+    )
+  }
 
   // Only notes the student may see: shared by the teacher or written by the student
   const lessonNotes = isPreview
