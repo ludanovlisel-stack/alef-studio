@@ -5,6 +5,7 @@ import {
   type KidsLessonData, type KidsWord,
 } from "@/lib/kids"
 import { buildKidsLetterGame } from "@/lib/kids-letters"
+import { playOf, playWords } from "@/lib/kids-play"
 
 /** Picture-word games or alphabet games, depending on the lesson; older children (8–10) get the reading games */
 export function buildGameFor(lesson: KidsLessonData, older = false) {
@@ -15,11 +16,12 @@ export function buildGameFor(lesson: KidsLessonData, older = false) {
 
 export function toKidsLessonData(r: {
   id: string; kind: string; letters: string[]; title: string; emoji: string; topic: string | null; sortOrder: number
-  words: unknown; phrases: unknown; isActive: boolean
+  words: unknown; phrases: unknown; play?: unknown; isActive: boolean
 }): KidsLessonData {
+  const play = playOf(r.play)
   return {
-    id: r.id, kind: r.kind === "letters" ? "letters" : "words", letters: r.letters, title: r.title, emoji: r.emoji,
-    topic: r.topic, sortOrder: r.sortOrder, isActive: r.isActive, words: normalizeKidsWords(r.words), phrases: normalizeKidsWords(r.phrases),
+    id: r.id, kind: play ? "play" : r.kind === "letters" ? "letters" : "words", play, letters: r.letters, title: r.title, emoji: r.emoji,
+    topic: r.topic, sortOrder: r.sortOrder, isActive: r.isActive, words: play ? playWords(play.play) : normalizeKidsWords(r.words), phrases: normalizeKidsWords(r.phrases),
   }
 }
 

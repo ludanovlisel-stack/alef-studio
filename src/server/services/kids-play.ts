@@ -1,8 +1,11 @@
+import { db } from "@/server/db"
+import { createTts, MAX_TTS_CHARS, storedTts } from "@/server/services/tts"
 import { openaiJson } from "@/lib/openai"
+import { talkAudioKey } from "@/lib/talk"
 import { cyrillicTranslit } from "@/lib/reading"
 import type { KidsWord } from "@/lib/kids"
 import {
-  PLAY_ARTS, type CasePlay, type Clue, type KidsPlayLesson, type PlayArt, type RacePlay, type Say, type SayBoth, type ShopPlay, type StoryPlay, type Suspect,
+  PLAY_ARTS, playOf, playUnvoiced, type CasePlay, type Clue, type KidsPlayLesson, type PlayArt, type RacePlay, type Say, type SayBoth, type ShopPlay, type StoryPlay, type Suspect,
 } from "@/lib/kids-play"
 
 /* The texts of the play lessons are written by ChatGPT: one paid request for a lesson. Whatever a program can work out
@@ -172,4 +175,20 @@ export async function askPlay(o: PlayRequest): Promise<Raw> {
   if (stopReason === "refusal") throw new Error("ChatGPT отказался это писать. Попробуйте переформулировать замысел.")
   if (stopReason === "max_tokens") throw new Error("Ответ ChatGPT оборвался. Попробуйте ещё раз.")
   return JSON.parse(text) as Raw
+}
+
+/** Voices up to `batch` phrases that have no recording yet; a phrase voiced before anywhere on the site is free */
+export async function voicePlayBatch(id: string, batch: number): Promise<{ done: number; left: number }> {
+  const read = async () => playOf((await db.kidsLesson.findUniqueOrThrow({ where: { id }, select: { play: true } })).play)
+  const data = await read()
+  if (!data) return { done: 0, left: 0 }
+  const waiting = playUnvoiced(data).filter((x) => x.length <= MAX_TTS_CHARS)
+  const made = (await Promise.all(waiting.slice(0, batch).map(async (x) => {
+    const url = (await storedTts(x, "nova")) ?? (await createTts(x, "nova"))
+    return url ? ([talkAudioKey(x), url] as const) : null
+  }))).filter((x) => !!x)
+  // Read again: the text may have been corrected while the phrases were being voiced
+  const fresh = made.length ? await read() : null
+  if (fresh) await db.kidsLesson.update({ where: { id }, data: { play: { ...fresh, audio: { ...fresh.audio, ...Object.fromEntries(made) } } as never } })
+  return { done: made.length, left: waiting.length - made.length }
 }

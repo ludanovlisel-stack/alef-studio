@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { listKidsLessons } from "@/server/services/kids"
+import { asPlayAge } from "@/lib/kids-play"
 import { SchoolLessonsBanner } from "@/components/school/SchoolLessonsBanner"
 import { IslandMap } from "@/components/kids/IslandMap"
 
@@ -15,11 +16,12 @@ export default async function KidsMapPage() {
   if (!session?.user) redirect("/login")
   const student = await db.studentProfile.findUnique({
     where: { userId: session.user.id },
-    select: { schoolGrade: true, bagrutTrack: true, kidsProgress: { select: { kidsLessonId: true, stars: true } } },
+    select: { kidAge: true, schoolGrade: true, bagrutTrack: true, kidsProgress: { select: { kidsLessonId: true, stars: true } } },
   })
   if (!student) redirect("/student/setup")
 
-  const lessons = await listKidsLessons({ activeOnly: true })
+  const age = asPlayAge(student.kidAge)
+  const lessons = (await listKidsLessons({ activeOnly: true })).filter((l) => !l.play || l.play.ages.includes(age))
   const starsOf = new Map(student.kidsProgress.map((p) => [p.kidsLessonId, p.stars]))
   const total = student.kidsProgress.reduce((sum, p) => sum + p.stars, 0)
   const nextId = lessons.find((l) => !starsOf.get(l.id))?.id

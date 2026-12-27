@@ -1136,6 +1136,8 @@ model KidsLesson {
   letters   String[] @default([])
   /// Short phrases from the lesson words for older children: [{ he, translit, ru, emoji }]
   phrases   Json     @default("[]")
+  /// A play lesson (tale, case, shop, race): { ages, audio, play }, see lib/kids-play
+  play      Json?
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -24,6 +24,8 @@ export interface MissionsHomeData {
   toNext: number | null
   missions: Array<{ id: string; title: string; place: string | null; emoji: string; scene: string; done: { xp: number; record: number } | null }>
   nextId: string | null
+  /** Play lessons for this age: a case, a shop, a race */
+  plays?: Array<{ id: string; title: string; emoji: string; name: string; done: boolean }>
 }
 
 const noSubscribe = () => () => {}
@@ -90,8 +92,31 @@ export function MissionsHome({ data, banner }: { data: MissionsHomeData; banner?
 
         {/* all missions */}
         <section className="lx-glass p-4 sm:p-5 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex lg:max-h-[calc(100dvh-150px)] lg:flex-col lg:self-start" aria-labelledby="mis-list-title">
-          <h2 id="mis-list-title" className="text-center font-display text-[30px] leading-tight text-lx-text sm:text-[34px]">Мои миссии</h2>
-          <ul className="lx-mis-scroll mt-4 grid gap-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:p-1 lg:pe-2">
+          <h2 id="mis-list-title" className="text-center font-display text-[30px] leading-tight text-lx-text sm:text-[34px]">{data.plays?.length ? "Мои уроки" : "Мои миссии"}</h2>
+          <div className="lx-mis-scroll mt-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:p-1 lg:pe-2">
+          {!!data.plays?.length && (
+            <>
+              <h3 className="mb-2 text-[17px] font-semibold text-lx-sand">Игры</h3>
+              <ul className="mb-5 grid gap-3">
+                {data.plays.map((p) => (
+                  <li key={p.id}>
+                    <Link href={`/student/kids/${p.id}`} className="lx-mis-row ds-press flex w-full items-center gap-3 p-2.5 pe-4">
+                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#fff3da] text-[32px] leading-none" aria-hidden="true">{p.emoji}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[17px] font-semibold leading-snug text-lx-text text-balance">{p.title}</span>
+                        <span className="block text-[15px] text-lx-text/85">{p.name}</span>
+                      </span>
+                      {p.done
+                        ? <span className="lx-mis-ok" role="img" aria-label="пройдена"><Check className="h-5 w-5" strokeWidth={3} /></span>
+                        : <ChevronRight className="h-6 w-6 shrink-0 text-[#f1cf9c]" aria-hidden="true" />}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <h3 className="mb-2 text-[17px] font-semibold text-lx-sand">Миссии</h3>
+            </>
+          )}
+          <ul className="grid gap-3">
             {data.missions.map((x, i) => {
               const on = x.id === picked
               return (
@@ -116,6 +141,7 @@ export function MissionsHome({ data, banner }: { data: MissionsHomeData; banner?
               )
             })}
           </ul>
+          </div>
           {banner}
         </section>
 

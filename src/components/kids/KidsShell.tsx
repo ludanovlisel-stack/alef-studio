@@ -20,7 +20,7 @@ export function KidsShell({ firstName, children }: { firstName: string; children
   return (
     // The map lies under a day sky over the sea (the teacher's reference); in a lesson the same sky goes soft and dark,
     // with the sea glass of the cabinets
-    <div className={cn("lx-cab-sea relative isolate min-h-dvh", !inLesson && "lx-kids")}>
+    <div className={cn("lx-cab-sea relative isolate min-h-dvh [&:has(.lx-play)>header]:hidden", !inLesson && "lx-kids")}>
       {inLesson && <SeaHtml />}
       {inLesson && <div className="lx-cab-sea-bg" aria-hidden="true" />}
       <div className="lx-kid-sky" data-lesson={inLesson ? "" : undefined} aria-hidden="true" />

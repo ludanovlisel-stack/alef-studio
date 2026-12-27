@@ -41,7 +41,9 @@ export interface KidsLessonData {
   id: string
   /** Short phrases from the lesson words, for 8–10 year olds */
   phrases: KidsWord[]
-  kind: "words" | "letters"
+  /** play — a tale, a case, a shop or a race: everything is in `play` */
+  kind: "words" | "letters" | "play"
+  play?: import("@/lib/kids-play").PlayData | null
   letters: string[]
   title: string
   emoji: string

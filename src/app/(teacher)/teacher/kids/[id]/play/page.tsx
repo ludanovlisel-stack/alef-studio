@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { newSessionId } from "@/lib/practice"
 import { buildGameFor, toKidsLessonData } from "@/server/services/kids"
 import { KidsLessonPlayer } from "@/components/kids/KidsLessonPlayer"
+import { KidsPlay } from "@/components/kids/play/KidsPlay"
 
 export const metadata = { title: "Проверка детского урока" }
 
@@ -41,7 +42,10 @@ export default async function PlayKidsLessonPage({
         {tab("young", "ещё не читает")}
         {tab("older", "уже читает")}
       </div>
-      <KidsLessonPlayer key={newSessionId()} lesson={lesson} game={buildGameFor(lesson, older)} older={older} preview backHref="/teacher/kids" />
+      {lesson.play
+        // the painted scene stays inside the page, beside the teacher's menu
+        ? <div className="mt-4 [contain:paint]"><KidsPlay key={age ?? ""} play={lesson.play.play} audio={lesson.play.audio} older={older} backHref="/teacher/kids" /></div>
+        : <KidsLessonPlayer key={newSessionId()} lesson={lesson} game={buildGameFor(lesson, older)} older={older} preview backHref="/teacher/kids" />}
     </div>
   )
 }

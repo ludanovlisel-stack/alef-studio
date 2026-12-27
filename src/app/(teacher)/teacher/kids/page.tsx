@@ -9,6 +9,7 @@ import { currentTeacherId } from "@/server/services/demo"
 import { cn } from "@/lib/utils"
 import { listKidsLessons } from "@/server/services/kids"
 import { KidsLessonActions } from "@/components/teacher/KidsControls"
+import { PLAY_NAMES } from "@/lib/kids-play"
 import { MissionActions } from "@/components/teacher/MissionEditor"
 import { listMissions } from "@/server/services/missions"
 import { KidsAddSection } from "@/components/teacher/KidsAddSection"
@@ -54,7 +55,8 @@ export default async function TeacherKidsPage() {
           <h1 className="text-h3 font-normal tracking-[-0.035em] text-ink">Детские уроки</h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-2">
             Уроки-игры для детей от 6 лет на 45–60 минут: три части с разминками, картинки, «найди картинку», «пары», «лопни шарик», «нарисуй букву» и звёзды за каждый урок. Если урок прервался, ребёнок продолжит с той же части.
-            Дети видят их, если у ученика включён «Детский режим» (на странице ученика).
+            Сказка, детектив, ролевая игра и игра на двоих короче: 10–20 минут. Они видны тому возрасту, который выбран в уроке.
+            Дети видят уроки, если у ученика включён «Детский режим» (на странице ученика).
           </p>
         </div>
       </div>
@@ -76,6 +78,7 @@ export default async function TeacherKidsPage() {
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-ink">{l.title}</p>
               <p className="truncate text-xs text-ink-2">
+                {l.play && <span className="font-medium text-ink">{PLAY_NAMES[l.play.play.kind]} · {l.play.ages.length ? l.play.ages.map(ageLabel).join(", ") : "возраст не выбран"} · </span>}
                 {l.kind === "letters"
                   ? <>Буквы: <span className="font-hebrew text-sm" dir="rtl">{l.letters.join(" ")}</span></>
                   : l.words.map((w) => `${w.emoji} ${w.ru}`).join(" · ")}

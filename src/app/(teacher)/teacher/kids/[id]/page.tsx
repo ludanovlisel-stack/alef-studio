@@ -7,6 +7,7 @@ import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { toKidsLessonData } from "@/server/services/kids"
 import { KidsLessonEditor } from "@/components/teacher/KidsControls"
+import { KidsPlayEditor } from "@/components/teacher/KidsPlayEditor"
 
 export const metadata = { title: "Детский урок" }
 
@@ -17,5 +18,6 @@ export default async function EditKidsLessonPage({ params }: { params: Promise<{
   const row = await db.kidsLesson.findUnique({ where: { id } })
   if (!row) notFound()
   const l = toKidsLessonData(row)
-  return <KidsLessonEditor initial={{ ...l, topic: l.topic ?? "" }} />
+  if (l.play) return <KidsPlayEditor key={row.updatedAt.toISOString()} lesson={{ id: l.id, title: l.title, emoji: l.emoji, sortOrder: l.sortOrder, isActive: l.isActive }} data={l.play} />
+  return <KidsLessonEditor initial={{ ...l, kind: l.kind === "letters" ? "letters" : "words", topic: l.topic ?? "" }} />
 }

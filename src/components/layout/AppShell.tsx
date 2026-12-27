@@ -118,7 +118,7 @@ export function AppShell({ role, displayName, sidebar, layout, yaelPrep, school,
           {bento ? (
             children
           ) : (
-            <div className="lx-glass lx-rim min-h-[calc(100dvh-8rem)] overflow-hidden">{children}</div>
+            <div className="lx-glass lx-rim min-h-[calc(100dvh-8rem)] overflow-hidden [&:has([data-savebar])]:overflow-clip">{children}</div>
           )}
         </main>
       </div>

@@ -18,6 +18,7 @@ async function requireTeacher() {
 function refresh(id?: string) {
   revalidatePath("/teacher/kids")
   revalidatePath("/student/kids")
+  revalidatePath("/student/missions")
   if (id) revalidatePath(`/student/kids/${id}`)
 }
 
@@ -35,6 +36,7 @@ export async function saveKidsProgress(kidsLessonId: string, stars: number) {
     update: { stars: Math.max(prev?.stars ?? 0, s), playedCount: { increment: 1 } },
   })
   revalidatePath("/student/kids")
+  revalidatePath("/student/missions")
   return { success: true }
 }
 
@@ -112,7 +114,7 @@ export async function duplicateKidsLesson(id: string) {
   const row = await db.kidsLesson.create({
     data: {
       title: `${src.title} (копия)`.slice(0, 120), emoji: src.emoji, topic: src.topic, kind: src.kind, letters: src.letters,
-      words: src.words as never, phrases: src.phrases as never, sortOrder: (last?.sortOrder ?? 0) + 10, isActive: false,
+      words: src.words as never, phrases: src.phrases as never, ...(src.play ? { play: src.play as never } : {}), sortOrder: (last?.sortOrder ?? 0) + 10, isActive: false,
     },
   })
   refresh(row.id)

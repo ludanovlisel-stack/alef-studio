@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useRef, useState } from "react"
+import { createContext, useContext, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Volume2, X } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -10,7 +10,7 @@ import "@/app/cabinet-sea.css"
 import "./play.css"
 
 /** older — a child who reads: the reading in Russian letters is a hint; audio — recordings by phrase, may be empty */
-export const PlayContext = createContext<{ older: boolean; audio: Record<string, string>; backHref: string }>({ older: false, audio: {}, backHref: "/" })
+export const PlayContext = createContext<{ older: boolean; audio: Record<string, string>; backHref: string; onDone?: () => void }>({ older: false, audio: {}, backHref: "/" })
 
 export const sandBtn = "ds-press lx-btn-sand inline-flex min-h-14 items-center justify-center gap-2 rounded-full px-8 text-lead font-semibold shadow-lg"
 export const paperBtn = "ds-press lx-play-paper inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-body font-semibold"
@@ -49,10 +49,13 @@ export function Cover({ kind, title, text, art, children }: { kind: string; titl
 }
 
 export function Finish({ title, text, children, onAgain }: { title: string; text: string; children?: React.ReactNode; onAgain: () => void }) {
-  const { backHref } = useContext(PlayContext)
+  const { backHref, onDone } = useContext(PlayContext)
+  const done = useRef(false)
+  useEffect(() => { if (!done.current) { done.current = true; onDone?.() } }, [onDone])
   return (
     <div className="flex flex-1 flex-col items-center justify-center text-center">
       <div className="lx-play-paper kids-pop w-full max-w-2xl rounded-[32px] px-6 py-8 sm:px-10">
+        {onDone && <p className="mb-2 text-[40px] leading-none" role="img" aria-label="Три звезды">⭐⭐⭐</p>}
         <h2 className="font-display text-[34px] leading-tight">{title}</h2>
         <p className="mt-2 text-pretty text-[18px]">{text}</p>
         {children}
