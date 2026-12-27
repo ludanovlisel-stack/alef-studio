@@ -9,8 +9,9 @@ import { ShowDiagnostic } from "@/components/diagnostic/ShowDiagnostic"
 export const metadata = { title: "Диагностика уровня" }
 
 // «Провести с учеником»: the level test on the shared screen of a trial lesson. Only the teacher opens it;
-// the person does not need an account, and nothing is saved.
-export default async function ShowDiagnosticPage() {
+// the person does not need an account. The result is saved only to a student the teacher picks at the end
+// (or came from: ?student=…).
+export default async function ShowDiagnosticPage({ searchParams }: { searchParams: Promise<{ student?: string }> }) {
   const session = await auth()
   if (session?.user?.role !== "TEACHER") redirect("/login")
 
@@ -29,5 +30,18 @@ export default async function ShowDiagnosticPage() {
     })),
   })).filter((l) => l.questions.length > 0)
 
-  return <ShowDiagnostic levels={levels} />
+  const { student } = await searchParams
+  const students = await db.studentProfile.findMany({
+    where: { teacher: { userId: session.user.id }, isActive: true, archivedAt: null },
+    select: { id: true, firstName: true, lastName: true },
+    orderBy: { firstName: "asc" },
+  })
+
+  return (
+    <ShowDiagnostic
+      levels={levels}
+      students={students.map((s) => ({ id: s.id, name: [s.firstName, s.lastName].filter(Boolean).join(" ") }))}
+      studentId={student}
+    />
+  )
 }

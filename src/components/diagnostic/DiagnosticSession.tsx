@@ -99,12 +99,8 @@ export default function DiagnosticSession({ sessionId }: DiagnosticSessionProps)
       setLevelMessage(
         passed
           ? `Уровень пройден! Переходим выше…`
-          : `Тест завершён. Ваш уровень определён.`
+          : `Этот уровень пока сложный. Проверим уровень ниже.`
       )
-      if (!passed) {
-        setFinished(true)
-        setFinalLevel(null)
-      }
     }
 
     if (!result.data?.levelCompleted) {

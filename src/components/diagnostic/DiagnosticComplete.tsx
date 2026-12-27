@@ -3,11 +3,10 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { CheckCircle2, Trophy, RotateCcw, Loader2 } from "lucide-react"
-import { getLevelLabel } from "@/lib/utils"
-import { startDiagnostic } from "@/server/actions/diagnostic"
-import { toast } from "sonner"
-import DiagnosticSession from "./DiagnosticSession"
+import { CheckCircle2, Trophy, RotateCcw } from "lucide-react"
+import { HEBREW_LEVELS, getLevelLabel } from "@/lib/utils"
+import { skippedLevels } from "@/lib/diagnostic-path"
+import DiagnosticStart from "./DiagnosticStart"
 
 interface AttemptSummary {
   level: string
@@ -29,22 +28,10 @@ export default function DiagnosticComplete({
 }: DiagnosticCompleteProps) {
   const router = useRouter()
   const [retaking, setRetaking] = useState(false)
-  const [newSessionId, setNewSessionId] = useState<string | null>(null)
+  const skipped = skippedLevels<string>(HEBREW_LEVELS, attempts.map((a) => a.level))
 
-  async function handleRetake() {
-    setRetaking(true)
-    const result = await startDiagnostic()
-    if (result.success && result.data) {
-      setNewSessionId(result.data.sessionId)
-    } else {
-      toast.error(result.error ?? "Не удалось начать диагностику")
-      setRetaking(false)
-    }
-  }
-
-  if (newSessionId) {
-    return <DiagnosticSession sessionId={newSessionId} />
-  }
+  // A new test begins with the choice of the level to start from
+  if (retaking) return <DiagnosticStart currentLevel={finalLevel} />
 
   return (
     <div className="space-y-6">
@@ -62,6 +49,9 @@ export default function DiagnosticComplete({
       {attempts.length > 0 && (
         <div>
           <h3 className="text-sm font-medium text-foreground mb-3">Результаты по уровням</h3>
+          {skipped.length > 0 && (
+            <p className="mb-2 text-sm text-muted-foreground">Пропущены как лёгкие: {skipped.map((l) => getLevelLabel(l, "ru")).join(", ")}</p>
+          )}
           <div className="space-y-2">
             {attempts.map((attempt, idx) => (
               <div
@@ -93,15 +83,10 @@ export default function DiagnosticComplete({
         </Button>
         <Button
           variant="outline"
-          onClick={handleRetake}
-          disabled={retaking}
+          onClick={() => setRetaking(true)}
           className="flex items-center gap-2"
         >
-          {retaking ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <RotateCcw className="w-4 h-4" />
-          )}
+          <RotateCcw className="w-4 h-4" />
           Пройти снова
         </Button>
       </div>

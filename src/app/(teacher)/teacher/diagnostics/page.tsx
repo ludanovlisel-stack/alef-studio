@@ -57,7 +57,7 @@ export default async function TeacherDiagnosticsPage() {
           Результаты вступительного теста и корректировка уровня
         </p>
         <div className="flex flex-wrap gap-2 mt-4">
-          {/* For a trial lesson in Google Meet: the test on a shared screen, nothing saved */}
+          {/* For a trial lesson in Google Meet: the test on a shared screen, saved only if a student is picked at the end */}
           <a href="/show/diagnostic" target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-chip bg-primary px-3 py-2 text-small font-medium text-primary-foreground hover:bg-primary/90">
             <Presentation className="h-4 w-4" /> Провести с учеником
           </a>
@@ -176,6 +176,9 @@ export default async function TeacherDiagnosticsPage() {
                     {isInProgress ? "Тест в процессе" : "Тест не начат"}
                   </p>
                 </div>
+                <a href={`/show/diagnostic?student=${student.id}`} target="_blank" rel="noopener" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-chip border px-3 text-small font-medium hover:bg-muted">
+                  <Presentation className="h-4 w-4" aria-hidden="true" /> Провести
+                </a>
               </div>
             )
           })}

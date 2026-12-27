@@ -4,6 +4,9 @@ import { useEffect, useMemo, useState } from "react"
 import { ArrowRight, Check, Loader2, Minus, Plus, RotateCcw, Sparkles, X } from "lucide-react"
 import { gradeShowWriting } from "@/server/actions/diagnostic-teacher"
 import { DIAG_PASS, DIAG_SECTIONS, fillIsCorrect, sectionOf, weightedScore, type SectionResult } from "@/lib/diagnostic-format"
+import { nextStep, skippedLevels } from "@/lib/diagnostic-path"
+import type { ShownTest } from "@/server/services/diagnostic-show"
+import { SaveShownResult, type ShowStudent } from "./SaveShownResult"
 
 export interface ShowQuestion {
   id: string
@@ -23,7 +26,7 @@ const SIZES = [1, 1.15, 1.3, 1.5, 1.75, 2]
 const KEY = "alef-show-size"
 const GRADES = [0, 50, 80, 100]
 
-type LevelResult = { label: string; score: number; passed: boolean }
+type LevelResult = { score: number; passed: boolean }
 /** One answered task: right or wrong, or the writing grade out of 100 */
 type Done = { right: boolean; text?: string; grade?: number; comment?: string }
 
@@ -40,10 +43,11 @@ const ORDER = { LANGUAGE: 0, READING: 1, WRITING: 2 }
 
 /**
  * The level test for a trial lesson in Google Meet: the teacher shares this tab and goes through it with the person.
- * Same rule as the student's test: level by level from zero, built like the end-of-ulpan exam (language 40,
- * reading 30, writing 30), from 50 points out of 100 moves on. Nothing is saved; the result is on screen at the end.
+ * Built like the end-of-ulpan exam (language 40, reading 30, writing 30); from 50 points out of 100 moves on.
+ * The teacher can jump to any level at any moment: the levels below count as easy (see diagnostic-path).
+ * The result is on screen at the end; it is saved only when the teacher picks a student.
  */
-export function ShowDiagnostic({ levels: raw }: { levels: ShowLevel[] }) {
+export function ShowDiagnostic({ levels: raw, students = [], studentId }: { levels: ShowLevel[]; students?: ShowStudent[]; studentId?: string }) {
   const levels = useMemo(() => raw.map((l) => ({
     ...l,
     questions: l.questions.map((q, i) => ({ q, i }))
@@ -55,9 +59,9 @@ export function ShowDiagnostic({ levels: raw }: { levels: ShowLevel[] }) {
   const [done, setDone] = useState<Record<string, Done>>({})
   const [typed, setTyped] = useState("")
   const [grading, setGrading] = useState(false)
-  const [results, setResults] = useState<LevelResult[]>([])
-  const [between, setBetween] = useState<LevelResult | null>(null) // a level just passed
-  const [finalLevel, setFinalLevel] = useState<string | null>(null)
+  const [results, setResults] = useState<Record<number, LevelResult>>({})
+  const [between, setBetween] = useState<{ from: number; to: number } | null>(null) // a level is over, the next one is offered
+  const [finalIdx, setFinalIdx] = useState<number | null>(null)
   const [round, setRound] = useState(0) // a new round reshuffles the answers
   const [mounted, setMounted] = useState(false)
 
@@ -76,6 +80,7 @@ export function ShowDiagnostic({ levels: raw }: { levels: ShowLevel[] }) {
     window.localStorage.setItem(KEY, String(v))
   }
 
+  const order = useMemo(() => levels.map((_, i) => i), [levels])
   const level = levels[levelIdx]
   const question = level?.questions[qIdx]
   const answered = question ? done[question.id] : undefined
@@ -124,22 +129,43 @@ export function ShowDiagnostic({ levels: raw }: { levels: ShowLevel[] }) {
   function finishLevel(stopped = false) {
     const score = levelScore()
     const passed = !stopped && score >= DIAG_PASS
-    const r = { label: level.label, score, passed }
-    setResults((prev) => [...prev, r])
+    // Stopped before the first answer: there are no points to show for this level
+    const asked = level.questions.some((q) => done[q.id])
+    const all = asked ? { ...results, [levelIdx]: { score, passed } } : results
+    setResults(all)
     setTyped("")
-    if (passed && levelIdx + 1 < levels.length) setBetween(r)
-    else setFinalLevel(level.label)
+    // Stopped by the teacher: this is the person's level, whatever the points are
+    if (stopped) return setFinalIdx(levelIdx)
+    const step = nextStep(order, new Map(Object.entries(all).map(([i, r]) => [Number(i), r.passed])), levelIdx)
+    if (step.go !== undefined) setBetween({ from: levelIdx, to: step.go })
+    else setFinalIdx(step.final)
   }
 
-  function nextLevel() {
+  /** To any level, at its first task without an answer; what was answered elsewhere stays */
+  function goToLevel(i: number) {
+    const open = levels[i].questions.findIndex((q) => !done[q.id])
     setBetween(null)
-    setLevelIdx(levelIdx + 1)
-    setQIdx(0)
+    setFinalIdx(null)
+    setTyped("")
+    setLevelIdx(i)
+    setQIdx(open >= 0 ? open : 0)
+  }
+
+  const skipped = skippedLevels(order, [...Object.keys(results).map(Number), ...(finalIdx === null ? [] : [finalIdx])])
+  const shown: ShownTest | null = finalIdx === null ? null : {
+    finalLevel: levels[finalIdx].value as ShownTest["finalLevel"],
+    levels: levels.flatMap((l, i) => results[i] ? [{
+      level: l.value as ShownTest["finalLevel"], passed: results[i].passed,
+      answers: l.questions.flatMap((q) => {
+        const d = done[q.id]
+        return d ? [{ questionId: q.id, answer: d.text ?? "", right: d.right, grade: d.grade, comment: d.comment }] : []
+      }),
+    }] : []),
   }
 
   function restart() {
     setLevelIdx(0); setQIdx(0); setDone({}); setTyped("")
-    setResults([]); setBetween(null); setFinalLevel(null); setRound((r) => r + 1)
+    setResults({}); setBetween(null); setFinalIdx(null); setRound((r) => r + 1)
   }
 
   const button = "lx-btn-ghost flex h-10 w-10 items-center justify-center rounded-full disabled:opacity-40"
@@ -151,7 +177,7 @@ export function ShowDiagnostic({ levels: raw }: { levels: ShowLevel[] }) {
       <header className="flex items-center justify-between gap-3 border-b border-neutral-soft px-5 py-3">
         <div className="min-w-0">
           <p className="text-xs text-ink-2">
-            {finalLevel ? "Диагностика завершена" : `Уровень: ${level?.label ?? ""}${question && !between ? ` · ${DIAG_SECTIONS.find((s) => s.key === section)?.label} · задание ${qIdx + 1} из ${level.questions.length}` : ""}`}
+            {finalIdx !== null ? "Диагностика завершена" : `Уровень: ${level?.label ?? ""}${question && !between ? ` · ${DIAG_SECTIONS.find((s) => s.key === section)?.label} · задание ${qIdx + 1} из ${level.questions.length}` : ""}`}
           </p>
           <h1 className="text-title font-normal leading-tight tracking-[-0.03em] text-ink">Диагностика уровня иврита</h1>
         </div>
@@ -163,32 +189,76 @@ export function ShowDiagnostic({ levels: raw }: { levels: ShowLevel[] }) {
         </div>
       </header>
 
+      {/* Any level, at any moment */}
+      <nav aria-label="Уровни теста" className="flex items-center gap-1.5 overflow-x-auto border-b border-neutral-soft px-5 py-2 scrollbar-thin">
+        {levels.map((l, i) => {
+          const active = i === levelIdx && finalIdx === null && !between
+          const r = results[i]
+          return (
+            <button
+              key={l.value}
+              type="button"
+              onClick={() => goToLevel(i)}
+              aria-current={active ? "step" : undefined}
+              title={r ? `${r.score} из 100` : skipped.includes(i) ? "Пропущен, легко" : undefined}
+              className={`ds-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium ${active ? "lx-btn-sand" : "lx-btn-ghost"}`}
+            >
+              {r?.passed && <Check className="h-4 w-4" aria-hidden="true" />}
+              {l.label}
+              {r && <span className="sr-only">{r.passed ? "пройден" : "не пройден"}</span>}
+            </button>
+          )
+        })}
+      </nav>
+
       <main className="min-h-0 flex-1 overflow-y-auto px-5 py-6">
         {/* The width is limited outside the zoom, so bigger text wraps instead of running off the screen */}
         <div className="mx-auto max-w-5xl">
         <div style={{ zoom: SIZES[size] }}>
-          {finalLevel ? (
+          {finalIdx !== null && shown ? (
             <div className="space-y-5 text-center">
               <p className="text-sm text-ink-2">Ваш уровень</p>
-              <p className="text-[34px] font-normal tracking-[-0.03em] text-ink">{finalLevel}</p>
+              <p className="text-[34px] font-normal tracking-[-0.03em] text-ink">{levels[finalIdx].label}</p>
               <ul className="mx-auto max-w-sm space-y-1.5 text-start">
-                {results.map((r) => (
-                  <li key={r.label} className="flex items-center justify-between rounded-xl bg-neutral-soft px-4 py-2 text-sm text-ink">
-                    <span>{r.label}</span>
-                    <span className={r.passed ? "font-medium" : "text-ink-2"}>{r.score} из 100{r.passed ? " ✓" : ""}</span>
-                  </li>
-                ))}
+                {levels.map((l, i) => {
+                  const r = results[i]
+                  if (!r && !skipped.includes(i)) return null
+                  return (
+                    <li key={l.value} className="flex items-center justify-between rounded-xl bg-neutral-soft px-4 py-2 text-sm text-ink">
+                      <span>{l.label}</span>
+                      {r ? (
+                        <span className={`inline-flex items-center gap-1.5 ${r.passed ? "font-medium" : "text-ink-2"}`}>
+                          {r.score} из 100{r.passed && <Check className="h-4 w-4" aria-label="пройден" />}
+                        </span>
+                      ) : <span className="text-ink-2">пропущен, легко</span>}
+                    </li>
+                  )
+                })}
               </ul>
+              {students.length > 0 && (
+                <SaveShownResult key={round} students={students} preset={studentId} test={shown} levelLabel={levels[finalIdx].label} />
+              )}
               <button type="button" onClick={restart} className={primary}><RotateCcw className="h-4 w-4" /> Пройти заново</button>
             </div>
           ) : between ? (
             <div className="space-y-4 text-center">
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-mint"><Check className="h-7 w-7 text-ink" /></span>
-              <p className="text-[26px] font-normal tracking-[-0.03em] text-ink">Уровень «{between.label}» пройден</p>
-              <p className="text-sm text-ink-2">{between.score} баллов из 100</p>
-              <button type="button" onClick={nextLevel} className={primary}>
-                Дальше: {levels[levelIdx + 1]?.label} <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
-              </button>
+              {results[between.from]?.passed && (
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-mint"><Check className="h-7 w-7 text-ink" /></span>
+              )}
+              <p className="text-[26px] font-normal tracking-[-0.03em] text-ink">
+                {results[between.from]?.passed ? `Уровень «${levels[between.from].label}» пройден` : `Уровень «${levels[between.from].label}» пока сложный`}
+              </p>
+              <p className="text-sm text-ink-2">{results[between.from]?.score} баллов из 100</p>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <button type="button" onClick={() => goToLevel(between.to)} className={primary}>
+                  {results[between.from]?.passed ? "Дальше" : "Проверить ниже"}: {levels[between.to].label} <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
+                </button>
+                {!results[between.from]?.passed && (
+                  <button type="button" onClick={() => { setFinalIdx(between.from); setBetween(null) }} className="ds-press lx-btn-ghost h-11 rounded-full px-5 text-sm font-medium">
+                    Закончить: уровень «{levels[between.from].label}»
+                  </button>
+                )}
+              </div>
             </div>
           ) : question ? (
             <div className="space-y-5">
@@ -277,7 +347,7 @@ export function ShowDiagnostic({ levels: raw }: { levels: ShowLevel[] }) {
         </div>
       </main>
 
-      {!finalLevel && !between && question && (
+      {finalIdx === null && !between && question && (
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-soft px-5 py-3 text-xs text-ink-2">
           <span>Баллы на этом уровне сейчас: {levelScore()} из 100 (переход — от {DIAG_PASS})</span>
           {/* For the teacher: when it is clear the person is at this level, the rest of the tasks can be skipped */}

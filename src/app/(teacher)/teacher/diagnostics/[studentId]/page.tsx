@@ -4,9 +4,10 @@ import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/server/db"
 import Link from "next/link"
-import { getLevelLabel } from "@/lib/utils"
+import { HEBREW_LEVELS, getLevelLabel } from "@/lib/utils"
+import { skippedLevels } from "@/lib/diagnostic-path"
 import { Badge } from "@/components/ui/badge"
-import { ChevronLeft, CheckCircle2, XCircle, Clock, TrendingUp } from "lucide-react"
+import { ChevronLeft, CheckCircle2, XCircle, Clock, Presentation, TrendingUp } from "lucide-react"
 import { AdjustLevelForm } from "@/components/teacher/AdjustLevelForm"
 
 interface Props { params: Promise<{ studentId: string }> }
@@ -61,7 +62,7 @@ export default async function StudentDiagnosticPage({ params }: Props) {
   const displayName = student.user.name ?? student.user.email
   const latestDiag = student.diagnostics[0]
 
-  const LEVEL_ORDER = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"]
+  const skipped = skippedLevels<string>(HEBREW_LEVELS, (latestDiag?.attempts ?? []).filter((a) => a.completedAt).map((a) => a.level))
 
   return (
     <div className="p-6 max-w-3xl mx-auto">
@@ -84,6 +85,9 @@ export default async function StudentDiagnosticPage({ params }: Props) {
             </p>
           </div>
         </div>
+        <a href={`/show/diagnostic?student=${student.id}`} target="_blank" rel="noopener" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-chip border px-3 text-small font-medium hover:bg-muted">
+          <Presentation className="h-4 w-4" aria-hidden="true" /> Провести тест
+        </a>
       </div>
 
       {!latestDiag ? (
@@ -144,6 +148,9 @@ export default async function StudentDiagnosticPage({ params }: Props) {
             {latestDiag.attempts.length > 0 && (
               <div className="space-y-2">
                 <h3 className="text-label font-semibold text-muted-foreground uppercase tracking-wide">По уровням</h3>
+                {skipped.length > 0 && (
+                  <p className="text-small text-muted-foreground">Пропущены как лёгкие: {skipped.map((l) => getLevelLabel(l, "ru")).join(", ")}</p>
+                )}
                 {latestDiag.attempts.filter((a) => a.completedAt).map((attempt) => {
                   const pct = attempt.total > 0 ? Math.round((attempt.score / attempt.total) * 100) : 0
                   return (

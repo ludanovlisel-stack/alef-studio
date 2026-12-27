@@ -7,6 +7,7 @@ import { z } from "zod"
 import { currentTeacherId, demoBlocked } from "@/server/services/demo"
 import { HEBREW_LEVELS } from "@/lib/utils"
 import { gradeWriting, rewriteQuestion, writeLevelQuestions } from "@/server/services/diagnostic-ai"
+import { saveShownTest } from "@/server/services/diagnostic-show"
 import { spendAi } from "@/server/services/ai-quota"
 
 export async function adjustStudentLevel(input: {
@@ -243,4 +244,35 @@ export async function gradeShowWriting(questionId: string, text: string) {
   } catch (e) {
     return { success: false as const, error: e instanceof Error ? e.message : "ChatGPT не ответил" }
   }
+}
+
+const shownTest = z.object({
+  finalLevel: z.enum(HEBREW_LEVELS),
+  levels: z.array(z.object({
+    level: z.enum(HEBREW_LEVELS),
+    passed: z.boolean(),
+    answers: z.array(z.object({
+      questionId: z.string().min(1).max(60),
+      answer: z.string().max(3000),
+      right: z.boolean(),
+      grade: z.number().int().min(0).max(100).optional(),
+      comment: z.string().max(3000).optional(),
+    })).max(100),
+  })).max(HEBREW_LEVELS.length),
+})
+
+/** «Провести с учеником»: the result of the on-screen test goes to the card of the teacher's own student */
+export async function saveShowDiagnostic(studentId: string, input: z.input<typeof shownTest>) {
+  const teacherId = await currentTeacherId()
+  if (!teacherId) return { success: false, error: "Нет доступа" }
+  const parsed = shownTest.safeParse(input)
+  if (!parsed.success || typeof studentId !== "string") return { success: false, error: "Не получилось прочитать результат теста" }
+  const student = await db.studentProfile.findFirst({ where: { id: studentId, teacherId }, select: { id: true } })
+  if (!student) return { success: false, error: "Ученик не найден" }
+  const res = await saveShownTest(student.id, parsed.data)
+  if (res.success) {
+    revalidatePath(`/teacher/diagnostics/${student.id}`)
+    revalidatePath("/teacher/diagnostics")
+  }
+  return res
 }

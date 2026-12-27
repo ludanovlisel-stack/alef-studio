@@ -6,7 +6,8 @@ import { revalidatePath } from "next/cache"
 import { getAI } from "@/lib/ai"
 import { shuffle } from "@/lib/shuffle"
 import { LEVEL_DESCRIPTIONS } from "@/lib/diagnostic-levels"
-import { DIAG_PASS, fillIsCorrect, sectionOf, weightedScore, type SectionResult } from "@/lib/diagnostic-format"
+import { DIAG_PASS, fillIsCorrect, sectionOf } from "@/lib/diagnostic-format"
+import { finishLevel } from "@/server/services/diagnostic-progress"
 import { gradeWriting } from "@/server/services/diagnostic-ai"
 import { spendDaily } from "@/server/services/ai-quota"
 
@@ -17,11 +18,6 @@ const QUESTIONS_PER_LEVEL = 10
 
 const LEVEL_ORDER = ["ZERO", "ALEF", "ALEF_PLUS", "BET", "GIMEL", "DALET", "HE"] as const
 type HebrewLevel = (typeof LEVEL_ORDER)[number]
-
-function nextLevel(level: HebrewLevel): HebrewLevel | null {
-  const idx = LEVEL_ORDER.indexOf(level)
-  return idx < LEVEL_ORDER.length - 1 ? LEVEL_ORDER[idx + 1] : null
-}
 
 
 type QuestionSeed = {
@@ -213,7 +209,8 @@ async function ensureDiagnosticQuestions(level: HebrewLevel): Promise<boolean> {
   return true
 }
 
-export async function startDiagnostic() {
+/** Begins the test at the level the student chose; an unfinished test goes on from where it stopped */
+export async function startDiagnostic(from: string = "ZERO") {
   const session = await auth()
   if (!session?.user || session.user.role !== "STUDENT") {
     return { success: false, error: "Нет доступа" }
@@ -230,22 +227,23 @@ export async function startDiagnostic() {
   })
   if (existing) return { success: true, data: { sessionId: existing.id } }
 
-  // Pre-generate ZERO level questions before showing the first question
-  await ensureDiagnosticQuestions("ZERO")
+  const level = LEVEL_ORDER.find((l) => l === from)
+  if (!level) return { success: false, error: "Неизвестный уровень" }
+  // The questions must be there before the first one is shown
+  if (!(await ensureDiagnosticQuestions(level))) return { success: false, error: "Вопросы этого уровня ещё не готовы. Выберите другой уровень" }
 
   const diagnosticSession = await db.diagnosticSession.create({
     data: {
       studentId: student.id,
-      currentLevel: "ZERO",
+      currentLevel: level,
       status: "IN_PROGRESS",
     },
   })
 
-  // Create first attempt for ZERO level
   const attempt = await db.diagnosticAttempt.create({
     data: {
       sessionId: diagnosticSession.id,
-      level: "ZERO",
+      level,
       questionOrder: 1,
       total: QUESTIONS_PER_LEVEL,
     },
@@ -379,53 +377,18 @@ export async function submitDiagnosticAnswer(
 
   const attempt = await db.diagnosticAttempt.findUnique({
     where: { id: attemptId },
-    include: { answers: { include: { question: { select: { section: true, type: true } } } } },
+    include: { answers: { select: { id: true } } },
   })
   if (!attempt) return { success: false, error: "Попытка не найдена" }
 
   const levelTotal = await levelSize(attempt.level as HebrewLevel)
   if (attempt.answers.length >= levelTotal) {
-    // Level complete: points out of 100 by the weights of the exam parts; from 50 the student moves on
-    const parts: SectionResult[] = attempt.answers.map((a) => {
-      const sec = sectionOf(a.question.section)
-      if (a.question.type === "WRITTEN") return { section: sec, got: (a.points ?? 0) / 100, max: a.points === null ? 0 : 1 }
-      return { section: sec, got: a.isCorrect ? 1 : 0, max: 1 }
-    })
-    const score = weightedScore(parts)
-    const passed = score >= DIAG_PASS
-
-    await db.diagnosticAttempt.update({
-      where: { id: attemptId },
-      data: { score, total: 100, passed, completedAt: new Date() },
-    })
-
-    const diagSession = await db.diagnosticSession.findUnique({ where: { id: sessionId } })
-    if (!diagSession) return { success: false, error: "Сессия не найдена" }
-
-    if (passed) {
-      const next = nextLevel(diagSession.currentLevel as HebrewLevel)
-      if (next && (await ensureDiagnosticQuestions(next))) {
-        await db.diagnosticSession.update({
-          where: { id: sessionId },
-          data: { currentLevel: next as never },
-        })
-        const newAttempt = await db.diagnosticAttempt.create({
-          data: { sessionId, level: next as never, questionOrder: attempt.questionOrder + 1, total: 100 },
-        })
-        return {
-          success: true,
-          data: { levelCompleted: true, passed: true, score, nextLevel: next, nextAttemptId: newAttempt.id, isFinished: false },
-        }
-      }
+    const step = await finishLevel(attemptId, student.id, ensureDiagnosticQuestions)
+    if (step.isFinished) {
+      revalidatePath("/student")
+      revalidatePath("/student/diagnostic")
     }
-
-    // Failed this level, or there is no level above: the test ends here
-    const finalLevel = diagSession.currentLevel
-    await finalizeDiagnostic(sessionId, student.id, finalLevel as HebrewLevel)
-    return {
-      success: true,
-      data: { levelCompleted: true, passed, score, isFinished: true, finalLevel },
-    }
+    return { success: true, data: { levelCompleted: true as const, ...step } }
   }
 
   return {
@@ -435,33 +398,10 @@ export async function submitDiagnosticAnswer(
       isWriting,
       explanation: isWriting ? null : question.explanation,
       correctAnswer: isWriting || isCorrect ? null : question.correctAnswer,
-      levelCompleted: false,
-      isFinished: false,
+      levelCompleted: false as const,
+      isFinished: false as const,
     },
   }
-}
-
-async function finalizeDiagnostic(
-  sessionId: string,
-  studentId: string,
-  finalLevel: HebrewLevel
-) {
-  await db.diagnosticSession.update({
-    where: { id: sessionId },
-    data: {
-      status: "COMPLETED",
-      finalLevel: finalLevel as never,
-      completedAt: new Date(),
-    },
-  })
-
-  await db.studentProfile.update({
-    where: { id: studentId },
-    data: { currentLevel: finalLevel as never },
-  })
-
-  revalidatePath("/student")
-  revalidatePath("/student/diagnostic")
 }
 
 /** How many questions a level asks: all its active questions */
