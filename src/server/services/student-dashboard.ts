@@ -5,6 +5,8 @@ import type { StudentHomeData } from "@/components/dashboard/StudentHome"
 import { getBotToken } from "@/lib/telegram"
 import { BOOKING } from "@/server/services/booking"
 import { FEEDBACK_DAYS } from "@/lib/lesson-ticket"
+import { cabinetOf } from "@/lib/student-cabinet"
+import { schoolSummary } from "@/server/services/school-lessons"
 
 const dateFmt = (d: Date) => d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" })
 
@@ -58,9 +60,10 @@ export async function loadStudentHome(userId: string): Promise<{ redirect: strin
     where: { studentId: student.id, status: "COMPLETED" },
     select: { id: true },
   })
-  if (!completedDiag) return { redirect: "/student/diagnostic" }
+  // The test is for adults: a schoolchild of 12+ starts with the lessons the teacher gives
+  if (!completedDiag && cabinetOf(student) !== "school") return { redirect: "/student/diagnostic" }
 
-  const [teacher, reviewed, notes, cardsTotal, homeworkDone, toRate] = await Promise.all([
+  const [teacher, reviewed, notes, cardsTotal, homeworkDone, toRate, school] = await Promise.all([
     db.teacherProfile.findUnique({
       where: { id: student.teacherId },
       select: { phone: true, telegram: true, whatsapp: true, meetLink: true, user: { select: { name: true } } },
@@ -95,6 +98,7 @@ export async function loadStudentHome(userId: string): Promise<{ redirect: strin
       orderBy: { endAt: "desc" },
       select: { id: true, title: true, startAt: true },
     }),
+    schoolSummary(student),
   ])
 
   // The programme (course lessons and assigned ones, in order) and its progress: passed lessons out of all of them.
@@ -132,6 +136,8 @@ export async function loadStudentHome(userId: string): Promise<{ redirect: strin
   return {
     data: {
       firstName: student.firstName,
+      diagnosticDone: !!completedDiag,
+      school,
       level: student.currentLevel,
       levels: LEVELS.map((l, i) => ({ code: l, state: i < levelIdx ? "done" : i === levelIdx ? "current" : "ahead" })),
       goalsText: student.goals?.trim() || null,

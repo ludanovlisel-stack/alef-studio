@@ -1,14 +1,16 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { after } from "next/server"
 import { z } from "zod"
 import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { findTopic, normalizeTrack } from "@/lib/school-curriculum"
 import { normalizeSchoolContent } from "@/lib/school-lessons"
-import { generateSchoolLesson } from "@/server/services/school-lessons"
+import { generateSchoolLesson, giveSchoolLessons, takeSchoolLesson } from "@/server/services/school-lessons"
 import { currentTeacherId, demoBlocked } from "@/server/services/demo"
 import { spendAi } from "@/server/services/ai-quota"
+import { notifyUser, quote } from "@/server/services/notify"
 
 async function requireTeacher() {
   const session = await auth()
@@ -35,6 +37,37 @@ export async function setStudentSchool(studentId: string, grade: number | null, 
   revalidatePath(`/teacher/students/${studentId}`)
   revalidatePath("/teacher/kids")
   return { success: true }
+}
+
+/** Adds school lessons to students one by one, of any class; the ones a student already has are left as they are */
+export async function addSchoolLessons(studentIds: string[], lessonIds: string[]) {
+  { const blocked = await demoBlocked(); if (blocked) return { success: false as const, error: blocked } }
+  if (!(await requireTeacher())) return { success: false as const, error: "Нет доступа" }
+  const { students, lessons, fresh } = await giveSchoolLessons((await currentTeacherId()) ?? "-", studentIds, lessonIds)
+  if (!students.length) return { success: false as const, error: "Ученик не найден" }
+  if (!lessons.length) return { success: false as const, error: "Урок не найден или скрыт от учеников" }
+  after(async () => {
+    for (const s of students) {
+      const mine = lessons.filter((l) => fresh.some((f) => f.studentId === s.id && f.lessonId === l.id))
+      if (mine.length) await notifyUser(s.userId, "homework",
+        `📘 <b>${mine.length === 1 ? "Новый урок" : "Новые уроки"}</b>\n${mine.map((l) => quote(l.title, 120)).join("\n")}`, { label: "Открыть уроки", path: "/student/school" })
+    }
+  })
+  for (const s of students) revalidatePath(`/teacher/students/${s.id}`)
+  revalidatePath("/student", "layout")
+  refresh()
+  return { success: true as const }
+}
+
+/** Takes an added lesson away while the student has not taken it; a result is never deleted */
+export async function removeSchoolLesson(studentId: string, lessonId: string) {
+  { const blocked = await demoBlocked(); if (blocked) return { success: false as const, error: blocked } }
+  if (!(await requireTeacher())) return { success: false as const, error: "Нет доступа" }
+  if (!(await takeSchoolLesson((await currentTeacherId()) ?? "-", studentId, lessonId))) return { success: false as const, error: "Ученик уже прошёл этот урок: результат сохранён" }
+  revalidatePath(`/teacher/students/${studentId}`)
+  revalidatePath("/student", "layout")
+  refresh()
+  return { success: true as const }
 }
 
 /** The student's best result in a lesson; a replay never lowers it */

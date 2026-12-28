@@ -8,7 +8,11 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { getLevelLabel, formatDate } from "@/lib/utils"
 import { StudentLevelForm } from "@/components/teacher/StudentLevelForm"
-import { KidModeToggle } from "@/components/teacher/KidsControls"
+import { CabinetPicker } from "@/components/teacher/CabinetPicker"
+import { SchoolLessonsPanel } from "@/components/teacher/SchoolLessonAssign"
+import { cabinetOf } from "@/lib/student-cabinet"
+import { schoolLessonLabel } from "@/lib/school-lessons"
+import { fromStudentClass, listSchoolLessons, schoolLessonsForStudent } from "@/server/services/school-lessons"
 import { SchoolGradeControl } from "@/components/teacher/SchoolLessonEditor"
 import { YaelPrepToggle } from "@/components/yael/YaelTeacherControls"
 import { StudentInfoEditForm } from "@/components/teacher/StudentInfoEditForm"
@@ -118,6 +122,19 @@ export default async function StudentProfilePage({ params }: Props) {
   })).map((l) => [l.id, l.titleRu]))
   const inProgramme = new Set(access.order)
   const coveredDay = (d: Date) => d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: "Asia/Jerusalem" })
+
+  // School lessons: what the student sees now (added one by one or by class) and what can still be added
+  const [schoolAll, schoolSeen, schoolRows] = await Promise.all([
+    listSchoolLessons(), schoolLessonsForStudent(student),
+    db.schoolLessonProgress.findMany({ where: { studentId: student.id }, select: { lessonId: true, bestScore: true, playedCount: true } }),
+  ])
+  const schoolRow = new Map(schoolRows.map((r) => [r.lessonId, r]))
+  const seenIds = new Set(schoolSeen.map((l) => l.id))
+  const schoolOption = (l: (typeof schoolAll)[number]) => ({ id: l.id, title: l.title, emoji: l.emoji, label: schoolLessonLabel(l) })
+  const schoolGiven = schoolSeen.map((l) => {
+    const r = schoolRow.get(l.id)
+    return { ...schoolOption(l), score: r && r.playedCount > 0 ? r.bestScore : null, fromClass: fromStudentClass(l, student) }
+  })
 
   const doneHomeworks = student._count.homeworks
   const pendingHomeworks = student.homeworks.filter((h) => h.status === "SUBMITTED").length
@@ -324,22 +341,23 @@ export default async function StudentProfilePage({ params }: Props) {
         <YaelPrepToggle studentId={student.id} on={student.yaelPrep} />
       </div>
 
+      {/* Whose cabinet: adult, 12+, or a children's one */}
+      <div className="bg-card border rounded-card p-5">
+        <h2 className="text-small font-semibold text-foreground mb-1">Какой кабинет видит ученик</h2>
+        <p className="text-label text-muted-foreground mb-3">
+          Выберите по возрасту. Результаты и уроки при смене кабинета сохраняются. <Link href="/teacher/kids" className="underline">Детские уроки →</Link>
+        </p>
+        <CabinetPicker key={cabinetOf(student)} studentId={student.id} cabinet={cabinetOf(student)} />
+      </div>
+
       {/* Israeli school grade and the bagrut */}
       <div className="bg-card border rounded-card p-5">
         <h2 className="text-small font-semibold text-foreground mb-1">🏫 Израильская школа и багрут</h2>
         <p className="text-label text-muted-foreground mb-3">
-          Ученик увидит уроки по программе своего класса и, если готовится к багруту, уроки к экзамену по ивриту. Старые детские уроки остаются как были. <Link href="/teacher/kids" className="underline">Уроки по программе →</Link>
+          Выберите класс, и ученик увидит все уроки этого класса, а если готовится к багруту, ещё и уроки к экзамену. Или добавьте отдельные уроки ниже. <Link href="/teacher/kids" className="underline">Уроки по программе →</Link>
         </p>
         <SchoolGradeControl studentId={student.id} grade={student.schoolGrade} bagrutTrack={student.bagrutTrack} />
-      </div>
-
-      {/* Kid mode */}
-      <div className="bg-card border rounded-card p-5">
-        <h2 className="text-small font-semibold text-foreground mb-1">🧸 Детский режим (дети от 6 лет)</h2>
-        <p className="text-label text-muted-foreground mb-3">
-          Вместо обычного кабинета ученик видит простые уроки-игры с картинками. <Link href="/teacher/kids" className="underline">Детские уроки →</Link>
-        </p>
-        <KidModeToggle studentId={student.id} isKid={student.isKid} kidAge={student.kidAge} />
+        <SchoolLessonsPanel studentId={student.id} given={schoolGiven} others={schoolAll.filter((l) => l.isActive && !seenIds.has(l.id)).map(schoolOption)} />
       </div>
 
       {/* Change level */}

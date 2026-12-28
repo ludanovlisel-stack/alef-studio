@@ -1,6 +1,6 @@
 import Link from "next/link"
 import {
-  ArrowRight, BarChart3, Bell, BookOpen, CalendarDays, CheckCircle2, ClipboardCheck, Info, Layers, Lock, RotateCcw,
+  ArrowRight, BarChart3, Bell, BookOpen, CalendarDays, CheckCircle2, ClipboardCheck, Info, Layers, Lock, RotateCcw, School,
   Star, Target,
 } from "lucide-react"
 import { cn, getLevelLabel } from "@/lib/utils"
@@ -18,6 +18,10 @@ import { RateLesson } from "./RateLesson"
 
 export interface StudentHomeData {
   firstName: string
+  /** False only for a schoolchild of 12+, who needs no adult test to start; absent — passed */
+  diagnosticDone?: boolean
+  /** Lessons of the school curriculum the student has; next null — all are taken */
+  school?: { total: number; done: number; next: { id: string; title: string; label: string } | null } | null
   level: string
   levels: Array<{ code: string; state: "done" | "current" | "ahead" }>
   goalsText: string | null
@@ -70,7 +74,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
   const locked = data.nextLocked
 
   const milestones = [
-    { label: "Диагностика пройдена", done: true, icon: Target },
+    { label: "Диагностика пройдена", done: data.diagnosticDone !== false, icon: Target },
     { label: "Первый урок пройден", done: data.completedLessons >= 1, icon: BookOpen },
     { label: "Пять уроков пройдено", done: data.completedLessons >= 5, icon: Star },
     { label: "Первое задание сдано", done: data.homeworkDone >= 1, icon: ClipboardCheck },
@@ -84,7 +88,9 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
         <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[#f1cf9c]">Кабинет ученика</p>
         <h1 className="mt-2 text-[40px] leading-[1.05] text-lx-text sm:text-[54px]">Шалом, {data.firstName}!</h1>
         <p className="mt-2 max-w-[60ch] text-[16px] text-lx-cream/90 sm:text-[17px]">
-          {!data.current
+          {!data.current && data.school
+            ? data.school.next ? <>Ваш урок — «<bdi>{data.school.next.title}</bdi>». Лисичка уже ждёт вас на острове.</> : "Все школьные уроки пройдены. Новые появятся здесь, когда их добавит преподаватель."
+          : !data.current
             ? "Как только преподаватель откроет первый урок, он появится здесь."
             : data.programDone
               ? "Все уроки программы пройдены — поздравляем!"
@@ -96,6 +102,8 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
 
       {/* Current course and level */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+        {/* A schoolchild without a course: the school lessons are the main thing here */}
+        {!data.current && data.school ? <SchoolCard school={data.school} main /> : (
         <section className="lx-glass lx-glass-warm lx-rim relative overflow-hidden p-5 sm:p-6" aria-label="Текущий урок">
           <div className="flex flex-wrap items-center gap-5">
             <div className="relative hidden h-[120px] w-[150px] shrink-0 overflow-hidden rounded-2xl sm:block">
@@ -173,6 +181,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
             <Info className="h-4 w-4" />
           </Link>
         </section>
+        )}
 
         <Link href="/student/progress" className="lx-glass lx-rim group flex flex-col items-center justify-center p-5 text-center">
           <span className="font-display text-title text-lx-cream">Мой уровень</span>
@@ -186,6 +195,7 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
         </Link>
       </div>
 
+      {data.current && data.school && <SchoolCard school={data.school} />}
       {data.rateLesson && <RateLesson lesson={data.rateLesson} />}
       {data.nextEvent && <LessonTicket event={data.nextEvent} teacherName={data.teacher?.name ?? null} />}
 
@@ -233,8 +243,10 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
           <span className="block">К повторению: {data.cardsDue}</span>
         </Tile>
         <Tile icon={BarChart3} title="Мой прогресс" he="התקדמות" href="/student/progress">
-          <span className="block">Пройдено уроков: {data.completedLessons} из {data.totalLessons}</span>
-          <span className="block font-display text-title font-semibold text-lx-text [font-size-adjust:none]">{progress}%</span>
+          {!data.current && data.school
+            ? <span className="block">Школьных уроков: {data.school.done} из {data.school.total}</span>
+            : <span className="block">Пройдено уроков: {data.completedLessons} из {data.totalLessons}</span>}
+          <span className="block font-display text-title font-semibold text-lx-text [font-size-adjust:none]">{!data.current && data.school ? pct(data.school.done, data.school.total) : progress}%</span>
         </Tile>
       </div>
 
@@ -311,6 +323,34 @@ export function StudentHome({ data }: { data: StudentHomeData }) {
         </div>
       </div>
     </div>
+  )
+}
+
+/** The lessons of the school curriculum: the next one and how many are taken */
+function SchoolCard({ school, main }: { school: NonNullable<StudentHomeData["school"]>; main?: boolean }) {
+  const { next } = school
+  return (
+    <section className={cn("lx-glass lx-rim p-5 sm:p-6", main ? "lx-glass-warm" : "mt-4")} aria-labelledby="school-title">
+      <div className="flex flex-wrap items-center gap-5">
+        {main && <div className="relative hidden h-[120px] w-[150px] shrink-0 overflow-hidden rounded-2xl sm:block"><RouteVignette kind="scroll" /></div>}
+        <div className="min-w-[min(100%,260px)] flex-1">
+          <p className="flex items-center gap-2 text-[15px] text-lx-muted"><School className="h-4 w-4" aria-hidden /> Школьная программа{next?.label ? ` · ${next.label}` : ""}</p>
+          <h2 id="school-title" className={cn("mt-0.5 leading-tight text-lx-text", main ? "text-[28px] sm:text-[34px]" : "text-[24px]")}><bdi>{next ? next.title : "Все уроки пройдены"}</bdi></h2>
+          <div className="mt-3 flex items-center gap-3">
+            <Bar value={pct(school.done, school.total)} label="Пройдено школьных уроков" className="max-w-[300px] flex-1" />
+            <span className="text-[15px] font-medium tabular-nums text-lx-cream">{school.done} из {school.total}</span>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {next && (
+            <Link href={`/student/school/${next.id}`} data-paw className="lx-btn-sand inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold">
+              Начать урок <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+            </Link>
+          )}
+          <Link href="/student/school" className="lx-btn-ghost inline-flex h-12 items-center justify-center rounded-full px-6 text-[15px] font-semibold">Все школьные уроки</Link>
+        </div>
+      </div>
+    </section>
   )
 }
 

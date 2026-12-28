@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { auth } from "@/auth"
 import { db } from "@/server/db"
+import { CABINETS, cabinetFields, type Cabinet } from "@/lib/student-cabinet"
 import { normalizeKidsWords } from "@/lib/kids"
 import { lessonLetters } from "@/lib/kids-letters"
 import { generateKidsLesson, generateKidsPhrases } from "@/server/services/kids"
@@ -40,23 +41,15 @@ export async function saveKidsProgress(kidsLessonId: string, stars: number) {
   return { success: true }
 }
 
-export async function setStudentKidMode(studentId: string, isKid: boolean) {
+/** Which cabinet the student sees: the adult one, the one for 12+, or a children's one by age */
+export async function setStudentCabinet(studentId: string, cabinet: Cabinet) {
   if (!(await requireTeacher())) return { success: false, error: "Нет доступа" }
+  if (!CABINETS.some((c) => c.key === cabinet)) return { success: false, error: "Неизвестный кабинет" }
   const teacherId = await currentTeacherId()
-  const res = await db.studentProfile.updateMany({ where: { id: studentId, teacherId: teacherId ?? "-" }, data: { isKid } })
+  const res = await db.studentProfile.updateMany({ where: { id: studentId, teacherId: teacherId ?? "-" }, data: cabinetFields(cabinet) })
   if (!res.count) return { success: false, error: "Ученик не найден" }
   revalidatePath(`/teacher/students/${studentId}`)
-  return { success: true }
-}
-
-/** 6–8 non-readers: pictures and sound; 6–8 readers: syllables, words and phrases; 9–12: story missions */
-export async function setStudentKidAge(studentId: string, kidAge: "young" | "older" | "teen") {
-  if (!(await requireTeacher())) return { success: false, error: "Нет доступа" }
-  if (!["young", "older", "teen"].includes(kidAge)) return { success: false, error: "Неизвестный возраст" }
-  const teacherId = await currentTeacherId()
-  const res = await db.studentProfile.updateMany({ where: { id: studentId, teacherId: teacherId ?? "-" }, data: { kidAge } })
-  if (!res.count) return { success: false, error: "Ученик не найден" }
-  revalidatePath(`/teacher/students/${studentId}`)
+  revalidatePath("/student", "layout")
   return { success: true }
 }
 

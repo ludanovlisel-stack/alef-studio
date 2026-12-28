@@ -6,6 +6,7 @@ import { db } from "@/server/db";
 import { AppShell } from "@/components/layout/AppShell";
 import { StudentProgramSidebar, type StudentProgramData } from "@/components/shell/StudentProgramSidebar";
 import { getLevelLabel } from "@/lib/utils";
+import { cabinetOf } from "@/lib/student-cabinet";
 import { TesterSwitcherSlot } from "@/components/tester/TesterSwitcherSlot";
 import { KidsShell } from "@/components/kids/KidsShell";
 import { MissionsShell } from "@/components/missions/MissionsShell";
@@ -35,6 +36,7 @@ export default async function StudentLayout({
       yaelPrep: true,
       schoolGrade: true,
       bagrutTrack: true,
+      _count: { select: { schoolProgress: true } },
       enrollments: {
         where: { isActive: true, course: { deletedAt: null } },
         orderBy: { enrolledAt: "desc" },
@@ -105,7 +107,7 @@ export default async function StudentLayout({
 
   return (
     <>
-    <AppShell role="student" displayName={displayName} sidebar={sidebar} yaelPrep={profile?.yaelPrep} school={!!(profile?.schoolGrade || profile?.bagrutTrack)}>
+    <AppShell role="student" displayName={displayName} sidebar={sidebar} yaelPrep={profile?.yaelPrep} school={!!profile && (cabinetOf(profile) === "school" || !!(profile.schoolGrade || profile.bagrutTrack || profile._count.schoolProgress))}>
       {children}
     </AppShell>
     <TesterSwitcherSlot />

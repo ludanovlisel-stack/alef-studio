@@ -10,60 +10,9 @@ import type { KidsWord } from "@/lib/kids"
 import { KIDS_LETTERS } from "@/lib/kids-letters"
 import { KidsDuplicateButton } from "@/components/teacher/KidsDuplicateButton"
 import { fieldClass } from "@/components/ui/input"
-import { Switch } from "@/components/ui/switch"
 import {
-  deleteKidsLesson, generateKidsFullDraft, generateKidsPhrasesDraft, saveKidsLesson, setKidsLessonActive, setStudentKidAge, setStudentKidMode,
+  deleteKidsLesson, generateKidsFullDraft, generateKidsPhrasesDraft, saveKidsLesson, setKidsLessonActive,
 } from "@/server/actions/kids"
-
-/* ---------- Student page: kid mode switch ---------- */
-
-export function KidModeToggle({ studentId, isKid, kidAge = "young" }: { studentId: string; isKid: boolean; kidAge?: string }) {
-  const [on, setOn] = useState(isKid)
-  const [age, setAge] = useState<"young" | "older" | "teen">(kidAge === "older" || kidAge === "teen" ? kidAge : "young")
-  const [pending, start] = useTransition()
-  function chooseAge(next: "young" | "older" | "teen") {
-    if (next === age) return
-    start(async () => {
-      const res = await setStudentKidAge(studentId, next)
-      if (!res.success) { toast.error(res.error ?? "Не удалось сохранить"); return }
-      setAge(next)
-      toast.success(next === "teen" ? "9–12 лет: миссии «Путешествие по Израилю»" : next === "older" ? "6–8 лет, уже читает: слоги, слова и «собери фразу»" : "6–8 лет, ещё не читает: картинки, под словами — чтение русскими буквами")
-    })
-  }
-  function toggle() {
-    const next = !on
-    start(async () => {
-      const res = await setStudentKidMode(studentId, next)
-      if (!res.success) { toast.error(res.error ?? "Не удалось сохранить"); return }
-      setOn(next)
-      toast.success(next ? "Детский режим включён" : "Детский режим выключен")
-    })
-  }
-  return (
-    <div className="space-y-3">
-      <Switch checked={on} onCheckedChange={() => toggle()} pending={pending}>
-        {on ? "Включён: ученик видит детские уроки-игры" : "Выключен: обычный кабинет"}
-      </Switch>
-      {on && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-muted-foreground">Возраст:</span>
-          {([["young", "6–8 лет · ещё не читает"], ["older", "6–8 лет · уже читает"], ["teen", "9–12 лет · миссии"]] as const).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={age === value}
-              disabled={pending}
-              onClick={() => chooseAge(value)}
-              className={cn("rounded-full border px-3 py-1.5 text-xs font-medium", age === value ? "border-ink bg-ink text-white" : "border-line text-foreground hover:bg-neutral-soft")}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
 
 /* ---------- Lesson list actions ---------- */
 

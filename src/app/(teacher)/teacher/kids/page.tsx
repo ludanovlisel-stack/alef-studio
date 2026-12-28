@@ -14,7 +14,8 @@ import { MissionActions } from "@/components/teacher/MissionEditor"
 import { listMissions } from "@/server/services/missions"
 import { KidsAddSection } from "@/components/teacher/KidsAddSection"
 import { SchoolLessonActions } from "@/components/teacher/SchoolLessonEditor"
-import { listSchoolLessons } from "@/server/services/school-lessons"
+import { GiveSchoolLesson } from "@/components/teacher/SchoolLessonAssign"
+import { fromStudentClass, listSchoolLessons } from "@/server/services/school-lessons"
 import { BAGRUT_TRACKS, gradeLabel, normalizeTrack } from "@/lib/school-curriculum"
 import { allQuestions, schoolLessonLabel } from "@/lib/school-lessons"
 
@@ -24,17 +25,22 @@ export default async function TeacherKidsPage() {
   const session = await auth()
   if (!session?.user || session.user.role !== "TEACHER") redirect("/login")
   const teacherId = (await currentTeacherId()) ?? "-"
-  const [lessons, kids, missions, schoolLessons, schoolStudents] = await Promise.all([
+  const [lessons, kids, missions, schoolLessons, everyone] = await Promise.all([
     listKidsLessons(),
     db.studentProfile.findMany({ where: { teacherId, isKid: true, archivedAt: null }, select: { id: true, firstName: true, lastName: true, kidAge: true } }),
     listMissions(),
     listSchoolLessons(),
     db.studentProfile.findMany({
-      where: { teacherId, archivedAt: null, OR: [{ schoolGrade: { not: null } }, { bagrutTrack: { not: null } }] },
-      select: { id: true, firstName: true, lastName: true, schoolGrade: true, bagrutTrack: true },
-      orderBy: { schoolGrade: "asc" },
+      where: { teacherId, archivedAt: null },
+      select: { id: true, firstName: true, lastName: true, schoolGrade: true, bagrutTrack: true, schoolProgress: { select: { lessonId: true } } },
+      orderBy: [{ schoolGrade: "asc" }, { firstName: "asc" }],
     }),
   ])
+  const schoolStudents = everyone.filter((s) => s.schoolGrade || s.bagrutTrack)
+  // For every lesson: who already sees it, by class or because it was added by hand
+  const whoSees = (l: (typeof schoolLessons)[number]) => everyone.map((s) => ({
+    id: s.id, name: `${s.firstName} ${s.lastName}`.trim(), has: fromStudentClass(l, s) || s.schoolProgress.some((p) => p.lessonId === l.id),
+  }))
   // Bagrut first, then the grades from the oldest: the bagrut is what matters most now
   const schoolGroups = [
     { key: "bagrut", title: "Багрут по ивриту", items: schoolLessons.filter((l) => l.bagrut), href: "/teacher/kids/school/new?bagrut=1" },
@@ -56,7 +62,7 @@ export default async function TeacherKidsPage() {
           <p className="mt-1 max-w-2xl text-sm text-ink-2">
             Уроки-игры для детей от 6 лет на 45–60 минут: три части с разминками, картинки, «найди картинку», «пары», «лопни шарик», «нарисуй букву» и звёзды за каждый урок. Если урок прервался, ребёнок продолжит с той же части.
             Сказка, детектив, ролевая игра и игра на двоих короче: 10–20 минут. Они видны тому возрасту, который выбран в уроке.
-            Дети видят уроки, если у ученика включён «Детский режим» (на странице ученика).
+            Дети видят уроки, если на странице ученика выбран детский кабинет.
           </p>
         </div>
       </div>
@@ -94,7 +100,7 @@ export default async function TeacherKidsPage() {
           <h2 className="text-title font-normal tracking-[-0.03em] text-ink">Уроки по школьной программе и багрут</h2>
           <p className="mt-1 max-w-2xl text-sm text-ink-2">
             По программе Министерства образования для каждого класса א–יב и к багруту по ивриту (שאלון 281). Ученик видит уроки своего класса,
-            а если готовится к багруту — ещё и уроки к экзамену по своей системе. Класс выбирается на странице ученика.
+            а если готовится к багруту — ещё и уроки к экзамену по своей системе. Класс выбирается на странице ученика. Отдельный урок любого класса можно добавить ученику кнопкой под уроком.
           </p>
         </div>
         <Link href="/teacher/kids/school/new" className="ds-press inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-hover">
@@ -118,7 +124,8 @@ export default async function TeacherKidsPage() {
               : (
                 <ul className="mt-1 divide-y divide-neutral-soft">
                   {g.items.map((l) => (
-                    <li key={l.id} className={cn("flex items-center gap-3 py-3", !l.isActive && "opacity-55")}>
+                    <li key={l.id}>
+                      <div className={cn("flex items-center gap-3 py-3", !l.isActive && "opacity-55")}>
                       <span className="w-7 text-center text-xs tabular-nums text-ink-3">{l.sortOrder}</span>
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-[24px]">{l.emoji}</span>
                       <div className="min-w-0 flex-1">
@@ -126,6 +133,8 @@ export default async function TeacherKidsPage() {
                         <p className="truncate text-xs text-ink-2">{l.bagrut ? `${schoolLessonLabel(l)} · ` : ""}{l.topic} · {allQuestions(l.content).length} заданий{l.content.reading.text ? " · текст" : ""}{l.content.writing.task ? " · письмо" : ""}</p>
                       </div>
                       <SchoolLessonActions id={l.id} isActive={l.isActive} />
+                      </div>
+                      {l.isActive && <GiveSchoolLesson lessonId={l.id} title={l.title} students={whoSees(l)} />}
                     </li>
                   ))}
                 </ul>

@@ -196,7 +196,7 @@ export async function testerSandbox(userId: string | null | undefined): Promise<
   })
   const seeded = new Map<string, number>(TEST_STUDENTS.map((s, i) => [`${s.key}@${STUDENT_DOMAIN}`, i]))
   const hintFor = (s: (typeof students)[number]) =>
-    !s.isKid ? "взрослый" : s.kidAge === "teen" ? "ребёнок 9–12" : s.kidAge === "older" ? "ребёнок 6–8, читает" : "ребёнок 6–8, не читает"
+    !s.isKid ? (s.kidAge === "school" ? "школьник 12+" : "взрослый") : s.kidAge === "teen" ? "ребёнок 9–12" : s.kidAge === "older" ? "ребёнок 6–8, читает" : "ребёнок 6–8, не читает"
   // The four made-up students first, in their usual order; students the tester added later after them
   const ordered = [...students].sort((a, b) => (seeded.get(a.user.email) ?? 99) - (seeded.get(b.user.email) ?? 99))
   const cabinets: SandboxCabinet[] = [

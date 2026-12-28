@@ -4,8 +4,7 @@ import { notFound, redirect } from "next/navigation"
 import { auth } from "@/auth"
 import { db } from "@/server/db"
 import { newSessionId } from "@/lib/practice"
-import { schoolLessonLabel } from "@/lib/school-lessons"
-import { toSchoolLessonData } from "@/server/services/school-lessons"
+import { studentLessonLabel, toSchoolLessonData } from "@/server/services/school-lessons"
 import { SchoolLessonPlayer } from "@/components/school/SchoolLessonPlayer"
 
 export const metadata = { title: "Урок" }
@@ -14,7 +13,7 @@ export default async function StudentSchoolLessonPage({ params }: { params: Prom
   const session = await auth()
   if (!session?.user) redirect("/login")
   const { id } = await params
-  const student = await db.studentProfile.findUnique({ where: { userId: session.user.id }, select: { id: true } })
+  const student = await db.studentProfile.findUnique({ where: { userId: session.user.id }, select: { id: true, schoolGrade: true, bagrutTrack: true } })
   if (!student) redirect("/student/setup")
   const [row, progress] = await Promise.all([
     db.schoolLesson.findUnique({ where: { id } }),
@@ -25,7 +24,7 @@ export default async function StudentSchoolLessonPage({ params }: { params: Prom
   return (
     <SchoolLessonPlayer
       key={newSessionId()}
-      lesson={{ id: l.id, title: l.title, emoji: l.emoji, label: schoolLessonLabel(l) }}
+      lesson={{ id: l.id, title: l.title, emoji: l.emoji, label: studentLessonLabel(l, student) || "Школьный урок" }}
       content={l.content}
       bestScore={progress?.bestScore ?? 0}
       backHref="/student/school"

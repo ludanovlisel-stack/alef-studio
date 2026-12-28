@@ -16,7 +16,7 @@ export default async function KidsMapPage() {
   if (!session?.user) redirect("/login")
   const student = await db.studentProfile.findUnique({
     where: { userId: session.user.id },
-    select: { kidAge: true, schoolGrade: true, bagrutTrack: true, kidsProgress: { select: { kidsLessonId: true, stars: true } } },
+    select: { id: true, kidAge: true, schoolGrade: true, bagrutTrack: true, kidsProgress: { select: { kidsLessonId: true, stars: true } } },
   })
   if (!student) redirect("/student/setup")
 

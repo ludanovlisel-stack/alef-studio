@@ -18,7 +18,7 @@ export default async function MissionsMapPage() {
   if (!session?.user) redirect("/login")
   const student = await db.studentProfile.findUnique({
     where: { userId: session.user.id },
-    select: { schoolGrade: true, bagrutTrack: true, missionProgress: { select: { missionId: true, bestXp: true, bestRecord: true } }, kidsProgress: { select: { kidsLessonId: true } } },
+    select: { id: true, schoolGrade: true, bagrutTrack: true, missionProgress: { select: { missionId: true, bestXp: true, bestRecord: true } }, kidsProgress: { select: { kidsLessonId: true } } },
   })
   if (!student) redirect("/student/setup")
 

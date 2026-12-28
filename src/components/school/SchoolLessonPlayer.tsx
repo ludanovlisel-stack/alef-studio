@@ -20,6 +20,8 @@ interface Props {
 type Step = { kind: "learn" } | { kind: "task"; task: SchoolTask; reading: boolean; n: number } | { kind: "writing" } | { kind: "done" }
 
 const hasHebrew = (v: string) => /[֐-׿]/.test(v)
+/** A Russian line with Hebrew words reads left to right even when it starts with a Hebrew one */
+const dirOf = (v: string) => (/[а-яё]/i.test(v) ? "ltr" : "auto")
 
 /** Explanation → tasks → text with questions → writing task → result */
 export function SchoolLessonPlayer({ lesson, content, bestScore = 0, preview, backHref }: Props) {
@@ -61,7 +63,7 @@ export function SchoolLessonPlayer({ lesson, content, bestScore = 0, preview, ba
   return (
     <div className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6">
       <div className="flex items-center gap-3">
-        <Link href={backHref} className="ds-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-slate-600 shadow-sm hover:text-slate-900" aria-label="Назад">
+        <Link href={backHref} className="ds-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-slate-600 shadow-sm hover:text-slate-900" aria-label="Назад">
           <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
         </Link>
         <div className="min-w-0 flex-1">
@@ -80,7 +82,7 @@ export function SchoolLessonPlayer({ lesson, content, bestScore = 0, preview, ba
             <div className="rounded-xl bg-sky-50 p-4">
               <p className="text-sm font-semibold text-sky-800">Запомни</p>
               <ul className="mt-2 space-y-1.5">
-                {content.points.map((p, i) => <li key={i} className="flex gap-2 text-[15px] text-slate-800"><span className="text-sky-600">•</span><span dir="auto">{p}</span></li>)}
+                {content.points.map((p, i) => <li key={i} className="flex gap-2 text-[15px] text-slate-800"><span className="text-sky-600">•</span><span dir={dirOf(p)}>{p}</span></li>)}
               </ul>
             </div>
           )}
@@ -114,14 +116,14 @@ export function SchoolLessonPlayer({ lesson, content, bestScore = 0, preview, ba
           )}
           <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
             <p className="text-xs font-semibold text-slate-500">Задание {step.n + 1} из {total}</p>
-            <p dir="auto" className={cn("mt-2 text-[17px] font-medium text-slate-900", hasHebrew(step.task.question) && "font-hebrew text-[19px]")}>{step.task.question}</p>
+            <p dir={dirOf(step.task.question)} className={cn("mt-2 text-[17px] font-medium text-slate-900", hasHebrew(step.task.question) && "font-hebrew text-[19px]")}>{step.task.question}</p>
             {step.task.he && <p dir="rtl" className="mt-3 rounded-xl bg-slate-50 p-3 font-hebrew text-[21px] leading-relaxed text-slate-900">{step.task.he}</p>}
             <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
               {step.task.options.map((o) => {
                 const isAnswer = o === step.task.answer
                 const isPicked = o === picked
                 return (
-                  <button key={o} type="button" onClick={() => choose(o)} disabled={!!picked} dir="auto"
+                  <button key={o} type="button" onClick={() => choose(o)} disabled={!!picked} dir={dirOf(o)}
                     className={cn(
                       "ds-press flex min-h-12 items-center justify-between gap-2 rounded-xl border-2 px-4 py-2.5 text-start text-body text-slate-900",
                       hasHebrew(o) && "font-hebrew text-[19px]",
@@ -140,7 +142,7 @@ export function SchoolLessonPlayer({ lesson, content, bestScore = 0, preview, ba
             {picked && (
               <div className={cn("mt-4 rounded-xl p-4", picked === step.task.answer ? "bg-emerald-50" : "bg-amber-50")}>
                 <p className="font-semibold text-slate-900">{picked === step.task.answer ? "Верно! 🎉" : <>Правильный ответ: <span dir="auto" className="font-hebrew">{step.task.answer}</span></>}</p>
-                {step.task.explain && <p dir="auto" className="mt-1 text-[15px] text-slate-700">{step.task.explain}</p>}
+                {step.task.explain && <p dir={dirOf(step.task.explain)} className="mt-1 text-[15px] text-slate-700">{step.task.explain}</p>}
                 <button type="button" onClick={next} className="ds-press mt-3 inline-flex h-11 items-center rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-800">Дальше ▶</button>
               </div>
             )}
@@ -151,10 +153,10 @@ export function SchoolLessonPlayer({ lesson, content, bestScore = 0, preview, ba
       {step.kind === "writing" && (
         <section className="mt-6 space-y-4 rounded-2xl bg-white p-5 shadow-sm sm:p-6">
           <p className="text-sm font-semibold text-slate-700">✍️ Письменное задание</p>
-          <p dir="auto" className="whitespace-pre-line text-body leading-relaxed text-slate-900">{content.writing.task}</p>
+          <p dir={dirOf(content.writing.task)} className="whitespace-pre-line text-body leading-relaxed text-slate-900">{content.writing.task}</p>
           {content.writing.tips.length > 0 && (
             <ul className="space-y-1.5 rounded-xl bg-amber-50 p-4">
-              {content.writing.tips.map((t, i) => <li key={i} dir="auto" className="text-[15px] text-slate-800">💡 {t}</li>)}
+              {content.writing.tips.map((t, i) => <li key={i} dir={dirOf(t)} className="text-[15px] text-slate-800">💡 {t}</li>)}
             </ul>
           )}
           <p className="text-sm text-slate-500">Напиши текст в тетради или в документе и покажи преподавателю на уроке.</p>
