@@ -139,7 +139,7 @@ function Shells({ l, w, onNext }: { l: PlayLetter; w: KidsWord; onNext: () => vo
     <div className="flex flex-1 items-center justify-center">
       <section className="lx-play-paper kids-pop w-full max-w-3xl rounded-[32px] p-5 text-center sm:p-8">
         <p className="text-[19px] font-semibold">{done ? "Собрали! Скажи слово вслух:" : need > 1 ? `Собери ракушки с этой буквой. Их здесь ${need}!` : "Найди в слове ракушку с этой буквой:"}</p>
-        {done ? <div className="mt-2"><Phrase say={w} big center translation="shown" /></div> : <div className="flex items-center justify-center gap-3"><Listen he={l.nameHe} /><strong className="font-display text-[34px] font-semibold">{l.name}</strong></div>}
+        {done ? <div className="mt-2"><Phrase say={w} big center auto translation="shown" /></div> : <div className="flex items-center justify-center gap-3"><Listen he={l.nameHe} /><strong className="font-display text-[34px] font-semibold">{l.name}</strong></div>}
         <span className="mt-2 block text-[64px] leading-none" aria-hidden="true">{w.emoji}</span>
         <div dir="rtl" className="mt-5 flex flex-wrap justify-center gap-2 sm:gap-4" role="group" aria-label="Слово из ракушек">
           {parts.map((p, i) => (
