@@ -1,8 +1,10 @@
 // Play lessons for children, each with its own way to play: a tale, a detective case, a role game in a shop, a board race
 // for two, and the word games: a zoo at night, a fruit salad, a picture to paint, a rocket and a lost-and-found office,
-// and the letter games: fishing, twins, a tower, the post, a treasure map, drawing on sand and the alphabet train. A lesson is data only; the players are in components/kids/play.
+// the letter games: fishing, twins, a tower, the post, a treasure map, drawing on sand the alphabet train;
+// the missions of Noam and Maya are in lib/mission-play. A lesson is data only; the players are in components/kids/play.
 import type { KidsWord } from "@/lib/kids"
 import { KIDS_LETTERS, type KidsLetter } from "@/lib/kids-letters"
+import { isMission, MISSION_GAMES, missionProblem, missionSections, missionSpoken, renameIn, type MissionPlay } from "@/lib/mission-play"
 import { talkAudioKey } from "@/lib/talk"
 
 export interface Say { he: string; translit: string; ru: string }
@@ -128,7 +130,7 @@ export type LetterGame = (typeof LETTER_GAMES)[number]
 export interface LetterPlay { kind: LetterGame; title: string; intro: string; letters: string[]; words: KidsWord[] }
 export interface PlayLetter extends Omit<KidsLetter, "word"> { words: KidsWord[] }
 
-export type KidsPlayLesson = StoryPlay | CasePlay | ShopPlay | RacePlay | WordGamePlay | LetterPlay
+export type KidsPlayLesson = StoryPlay | CasePlay | ShopPlay | RacePlay | WordGamePlay | LetterPlay | MissionPlay
 export const isLetterPlay = (p: KidsPlayLesson): p is LetterPlay => (LETTER_GAMES as readonly string[]).includes(p.kind)
 export const firstLetter = (he: string) => he.trim().charAt(0)
 export const lettersOf = (p: LetterPlay): PlayLetter[] => KIDS_LETTERS.filter((l) => p.letters.includes(l.letter)).map((l) => ({ letter: l.letter, name: l.name, nameHe: l.nameHe, sound: l.sound, words: p.words.filter((w) => firstLetter(w.he) === l.letter) }))
@@ -147,6 +149,7 @@ function gameLines(p: WordGamePlay): Array<{ label: string; path: string; line: 
 export function playSpoken(p: KidsPlayLesson): string[] {
   const both = (x: SayBoth) => [x.he, x.heF]
   const all =
+    isMission(p) ? missionSpoken(p) :
     isLetterPlay(p) ? [...p.words.map((w) => w.he), ...lettersOf(p).map((l) => l.nameHe)] :
     p.kind === "story" ? [...p.words.map((w) => w.he), ...p.pages.flatMap((g) => g.lines.map((l) => l.he))]
     : p.kind === "case" ? [...p.words.map((w) => w.he), ...p.clues.map((c) => c.answer.he), p.ending.line.he]
@@ -162,7 +165,8 @@ export const PLAY_AGES = ["young", "older", "teen"] as const
 export type PlayAge = (typeof PLAY_AGES)[number]
 export const PLAY_NAMES: Record<KidsPlayLesson["kind"], string> = { story: "Сказка", case: "Детектив", shop: "Ролевая игра", race: "Игра на двоих",
   hunt: "Поиск с фонариком", salad: "Игра на память", paint: "Раскраска", rocket: "Игра со счётом", lost: "Слушай и находи",
-  fishing: "Рыбалка за буквами", twins: "Найди отличие", tower: "Стройка из букв", post: "Доставка писем", treasure: "Поиск клада", sand: "Рисование", train: "Алфавит по порядку" }
+  fishing: "Рыбалка за буквами", twins: "Найди отличие", tower: "Стройка из букв", post: "Доставка писем", treasure: "Поиск клада", sand: "Рисование", train: "Алфавит по порядку",
+  ...MISSION_GAMES }
 
 export interface PlayData {
   /** Whose cabinet shows it: 6–8 not reading, 6–8 reading, 9–12 */
@@ -221,6 +225,7 @@ export function playSections(p: KidsPlayLesson): PlaySection[] {
   ]
   const start = [{ title: "Начало", rows: [text("Рассказчик", "intro")] }, words("Слова", "words")]
   if (isLetterPlay(p)) return start
+  if (isMission(p)) return [...start, ...missionSections(p)]
   return [
     ...start,
     { title: "Что звучит в игре", rows: [...gameLines(p).map((x) => row(x.label, x.path)), ...(p.end ? [row("В конце", "end")] : [])] },
@@ -254,6 +259,7 @@ export function editPlay(p: KidsPlayLesson, edits: Record<string, string>): Kids
   if (next.kind === "salad") for (const x of next.orders) x.order = x.order.map(now)
   if (next.kind === "paint") for (const x of next.asks) x.color = now(x.color)
   if (next.kind === "lost") for (const x of next.kids) { x.lost = now(x.lost); if (x.here) x.here = now(x.here) }
+  if (isMission(next)) renameIn(next, now)
   return next
 }
 
@@ -264,6 +270,7 @@ export function playProblem(p: KidsPlayLesson): string | null {
   for (const s of playSections(p)) for (const r of s.rows) for (const f of r.fields)
     if (f !== "heF" && f !== "translitF" && f !== "translit" && !playText(p, fieldPath(r, f)).trim()) return `Пустое поле: «${s.title}», ${r.label}`
   if (p.kind === "case") return caseProblem(p)
+  if (isMission(p)) return missionProblem(p)
   if (isLetterPlay(p)) {
     const ls = lettersOf(p), alone = ls.find((l) => !l.words.length), stray = p.words.find((w) => !p.letters.includes(firstLetter(w.he)))
     return !ls.length ? "В уроке нет букв" : alone ? `Нет слова на букву ${alone.letter}` : stray ? `Слово «${stray.he}» начинается не с буквы урока` : null

@@ -7,6 +7,7 @@ import { levelFor } from "@/lib/missions"
 import { listMissions } from "@/server/services/missions"
 import { listKidsLessons } from "@/server/services/kids"
 import { PLAY_NAMES } from "@/lib/kids-play"
+import { isMission } from "@/lib/mission-play"
 import { SchoolLessonsBanner } from "@/components/school/SchoolLessonsBanner"
 import { MissionsHome } from "@/components/missions/MissionsHome"
 
@@ -41,7 +42,7 @@ export default async function MissionsMapPage() {
         plays: lessons.flatMap((l) => (l.play?.ages.includes("teen") ? [{ id: l.id, title: l.title, emoji: l.emoji, name: PLAY_NAMES[l.play.play.kind], done: played.has(l.id) }] : [])),
         missions: missions.map((m) => {
           const p = progress.get(m.id)
-          return { id: m.id, title: m.title, place: m.place, emoji: m.emoji, scene: m.content.scene, done: p ? { xp: p.bestXp, record: p.bestRecord } : null }
+          return { id: m.id, title: m.title, place: m.place, emoji: m.emoji, scene: m.play && isMission(m.play.play) ? m.play.play.intro : m.content.scene, game: m.play ? PLAY_NAMES[m.play.play.kind] : null, done: p ? { xp: p.bestXp, record: p.bestRecord } : null }
         }),
       }}
       banner={<SchoolLessonsBanner student={student} className="mt-4" />}

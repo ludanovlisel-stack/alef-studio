@@ -9,7 +9,7 @@ import { currentTeacherId } from "@/server/services/demo"
 import { cn } from "@/lib/utils"
 import { listKidsLessons } from "@/server/services/kids"
 import { KidsLessonActions } from "@/components/teacher/KidsControls"
-import { PLAY_NAMES } from "@/lib/kids-play"
+import { PLAY_NAMES, playWords } from "@/lib/kids-play"
 import { MissionActions } from "@/components/teacher/MissionEditor"
 import { listMissions } from "@/server/services/missions"
 import { KidsAddSection } from "@/components/teacher/KidsAddSection"
@@ -139,8 +139,8 @@ export default async function TeacherKidsPage() {
         <div>
           <h2 className="text-title font-normal tracking-[-0.03em] text-ink">Миссии для 9–12 лет</h2>
           <p className="mt-1 max-w-2xl text-sm text-ink-2">
-            «Путешествие по Израилю» с героями Ноамом и Майей: комикс, тренировка, диалог с выбором ответа, правило дня, чтение по ролям
-            и испытание на 60 секунд. Очки опыта, уровни и значки. Видят ученики с детским режимом «9–12 лет».
+            «Путешествие по Израилю» с героями Ноамом и Майей. Есть миссии-игры, у каждой свой ход, и миссии из шести частей: комикс, тренировка,
+            диалог, правило дня, чтение по ролям и испытание на 60 секунд. Очки опыта, уровни и значки. Видят ученики с детским режимом «9–12 лет».
           </p>
         </div>
         <Link href="/teacher/kids/missions/new" className="ds-press inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-hover">
@@ -156,7 +156,9 @@ export default async function TeacherKidsPage() {
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-ink">{m.title}{m.place ? ` · ${m.place}` : ""}</p>
               <p className="truncate text-xs text-ink-2">
-                {m.content.words.length} слов · {m.content.comic.length} реплик · {m.content.dialog.length} ходов диалога · правило: {m.content.rule.title || "—"}
+                {m.play
+                  ? <><span className="font-medium text-ink">{PLAY_NAMES[m.play.play.kind]}</span> · {playWords(m.play.play).map((w) => `${w.emoji} ${w.ru}`).join(" · ")}</>
+                  : <>{m.content.words.length} слов · {m.content.comic.length} реплик · {m.content.dialog.length} ходов диалога · правило: {m.content.rule.title || "—"}</>}
               </p>
             </div>
             <MissionActions id={m.id} isActive={m.isActive} />

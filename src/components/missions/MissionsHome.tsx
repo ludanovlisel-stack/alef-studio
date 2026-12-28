@@ -22,7 +22,7 @@ export interface MissionsHomeData {
   pct: number
   /** XP left to the next level; null on the last one */
   toNext: number | null
-  missions: Array<{ id: string; title: string; place: string | null; emoji: string; scene: string; done: { xp: number; record: number } | null }>
+  missions: Array<{ id: string; title: string; place: string | null; emoji: string; scene: string; /** What kind of game it is; without it — the six stages */ game?: string | null; done: { xp: number; record: number } | null }>
   nextId: string | null
   /** Play lessons for this age: a case, a shop, a race */
   plays?: Array<{ id: string; title: string; emoji: string; name: string; done: boolean }>
@@ -38,7 +38,7 @@ export function MissionsHome({ data, banner }: { data: MissionsHomeData; banner?
   const m = index >= 0 ? data.missions[index] : null
   // where the child stopped in this mission, kept in this browser by the mission itself
   const savedRaw = useSyncExternalStore(noSubscribe, () => (m ? readResume(m.id) : null), () => null)
-  const saved = m && !m.done ? parseResume(savedRaw) : null
+  const saved = m && !m.done && !m.game ? parseResume(savedRaw) : null
 
   return (
     <div className="relative min-h-dvh pb-8">
@@ -68,7 +68,7 @@ export function MissionsHome({ data, banner }: { data: MissionsHomeData; banner?
                 </div>
               </div>
               <hr className="my-4 border-white/20" />
-              <ul className="grid gap-2" aria-label="Части миссии">
+              {m.game ? <p className="text-[17px] font-semibold text-lx-sand">{m.game}</p> : <ul className="grid gap-2" aria-label="Части миссии">
                 {STAGES.map((name, i) => {
                   const ok = !!m.done || (saved ? i < saved.stage : false)
                   return (
@@ -79,8 +79,8 @@ export function MissionsHome({ data, banner }: { data: MissionsHomeData; banner?
                     </li>
                   )
                 })}
-              </ul>
-              {m.done && <p className="mt-4 text-sm text-[#9fe3c4]">Пройдена · {m.done.xp} XP · рекорд {m.done.record}</p>}
+              </ul>}
+              {m.done && <p className="mt-4 text-sm text-[#9fe3c4]">Пройдена · {m.done.xp} XP{!m.game && ` · рекорд ${m.done.record}`}</p>}
               <Link href={`/student/missions/${m.id}`} className="lx-btn-sand ds-press mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full text-[18px] font-bold">
                 {m.done ? "Пройти ещё раз" : saved ? `Продолжить: ${STAGES[saved.stage]}` : "Начать миссию"} <ChevronRight className="h-5 w-5" strokeWidth={3} />
               </Link>

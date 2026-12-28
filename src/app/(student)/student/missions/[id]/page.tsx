@@ -6,6 +6,7 @@ import { db } from "@/server/db"
 import { buildChallenge, buildMissionTraining } from "@/lib/missions"
 import { newSessionId } from "@/lib/practice"
 import { toMissionData } from "@/server/services/missions"
+import { KidsPlay } from "@/components/kids/play/KidsPlay"
 import { MissionPlayer } from "@/components/missions/MissionPlayer"
 
 export default async function MissionPage({ params }: { params: Promise<{ id: string }> }) {
@@ -18,6 +19,7 @@ export default async function MissionPage({ params }: { params: Promise<{ id: st
   ])
   if (!row || !row.isActive) notFound()
   const m = toMissionData(row)
+  if (m.play) return <KidsPlay key={id} play={m.play.play} audio={m.play.audio} older mission={id} backHref="/student/missions" />
   const own = student?.missionProgress.find((p) => p.missionId === id)
   // Points of the other missions: this one's best is replaced by the new result when it is higher
   const otherXp = (student?.missionProgress ?? []).filter((p) => p.missionId !== id).reduce((n, p) => n + p.bestXp, 0)

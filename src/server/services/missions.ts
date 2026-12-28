@@ -1,11 +1,11 @@
 import { db } from "@/server/db"
 import { generateJson } from "@/lib/ai-json"
-import { MISSION_SCHEMA, missionPrompt, normalizeMission, type MissionData } from "@/lib/missions"
+import { MISSION_SCHEMA, missionPlayOf, missionPrompt, normalizeMission, type MissionData } from "@/lib/missions"
 
 export function toMissionData(r: {
   id: string; title: string; place: string | null; emoji: string; topic: string | null; sortOrder: number; isActive: boolean; content: unknown
 }): MissionData {
-  return { id: r.id, title: r.title, place: r.place, emoji: r.emoji, topic: r.topic, sortOrder: r.sortOrder, isActive: r.isActive, content: normalizeMission(r.content) }
+  return { id: r.id, title: r.title, place: r.place, emoji: r.emoji, topic: r.topic, sortOrder: r.sortOrder, isActive: r.isActive, content: normalizeMission(r.content), play: missionPlayOf(r.content) }
 }
 
 export async function listMissions(opts: { activeOnly?: boolean } = {}) {

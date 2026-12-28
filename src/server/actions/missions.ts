@@ -86,7 +86,9 @@ export async function saveMission(input: z.input<typeof saveSchema>) {
   const parsed = saveSchema.safeParse(input)
   if (!parsed.success) return { success: false as const, error: parsed.error.issues[0]?.message ?? "Проверьте поля" }
   const d = parsed.data
-  const content = normalizeMission(d.content)
+  // a mission that has a game keeps it, whatever form it is saved from
+  const kept = d.id ? (await db.kidsMission.findUnique({ where: { id: d.id }, select: { content: true } }))?.content as { play?: unknown } | null | undefined : null
+  const content = { ...normalizeMission(d.content), ...(kept?.play ? { play: kept.play } : {}) }
   if (content.words.length < 3) return { success: false as const, error: "Нужно хотя бы 3 слова миссии" }
   const data = {
     title: d.title, place: d.place || null, emoji: d.emoji, topic: d.topic || null, sortOrder: d.sortOrder, isActive: d.isActive,

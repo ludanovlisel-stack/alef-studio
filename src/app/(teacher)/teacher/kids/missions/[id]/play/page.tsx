@@ -6,6 +6,7 @@ import { db } from "@/server/db"
 import { buildChallenge, buildMissionTraining } from "@/lib/missions"
 import { newSessionId } from "@/lib/practice"
 import { toMissionData } from "@/server/services/missions"
+import { KidsPlay } from "@/components/kids/play/KidsPlay"
 import { MissionPlayer } from "@/components/missions/MissionPlayer"
 
 export const metadata = { title: "Проверка миссии" }
@@ -18,6 +19,7 @@ export default async function PlayMissionPage({ params }: { params: Promise<{ id
   const row = await db.kidsMission.findUnique({ where: { id } })
   if (!row) notFound()
   const m = toMissionData(row)
+  if (m.play) return <div className="mt-4 [contain:paint]"><KidsPlay play={m.play.play} audio={m.play.audio} older mission="" backHref="/teacher/kids" /></div>
   return (
     <div className="min-h-full">
       <MissionPlayer

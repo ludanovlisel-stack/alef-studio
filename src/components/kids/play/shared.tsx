@@ -10,13 +10,15 @@ import "@/app/cabinet-sea.css"
 import "./play.css"
 
 /** older — a child who reads: the reading in Russian letters is a hint; audio — recordings by phrase, may be empty */
-export const PlayContext = createContext<{ older: boolean; audio: Record<string, string>; backHref: string; onDone?: () => void }>({ older: false, audio: {}, backHref: "/" })
+export const PlayContext = createContext<{ older: boolean; audio: Record<string, string>; backHref: string; onDone?: () => void; /** Only in a mission: experience points instead of stars */ points?: Points }>({ older: false, audio: {}, backHref: "/" })
+
+export interface Points { xp: number; /** clean — done without a mistake or a hint */ gain: (clean: boolean) => void; restart: () => void }
 
 export const sandBtn = "ds-press lx-btn-sand inline-flex min-h-14 items-center justify-center gap-2 rounded-full px-8 text-lead font-semibold shadow-lg"
 export const paperBtn = "ds-press lx-play-paper inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-body font-semibold"
 
 /** A whole-screen place of its own: every kind of play has another scene behind it */
-export function PlayFrame({ scene, title, progress, children }: { scene: "tale" | "case" | "shop" | "race" | "night" | "kitchen" | "space" | "office" | "sea" | "map" | "beach" | "rail"; title: string; progress: number | null; children: React.ReactNode }) {
+export function PlayFrame({ scene, title, progress, children }: { scene: "tale" | "case" | "shop" | "race" | "night" | "kitchen" | "space" | "office" | "sea" | "map" | "beach" | "rail" | "hall" | "city" | "school" | "house"; title: string; progress: number | null; children: React.ReactNode }) {
   const { backHref } = useContext(PlayContext)
   return (
     <div className="lx-cab-sea lx-play relative isolate flex min-h-dvh flex-col">
@@ -49,19 +51,20 @@ export function Cover({ kind, title, text, art, children }: { kind: string; titl
 }
 
 export function Finish({ title, text, children, onAgain }: { title: string; text: string; children?: React.ReactNode; onAgain: () => void }) {
-  const { backHref, onDone } = useContext(PlayContext)
+  const { backHref, onDone, points } = useContext(PlayContext)
   const done = useRef(false)
   useEffect(() => { if (!done.current) { done.current = true; onDone?.() } }, [onDone])
   return (
     <div className="flex flex-1 flex-col items-center justify-center text-center">
       <div className="lx-play-paper kids-pop w-full max-w-2xl rounded-[32px] px-6 py-8 sm:px-10">
-        {onDone && <p className="mb-2 text-[40px] leading-none" role="img" aria-label="Три звезды">⭐⭐⭐</p>}
+        {points && <p className="mx-auto mb-3 w-fit rounded-full bg-[#0c4a75] px-5 py-2 text-[22px] font-semibold !text-white">+{points.xp} XP</p>}
+        {onDone && !points && <p className="mb-2 text-[40px] leading-none" role="img" aria-label="Три звезды">⭐⭐⭐</p>}
         <h2 className="font-display text-[34px] leading-tight">{title}</h2>
         <p className="mt-2 text-pretty text-[18px]">{text}</p>
         {children}
         <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <button type="button" className={sandBtn} onClick={onAgain}>Ещё раз</button>
-          <Link href={backHref} className={cn(paperBtn, "min-h-14 border-2 border-[#d9b98a] px-7")}>К урокам</Link>
+          <button type="button" className={sandBtn} onClick={() => { points?.restart(); onAgain() }}>Ещё раз</button>
+          <Link href={backHref} className={cn(paperBtn, "min-h-14 border-2 border-[#d9b98a] px-7")}>{points ? "К миссиям" : "К урокам"}</Link>
         </div>
       </div>
     </div>
@@ -69,7 +72,7 @@ export function Finish({ title, text, children, onAgain }: { title: string; text
 }
 
 /** The site's painted pictures */
-export function Art({ name, className }: { name: PlayArt; className?: string }) {
+export function Art({ name, className }: { name: PlayArt | "airport" | "bus" | "boat" | "sport" | "weather"; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={`/missions/art-${name}@2x.webp`} alt="" className={cn("select-none object-contain", className)} draggable={false} />
 }
@@ -96,6 +99,19 @@ export function Listen({ he, auto = false }: { he: string; auto?: boolean }) {
   }, [auto, url])
   if (!url) return null
   return <button type="button" onClick={play} aria-label="Послушать" className="ds-press flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0c4a75] text-white"><Volume2 className="h-6 w-6" aria-hidden="true" /></button>
+}
+
+/** Says a phrase when something is pressed, if it is recorded */
+export function useVoice() {
+  const { audio } = useContext(PlayContext)
+  const player = useRef<HTMLAudioElement | null>(null)
+  return (he: string) => {
+    const url = audio[talkAudioKey(he)]
+    if (!url) return
+    player.current?.pause()
+    player.current = new Audio(url)
+    void player.current.play().catch(() => {})
+  }
 }
 
 /** A Hebrew phrase: heard when it is recorded, read in Russian letters by those who don't read yet, translated on request */

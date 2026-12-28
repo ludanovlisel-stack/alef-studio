@@ -3,6 +3,7 @@
 import { shuffle } from "@/lib/shuffle"
 import { cyrillicTranslit } from "@/lib/reading"
 import { normalizeKidsWords, type KidsWord } from "@/lib/kids"
+import { playOf, type PlayData } from "@/lib/kids-play"
 
 export interface MissionLine { speaker: string; he: string; translit: string; ru: string }
 export interface MissionPhrase { he: string; translit: string; ru: string }
@@ -32,6 +33,8 @@ export interface MissionData {
   sortOrder: number
   isActive: boolean
   content: MissionContent
+  /** A game of its own, kept in content.play: it is shown instead of the six stages */
+  play: PlayData | null
 }
 
 /* ---------- Cleaning stored or generated content ---------- */
@@ -72,6 +75,8 @@ export function normalizeMission(raw: unknown): MissionContent {
     },
   }
 }
+
+export const missionPlayOf = (raw: unknown) => playOf(obj(raw).play)
 
 export function emptyMission(): MissionContent {
   return { scene: "", comic: [], words: [], phrases: [], gaps: [], dialog: [], rule: { title: "", explanation: "", examples: [], tasks: [] } }

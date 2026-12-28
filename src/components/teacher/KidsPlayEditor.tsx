@@ -12,15 +12,17 @@ import { KidsDuplicateButton } from "@/components/teacher/KidsDuplicateButton"
 import { fieldPath, PLAY_NAMES, playSections, playText, playUnvoiced, type PlayAge, type PlayData, type PlayField, type PlayRow } from "@/lib/kids-play"
 import { talkAudioKey } from "@/lib/talk"
 import { deleteKidsLesson } from "@/server/actions/kids"
+import { deleteMission } from "@/server/actions/missions"
 import { saveKidsPlay, voiceKidsPlay } from "@/server/actions/kids-play"
 
 const FIELD: Record<PlayField, string> = { he: "Иврит", translit: "Чтение", ru: "Перевод", heF: "Для девочки", translitF: "Чтение для девочки", text: "" }
 const AGES: Array<[PlayAge, string]> = [["young", "6–8 лет, ещё не читает"], ["older", "6–8 лет, уже читает"], ["teen", "9–12 лет"]]
 
-interface Props { lesson: { id: string; title: string; emoji: string; sortOrder: number; isActive: boolean }; data: PlayData }
+interface Props { lesson: { id: string; title: string; emoji: string; sortOrder: number; isActive: boolean }; data: PlayData; /** A mission of the 9–12 cabinet: the age is known, the rest is the same */ mission?: boolean }
 
-/** A tale, a case, a shop or a race as the teacher corrects it: every text of the game in the order of the game */
-export function KidsPlayEditor({ lesson, data }: Props) {
+/** A play lesson or a mission as the teacher corrects it: every text of the game in the order of the game */
+export function KidsPlayEditor({ lesson, data, mission = false }: Props) {
+  const place = mission ? "mission" : "lesson", home = mission ? `/teacher/kids/missions/${lesson.id}` : `/teacher/kids/${lesson.id}`
   const router = useRouter()
   const [head, setHead] = useState(lesson)
   const [ages, setAges] = useState(data.ages)
@@ -36,31 +38,31 @@ export function KidsPlayEditor({ lesson, data }: Props) {
 
   async function save() {
     setBusy("save")
-    const res = await saveKidsPlay(lesson.id, { title: head.title, emoji: head.emoji, sortOrder: head.sortOrder, isActive: head.isActive, ages, edits })
+    const res = await saveKidsPlay(lesson.id, { title: head.title, emoji: head.emoji, sortOrder: head.sortOrder, isActive: head.isActive, ages, edits }, place)
       .catch(() => ({ success: false as const, error: "Не сохранилось. Проверьте интернет и нажмите ещё раз" }))
     setBusy(null)
     if (!res.success) { toast.error(res.error); return }
     setDirty(false)
-    toast.success("Урок сохранён")
+    toast.success(mission ? "Миссия сохранена" : "Урок сохранён")
     router.refresh()
   }
 
   async function voiceAll() {
     setBusy("voice"); setLeft(unvoiced)
     for (;;) {
-      const res = await voiceKidsPlay(lesson.id).catch(() => ({ success: false as const, error: "Озвучка прервалась. Нажмите ещё раз, готовые фразы сохранились" }))
+      const res = await voiceKidsPlay(lesson.id, place).catch(() => ({ success: false as const, error: "Озвучка прервалась. Нажмите ещё раз, готовые фразы сохранились" }))
       if (!res.success) { toast.error(res.error); break }
       setLeft(res.left)
-      if (!res.left) { toast.success("Урок озвучен"); break }
+      if (!res.left) { toast.success("Всё озвучено"); break }
     }
     setBusy(null); setLeft(null)
     router.refresh()
   }
 
   async function remove() {
-    if (!confirm("Удалить урок вместе со звёздами детей за него? Это нельзя отменить. Чтобы просто убрать урок, скройте его.")) return
+    if (!confirm(mission ? "Удалить миссию вместе с очками детей за неё? Это нельзя отменить. Чтобы просто убрать миссию, скройте её." : "Удалить урок вместе со звёздами детей за него? Это нельзя отменить. Чтобы просто убрать урок, скройте его.")) return
     setBusy("delete")
-    const res = await deleteKidsLesson(lesson.id).catch(() => ({ success: false, error: "Не удалось удалить" }))
+    const res = await (mission ? deleteMission : deleteKidsLesson)(lesson.id).catch(() => ({ success: false, error: "Не удалось удалить" }))
     if (!res.success) { setBusy(null); toast.error(res.error ?? "Не удалось удалить"); return }
     router.push("/teacher/kids")
     router.refresh()
@@ -92,8 +94,8 @@ export function KidsPlayEditor({ lesson, data }: Props) {
           <h1 className="text-h3 font-normal tracking-[-0.035em] text-ink">{lesson.title}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/teacher/kids/${lesson.id}/play`} className={pill}><Play className="h-4 w-4" aria-hidden="true" /> Играть</Link>
-          <KidsDuplicateButton id={lesson.id} what="lesson" className="h-11 border border-line px-4 text-sm" />
+          <Link href={`${home}/play`} className={pill}><Play className="h-4 w-4" aria-hidden="true" /> Играть</Link>
+          <KidsDuplicateButton id={lesson.id} what={place} className="h-11 border border-line px-4 text-sm" />
           <button type="button" onClick={remove} disabled={!!busy} className={cn(pill, "text-rose-700 hover:bg-rose-50")}><Trash2 className="h-4 w-4" aria-hidden="true" /> Удалить</button>
         </div>
       </div>
@@ -104,15 +106,15 @@ export function KidsPlayEditor({ lesson, data }: Props) {
         <label className="space-y-1.5"><span className="block text-sm font-medium text-ink">Порядок</span><Input type="number" min={0} value={head.sortOrder} onChange={(e) => change({ sortOrder: parseInt(e.target.value) || 0 })} className="min-h-11" /></label>
         <fieldset className="sm:col-span-3">
           <legend className="text-sm font-medium text-ink">Кому показывать</legend>
-          <div className="mt-1 flex flex-wrap gap-x-5">
+          {mission ? <p className="mt-1 text-sm text-ink-2">Детям 9–12 лет, в разделе «Миссии»</p> : <div className="mt-1 flex flex-wrap gap-x-5">
             {AGES.map(([a, label]) => (
               <label key={a} className="flex min-h-11 items-center gap-2 text-sm text-ink">
                 <input type="checkbox" checked={ages.includes(a)} onChange={(e) => { setAges(e.target.checked ? [...ages, a] : ages.filter((x) => x !== a)); setDirty(true) }} className="h-5 w-5 accent-[#e2ad6c]" />{label}
               </label>
             ))}
-          </div>
+          </div>}
           <label className="mt-1 flex min-h-11 items-center gap-2 border-t border-line pt-2 text-sm font-medium text-ink">
-            <input type="checkbox" checked={head.isActive} onChange={(e) => change({ isActive: e.target.checked })} className="h-5 w-5 accent-[#e2ad6c]" />Урок открыт для детей
+            <input type="checkbox" checked={head.isActive} onChange={(e) => change({ isActive: e.target.checked })} className="h-5 w-5 accent-[#e2ad6c]" />{mission ? "Миссия открыта для детей" : "Урок открыт для детей"}
           </label>
         </fieldset>
       </section>

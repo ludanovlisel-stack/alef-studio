@@ -5,14 +5,16 @@ import { talkAudioKey } from "@/lib/talk"
 import { cyrillicTranslit } from "@/lib/reading"
 import type { KidsWord } from "@/lib/kids"
 import {
-  PAINT_PARTS, PLAY_ARTS, playOf, playUnvoiced, type CasePlay, type Clue, type LetterGame, type KidsPlayLesson, type PlayArt, type RacePlay, type Say, type SayBoth, type ShopPlay, type StoryPlay, type Suspect, type WordGamePlay,
+  PAINT_PARTS, PLAY_ARTS, playOf, playUnvoiced, playWords, type CasePlay, type Clue, type LetterGame, type KidsPlayLesson, type PlayArt, type PlayData, type RacePlay, type Say, type SayBoth, type ShopPlay, type StoryPlay, type Suspect, type WordGamePlay,
 } from "@/lib/kids-play"
+import type { MissionPlay } from "@/lib/mission-play"
+import { missionPlayOf } from "@/lib/missions"
 
 /* The texts of the play lessons are written by ChatGPT: one paid request for a lesson. Whatever a program can work out
    by itself (who has what in a case, so that exactly one suspect is left) is not left to the model. */
 
-/** The letter games need no texts: the alphabet is in the code */
-type WrittenKind = Exclude<KidsPlayLesson["kind"], LetterGame>
+/** The letter games need no texts: the alphabet is in the code. A mission is a plan with every line in its place, written once */
+type WrittenKind = Exclude<KidsPlayLesson["kind"], LetterGame | MissionPlay["kind"]>
 
 /** family — a tale about people at home; cafe — the role game at a table instead of a stall. Both keep all the given words */
 export interface PlayRequest { kind: WrittenKind; plot: string; words: KidsWord[]; place?: "family" | "cafe" | "road" }
@@ -247,9 +249,21 @@ export async function askPlay(o: PlayRequest): Promise<Raw> {
   return JSON.parse(text) as Raw
 }
 
+/** Where a game is kept: a lesson has a column for it, a mission has it inside its content */
+export type PlayPlace = "lesson" | "mission"
+export async function readPlay(id: string, place: PlayPlace): Promise<PlayData | null> {
+  if (place === "lesson") return playOf((await db.kidsLesson.findUnique({ where: { id }, select: { play: true } }))?.play)
+  return missionPlayOf((await db.kidsMission.findUnique({ where: { id }, select: { content: true } }))?.content)
+}
+export async function writePlay(id: string, place: PlayPlace, play: PlayData, head: { title?: string; emoji?: string; sortOrder?: number; isActive?: boolean } = {}) {
+  if (place === "lesson") { await db.kidsLesson.update({ where: { id }, data: { ...head, play: play as never, ...(head.title && { words: playWords(play.play) as never }) } }); return }
+  const { content } = await db.kidsMission.findUniqueOrThrow({ where: { id }, select: { content: true } })
+  await db.kidsMission.update({ where: { id }, data: { ...head, content: { ...(content as object), play } as never } })
+}
+
 /** Voices up to `batch` phrases that have no recording yet; a phrase voiced before anywhere on the site is free */
-export async function voicePlayBatch(id: string, batch: number): Promise<{ done: number; left: number }> {
-  const read = async () => playOf((await db.kidsLesson.findUniqueOrThrow({ where: { id }, select: { play: true } })).play)
+export async function voicePlayBatch(id: string, batch: number, place: PlayPlace = "lesson"): Promise<{ done: number; left: number }> {
+  const read = () => readPlay(id, place)
   const data = await read()
   if (!data) return { done: 0, left: 0 }
   const waiting = playUnvoiced(data).filter((x) => x.length <= MAX_TTS_CHARS)
@@ -259,6 +273,6 @@ export async function voicePlayBatch(id: string, batch: number): Promise<{ done:
   }))).filter((x) => !!x)
   // Read again: the text may have been corrected while the phrases were being voiced
   const fresh = made.length ? await read() : null
-  if (fresh) await db.kidsLesson.update({ where: { id }, data: { play: { ...fresh, audio: { ...fresh.audio, ...Object.fromEntries(made) } } as never } })
+  if (fresh) await writePlay(id, place, { ...fresh, audio: { ...fresh.audio, ...Object.fromEntries(made) } })
   return { done: made.length, left: waiting.length - made.length }
 }

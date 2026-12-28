@@ -22,7 +22,7 @@ export function MissionsShell({ firstName, children }: { firstName: string; chil
   )
   return (
     // A mission sits in the cabinet's sea, with the study room soft and dark behind it, like an adult's lesson
-    <div className="lx-cab-sea relative isolate min-h-dvh">
+    <div className="lx-cab-sea relative isolate min-h-dvh [&:has(.lx-play)>header]:hidden">
       <SeaHtml />
       <div className="lx-cab-sea-bg" aria-hidden="true" />
       <div className="lx-cab-room" data-focus="" aria-hidden="true" />

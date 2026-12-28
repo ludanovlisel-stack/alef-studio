@@ -3,13 +3,12 @@
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { auth } from "@/auth"
-import { db } from "@/server/db"
 import { cyrillicTranslit } from "@/lib/reading"
-import { editPlay, PLAY_AGES, playOf, playProblem, playSpoken, playWords } from "@/lib/kids-play"
+import { editPlay, PLAY_AGES, playProblem, playSpoken } from "@/lib/kids-play"
 import { talkAudioKey } from "@/lib/talk"
 import { demoBlocked } from "@/server/services/demo"
 import { spendDaily } from "@/server/services/ai-quota"
-import { voicePlayBatch } from "@/server/services/kids-play"
+import { readPlay, voicePlayBatch, writePlay, type PlayPlace } from "@/server/services/kids-play"
 
 const fail = (error: string) => ({ success: false as const, error })
 /** Phrases voiced a day: about six lessons */
@@ -23,7 +22,9 @@ async function teacher() {
   return demo ? { error: demo } : { userId: session.user.id }
 }
 
-function refresh(id: string) {
+const placeOf = (v: unknown): PlayPlace => (v === "mission" ? "mission" : "lesson")
+function refresh(id: string, place: PlayPlace) {
+  if (place === "mission") for (const p of [`/teacher/kids/missions/${id}`, `/student/missions/${id}`]) revalidatePath(p)
   for (const p of ["/teacher/kids", `/teacher/kids/${id}`, "/student/kids", `/student/kids/${id}`, "/student/missions"]) revalidatePath(p)
 }
 
@@ -37,13 +38,12 @@ const saveInput = z.object({
 })
 
 /** The texts, the age and the visibility of a play lesson; the plot itself does not change */
-export async function saveKidsPlay(id: string, input: z.input<typeof saveInput>) {
+export async function saveKidsPlay(id: string, input: z.input<typeof saveInput>, where: PlayPlace = "lesson") {
   const t = await teacher()
   if (!t.userId) return fail(t.error!)
   const parsed = saveInput.safeParse(input)
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Проверьте поля")
-  const row = await db.kidsLesson.findUnique({ where: { id: String(id) }, select: { play: true } })
-  const data = playOf(row?.play)
+  const place = placeOf(where), data = await readPlay(String(id), place)
   if (!data) return fail("Урок не найден")
   const d = parsed.data
   if (d.isActive && !d.ages.length) return fail("Выберите, каким детям показывать урок")
@@ -54,21 +54,19 @@ export async function saveKidsPlay(id: string, input: z.input<typeof saveInput>)
   // The recordings of phrases that are no longer in the lesson go; the files themselves stay in the store
   const spoken = new Set(playSpoken(play).map((x) => talkAudioKey(x)))
   const audio = Object.fromEntries(Object.entries(data.audio).filter(([k]) => spoken.has(k)))
-  await db.kidsLesson.update({
-    where: { id: String(id) },
-    data: { title: d.title, emoji: d.emoji, sortOrder: d.sortOrder, isActive: d.isActive, words: playWords(play) as never, play: { ages: d.ages, audio, play } as never },
-  })
-  refresh(String(id))
+  await writePlay(String(id), place, { ages: d.ages, audio, play }, { title: d.title, emoji: d.emoji, sortOrder: d.sortOrder, isActive: d.isActive })
+  refresh(String(id), place)
   return { success: true as const }
 }
 
 /** Paid once per phrase: the next few phrases without a recording. The page calls it until nothing is left */
-export async function voiceKidsPlay(id: string) {
+export async function voiceKidsPlay(id: string, where: PlayPlace = "lesson") {
+  const place = placeOf(where)
   const t = await teacher()
   if (!t.userId) return fail(t.error!)
   if (!(await spendDaily("kids-voice", t.userId, VOICE_PER_DAY, BATCH))) return fail("На сегодня озвучка закончилась, продолжим завтра")
-  const { done, left } = await voicePlayBatch(String(id), BATCH)
+  const { done, left } = await voicePlayBatch(String(id), BATCH, place)
   if (!done && left) return fail("Не получилось озвучить. Попробуйте позже")
-  if (!left) refresh(String(id))
+  if (!left) refresh(String(id), place)
   return { success: true as const, left }
 }
